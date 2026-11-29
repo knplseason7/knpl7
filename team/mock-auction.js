@@ -1,7 +1,7 @@
 /* KNPL-7 Team Desk – Mock Auction (practice game). Real pool, real post-draft balances; 15 other teams are bots. Nothing is saved. */
 (function () {
   'use strict';
-  const CFG = {PURSE: 100000, SRCAP: 560, BONUS: 25, SQUAD: 14, PTS_RES: 2000, SR_RES: 19, FIRST: 15, NEXT: 10, TOP_MAX: 6};
+  const CFG = {PURSE: 100000, SRCAP: 560, BONUS: 25, SQUAD: 14, PTS_RES: 2000, SR_RES: 19, FIRST: 15, NEXT: 10, TOP_MAX: 6, RSE_MAX: 7, RSC_MAX: 4};
   const TX = {
     title: ['Mock Auction', 'Mock Auction (പരിശീലന ലേലം)'],
     tag: ['Practice the Mega Auction with the real pool. No points are used for real.', 'യഥാർത്ഥ pool ഉപയോഗിച്ച് Mega Auction പരിശീലിക്കാം. യഥാർത്ഥ പോയിന്റ് ഒന്നും നഷ്ടമാകില്ല.'],
@@ -47,6 +47,10 @@
     feed: ['Bid feed', 'Bid feed'], mysquad: ['Your squad', 'നിങ്ങളുടെ squad'], allTeams: ['All teams', 'എല്ലാ ടീമുകളും'],
     tTeam: ['Team', 'ടീം'], tPurse: ['Purse', 'പോയിന്റ്'], tPl: ['Places', 'സ്ഥാനം'], tSr: ['SR', 'SR'], tCat: ['C/D', 'C/D'],
     bidF: ['{t} bid {a}', '{t} {a} bid ചെയ്തു'], youBid: ['You bid {a}', 'നിങ്ങൾ {a} bid ചെയ്തു'], soldF: ['{p} → {t} for {a}', '{p} → {t}, {a}'], uns: ['{p} unsold', '{p} unsold'],
+    wRse: ['Not allowed: a squad can have at most 7 Rising Star Elite players.', 'അനുവദനീയമല്ല: ഒരു squad-ൽ പരമാവധി 7 Rising Star Elite മാത്രം.'],
+    wRsc: ['Not allowed: a squad can have at most 4 Rising Star Core players.', 'അനുവദനീയമല്ല: ഒരു squad-ൽ പരമാവധി 4 Rising Star Core മാത്രം.'],
+    reset: ['↺ Reset', '↺ Reset'], again2: ['Play again (same length)', 'വീണ്ടും കളിക്കുക (ഇതേ ദൈർഘ്യം)'], change: ['Change length', 'ദൈർഘ്യം മാറ്റുക'],
+    r9: ['Squad limits: at most 7 Rising Star Elite and 4 Rising Star Core, and at least 8 Rising Stars in all (so Conqueror + Dominator stay at 6 or less).', 'Squad പരിധി: പരമാവധി 7 Rising Star Elite, 4 Rising Star Core; ആകെ കുറഞ്ഞത് 8 Rising Star (അതായത് Conqueror + Dominator 6-ൽ കൂടരുത്).'],
     owner: ['Owner', 'ഉടമ'], drafted: ['Drafted', 'Drafted'], bought: ['Bought', 'വാങ്ങിയത്'],
     resTitle: ['Auction finished', 'ലേലം കഴിഞ്ഞു'], resYou: ['Your result', 'നിങ്ങളുടെ ഫലം'], resBought: ['Players bought', 'വാങ്ങിയ കളിക്കാർ'], resSpent: ['Points spent', 'ചെലവഴിച്ച പോയിന്റ്'], resLeft: ['Purse left', 'ബാക്കി പോയിന്റ്'],
     resSq: ['Squad size', 'Squad'], resSr: ['Skill Rating used', 'ഉപയോഗിച്ച Skill Rating'], resAvg: ['Average price', 'ശരാശരി വില'], resUns: ['Unsold players', 'Unsold കളിക്കാർ'],
@@ -95,7 +99,7 @@
     return STAND.teams.map(t => {
       const o = {name: t.team, me: t.team === ME, purse: CFG.PURSE - t.ptsUsed, sr: t.srUsed, count: t.players.length,
         conq: t.players.filter(p => isConq(p.c)).length, dom: t.players.filter(p => isDom(p.c)).length, apex: t.players.filter(p => isApex(p.c)).length,
-        bonus: false, spent: 0, roster: t.players.map(p => ({n: p.n, id: p.id, c: p.c, sr: p.sr, role: p.role, price: p.pt})), bought: [],
+        rse: t.players.filter(p => p.c === 'Rising Star Elite').length, rsc: t.players.filter(p => p.c === 'Rising Star Core').length, bonus: false, spent: 0, roster: t.players.map(p => ({n: p.n, id: p.id, c: p.c, sr: p.sr, role: p.role, price: p.pt})), bought: [],
         f: rnd(0.8, 1.28), noise: {}};
       return o;
     }).map(o => (o.V = V, o));
@@ -109,6 +113,8 @@
     if (amt > maxBid(t)) return 'wPurse';
     if (p.sr > srRoom(t, ai)) return (!ai && !t.bonus && p.sr <= srRoom(t, ai) + CFG.BONUS) ? 'wBonus' : 'wSr';
     if ((isDom(p.c) || isConq(p.c)) && t.conq + t.dom + 1 > CFG.TOP_MAX) return 'wTop';
+    if (p.c === 'Rising Star Elite' && t.rse >= CFG.RSE_MAX) return 'wRse';
+    if (p.c === 'Rising Star Core' && t.rsc >= CFG.RSC_MAX) return 'wRsc';
     if (rd === 1) {
       if (isConq(p.c) && t.conq >= 1) return 'wConq';
       if (isApex(p.c) && t.apex >= 1) return 'wApex';
@@ -185,7 +191,7 @@
     const c = G.cur; c.phase = 'closed';
     if (c.leader) {
       const t = c.leader, p = c.p, price = c.price;
-      t.purse -= price; t.spent += price; t.sr += p.sr; t.count++; if (isConq(p.c)) t.conq++; if (isDom(p.c)) t.dom++; if (isApex(p.c)) t.apex++;
+      t.purse -= price; t.spent += price; t.sr += p.sr; t.count++; if (isConq(p.c)) t.conq++; if (isDom(p.c)) t.dom++; if (isApex(p.c)) t.apex++; if (p.c === 'Rising Star Elite') t.rse++; if (p.c === 'Rising Star Core') t.rsc++;
       if (t.sr > CFG.SRCAP) t.bonus = true;
       t.bought.push({n: p.n, id: p.id, c: p.c, sr: p.sr, price, role: 'Bought'});
       G.sold.push({p, t, price, round: G.round});
@@ -245,6 +251,7 @@
     else sub = tr('bonusOn');
     mk(tr('srU'), t.sr + ' / ' + cap, sub, t.sr > cap ? 'warn' : '');
     mk(tr('cats'), t.conq + ' · ' + t.dom + ' · ' + t.apex, 'max 1 · 3(+1) · 1');
+    mk('RS Elite · Core', t.rse + ' · ' + t.rsc, 'max 7 · 4');
   }
   function renderStage(fresh) {
     const c = G.cur; if (!c || G.quiet) return;
@@ -308,11 +315,12 @@
     const top = G.sold.slice().sort((a, b) => b.price - a.price).slice(0, 5);
     const l = E('ol', 'rl'); top.forEach(s => l.append(E('li', null, cap(s.p.n) + ' – ' + title(s.t.name) + ' · ' + nf(s.price)))); c2.append(E('h3', null, 'Top 5'), l);
     box.append(c2);
-    const row = E('div', 'row'); const b = E('button', 'btn or big', tr('again')); b.onclick = () => { box.hidden = true; $('start').hidden = false; window.scrollTo(0, 0); }; row.append(b); box.append(row);
+    const row = E('div', 'row'); const b = E('button', 'btn or big', tr('again2')); b.onclick = () => { begin(); paintSpeed(); }; const b2 = E('button', 'btn ghost', tr('change')); b2.onclick = doReset; row.append(b, b2); box.append(row);
     window.scrollTo(0, 0);
   }
 
   /* ---------- start / wire-up ---------- */
+  function doReset() { if (timerId) clearInterval(timerId); timerId = null; G = null; $('game').hidden = true; $('res').hidden = true; $('start').hidden = false; paintStart(); paintSpeed(); window.scrollTo(0, 0); }
   function begin() {
     $('start').hidden = true; $('res').hidden = true; $('game').hidden = false; newGame(); renderSide(); renderFeed(); renderStage(true); updateTimer();
     if (timerId) clearInterval(timerId); timerId = setInterval(tick, 100); window.scrollTo(0, 0);
@@ -320,11 +328,11 @@
   function paintStart() {
     const m = $('modes'); m.replaceChildren();
     [['quick', 'm1'], ['half', 'm2'], ['full', 'm3']].forEach(([k, n]) => { const b = E('button', 'mode'); b.type = 'button'; b.setAttribute('aria-pressed', mode === k); b.append(E('b', null, tr(n)), E('span', null, tr(n + 'd'))); b.onclick = () => { mode = k; paintStart(); }; m.append(b); });
-    const r = $('rules'); r.replaceChildren(); ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8'].forEach(k => r.append(E('li', null, tr(k))));
+    const r = $('rules'); r.replaceChildren(); ['r1', 'r2', 'r3', 'r4', 'r9', 'r5', 'r6', 'r7', 'r8'].forEach(k => r.append(E('li', null, tr(k))));
   }
   function paintSpeed() {
     const s = $('spd'); s.replaceChildren(); [1, 2, 4, 8].forEach(v => { const b = E('button', null, v + '×'); b.type = 'button'; b.setAttribute('aria-pressed', SPEED === v); b.onclick = () => { SPEED = v; paintSpeed(); }; s.append(b); });
-    $('pause').textContent = G && G.paused ? tr('resume') : tr('pause'); $('skip').textContent = tr('skip'); $('auto').textContent = tr('auto'); $('end').textContent = tr('end');
+    $('reset').textContent = tr('reset'); $('pause').textContent = G && G.paused ? tr('resume') : tr('pause'); $('skip').textContent = tr('skip'); $('auto').textContent = tr('auto'); $('end').textContent = tr('end');
     const pz = $('paused'); pz.hidden = !(G && G.paused); pz.textContent = tr('paused');
   }
   function repaint() { applyStatic(); paintStart(); if (G && !G.ended) { paintSpeed(); renderStage(true); renderSide(); renderFeed(); updateTimer(); } }
@@ -350,7 +358,7 @@
   $('pause').onclick = () => { G.paused = !G.paused; paintSpeed(); renderStage(); };
   $('skip').onclick = skipPlayer;
   $('auto').onclick = autoFinish;
-  $('end').onclick = () => { if (G && !G.ended) finish(); };
+  $('reset').onclick = doReset; $('end').onclick = () => { if (G && !G.ended) finish(); };
   document.addEventListener('keydown', e => { if (e.code === 'Space' && G && !G.ended && !$('game').hidden && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); userBid(); } });
   applyStatic(); paintStart();
   (async () => { try { const c = sessionStorage.getItem('knpl_td'); if (c) { $('code').value = c; login(); } } catch (e) {} })();
