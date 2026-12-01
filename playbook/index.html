@@ -74,6 +74,12 @@ textarea{min-height:64px}
 .ok{text-align:center;padding:30px 10px}.ok .tick{width:70px;height:70px;border-radius:50%;background:var(--grn);color:#fff;font-size:38px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes s{to{transform:rotate(360deg)}}
 .hide{display:none}
+.tav{flex:none;width:38px;height:38px;border-radius:50%;background:#fff3c4 url(face.png) center/cover;border:2px solid var(--gold);box-shadow:0 2px 6px #0003}
+.tq{display:flex;gap:9px;align-items:flex-start}.tq .q{flex:1;background:#fff;border:1.5px solid #ead9a0;border-radius:4px 14px 14px 14px;padding:9px 12px}
+.tcard{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#fff8e1,#fff3c4);border:1.5px solid #ead9a0;border-radius:16px;padding:10px 12px;margin-top:10px}
+.tcard img{width:62px;height:auto;flex:none;filter:drop-shadow(0 3px 4px #0003);animation:sw 4s ease-in-out infinite;transform-origin:50% 100%}@keyframes sw{50%{transform:rotate(3deg)}}
+.tcard p{font-size:13.5px;line-height:1.5}.tcard small{display:block;color:var(--mut);margin-top:3px;font-size:12.5px}
+.hhead .tav{width:46px;height:46px}
 </style></head>
 <body>
 <div class="top"><div class="wrap"><img src="knpl.png" alt="KNPL" onclick="home()"><div><b>KNPL-7 PLAYBOOK</b><span>Presenter Review Desk</span></div><div class="sp"></div><button id="homeBtn" class="hide" onclick="home()">All heads</button></div></div>
@@ -158,10 +164,10 @@ function openHead(r) {
   $('homeBtn').classList.remove('hide'); renderHead(); window.scrollTo(0, 0);
   if (d) toast(d._status === 'Submitted' ? 'Your earlier submission is loaded; you can edit and submit again.' : 'Your saved draft is loaded.');
 }
-const SEC = ['Discussed so far', 'Vision', 'Questions for you', 'Pending points', 'Tasks ahead', 'Checklist review', 'Additional points', 'General comments'];
+const SEC = ['Discussed so far', 'Vision', 'Thuppan asks you', 'Pending points', 'Tasks ahead', 'Checklist review', 'Additional points', 'General comments'];
 function renderHead() {
   const h = S.head;
-  $('app').innerHTML = '<div class="hhead"><div class="hn">' + h.n + '</div><div><h2>' + esc(h.name) + '</h2><small>Presenter: ' + esc(S.pres.name) + ' · ' + esc(h.slot) + '</small></div></div>' +
+  $('app').innerHTML = '<div class="hhead"><div class="tav" title="Thuppan"></div><div class="hn">' + h.n + '</div><div><h2>' + esc(h.name) + '</h2><small>Presenter: ' + esc(S.pres.name) + ' · ' + esc(h.slot) + '</small></div></div>' +
     '<div class="note">Go through each section. Everything you type is saved as a draft on this device. Press <b>Save draft</b> any time and <b>Submit</b> at the end.</div>' + SEC.map((t, i) => '<details class="sec" id="sec' + i + '" ' + (i === 1 ? 'open' : '') + '><summary><span class="k">' + (i + 1) + '</span>' + t + '<span class="cnt" id="cnt' + i + '"></span></summary><div class="sb" id="sb' + i + '"></div></details>').join('');
   for (let i = 0; i < SEC.length; i++) renderSec(i);
   $('barHost').innerHTML = '<div class="bar"><div class="wrap"><div class="prog"><small id="pt"></small><div class="pb"><i id="pf"></i></div></div><button class="btn sec sm" id="bsave" onclick="saveNow(false)">Save draft</button><button class="btn sm" id="bsub" onclick="submit()">Submit</button></div></div>';
@@ -173,21 +179,21 @@ function renderSec(i) {
   if (i === 0) {
     x = (h.defined.length ? h.defined.map(d => (d.label ? '<h4>' + esc(d.label) + '</h4>' : '') + '<div class="dis">' + d.html + '</div>').join('') : '<p class="lead">Nothing recorded yet.</p>') + '<p class="lead" style="margin-top:10px">Spot something wrong or missing here? Say so in <b>General comments</b> or add it under <b>Additional points</b>.</p>';
   } else if (i === 1) {
-    x = '<p class="lead" style="margin-top:10px">Pick the vision that best fits your head, or write your own. The questions below are built around it.</p>' +
+    x = '<p class="lead" style="margin-top:10px">Pick the vision that best fits your head, or write your own. The questions from Thuppan are built around it.</p>' +
       h.vision.map((v, k) => '<label class="rad ' + (String(p.vision.choice) === String(k) ? 'on' : '') + '"><input type="radio" name="vis" value="' + k + '" ' + (String(p.vision.choice) === String(k) ? 'checked' : '') + '><span><b>Option ' + 'ABC'[k] + '</b> · ' + esc(v) + '</span></label>').join('') +
       '<label class="rad ' + (p.vision.choice === 'own' ? 'on' : '') + '"><input type="radio" name="vis" value="own" ' + (p.vision.choice === 'own' ? 'checked' : '') + '><span><b>Write my own vision</b></span></label>' +
       '<textarea data-path="vision.own" placeholder="Your vision for this head, in one or two sentences" class="' + (p.vision.choice === 'own' ? '' : 'hide') + '" id="visown">' + esc(p.vision.own) + '</textarea>' +
       '<textarea data-path="vision.comment" placeholder="Any comment on the vision options (optional)">' + esc(p.vision.comment) + '</textarea>';
   } else if (i === 2) {
-    if (!visText()) x = '<div class="note">Choose or write your vision first. The questions are built around it.</div>';
+    if (!visText()) x = '<div class="note">Choose or write your vision first. The questions from Thuppan are built around it.</div>';
     else {
       const groups = {}; p.qa.forEach((q, k) => { (groups[q.round] = groups[q.round] || []).push([q, k]); });
-      x = '<p class="lead" style="margin-top:10px">Answer as fully as you can. For anything not ready, tap <b>Decide later</b>, <b>Need committee decision</b> or <b>Not applicable</b>.</p>';
+      x = '<div class="tcard"><img src="thuppan.png" alt="Thuppan"><div><p><b>Namaskaram! Thuppan here.</b> I have read your vision and I will ask everything needed to plan <b>' + esc(S.head.name) + '</b>. Answer as fully as you can; I keep asking until nothing is missing.<small>നമസ്കാരം! തുപ്പനാണ്. നിങ്ങളുടെ ലക്ഷ്യം വായിച്ചു; പ്ലാൻ ചെയ്യാൻ വേണ്ടതെല്ലാം ഞാൻ ചോദിക്കാം. ഉത്തരം തയ്യാറല്ലെങ്കിൽ "Decide later" തൊടാം.</small></p></div></div>';
       Object.keys(groups).sort((a, b) => a - b).forEach(r => {
         x += '<div class="ph">' + (r === '0' ? 'Core questions' : 'Follow-up round ' + r) + '</div>';
-        groups[r].forEach(([q, k]) => { x += '<div class="it' + (q.a || q.flag ? ' done' : '') + '" id="qa' + k + '"><div class="q"><small class="' + (q.src === 'ai' ? 'ai' : q.src === 'fu' ? 'fu' : '') + '">' + (q.src === 'ai' ? 'AI · ' : q.src === 'fu' ? 'Follow-up · ' : '') + esc(q.cat) + '</small>' + esc(q.q) + '</div><textarea data-path="qa.' + k + '.a" placeholder="Your answer">' + esc(q.a) + '</textarea>' + seg('qa.' + k + '.flag', [['later', 'Decide later', 'f'], ['committee', 'Need committee decision', 'f'], ['na', 'Not applicable', 'n']], q.flag) + '</div>'; });
+        groups[r].forEach(([q, k]) => { x += '<div class="it' + (q.a || q.flag ? ' done' : '') + '" id="qa' + k + '"><div class="tq"><div class="tav"></div><div class="q"><small class="' + (q.src === 'ai' ? 'ai' : q.src === 'fu' ? 'fu' : '') + '">' + (q.src === 'ai' ? 'Thuppan · ' : q.src === 'fu' ? 'Follow-up · ' : '') + esc(q.cat) + '</small>' + esc(q.q) + '</div></div><textarea data-path="qa.' + k + '.a" placeholder="Your answer to Thuppan">' + esc(q.a) + '</textarea>' + seg('qa.' + k + '.flag', [['later', 'Decide later', 'f'], ['committee', 'Need committee decision', 'f'], ['na', 'Not applicable', 'n']], q.flag) + '</div>'; });
       });
-      x += '<div style="margin-top:12px"><button class="btn blue" id="askai" onclick="askMore()">✨ Ask more questions</button><span class="lead" style="margin-left:8px;font-size:12px" id="askinfo">AI reads your vision and answers and asks what is still missing.</span></div>';
+      x += '<div style="margin-top:12px"><button class="btn blue" id="askai" onclick="askMore()">🏏 Thuppan, ask me more</button><span class="lead" style="margin-left:8px;font-size:12px" id="askinfo">Thuppan reads your vision and answers, then asks what is still missing.</span></div>';
     }
   } else if (i === 3) {
     x = p.pending.length ? p.pending.map((q, k) => '<div class="it' + (q.a ? ' done' : '') + '"><div class="q">' + esc(q.q) + '</div><textarea data-path="pending.' + k + '.a" placeholder="Your decision or answer">' + esc(q.a) + '</textarea></div>').join('') : '<p class="lead">No pending points.</p>';
@@ -229,7 +235,7 @@ function localFollowups() {
   return out.slice(0, 10);
 }
 async function askMore() {
-  const b = $('askai'); b.disabled = true; b.innerHTML = '<span class="spin"></span>Thinking…'; let added = 0, mode = 'basic', note = '';
+  const b = $('askai'); b.disabled = true; b.innerHTML = '<span class="spin"></span>Thuppan is thinking…'; let added = 0, mode = 'basic', note = '';
   const round = (S.p.round || 1) + 0;
   try {
     const r = await api('assist', S.token, {vision: visText(), round, qa: S.p.qa.map(q => ({q: q.q, a: q.a || (q.flag ? '(' + q.flag + ')' : '')}))});
@@ -238,7 +244,7 @@ async function askMore() {
   } catch (e) { note = e.message; }
   if (mode !== 'ai') { localFollowups().forEach(q => { S.p.qa.push({cat: q.cat, q: q.q, src: 'fu', round, a: '', flag: ''}); added++; }); }
   S.p.round = round + 1; touched(2); renderSec(2);
-  const info = $('askinfo'); if (info) info.textContent = added ? (mode === 'ai' ? added + ' new AI questions added below.' : added + ' follow-up questions added.' + (note ? ' ' + note : '')) : 'No further questions right now. Answer more of the above and ask again.';
+  const info = $('askinfo'); if (info) info.textContent = added ? (mode === 'ai' ? 'Thuppan added ' + added + ' new questions below.' : 'Thuppan added ' + added + ' follow-up questions.' + (note ? ' ' + note : '')) : 'Thuppan has no more questions for now. Answer a few more and ask again.';
   if (added) { const last = document.querySelector('#sb2 .ph:last-of-type'); if (last) last.scrollIntoView({behavior: 'smooth', block: 'start'}); }
 }
 /* ---------- progress, save, submit ---------- */
