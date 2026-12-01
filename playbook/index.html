@@ -122,6 +122,16 @@ html,body{background:radial-gradient(circle at 8% 0,#ffe9a8 0,transparent 38%),r
 #fx{position:fixed;inset:0;pointer-events:none;z-index:80}
 .ok .big{width:170px;margin:0 auto 6px;display:block;filter:drop-shadow(0 8px 10px #0004);animation:swy 3s ease-in-out infinite;transform-origin:50% 100%}
 .badge{display:inline-block;background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#5a3900;font:800 14px Inter;border-radius:24px;padding:8px 18px;margin:8px 0;box-shadow:0 4px 10px #ff9f1c55}
+
+.quote{position:relative;margin:12px 0;border-radius:18px;padding:16px 18px 14px 50px;background:linear-gradient(135deg,#fff3c4,#ffe0e6);border:1.5px solid #f3d27a;box-shadow:0 4px 14px #c8102e1a;min-height:96px;transition:opacity .4s}
+.quote:before{content:"“";position:absolute;left:12px;top:-4px;font:800 62px/1 Georgia,serif;color:var(--red);opacity:.85}
+.quote q{display:block;quotes:none;font:700 15.5px/1.45 Inter;color:var(--navy)}
+.quote span{display:block;margin-top:5px;font-size:13.5px;color:#7a3d00}
+.quote small{display:block;margin-top:6px;font:700 11px Inter;letter-spacing:.08em;color:var(--red);text-transform:uppercase}
+.welcome{display:flex;gap:11px;align-items:flex-start;background:#fff;border:2px dashed #f0b429;border-radius:16px;padding:12px 13px;margin:10px 0}
+.welcome p{font-size:13.5px;line-height:1.55}.welcome p small{display:block;color:var(--mut);margin-top:3px;font-size:12.5px}
+.chipset{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.chipset button{border:1.5px solid #f0b429;background:#fff8e1;color:#7a4a00;border-radius:18px;padding:6px 11px;font:700 12px Inter;cursor:pointer}.chipset button.on{background:#f08c00;color:#fff;border-color:#f08c00}
+.ideaa{border:2px solid #f6c453;background:linear-gradient(135deg,#fffdf3,#fff3d6)}
 @media(max-width:520px){.hero img{width:82px}.hero h1{font-size:21px}.steps div{font-size:10.5px}}
 </style></head>
 <body>
@@ -165,9 +175,10 @@ function home() {
   S.token = ''; S.head = null; S.p = null; S.dirty = false; $('barHost').innerHTML = ''; $('homeBtn').classList.add('hide'); renderHome();
 }
 async function renderHome() {
-  $('app').innerHTML = '<div class="hero"><div><h1>Namaskaram! Let us plan KNPL-7 together</h1><p>I am <b>Thuppan</b>. Pick your head, choose a vision, and I will ask you the questions that matter. It takes about 15 minutes and you can stop and come back anytime.<small>നമസ്കാരം! KNPL-7 നമുക്ക് ഒരുമിച്ച് പ്ലാൻ ചെയ്യാം. നിങ്ങളുടെ വിഭാഗം തിരഞ്ഞെടുക്കൂ, ഞാൻ ചോദ്യങ്ങൾ ചോദിക്കാം.</small></p></div><img src="thuppan.png" alt="Thuppan"></div>' +
+  $('app').innerHTML = '<div class="hero"><div><h1>Namaskaram! Your voice builds KNPL</h1><p>I am <b>Thuppan</b>. You were chosen because the Core Committee trusts you. Pick your head, share your vision and your boldest ideas, and let us take KNPL to greater heights together.<small>നമസ്കാരം! KNPL നിങ്ങളുടെ ശബ്ദം കൊണ്ടാണ് വളരുന്നത്. നിങ്ങളുടെ ആശയങ്ങൾ പറയൂ, നമുക്ക് ഒരുമിച്ച് KNPL-നെ ഉയരങ്ങളിലെത്തിക്കാം.</small></p></div><img src="thuppan.png" alt="Thuppan"></div>' +
  '<div class="steps"><div style="--c:#c8102e"><b>🔐</b>Verify with last 4 digits</div><div style="--c:#e07b00"><b>🌟</b>Pick your vision</div><div style="--c:#7a3db8"><b>🏏</b>Chat with Thuppan</div><div style="--c:#2e9e3a"><b>🚀</b>Submit and done</div></div>' +
- '<h2 style="font:800 17px Inter;color:var(--navy);margin:16px 0 8px">👇 Tap your head</h2><div class="grid" id="hl"><p class="lead">Loading…</p></div><div class="note" style="margin-top:14px">Your answers are saved as a draft on this device while you work. Press <b>Save draft</b> to keep them on the server and <b>Submit</b> when done. You can open the page again and edit later.</div>';
+ quoteHtml('hq') + '<h2 style="font:800 17px Inter;color:var(--navy);margin:16px 0 8px">👇 Tap your head</h2><div class="grid" id="hl"><p class="lead">Loading…</p></div><div class="note" style="margin-top:14px">Your answers are saved as a draft on this device while you work. Press <b>Save draft</b> to keep them on the server and <b>Submit</b> when done. You can open the page again and edit later.</div>';
+  rotateQuote('hq');
   try { if (!S.heads.length) S.heads = await api('list'); }
   catch (e) { $('hl').innerHTML = '<div class="note">' + esc(e.message) + '</div>'; return; }
   $('hl').innerHTML = S.heads.map(h => '<div class="hc" style="--c:' + (HM[h.n] || ['','#0b2a6f'])[1] + '" onclick="askVerify(' + h.n + ')"><div class="hn">' + (HM[h.n] || ['🏏'])[0] + '</div><div><b>' + h.n + '. ' + esc(h.name) + '</b><span>' + esc(h.presenters.join(' · ')) + '</span>' + (hasDraft(h.n) ? '<br><span class="tag">✏️ Draft on this device</span>' : '') + '</div><div class="chev">›</div></div>').join('');
@@ -189,7 +200,7 @@ function askVerify(n) {
 }
 /* ---------- the head screen ---------- */
 const HM = {1:['👋','#c8102e'],2:['🔨','#0b2a6f'],3:['📜','#7a3db8'],4:['🏛️','#e07b00'],5:['🪜','#0e8f6f'],6:['🏏','#1c5fd1'],7:['🏟️','#2e9e3a'],8:['🎙️','#d6336c'],9:['🍛','#e8590c'],10:['👕','#1098ad'],11:['💰','#5f3dc4'],12:['🤝','#c2255c'],13:['🏆','#f08c00'],14:['🧾','#2b8a3e'],15:['📣','#e64980'],16:['💛','#d9480f'],17:['🎓','#364fc7']};
-const SECM = [['📖','#0b2a6f'],['🌟','#e07b00'],['🏏','#c8102e'],['❓','#7a3db8'],['✅','#0e8f6f'],['📋','#1c5fd1'],['📎','#d6336c'],['💬','#2b8a3e']];
+const SECM = [['📖','#0b2a6f'],['🌟','#e07b00'],['🏏','#c8102e'],['❓','#7a3db8'],['✅','#0e8f6f'],['📋','#1c5fd1'],['📎','#d6336c'],['💡','#f08c00'],['💬','#2b8a3e']];
 const hasDraft = n => { try { for (let i = 0; i < localStorage.length; i++) if (localStorage.key(i).indexOf('pbd:' + n + ':') === 0) return true; } catch (e) {} return false; };
 const CHEERS = [
  ['Super start! Thuppan is smiling.','നല്ല തുടക്കം! തുപ്പൻ ചിരിക്കുന്നുണ്ട്.'],
@@ -204,11 +215,30 @@ function cheer(i, pct) {
   let en, ml; if (i === 'done') { en = 'All answered! Press Submit to send it to the Core Committee.'; ml = 'എല്ലാം ആയി! കോർ കമ്മിറ്റിക്ക് അയക്കാൻ Submit അമർത്തൂ.'; } else { [en, ml] = CHEERS[i]; }
   const d = document.createElement('div'); d.className = 'cheer'; d.innerHTML = '<div class="tav"></div><div class="b2">' + esc(en) + '<small>' + esc(ml) + '</small></div>'; document.body.appendChild(d); setTimeout(() => d.remove(), 5200);
 }
+function cheerIdea() { const old = document.querySelector('.cheer'); if (old) old.remove(); const d = document.createElement('div'); d.className = 'cheer'; d.innerHTML = '<div class="tav"></div><div class="b2">What a brilliant idea! This is how KNPL grows. 💡<small>എന്തൊരു മികച്ച ആശയം! ഇങ്ങനെയാണ് KNPL വളരുന്നത്.</small></div>'; document.body.appendChild(d); setTimeout(() => d.remove(), 5200); }
 function confetti() {
   const c = document.createElement('canvas'); c.id = 'fx'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c); const g = c.getContext('2d'), cols = ['#c8102e', '#ffd23f', '#0b2a6f', '#2e9e3a', '#d6336c', '#1c5fd1', '#e07b00'];
   const ps = Array.from({length: 140}, () => ({x: innerWidth / 2 + (Math.random() - .5) * 120, y: innerHeight * .55, vx: (Math.random() - .5) * 14, vy: -Math.random() * 16 - 4, s: 5 + Math.random() * 7, c: cols[Math.random() * cols.length | 0], r: Math.random() * 6, vr: (Math.random() - .5) * .4}));
   let t = 0; (function f() { g.clearRect(0, 0, c.width, c.height); ps.forEach(p => { p.vy += .38; p.x += p.vx; p.y += p.vy; p.r += p.vr; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore(); }); if (++t < 150) requestAnimationFrame(f); else c.remove(); })();
 }
+const QUOTES = [
+ ['A bat alone plays a shot. A team plays a season.','ബാറ്റ് ഒരു ഷോട്ട് കളിക്കും; ഒരുമ ഒരു സീസൺ കളിക്കും.'],
+ ['Alone we score runs. Together we build the scoreboard.','ഒറ്റയ്ക്ക് നമ്മൾ റൺ നേടും; ഒരുമിച്ച് നമ്മൾ സ്കോർബോർഡ് പണിയും.'],
+ ['Your one idea may be the over that turns the match.','നിങ്ങളുടെ ഒരു ആശയം മതി കളിയുടെ ഗതി മാറ്റാൻ.'],
+ ['Big dreams are small ideas that somebody dared to say aloud.','വലിയ സ്വപ്നങ്ങൾ ആരോ ഉറക്കെ പറയാൻ ധൈര്യപ്പെട്ട ചെറിയ ആശയങ്ങളാണ്.'],
+ ['We do not play only for the trophy. We play so the next generation finds the ground ready.','ട്രോഫിക്ക് വേണ്ടി മാത്രമല്ല, അടുത്ത തലമുറയ്ക്ക് ഗ്രൗണ്ട് ഒരുക്കി വെക്കാനും കൂടിയാണ് നമ്മൾ കളിക്കുന്നത്.'],
+ ['Fifteen seasons are not a number. They are fifteen chances to say thank you through cricket.','പതിനഞ്ച് സീസണുകൾ ഒരു സംഖ്യയല്ല; ക്രിക്കറ്റിലൂടെ നന്ദി പറയാനുള്ള പതിനഞ്ച് അവസരങ്ങളാണ്.'],
+ ['Fair play is the first boundary we never cross.','നീതിയാണ് നമ്മൾ ഒരിക്കലും കടക്കാത്ത ആദ്യ ബൗണ്ടറി.'],
+ ['The best seat in KNPL is not in the stands. It is in the planning room.','KNPL-ലെ ഏറ്റവും നല്ല ഇരിപ്പിടം ഗാലറിയിലല്ല, പ്ലാനിങ് മുറിയിലാണ്.'],
+ ['Cricket taught us to wait for the right ball. KNPL teaches us to build the right team.','ശരിയായ പന്തിനായി കാത്തിരിക്കാൻ ക്രിക്കറ്റ് പഠിപ്പിച്ചു; ശരിയായ ടീം ഉണ്ടാക്കാൻ KNPL പഠിപ്പിക്കുന്നു.'],
+ ['One family, sixteen teams, one love: the game.','ഒരു കുടുംബം, പതിനാറ് ടീമുകൾ, ഒരു ഇഷ്ടം: ക്രിക്കറ്റ്.'],
+ ['Every great innings starts with one more run than yesterday. Every great KNPL starts with one more idea.','ഓരോ വലിയ ഇന്നിങ്സും ഇന്നലത്തേക്കാൾ ഒരു റൺ കൂടുതലിൽ തുടങ്ങുന്നു; ഓരോ വലിയ KNPL-ഉം ഒരു പുതിയ ആശയത്തിൽ.'],
+ ['Be the reason the next KNPL is better than this one.','അടുത്ത KNPL ഇതിനേക്കാൾ മികച്ചതാകാൻ കാരണം നിങ്ങളാകൂ.']];
+let qi = Math.floor(Math.random() * QUOTES.length), qtimer = null;
+function quoteHtml(id) { const q = QUOTES[qi]; return '<div class="quote" id="' + id + '"><q>' + esc(q[0]) + '</q><span>' + esc(q[1]) + '</span><small>— Thuppan, for the love of cricket</small></div>'; }
+function rotateQuote(id) { clearInterval(qtimer); qtimer = setInterval(() => { const e = $(id); if (!e) { clearInterval(qtimer); return; } e.style.opacity = 0; setTimeout(() => { qi = (qi + 1) % QUOTES.length; const q = QUOTES[qi]; e.querySelector('q').textContent = q[0]; e.querySelector('span').textContent = q[1]; e.style.opacity = 1; }, 400); }, 8000); }
+const IDEA_CATS = ['A new event or format', 'Fans and families', 'Sponsors and CSR', 'Technology', 'Players growth', 'Community good', 'Anything else'];
+const first = n => String(n || '').split(' ')[0];
 const getp = (o, path) => path.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
 function setp(o, path, v) { const ks = path.split('.'); const last = ks.pop(); const t = ks.reduce((a, k) => a[k], o); t[last] = v; }
 function visText() { const v = S.p.vision; if (v.choice === 'own') return v.own || ''; if (v.choice === '' || v.choice == null) return ''; return S.head.vision[Number(v.choice)] || ''; }
@@ -217,10 +247,10 @@ function openHead(r) {
   S.lastDone = null; S.cheered = null; S.token = r.token; S.head = r.head; S.pres = r.presenter; S.dirty = false;
   const h = r.head, d = r.draft, local = (() => { try { return JSON.parse(localStorage.getItem('pbd:' + h.n + ':' + r.presenter.reg) || 'null'); } catch (e) { return null; } })();
   const base = {vision: {choice: '', own: '', comment: ''}, pending: h.pending.map(q => ({q, a: ''})), tasks: h.tasks.map(t => ({t, status: 'agree', owner: '', date: '', comment: ''})),
-    checklist: h.checklist.map(c => ({phase: c.phase, text: c.text, status: 'agree', comment: ''})), addChecks: [], qa: [], extra: [], general: '', round: 1};
+    checklist: h.checklist.map(c => ({phase: c.phase, text: c.text, status: 'agree', comment: ''})), addChecks: [], qa: [], extra: [], ideas: [], general: '', round: 1};
   const saved = d || local;
   if (saved) {
-    base.vision = Object.assign(base.vision, saved.vision || {}); base.general = saved.general || ''; base.addChecks = saved.addChecks || []; base.extra = saved.extra || []; base.qa = saved.qa || []; base.round = saved.round || 1;
+    base.vision = Object.assign(base.vision, saved.vision || {}); base.general = saved.general || ''; base.addChecks = saved.addChecks || []; base.ideas = saved.ideas || []; base.extra = (saved.extra || []).filter(x => String(x.text || '').indexOf('💡 Idea') !== 0); base.qa = saved.qa || []; base.round = saved.round || 1;
     const mapBy = (arr, key) => { const m = {}; (arr || []).forEach(x => m[x[key]] = x); return m; };
     const pm = mapBy(saved.pending, 'q'), tm = mapBy(saved.tasks, 't'), cm = mapBy(saved.checklist, 'text');
     base.pending.forEach(x => { if (pm[x.q]) x.a = pm[x.q].a || ''; }); base.tasks.forEach(x => { if (tm[x.t]) Object.assign(x, tm[x.t]); }); base.checklist.forEach(x => { if (cm[x.text]) Object.assign(x, cm[x.text]); });
@@ -230,12 +260,12 @@ function openHead(r) {
   $('homeBtn').classList.remove('hide'); renderHead(); window.scrollTo(0, 0);
   if (d) toast(d._status === 'Submitted' ? 'Your earlier submission is loaded; you can edit and submit again.' : 'Your saved draft is loaded.');
 }
-const SEC = ['Discussed so far', 'Vision', 'Thuppan asks you', 'Pending points', 'Tasks ahead', 'Checklist review', 'Additional points', 'General comments'];
+const SEC = ['Discussed so far', 'Vision', 'Thuppan asks you', 'Pending points', 'Tasks ahead', 'Checklist review', 'Additional points', 'Your big idea for KNPL', 'General comments'];
 function renderHead() {
   const h = S.head;
   $('app').innerHTML = '<div class="hhead" style="--c:' + (HM[h.n] || ['','#0b2a6f'])[1] + '"><div class="tav" title="Thuppan"></div><div class="hn">' + (HM[h.n] || [h.n])[0] + '</div><div><h2>' + esc(h.name) + '</h2><small>Presenter: ' + esc(S.pres.name) + ' · ' + esc(h.slot) + '</small></div></div>' +
-    '<div class="note">Go through each section. Everything you type is saved as a draft on this device. Press <b>Save draft</b> any time and <b>Submit</b> at the end.</div>' + SEC.map((t, i) => '<details class="sec" id="sec' + i + '" style="--a:' + SECM[i][1] + '" ' + (i === 1 ? 'open' : '') + '><summary><span class="k">' + SECM[i][0] + '</span>' + (i + 1) + '. ' + t + '<span class="cnt" id="cnt' + i + '"></span></summary><div class="sb" id="sb' + i + '"></div></details>').join('');
-  for (let i = 0; i < SEC.length; i++) renderSec(i);
+    '<div class="welcome"><div class="tav"></div><p><b>Welcome, ' + esc(first(S.pres.name)) + '! 🙏</b> You lead <b>' + esc(h.name) + '</b> because the Core Committee believes in you. Your answers and ideas will shape KNPL-7 and the seasons after it. Take your time, and save a draft whenever you like.<small>സ്വാഗതം, ' + esc(first(S.pres.name)) + '! KNPL-7 രൂപപ്പെടുത്തുന്നതിൽ നിങ്ങളുടെ ഉത്തരങ്ങൾക്കും ആശയങ്ങൾക്കും വലിയ പങ്കുണ്ട്. സമയമെടുത്ത് ചെയ്യൂ.</small></p></div>' + quoteHtml('hq2') + SEC.map((t, i) => '<details class="sec" id="sec' + i + '" style="--a:' + SECM[i][1] + '" ' + (i === 1 ? 'open' : '') + '><summary><span class="k">' + SECM[i][0] + '</span>' + (i + 1) + '. ' + t + '<span class="cnt" id="cnt' + i + '"></span></summary><div class="sb" id="sb' + i + '"></div></details>').join('');
+  for (let i = 0; i < SEC.length; i++) renderSec(i); rotateQuote('hq2');
   $('barHost').innerHTML = '<div class="bar"><div class="wrap"><div class="prog"><small id="pt"></small><div class="pb"><i id="pf"></i></div></div><button class="btn sec sm" id="bsave" onclick="saveNow(false)">Save draft</button><button class="btn sm" id="bsub" onclick="submit()">Submit</button></div></div>';
   progress();
 }
@@ -273,6 +303,10 @@ function renderSec(i) {
   } else if (i === 6) {
     x = '<p class="lead" style="margin-top:10px">Anything else we should check? Describe it, and attach images, PDFs or documents if you have them (up to 6 MB each).</p>' + p.extra.map((a, k) => '<div class="it"><textarea data-path="extra.' + k + '.text" placeholder="Point to be checked / details">' + esc(a.text) + '</textarea><div class="files">' + (a.files || []).map(f => '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">📎 ' + esc(f.name) + '</a>').join('') + '</div><div class="seg"><button type="button" class="n on" data-up="' + k + '">📎 Attach file / image</button><button type="button" class="r on" data-del="extra.' + k + '">Remove point</button></div></div>').join('') + '<button class="btn sec sm" onclick="addItem(\'extra\')">+ Add a point</button><input type="file" id="fup" class="hide" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt">';
   } else if (i === 7) {
+    x = '<div class="tcard"><img src="thuppan.png" alt="Thuppan"><div><p><b>Dream big, ' + esc(first(S.pres.name)) + '!</b> If you could add one thing to take KNPL to the next level, what would it be? No idea is too small or too bold. Every idea is read and valued.<small>വലിയ സ്വപ്നം കാണൂ! KNPL-നെ അടുത്ത തലത്തിലെത്തിക്കാൻ ഒരു കാര്യം ചേർക്കാമെങ്കിൽ അത് എന്താണ്? ഒരു ആശയവും ചെറുതല്ല.</small></p></div></div>' +
+      (p.ideas.length ? '' : '<p class="lead" style="margin-top:8px">Tap <b>Add my idea</b> to start.</p>') + p.ideas.map((a, k) => '<div class="it ideaa"><div class="q">💡 Idea ' + (k + 1) + '</div><div class="chipset">' + IDEA_CATS.map(c => '<button type="button" class="' + (a.cat === c ? 'on' : '') + '" data-cat="' + k + '" data-val="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div><textarea data-path="ideas.' + k + '.text" placeholder="Your idea, in your own words. What is it, and how will it make KNPL better?">' + esc(a.text) + '</textarea><input type="text" data-path="ideas.' + k + '.help" placeholder="What help would you need to make it happen? (optional)" value="' + esc(a.help || '') + '"><div class="seg"><button type="button" class="r on" data-del="ideas.' + k + '">Remove</button></div></div>').join('') +
+      '<button class="btn sec sm" style="margin-top:8px" onclick="addIdea()">💡 Add my idea</button>';
+  } else if (i === 8) {
     x = '<textarea data-path="general" style="min-height:110px" placeholder="General comments for the Core Committee">' + esc(p.general) + '</textarea>';
   }
   el.innerHTML = x; bindSec(el, i); counts();
@@ -284,9 +318,12 @@ function bindSec(el, i) {
   el.querySelectorAll('input[name=vis]').forEach(r => r.addEventListener('change', () => {
     S.p.vision.choice = r.value; if (!S.p.qa.length && visText()) S.p.qa = builtinQs(); touched(1); renderSec(1); renderSec(2); const d2=$('sec2'); if (d2) d2.open = true; progress();
   }));
+  el.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => { S.p.ideas[Number(b.dataset.cat)].cat = b.dataset.val; touched(7); renderSec(7); }));
   el.querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => { const f = $('fup'); f.onchange = () => uploadTo(Number(b.dataset.up), f); f.click(); }));
 }
-function touched(i) { S.dirty = true; try { localStorage.setItem('pbd:' + S.head.n + ':' + S.pres.reg, JSON.stringify(S.p)); } catch (e) {} progress(); counts(); }
+let lastIdeas = 0;
+function touched(i) { S.dirty = true; try { localStorage.setItem('pbd:' + S.head.n + ':' + S.pres.reg, JSON.stringify(S.p)); } catch (e) {} progress(); counts(); const ni = S.p.ideas ? S.p.ideas.filter(a => a.text.trim().length > 15).length : 0; if (ni > lastIdeas) { cheerIdea(); } lastIdeas = ni; }
+function addIdea() { S.p.ideas.push({cat: '', text: '', help: ''}); S.dirty = true; renderSec(7); }
 function addItem(k) { S.p[k].push(k === 'extra' ? {text: '', files: []} : {text: '', comment: ''}); S.dirty = true; renderSec(k === 'extra' ? 6 : 5); }
 async function uploadTo(k, input) {
   const f = input.files[0]; input.value = ''; if (!f) return; const msg = document.createElement('div'); msg.className = 'toast'; msg.innerHTML = '<span class="spin"></span>Uploading ' + esc(f.name); document.body.appendChild(msg);
@@ -318,7 +355,7 @@ function counts() {
   const p = S.p; if (!p) return; const set = (i, t) => { const e = $('cnt' + i); if (e) e.textContent = t; };
   set(1, visText() ? '✔ chosen' : 'to do'); const qa = p.qa.filter(q => q.a || q.flag).length; set(2, p.qa.length ? qa + ' / ' + p.qa.length : '');
   set(3, p.pending.filter(q => q.a).length + ' / ' + p.pending.length); set(4, p.tasks.filter(t => t.status !== 'agree' || t.owner || t.date || t.comment).length + ' reviewed');
-  set(5, p.checklist.filter(c => c.status !== 'agree').length + ' changes'); set(6, p.extra.length + ' points'); set(7, p.general ? '✔' : '');
+  set(5, p.checklist.filter(c => c.status !== 'agree').length + ' changes'); set(6, p.extra.length + ' points'); { const n = p.ideas.filter(a => a.text.trim()).length; set(7, n === 1 ? '1 idea' : n + ' ideas'); } set(8, p.general ? '✔' : '');
 }
 function progress() {
   const p = S.p; if (!p) return; const qaTot = p.qa.length, qaDone = p.qa.filter(q => q.a || q.flag).length, pdTot = p.pending.length, pdDone = p.pending.filter(q => q.a).length;
@@ -329,7 +366,7 @@ function progress() {
 }
 async function saveNow(final) {
   if (S.saving) return; S.saving = true; const b = $(final ? 'bsub' : 'bsave'), old = b.textContent; b.disabled = true; b.innerHTML = '<span class="spin"></span>' + (final ? 'Submitting' : 'Saving');
-  try { const r = await api('save', S.token, S.p, !!final); S.dirty = false; try { localStorage.removeItem('pbd:' + S.head.n + ':' + S.pres.reg); } catch (e) {} progress(); if (final) done(r); else toast('Draft saved'); }
+  try { const out = Object.assign({}, S.p, {extra: S.p.extra.concat(S.p.ideas.filter(a => a.text.trim()).map(a => ({text: '💡 Idea [' + (a.cat || 'General') + ']: ' + a.text.trim() + (a.help ? ' | Help needed: ' + a.help.trim() : ''), files: []})))}); const r = await api('save', S.token, out, !!final); S.dirty = false; try { localStorage.removeItem('pbd:' + S.head.n + ':' + S.pres.reg); } catch (e) {} progress(); if (final) done(r); else toast('Saved. Thank you, ' + first(S.pres.name) + ' 🙏'); }
   catch (e) { toast(e.message); } finally { S.saving = false; b.disabled = false; b.textContent = old; }
 }
 function submit() {
@@ -339,7 +376,7 @@ function submit() {
   saveNow(true);
 }
 function done(r) {
-  $('barHost').innerHTML = ''; confetti(); document.querySelectorAll('.cheer').forEach(e => e.remove()); $('app').innerHTML = '<div class="ok"><img class="big" src="thuppan.png" alt="Thuppan"><h1>Shabaash, ' + esc(S.pres.name.split(' ')[0]) + '! 🎉</h1><div class="badge">🏅 KNPL-7 Playbook Contributor</div><p class="lead">Your response for <b>' + esc(S.head.name) + '</b> is with the Core Committee.<br>നിങ്ങളുടെ ഉത്തരങ്ങൾ കോർ കമ്മിറ്റിക്ക് ലഭിച്ചു. നന്ദി!<br>Reference: <b>' + esc(r.ref) + '</b></p><p style="margin-top:14px"><button class="btn sec" onclick="renderHead2()">Edit my response</button> <button class="btn" onclick="S.dirty=false;home()">Back to all heads</button></p></div>';
+  $('barHost').innerHTML = ''; confetti(); document.querySelectorAll('.cheer').forEach(e => e.remove()); $('app').innerHTML = '<div class="ok"><img class="big" src="thuppan.png" alt="Thuppan"><h1>Shabaash, ' + esc(S.pres.name.split(' ')[0]) + '! 🎉</h1><div class="badge">🏅 Founding Contributor · KNPL-7 Playbook</div><p class="lead"><b>KNPL is better because of you.</b> Your response for <b>' + esc(S.head.name) + '</b> is with the Core Committee.<br>KNPL നിങ്ങൾ കാരണം കൂടുതൽ മികച്ചതാകുന്നു.<br>നിങ്ങളുടെ ഉത്തരങ്ങൾ കോർ കമ്മിറ്റിക്ക് ലഭിച്ചു. നന്ദി!<br>Reference: <b>' + esc(r.ref) + '</b></p><p style="margin-top:14px"><button class="btn sec" onclick="renderHead2()">Edit my response</button> <button class="btn" onclick="S.dirty=false;home()">Back to all heads</button></p></div>';
 }
 function renderHead2() { renderHead(); }
 window.addEventListener('beforeunload', e => { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
