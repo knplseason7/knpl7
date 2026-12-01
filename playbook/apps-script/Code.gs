@@ -7,7 +7,7 @@
  *   1. script.google.com ▸ New project ▸ name it "KNPL-7 Playbook Desk".
  *   2. Paste Code.gs and Heads.gs (two files). Save.
  *   3. Run setup() once ▸ allow access ▸ read the ADMIN CODE and the Sheet link in the execution log.
- *   4. Optional AI assist: Project Settings ▸ Script properties ▸ add ANTHROPIC_API_KEY (and, if you wish, AI_MODEL).
+ *   4. Optional AI assist: Project Settings ▸ Script properties ▸ add GEMINI_API_KEY (free, aistudio.google.com/apikey) or ANTHROPIC_API_KEY.
  *      Without it the page still gives its built-in "missing points" check.
  *   5. Deploy ▸ New deployment ▸ Web app ▸ Execute as: Me · Who has access: Anyone ▸ copy the /exec URL
  *      and put it in playbook/config.js (API_URL).
@@ -189,12 +189,12 @@ function adminSummary_(code) {
 
 /* ------------------------------- AI assist ----------------------------- */
 /* The AI acts as an interviewer: from the head's data and the vision the presenter has chosen or written, it asks every
-   question needed to plan the head; the presenter's answers are what we collect. Needs ANTHROPIC_API_KEY. */
+   question needed to plan the head; the presenter's answers are what we collect. Needs GEMINI_API_KEY (free) or ANTHROPIC_API_KEY. */
 function assist_(token, payload) {
-  var s = session_(token), props = PropertiesService.getScriptProperties(), key = props.getProperty('ANTHROPIC_API_KEY');
-  if (!key) return { mode: 'basic', questions: [] };
+  var s = session_(token), props = PropertiesService.getScriptProperties(), gKey = props.getProperty('GEMINI_API_KEY'), aKey = props.getProperty('ANTHROPIC_API_KEY');
+  if (!gKey && !aKey) return { mode: 'basic', questions: [] };
   var cache = CacheService.getScriptCache(), day = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyyMMdd'), ck = 'pbai:' + s.reg + day, used = Number(cache.get(ck) || 0);
-  if (used >= AI_DAILY_LIMIT_) throw userErr_('The daily limit of AI questions is reached. The built-in questions are still available.');
+  if (used >= AI_DAILY_LIMIT_) throw userErr_('The daily limit of Thuppan\'s AI questions is reached. The built-in questions are still available.');
   cache.put(ck, String(used + 1), 86400);
   var h = HEADS_[String(s.n)], strip = function (t) { return String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); };
   payload = payload || {};
@@ -208,15 +208,31 @@ function assist_(token, payload) {
     checklistItems: h.checklist.map(function (c) { return c.text; }),
     questionsAskedSoFarWithAnswers: qa, round: Number(payload.round) || 1
   };
-  var sys = 'You are an experienced event-operations interviewer for the organising committee of the KNPL-7 cricket tournament. The presenter owns one head (area). Using the facts given and the presenter\'s vision, ask ALL the further questions needed to plan and deliver that vision: scope, people and roles, dates, quantities, money, vendors, quality standards, risks and backups, communication, compliance, sponsor visibility, the day itself and the after-event follow-up. Rules: never repeat a question already asked; if an earlier answer is thin or vague, ask a sharper follow-up that refers to it; make each question specific to this head and this vision; one question at a time, plain words, under 30 words; do not invent facts, names or numbers. Answer ONLY with a JSON array of up to 12 objects {"cat": "one or two words", "q": "the question"}.';
-  var model = props.getProperty('AI_MODEL') || 'claude-sonnet-5-5';
-  var res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
-    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-    payload: JSON.stringify({ model: model, max_tokens: 1400, system: sys, messages: [{ role: 'user', content: JSON.stringify(ctx) }] })
-  });
-  if (res.getResponseCode() !== 200) { console.log('AI error ' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 300)); return { mode: 'basic', questions: [], note: 'The AI is not available right now; the built-in questions are shown.' }; }
-  var text = ((JSON.parse(res.getContentText()).content || [])[0] || {}).text || '', m = text.match(/\[[\s\S]*\]/), arr = [];
+  var sys = 'You are Thuppan, the friendly KNPL mascot, acting as an experienced event-operations interviewer for the organising committee of the KNPL-7 cricket tournament. The presenter owns one head (area). Using the facts given and the presenter\'s vision, ask ALL the further questions needed to plan and deliver that vision: scope, people and roles, dates, quantities, money, vendors, quality standards, risks and backups, communication, compliance, sponsor visibility, the day itself and the after-event follow-up. Rules: never repeat a question already asked; if an earlier answer is thin or vague, ask a sharper follow-up that refers to it; make each question specific to this head and this vision; one question at a time, plain words, under 30 words; do not invent facts, names or numbers. Answer ONLY with a JSON array of up to 12 objects {"cat": "one or two words", "q": "the question"}.';
+  var text = '';
+  try { text = gKey ? geminiText_(gKey, sys, JSON.stringify(ctx), props.getProperty('GEMINI_MODEL')) : claudeText_(aKey, sys, JSON.stringify(ctx), props.getProperty('AI_MODEL')); }
+  catch (e) { console.log('AI error ' + e.message); return { mode: 'basic', questions: [], note: 'Thuppan\'s AI is busy right now; the built-in questions are shown.' }; }
+  var m = text.match(/\[[\s\S]*\]/), arr = [];
   try { arr = JSON.parse(m ? m[0] : '[]'); } catch (e) { arr = []; }
   return { mode: 'ai', questions: arr.slice(0, 12).map(function (x) { return { cat: String(x.cat || 'AI').slice(0, 30), q: String(x.q || '').slice(0, 300) }; }).filter(function (x) { return x.q; }) };
+}
+/* Gemini (free tier from aistudio.google.com/apikey); retries and falls back across Flash models like the Meeting Desk does */
+function geminiText_(key, sys, user, model) {
+  var models = [model || 'gemini-3.6-flash'].concat(['gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'].filter(function (m) { return m !== model; })), lastErr = '';
+  var body = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { responseMimeType: 'application/json' } });
+  for (var mi = 0; mi < models.length; mi++) for (var at = 0; at < 2; at++) {
+    var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[mi] + ':generateContent', { method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key }, payload: body, muteHttpExceptions: true });
+    var code = r.getResponseCode(), j = {}; try { j = JSON.parse(r.getContentText() || '{}'); } catch (e) {}
+    if (code === 200) { var c = (j.candidates || [])[0], t = c && c.content && (c.content.parts || []).map(function (p) { return p.text || ''; }).join(''); if (t) return t; lastErr = 'no text'; break; }
+    lastErr = (j.error && j.error.message) || ('HTTP ' + code);
+    var busy = code === 429 || code >= 500 || /demand|overload|unavailable|try again/i.test(lastErr);
+    if (!busy) break;
+    if (at === 0) Utilities.sleep(2000);
+  }
+  throw new Error(lastErr);
+}
+function claudeText_(key, sys, user, model) {
+  var res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' }, payload: JSON.stringify({ model: model || 'claude-sonnet-5-5', max_tokens: 1400, system: sys, messages: [{ role: 'user', content: user }] }) });
+  if (res.getResponseCode() !== 200) throw new Error('HTTP ' + res.getResponseCode());
+  return ((JSON.parse(res.getContentText()).content || [])[0] || {}).text || '';
 }
