@@ -62,3 +62,5 @@ tr.me td{background:var(--y2);font-weight:700}
 .pc{display:flex;align-items:center;gap:8px;text-align:left}.pc .ph{width:30px;height:38px;border-radius:8px}
 .pr.on .ph{border-color:var(--y);box-shadow:0 0 0 2px var(--y)}
 .pr{gap:6px}.pb{min-width:0;gap:8px}.pn{min-width:0}.cv{min-width:40px;width:40px;min-height:40px;flex:none;padding:0}.srt{font-size:.8rem}
+.upi{display:flex;flex-direction:column;gap:2px;background:var(--y2);border-radius:14px;padding:12px 14px;margin:12px 0;word-break:break-all}.upi b{font-size:1.1rem}
+.qr{text-align:center;margin:14px 0 6px}.qr img{border-radius:14px;border:1px solid var(--line);background:#fff;max-width:100%;height:auto}
