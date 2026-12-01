@@ -4,8 +4,8 @@
    (newPractice / stageStart / stageFinish) with the TENVOX relay: fixtures, "started" status, playing XII, MVP list, Player of the Match. */
 (function () {
   'use strict';
-  const KEY = 'pp_xi_v1';
-  const CFG = { XI: 11, MIN_SIDE: 3, MAX_SIDE: 8, CAP_PCT: 0.8, C: 2, LADDER: 20 };
+  const KEY = 'pp_xi_v2';
+  const CFG = { XI: 12, MIN_SIDE: 3, MAX_SIDE: 9, CAP_PCT: 0.8, C: 2, LADDER: 20 };
   const ROUNDS = [1, 2, 3, 4, 5];
   const ORDER = ['A-R1', 'A-R2', 'A-R3', 'B-R1', 'B-R2', 'B-R3', 'R4', 'R5', 'QF', 'SF', 'F'];
   const REFP = 3.396;
@@ -126,7 +126,7 @@
     return `<section class="card hero"><div class="logos"><img class="lg-knpl" src="assets/knpl.png" alt="KNPL"><span class="x">&times;</span><span class="lg-rr"><img src="assets/romsnraks.jpg" alt="ROMS N RAKS"></span></div>
     <h1>KNPL Dream XI</h1><div class="tag">Pick. Cheer. Win. Repeat.</div>
     <p class="mut">Build your Dream XI for every KNPL-7 match. Free to play, presented by ROMS N RAKS.</p>
-    <div class="pts"><div><b>Pick 11</b>under the Skill Rating cap</div><div><b>Captain 2&times;</b>double points</div><div><b>Score</b>with real match MVP points</div></div></section>
+    <div class="pts"><div><b>Pick 12</b>XI + Impact Sub, under the Skill Rating cap</div><div><b>Captain 2&times;</b>double points</div><div><b>Score</b>with real match MVP points</div></div></section>
     <form class="card" id="join" novalidate><h2>Join the contest</h2><p class="mut">Name and mobile number are all we need. There is no fee to play.</p>
     <label for="nm">Your name</label><input id="nm" type="text" autocomplete="name" maxlength="40" placeholder="e.g. Anand R">
     <label for="mb">Mobile number</label><input id="mb" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10-digit mobile number">
@@ -165,7 +165,7 @@
       <div class="meter" role="img" aria-label="Skill Rating used ${u} of ${cap}"><i style="width:${Math.min(100, u / cap * 100)}%"></i></div>
       <div class="capbox"><span>Players <b>${sel.length}/${CFG.XI}</b></span><span>Skill Rating <b>${u}/${cap}</b></span><span>Left <b>${left}</b></span></div>
       <div class="capbox"><span>${esc(T(m.a).name)} <b>${side(m.a)}</b></span><span>${esc(T(m.b).name)} <b>${side(m.b)}</b></span></div>
-      <p class="mut" style="font-size:.86rem">Choose ${CFG.XI} players, ${CFG.MIN_SIDE} to ${CFG.MAX_SIDE} from each team, within the cap. Then tap C to make one player your Captain; his points count ${CFG.C}&times;.</p>
+      <p class="mut" style="font-size:.86rem">Choose ${CFG.XI} players: your XI plus an Impact Sub, ${CFG.MIN_SIDE} to ${CFG.MAX_SIDE} from each team, within the cap. Then tap C to make one player your Captain; his points count ${CFG.C}&times;.</p>
       <div class="chips"><button class="chip" data-act="bf" data-f="all" aria-pressed="${BUILD.f === 'all'}">Both teams</button><button class="chip" data-act="bf" data-f="${m.a}" aria-pressed="${BUILD.f === m.a}">${esc(T(m.a).name)}</button><button class="chip" data-act="bf" data-f="${m.b}" aria-pressed="${BUILD.f === m.b}">${esc(T(m.b).name)}</button></div>
       </div>
     <div class="card" style="padding:6px 12px">${list.map(pid => { const on = sel.includes(pid), ok = on || canAdd(m, sel, pid); return `<div class="pr${on ? ' on' : ''}${ok ? '' : ' off'}"><button class="pb" data-act="tog" data-p="${pid}" ${ok ? '' : 'disabled'} aria-pressed="${on}">${ph(pid)}<span class="pn">${esc(pname(pid))}<small>${esc(T(sideOf(m, pid)).name)}</small></span><span class="srt">SR ${sr(pid)}</span><span class="tick">${on ? '✓' : '+'}</span></button>${on ? `<button class="cv${BUILD.c === pid ? ' act' : ''}" data-act="cap" data-p="${pid}" aria-pressed="${BUILD.c === pid}">C</button>` : ''}</div>`; }).join('')}</div>
@@ -198,7 +198,7 @@
     return `<div class="card"><h2>KNPL Dream XI Leaderboard</h2><p class="mut">Practice players are samples so you can see how it feels. Equal scores share the same rank.</p><div class="tw"><table><thead><tr><th>#</th><th>Player</th><th>Points</th></tr></thead><tbody>${rows.map(r => { const rk = 1 + rows.findIndex(x => Math.abs(x.t - r.t) < 1e-9); return `<tr class="${r.me ? 'me' : ''}"><td>${rk}</td><td style="text-align:left">${esc(r.n)}${r.me ? ' (you)' : ''}</td><td>${f1(r.t)}</td></tr>`; }).join('')}</tbody></table></div></div>` + practicePanel();
   }
   function viewLearn() {
-    return `<div class="card"><h2>How the Dream XI works</h2><ol class="steps"><li><b>Pick a match.</b> Open matches appear as soon as the fixture is loaded.</li><li><b>Build your XI.</b> Choose ${CFG.XI} players from the two squads, ${CFG.MIN_SIDE} to ${CFG.MAX_SIDE} from each team.</li><li><b>Stay under the Skill Rating cap.</b> Every player's cost is his KNPL-7 Skill Rating. The cap is ${Math.round(CFG.CAP_PCT * 100)}% of the best possible XI in that match, so you cannot simply take all the stars.</li><li><b>Choose a Captain.</b> His points count ${CFG.C}&times;.</li><li><b>Teams lock</b> when the match starts in CricHeroes. Nobody can change a locked team.</li><li><b>Score.</b> Each player earns his match MVP points. Total = the other ten players + ${CFG.C} &times; Captain.</li></ol></div>
+    return `<div class="card"><h2>How the Dream XI works</h2><ol class="steps"><li><b>Pick a match.</b> Open matches appear as soon as the fixture is loaded.</li><li><b>Build your XI.</b> Choose ${CFG.XI} players (your XI plus an Impact Sub) from the two squads, ${CFG.MIN_SIDE} to ${CFG.MAX_SIDE} from each team.</li><li><b>Stay under the Skill Rating cap.</b> Every player's cost is his KNPL-7 Skill Rating. The cap is ${Math.round(CFG.CAP_PCT * 100)}% of the best possible 12 in that match, so you cannot simply take all the stars.</li><li><b>Choose a Captain.</b> His points count ${CFG.C}&times;.</li><li><b>Teams lock</b> when the match starts in CricHeroes. Nobody can change a locked team.</li><li><b>Score.</b> Each player earns his match MVP points. Total = the other eleven players + ${CFG.C} &times; Captain.</li></ol></div>
     <div class="card"><h2>The Skill Rating, match by match</h2><p>After every match you see four of the five Skill Rating parts worked out for each player in your XI.</p><div class="how">
     ${[['P', 'Performance', 55, 'MVP points earned in the match, against the KNPL-7 reference.'], ['W', 'Win Impact', 15, 'Full marks if the team won and the player was among its top 2 MVP scorers.'], ['A', 'Awards', 10, 'Full marks for the Player of the Match.'], ['C', 'Consistency', 10, 'Full marks for scoring at least 1 MVP point.']].map(([c, n, w, d]) => `<div class="pk c-${c}"><em>${w}%</em><b>${n}</b><small style="margin:0">${d}</small></div>`).join('')}</div>
     <p class="mut" style="font-size:.88rem">Experience (10%) counts matches over seasons, so a single match leaves it out and scales the four parts to 100.</p></div>
@@ -269,7 +269,7 @@
     if (ladderClosed(k[0], +k.slice(1))) return; S.picks.l[k] = s.value || undefined; save(); toast('Saved');
   });
 
-  fetch('data/players.json').then(r => r.json()).then(p => {
+  fetch('data/players.json?v=2').then(r => r.json()).then(p => {
     PLAYERS = p; p.forEach(x => PMAP[x.id] = x);
     S = load(); if (!S || !S.st || !S.squads) newPractice(S && S.user);
     render();
