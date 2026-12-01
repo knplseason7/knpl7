@@ -133,6 +133,12 @@ html,body{background:radial-gradient(circle at 8% 0,#ffe9a8 0,transparent 38%),r
 .chipset{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.chipset button{border:1.5px solid #f0b429;background:#fff8e1;color:#7a4a00;border-radius:18px;padding:6px 11px;font:700 12px Inter;cursor:pointer}.chipset button.on{background:#f08c00;color:#fff;border-color:#f08c00}
 .ideaa{border:2px solid #f6c453;background:linear-gradient(135deg,#fffdf3,#fff3d6)}
 @media(max-width:520px){.hero img{width:82px}.hero h1{font-size:21px}.steps div{font-size:10.5px}}
+
+.opts{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.opt{border:2px solid #cfd8f5;background:#fff;color:var(--navy);border-radius:20px;padding:8px 13px;font:700 12.5px Inter;cursor:pointer;transition:.12s}
+.opt:hover{border-color:var(--navy2);transform:translateY(-1px)}
+.opt.on{background:linear-gradient(135deg,#1c5fd1,#7a3db8);border-color:transparent;color:#fff;box-shadow:0 3px 8px #1c5fd155}
+.opt.on:before{content:"✓ "}
 </style></head>
 <body>
 <div class="top"><div class="wrap"><img src="knpl.png" alt="KNPL" onclick="home()"><div><b>KNPL-7 PLAYBOOK</b><span>Presenter Review Desk</span></div><div class="sp"></div><button id="homeBtn" class="hide" onclick="home()">All heads</button></div></div>
@@ -238,11 +244,36 @@ let qi = Math.floor(Math.random() * QUOTES.length), qtimer = null;
 function quoteHtml(id) { const q = QUOTES[qi]; return '<div class="quote" id="' + id + '"><q>' + esc(q[0]) + '</q><span>' + esc(q[1]) + '</span><small>— Thuppan, for the love of cricket</small></div>'; }
 function rotateQuote(id) { clearInterval(qtimer); qtimer = setInterval(() => { const e = $(id); if (!e) { clearInterval(qtimer); return; } e.style.opacity = 0; setTimeout(() => { qi = (qi + 1) % QUOTES.length; const q = QUOTES[qi]; e.querySelector('q').textContent = q[0]; e.querySelector('span').textContent = q[1]; e.style.opacity = 1; }, 400); }, 8000); }
 const IDEA_CATS = ['A new event or format', 'Fans and families', 'Sponsors and CSR', 'Technology', 'Players growth', 'Community good', 'Anything else'];
+const OS = {
+ who:['Already named','Will name by a date','Need Core Committee to assign','Shared with another head'],
+ when:['Dates are fixed','Tentative dates','Depends on vendor or approval','Need Core Committee decision'],
+ money:['Within existing budget','Needs extra budget','Sponsor or in-kind funded','Not estimated yet'],
+ vendor:['Confirmed','Shortlisted','Not started yet','In-house, no vendor'],
+ risk:['Backup plan ready','Partly planned','Not planned yet','Need help to plan'],
+ qty:['Count is fixed','Estimate, to be confirmed','Depends on registrations','Not counted yet'],
+ how:['Process is ready','Draft is ready','Only an idea so far','Need help to design'],
+ pick:['Decided','Leaning towards one option','Need to discuss','Need Core Committee decision'],
+ yn:['Yes','No','Not sure','Need Core Committee input'],
+ def:['Yes, clear','Partly clear','Not yet','Need Core Committee input']};
+function optsFor(t) {
+  t = String(t).toLowerCase();
+  if (/^(should|is|are|do|does|will|can|would|could)\b/.test(t)) return OS.yn;
+  if (/\bwho\b|names?\b|responsible|roles?\b|volunteers|presenters/.test(t)) return OS.who;
+  if (/how many|number of|capacity|head-count|count\b|quantit/.test(t)) return OS.qty;
+  if (/\bwhen\b|\bdates?\b|deadline|timeline|schedule|lead time|by when|how long/.test(t)) return OS.when;
+  if (/budget|cost|price|amount|payment|income|funds?\b|quotes|paid|spend/.test(t)) return OS.money;
+  if (/vendor|supplier|manufacturer|stud(io)?s?\b/.test(t)) return OS.vendor;
+  if (/risk|backup|what if|what happens if|failure|rain|delayed|power cut|dispute|late joiners/.test(t)) return OS.risk;
+  if (/^how\b|process|sop|steps/.test(t)) return OS.how;
+  if (/^which|criteria|what are the|list\b|rules?\b|standards?/.test(t)) return OS.pick;
+  return OS.def;
+}
+const ans = q => !!((q.a && q.a.trim()) || q.flag || (q.sel && q.sel.length));
 const first = n => String(n || '').split(' ')[0];
 const getp = (o, path) => path.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
 function setp(o, path, v) { const ks = path.split('.'); const last = ks.pop(); const t = ks.reduce((a, k) => a[k], o); t[last] = v; }
 function visText() { const v = S.p.vision; if (v.choice === 'own') return v.own || ''; if (v.choice === '' || v.choice == null) return ''; return S.head.vision[Number(v.choice)] || ''; }
-function builtinQs() { const vt = visText(); return S.head.questions.map(q => ({cat: q.cat, q: q.q.split('{head}').join(S.head.name), src: 'base', round: 0, a: '', flag: ''})); }
+function builtinQs() { const vt = visText(); return S.head.questions.map(q => { const t = q.q.split('{head}').join(S.head.name); return {cat: q.cat, q: t, src: 'base', round: 0, a: '', flag: '', sel: [], opts: optsFor(t)}; }); }
 function openHead(r) {
   S.lastDone = null; S.cheered = null; S.token = r.token; S.head = r.head; S.pres = r.presenter; S.dirty = false;
   const h = r.head, d = r.draft, local = (() => { try { return JSON.parse(localStorage.getItem('pbd:' + h.n + ':' + r.presenter.reg) || 'null'); } catch (e) { return null; } })();
@@ -250,7 +281,7 @@ function openHead(r) {
     checklist: h.checklist.map(c => ({phase: c.phase, text: c.text, status: 'agree', comment: ''})), addChecks: [], qa: [], extra: [], ideas: [], general: '', round: 1};
   const saved = d || local;
   if (saved) {
-    base.vision = Object.assign(base.vision, saved.vision || {}); base.general = saved.general || ''; base.addChecks = saved.addChecks || []; base.ideas = saved.ideas || []; base.extra = (saved.extra || []).filter(x => String(x.text || '').indexOf('💡 Idea') !== 0); base.qa = saved.qa || []; base.round = saved.round || 1;
+    base.vision = Object.assign(base.vision, saved.vision || {}); base.general = saved.general || ''; base.addChecks = saved.addChecks || []; base.ideas = saved.ideas || []; base.extra = (saved.extra || []).filter(x => String(x.text || '').indexOf('💡 Idea') !== 0); base.qa = (saved.qa || []).map(q => Object.assign({}, q, {a: q.a0 !== undefined ? q.a0 : q.a, sel: q.sel || []})); base.round = saved.round || 1;
     const mapBy = (arr, key) => { const m = {}; (arr || []).forEach(x => m[x[key]] = x); return m; };
     const pm = mapBy(saved.pending, 'q'), tm = mapBy(saved.tasks, 't'), cm = mapBy(saved.checklist, 'text');
     base.pending.forEach(x => { if (pm[x.q]) x.a = pm[x.q].a || ''; }); base.tasks.forEach(x => { if (tm[x.t]) Object.assign(x, tm[x.t]); }); base.checklist.forEach(x => { if (cm[x.text]) Object.assign(x, cm[x.text]); });
@@ -287,7 +318,7 @@ function renderSec(i) {
       x = '<div class="tcard"><img src="thuppan.png" alt="Thuppan"><div><p><b>Namaskaram! Thuppan here.</b> I have read your vision and I will ask everything needed to plan <b>' + esc(S.head.name) + '</b>. Answer as fully as you can; I keep asking until nothing is missing.<small>നമസ്കാരം! തുപ്പനാണ്. നിങ്ങളുടെ ലക്ഷ്യം വായിച്ചു; പ്ലാൻ ചെയ്യാൻ വേണ്ടതെല്ലാം ഞാൻ ചോദിക്കാം. ഉത്തരം തയ്യാറല്ലെങ്കിൽ "Decide later" തൊടാം.</small></p></div></div>';
       Object.keys(groups).sort((a, b) => a - b).forEach(r => {
         x += '<div class="ph">' + (r === '0' ? 'Core questions' : 'Follow-up round ' + r) + '</div>';
-        groups[r].forEach(([q, k]) => { x += '<div class="it' + (q.a || q.flag ? ' done' : '') + '" id="qa' + k + '"><div class="tq"><div class="tav"></div><div class="q"><small class="' + (q.src === 'ai' ? 'ai' : q.src === 'fu' ? 'fu' : '') + '">' + (q.src === 'ai' ? 'Thuppan · ' : q.src === 'fu' ? 'Follow-up · ' : '') + esc(q.cat) + '</small>' + esc(q.q) + '</div></div><textarea data-path="qa.' + k + '.a" placeholder="Your answer to Thuppan">' + esc(q.a) + '</textarea>' + seg('qa.' + k + '.flag', [['later', 'Decide later', 'f'], ['committee', 'Need committee decision', 'f'], ['na', 'Not applicable', 'n']], q.flag) + '</div>'; });
+        groups[r].forEach(([q, k]) => { x += '<div class="it' + (ans(q) ? ' done' : '') + '" id="qa' + k + '"><div class="tq"><div class="tav"></div><div class="q"><small class="' + (q.src === 'ai' ? 'ai' : q.src === 'fu' ? 'fu' : '') + '">' + (q.src === 'ai' ? 'Thuppan · ' : q.src === 'fu' ? 'Follow-up · ' : '') + esc(q.cat) + '</small>' + esc(q.q) + '</div></div><div class="opts">' + (q.opts && q.opts.length ? q.opts : optsFor(q.q)).map(o => '<button type="button" class="opt' + ((q.sel || []).indexOf(o) >= 0 ? ' on' : '') + '" data-sel="' + k + '" data-val="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div><textarea data-path="qa.' + k + '.a" placeholder="Want to add more? Write details here (optional)">' + esc(q.a) + '</textarea>' + seg('qa.' + k + '.flag', [['later', 'Decide later', 'f'], ['committee', 'Need committee decision', 'f'], ['na', 'Not applicable', 'n']], q.flag) + '</div>'; });
       });
       x += '<div style="margin-top:12px"><button class="btn blue" id="askai" onclick="askMore()">🏏 Thuppan, ask me more</button><span class="lead" style="margin-left:8px;font-size:12px" id="askinfo">Thuppan reads your vision and answers, then asks what is still missing.</span></div>';
     }
@@ -312,12 +343,13 @@ function renderSec(i) {
   el.innerHTML = x; bindSec(el, i); counts();
 }
 function bindSec(el, i) {
-  el.querySelectorAll('[data-path]').forEach(n => n.addEventListener('input', () => { setp(S.p, n.dataset.path, n.value); touched(i); const it = n.closest('.it'); if (it) it.classList.toggle('done', !!n.value.trim() && /^(qa|pending)\./.test(n.dataset.path)); }));
+  el.querySelectorAll('[data-path]').forEach(n => n.addEventListener('input', () => { setp(S.p, n.dataset.path, n.value); touched(i); const it = n.closest('.it'); if (it) { const m = /^qa\.(\d+)\./.exec(n.dataset.path); it.classList.toggle('done', m ? ans(S.p.qa[Number(m[1])]) : (!!n.value.trim() && /^pending\./.test(n.dataset.path))); } }));
   el.querySelectorAll('[data-seg]').forEach(b => b.addEventListener('click', () => { const cur = getp(S.p, b.dataset.seg); setp(S.p, b.dataset.seg, cur === b.dataset.val && /flag$/.test(b.dataset.seg) ? '' : b.dataset.val); touched(i); renderSec(i); }));
   el.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { const [arr, k] = b.dataset.del.split('.'); S.p[arr].splice(Number(k), 1); touched(i); renderSec(i); }));
   el.querySelectorAll('input[name=vis]').forEach(r => r.addEventListener('change', () => {
     S.p.vision.choice = r.value; if (!S.p.qa.length && visText()) S.p.qa = builtinQs(); touched(1); renderSec(1); renderSec(2); const d2=$('sec2'); if (d2) d2.open = true; progress();
   }));
+  el.querySelectorAll('[data-sel]').forEach(b => b.addEventListener('click', () => { const q = S.p.qa[Number(b.dataset.sel)]; q.sel = q.sel || []; const i = q.sel.indexOf(b.dataset.val); if (i >= 0) q.sel.splice(i, 1); else q.sel.push(b.dataset.val); b.classList.toggle('on'); const it = b.closest('.it'); if (it) it.classList.toggle('done', ans(q)); touched(2); }));
   el.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => { S.p.ideas[Number(b.dataset.cat)].cat = b.dataset.val; touched(7); renderSec(7); }));
   el.querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => { const f = $('fup'); f.onchange = () => uploadTo(Number(b.dataset.up), f); f.click(); }));
 }
@@ -341,11 +373,11 @@ async function askMore() {
   const b = $('askai'); b.disabled = true; b.innerHTML = '<span class="spin"></span>Thuppan is thinking…'; let added = 0, mode = 'basic', note = '';
   const round = (S.p.round || 1) + 0;
   try {
-    const r = await api('assist', S.token, {vision: visText(), round, qa: S.p.qa.map(q => ({q: q.q, a: q.a || (q.flag ? '(' + q.flag + ')' : '')}))});
+    const r = await api('assist', S.token, {vision: visText(), round, qa: S.p.qa.map(q => ({q: q.q, a: (q.sel && q.sel.length ? '[' + q.sel.join(' | ') + '] ' : '') + (q.a || '') + (q.flag ? '(' + q.flag + ')' : '')}))});
     mode = r.mode; note = r.note || '';
-    if (r.mode === 'ai') { const have = new Set(S.p.qa.map(q => q.q)); r.questions.forEach(q => { if (!have.has(q.q)) { S.p.qa.push({cat: q.cat, q: q.q, src: 'ai', round, a: '', flag: ''}); added++; } }); }
+    if (r.mode === 'ai') { const have = new Set(S.p.qa.map(q => q.q)); r.questions.forEach(q => { if (!have.has(q.q)) { S.p.qa.push({cat: q.cat, q: q.q, src: 'ai', round, a: '', flag: '', sel: [], opts: (q.opts && q.opts.length ? q.opts : optsFor(q.q))}); added++; } }); }
   } catch (e) { note = e.message; }
-  if (mode !== 'ai') { localFollowups().forEach(q => { S.p.qa.push({cat: q.cat, q: q.q, src: 'fu', round, a: '', flag: ''}); added++; }); }
+  if (mode !== 'ai') { localFollowups().forEach(q => { S.p.qa.push({cat: q.cat, q: q.q, src: 'fu', round, a: '', flag: '', sel: [], opts: optsFor(q.q)}); added++; }); }
   S.p.round = round + 1; touched(2); renderSec(2);
   const info = $('askinfo'); if (info) info.textContent = added ? (mode === 'ai' ? 'Thuppan added ' + added + ' new questions below.' : 'Thuppan added ' + added + ' follow-up questions.' + (note ? ' ' + note : '')) : 'Thuppan has no more questions for now. Answer a few more and ask again.';
   if (added) { const last = document.querySelector('#sb2 .ph:last-of-type'); if (last) last.scrollIntoView({behavior: 'smooth', block: 'start'}); }
@@ -353,12 +385,12 @@ async function askMore() {
 /* ---------- progress, save, submit ---------- */
 function counts() {
   const p = S.p; if (!p) return; const set = (i, t) => { const e = $('cnt' + i); if (e) e.textContent = t; };
-  set(1, visText() ? '✔ chosen' : 'to do'); const qa = p.qa.filter(q => q.a || q.flag).length; set(2, p.qa.length ? qa + ' / ' + p.qa.length : '');
+  set(1, visText() ? '✔ chosen' : 'to do'); const qa = p.qa.filter(ans).length; set(2, p.qa.length ? qa + ' / ' + p.qa.length : '');
   set(3, p.pending.filter(q => q.a).length + ' / ' + p.pending.length); set(4, p.tasks.filter(t => t.status !== 'agree' || t.owner || t.date || t.comment).length + ' reviewed');
   set(5, p.checklist.filter(c => c.status !== 'agree').length + ' changes'); set(6, p.extra.length + ' points'); { const n = p.ideas.filter(a => a.text.trim()).length; set(7, n === 1 ? '1 idea' : n + ' ideas'); } set(8, p.general ? '✔' : '');
 }
 function progress() {
-  const p = S.p; if (!p) return; const qaTot = p.qa.length, qaDone = p.qa.filter(q => q.a || q.flag).length, pdTot = p.pending.length, pdDone = p.pending.filter(q => q.a).length;
+  const p = S.p; if (!p) return; const qaTot = p.qa.length, qaDone = p.qa.filter(ans).length, pdTot = p.pending.length, pdDone = p.pending.filter(q => q.a).length;
   const tot = 1 + qaTot + pdTot, done = (visText() ? 1 : 0) + qaDone + pdDone, pct = tot ? Math.round(100 * done / tot) : 0;
   const pt = $('pt'), pf = $('pf'); const em = pct >= 100 ? '🏆' : pct >= 60 ? '🌳' : pct >= 25 ? '🌿' : '🌱'; if (pt) pt.textContent = em + ' Answered ' + done + ' of ' + tot + ' (' + pct + '%)' + (S.dirty ? ' · unsaved' : '');
   if (S.lastDone != null && done > S.lastDone && S.cheered !== done) { S.cheered = done; if (done in MILE) cheer(MILE[done]); else if (tot > 3 && done === tot && S.lastDone < tot) cheer('done'); }
@@ -366,11 +398,11 @@ function progress() {
 }
 async function saveNow(final) {
   if (S.saving) return; S.saving = true; const b = $(final ? 'bsub' : 'bsave'), old = b.textContent; b.disabled = true; b.innerHTML = '<span class="spin"></span>' + (final ? 'Submitting' : 'Saving');
-  try { const out = Object.assign({}, S.p, {extra: S.p.extra.concat(S.p.ideas.filter(a => a.text.trim()).map(a => ({text: '💡 Idea [' + (a.cat || 'General') + ']: ' + a.text.trim() + (a.help ? ' | Help needed: ' + a.help.trim() : ''), files: []})))}); const r = await api('save', S.token, out, !!final); S.dirty = false; try { localStorage.removeItem('pbd:' + S.head.n + ':' + S.pres.reg); } catch (e) {} progress(); if (final) done(r); else toast('Saved. Thank you, ' + first(S.pres.name) + ' 🙏'); }
+  try { const out = Object.assign({}, S.p, {qa: S.p.qa.map(q => Object.assign({}, q, {a0: q.a, a: ((q.sel || []).length ? '[' + q.sel.join(' | ') + '] ' : '') + (q.a || '')})), extra: S.p.extra.concat(S.p.ideas.filter(a => a.text.trim()).map(a => ({text: '💡 Idea [' + (a.cat || 'General') + ']: ' + a.text.trim() + (a.help ? ' | Help needed: ' + a.help.trim() : ''), files: []})))}); const r = await api('save', S.token, out, !!final); S.dirty = false; try { localStorage.removeItem('pbd:' + S.head.n + ':' + S.pres.reg); } catch (e) {} progress(); if (final) done(r); else toast('Saved. Thank you, ' + first(S.pres.name) + ' 🙏'); }
   catch (e) { toast(e.message); } finally { S.saving = false; b.disabled = false; b.textContent = old; }
 }
 function submit() {
-  const p = S.p, un = p.pending.filter(q => !q.a).length, qn = p.qa.filter(q => !q.a && !q.flag).length; let m = '';
+  const p = S.p, un = p.pending.filter(q => !q.a).length, qn = p.qa.filter(q => !ans(q)).length; let m = '';
   if (!visText()) m += '• You have not chosen a vision.\n'; if (un) m += '• ' + un + ' pending point(s) have no answer.\n'; if (qn) m += '• ' + qn + ' question(s) are unanswered.\n';
   if (m && !confirm('Before you submit:\n\n' + m + '\nSubmit anyway? You can edit and submit again later.')) return;
   saveNow(true);
