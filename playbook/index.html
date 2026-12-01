@@ -80,6 +80,49 @@ textarea{min-height:64px}
 .tcard img{width:62px;height:auto;flex:none;filter:drop-shadow(0 3px 4px #0003);animation:sw 4s ease-in-out infinite;transform-origin:50% 100%}@keyframes sw{50%{transform:rotate(3deg)}}
 .tcard p{font-size:13.5px;line-height:1.5}.tcard small{display:block;color:var(--mut);margin-top:3px;font-size:12.5px}
 .hhead .tav{width:46px;height:46px}
+
+/* ---- colourful layer ---- */
+html,body{background:radial-gradient(circle at 8% 0,#ffe9a8 0,transparent 38%),radial-gradient(circle at 100% 20%,#d8e4ff 0,transparent 40%),radial-gradient(circle at 0 100%,#ffd9de 0,transparent 40%),#fff8e6}
+.top{background:linear-gradient(90deg,#0b2a6f,#173f9c 55%,#c8102e)}
+.hero{position:relative;display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0b2a6f,#2a52c9 60%,#7a3db8);color:#fff;border-radius:22px;padding:20px 18px 18px;margin:16px 0 12px;overflow:hidden;box-shadow:0 10px 26px #0b2a6f33}
+.hero:before{content:"";position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#ffd23f88,transparent 70%)}
+.hero h1{color:#fff;margin:0 0 6px;font-size:25px}.hero p{font-size:14px;line-height:1.55;color:#e7edff}.hero p small{display:block;color:#ffe9a8;margin-top:4px;font-size:12.5px}
+.hero img{width:104px;flex:none;margin-bottom:-24px;filter:drop-shadow(0 6px 8px #0006);animation:swy 4s ease-in-out infinite;transform-origin:50% 100%;position:relative}
+@keyframes swy{50%{transform:rotate(3deg) translateY(-3px)}}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 4px}
+.steps div{background:#fff;border-radius:14px;padding:9px 4px;text-align:center;font:700 11.5px/1.25 Inter;color:var(--navy);box-shadow:0 2px 8px #0001;border-top:4px solid var(--c)}
+.steps div b{display:block;font-size:21px;margin-bottom:2px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.hc{position:relative;border:0;border-radius:18px;padding:14px;background:#fff;box-shadow:0 3px 10px #0001;border-left:7px solid var(--c);overflow:hidden}
+.hc:before{content:"";position:absolute;right:-26px;top:-26px;width:90px;height:90px;border-radius:50%;background:var(--c);opacity:.12}
+.hc:hover{transform:translateY(-3px);box-shadow:0 10px 22px #0b2a6f26;border-color:var(--c)}
+.hc .hn{background:var(--c);border:0;width:46px;height:46px;font-size:23px;box-shadow:0 3px 8px #0003}
+.hc .tag{display:inline-block;margin-top:4px;font:800 10.5px Inter;background:#fff3c4;color:#8a5a00;border-radius:10px;padding:2px 8px}
+.hhead{border-left:0;border-radius:20px;color:#fff;background:linear-gradient(135deg,var(--c),#0b2a6f);box-shadow:0 8px 22px #0b2a6f33;position:relative;overflow:hidden}
+.hhead h2{color:#fff}.hhead small{color:#ffffffd0}.hhead .hn{background:#fff;color:var(--c);border-color:var(--gold);font-size:22px}
+.hhead .tav{border-color:#fff}
+.hhead:after{content:"";position:absolute;right:-30px;bottom:-40px;width:150px;height:150px;border-radius:50%;background:#ffffff1f}
+.note{background:linear-gradient(90deg,#fff3c4,#fff8e1);border-left-color:var(--red)}
+.sec{border:0;border-left:6px solid var(--a);border-radius:16px;box-shadow:0 3px 12px #0001}
+.sec>summary{color:#1a1a1a;font-size:15px}
+.sec>summary .k{background:var(--a);width:32px;height:32px;font-size:17px;box-shadow:0 2px 6px #0003}
+.sec[open]>summary{background:linear-gradient(90deg,color-mix(in srgb,var(--a) 14%,#fff),#fff)}
+.sec>summary .cnt{background:color-mix(in srgb,var(--a) 14%,#fff);color:var(--a);border-radius:12px;padding:2px 9px;font-weight:800}
+.it{border-radius:14px;transition:.15s}.it:focus-within{border-color:var(--navy2);box-shadow:0 0 0 3px #173f9c22}
+.it.done{border-color:#7fd08f;background:linear-gradient(90deg,#effaf1,#fff)}.it.done .tq .q:after{content:" ✅"}
+.btn{box-shadow:0 3px 0 #0003}.btn:active{transform:translateY(2px);box-shadow:none}
+.seg button.on.f{background:var(--blu)}
+.bar{background:linear-gradient(180deg,#fff,#fff8e6);border-top:3px solid var(--gold)}
+.pb{height:10px;border-radius:8px;background:#efe6c8}.pb i{background:linear-gradient(90deg,#1c5fd1,#7a3db8,#e07b00,#2e9e3a);border-radius:8px}
+.cheer{position:fixed;left:12px;bottom:86px;z-index:70;display:flex;gap:9px;align-items:flex-end;max-width:min(360px,calc(100% - 24px));animation:pop .35s ease-out}
+.cheer .tav{width:46px;height:46px}
+.cheer .b2{background:#fff;border:2px solid var(--gold);border-radius:16px 16px 16px 4px;padding:9px 12px;font:600 13.5px/1.45 Inter;box-shadow:0 8px 22px #0003}
+.cheer .b2 small{display:block;color:var(--mut);font-weight:400;font-size:12.5px;margin-top:2px}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.96)}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:80}
+.ok .big{width:170px;margin:0 auto 6px;display:block;filter:drop-shadow(0 8px 10px #0004);animation:swy 3s ease-in-out infinite;transform-origin:50% 100%}
+.badge{display:inline-block;background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#5a3900;font:800 14px Inter;border-radius:24px;padding:8px 18px;margin:8px 0;box-shadow:0 4px 10px #ff9f1c55}
+@media(max-width:520px){.hero img{width:82px}.hero h1{font-size:21px}.steps div{font-size:10.5px}}
 </style></head>
 <body>
 <div class="top"><div class="wrap"><img src="knpl.png" alt="KNPL" onclick="home()"><div><b>KNPL-7 PLAYBOOK</b><span>Presenter Review Desk</span></div><div class="sp"></div><button id="homeBtn" class="hide" onclick="home()">All heads</button></div></div>
@@ -122,10 +165,12 @@ function home() {
   S.token = ''; S.head = null; S.p = null; S.dirty = false; $('barHost').innerHTML = ''; $('homeBtn').classList.add('hide'); renderHome();
 }
 async function renderHome() {
-  $('app').innerHTML = '<h1>Presenter Review Desk</h1><p class="lead">Select your head, verify with the last 4 digits of your KNPL-registered WhatsApp number, and review everything discussed so far: vision options, questions, pending points, tasks and the checklist. Add your own points and files, then submit. The Core Committee consolidates all responses.</p><div class="note">Your answers are saved as a draft in this browser while you work. Use <b>Save draft</b> to keep them on the server and <b>Submit</b> when you are done. You may open the page again and edit later.</div><div class="grid" id="hl"><p class="lead">Loading…</p></div>';
+  $('app').innerHTML = '<div class="hero"><div><h1>Namaskaram! Let us plan KNPL-7 together</h1><p>I am <b>Thuppan</b>. Pick your head, choose a vision, and I will ask you the questions that matter. It takes about 15 minutes and you can stop and come back anytime.<small>നമസ്കാരം! KNPL-7 നമുക്ക് ഒരുമിച്ച് പ്ലാൻ ചെയ്യാം. നിങ്ങളുടെ വിഭാഗം തിരഞ്ഞെടുക്കൂ, ഞാൻ ചോദ്യങ്ങൾ ചോദിക്കാം.</small></p></div><img src="thuppan.png" alt="Thuppan"></div>' +
+ '<div class="steps"><div style="--c:#c8102e"><b>🔐</b>Verify with last 4 digits</div><div style="--c:#e07b00"><b>🌟</b>Pick your vision</div><div style="--c:#7a3db8"><b>🏏</b>Chat with Thuppan</div><div style="--c:#2e9e3a"><b>🚀</b>Submit and done</div></div>' +
+ '<h2 style="font:800 17px Inter;color:var(--navy);margin:16px 0 8px">👇 Tap your head</h2><div class="grid" id="hl"><p class="lead">Loading…</p></div><div class="note" style="margin-top:14px">Your answers are saved as a draft on this device while you work. Press <b>Save draft</b> to keep them on the server and <b>Submit</b> when done. You can open the page again and edit later.</div>';
   try { if (!S.heads.length) S.heads = await api('list'); }
   catch (e) { $('hl').innerHTML = '<div class="note">' + esc(e.message) + '</div>'; return; }
-  $('hl').innerHTML = S.heads.map(h => '<div class="hc" onclick="askVerify(' + h.n + ')"><div class="hn">' + h.n + '</div><div><b>' + esc(h.name) + '</b><span>' + esc(h.presenters.join(' · ')) + '</span></div><div class="chev">›</div></div>').join('');
+  $('hl').innerHTML = S.heads.map(h => '<div class="hc" style="--c:' + (HM[h.n] || ['','#0b2a6f'])[1] + '" onclick="askVerify(' + h.n + ')"><div class="hn">' + (HM[h.n] || ['🏏'])[0] + '</div><div><b>' + h.n + '. ' + esc(h.name) + '</b><span>' + esc(h.presenters.join(' · ')) + '</span>' + (hasDraft(h.n) ? '<br><span class="tag">✏️ Draft on this device</span>' : '') + '</div><div class="chev">›</div></div>').join('');
 }
 function askVerify(n) {
   const h = S.heads.find(x => x.n === n); if (!h) return;
@@ -143,12 +188,33 @@ function askVerify(n) {
   $('vgo').onclick = go; $('pin').onkeydown = e => { if (e.key === 'Enter') go(); };
 }
 /* ---------- the head screen ---------- */
+const HM = {1:['👋','#c8102e'],2:['🔨','#0b2a6f'],3:['📜','#7a3db8'],4:['🏛️','#e07b00'],5:['🪜','#0e8f6f'],6:['🏏','#1c5fd1'],7:['🏟️','#2e9e3a'],8:['🎙️','#d6336c'],9:['🍛','#e8590c'],10:['👕','#1098ad'],11:['💰','#5f3dc4'],12:['🤝','#c2255c'],13:['🏆','#f08c00'],14:['🧾','#2b8a3e'],15:['📣','#e64980'],16:['💛','#d9480f'],17:['🎓','#364fc7']};
+const SECM = [['📖','#0b2a6f'],['🌟','#e07b00'],['🏏','#c8102e'],['❓','#7a3db8'],['✅','#0e8f6f'],['📋','#1c5fd1'],['📎','#d6336c'],['💬','#2b8a3e']];
+const hasDraft = n => { try { for (let i = 0; i < localStorage.length; i++) if (localStorage.key(i).indexOf('pbd:' + n + ':') === 0) return true; } catch (e) {} return false; };
+const CHEERS = [
+ ['Super start! Thuppan is smiling.','നല്ല തുടക്കം! തുപ്പൻ ചിരിക്കുന്നുണ്ട്.'],
+ ['Five answers in. You are batting well!','അഞ്ച് ഉത്തരങ്ങൾ. നന്നായി കളിക്കുന്നു!'],
+ ['Ten done! That is a proper half-century of effort.','പത്ത് ആയി! കൊള്ളാം, മുന്നോട്ട്!'],
+ ['Fifteen! The committee will love these details.','പതിനഞ്ച്! കമ്മിറ്റിക്ക് ഇഷ്ടമാകും.'],
+ ['Twenty! You are on fire.','ഇരുപത്! തകർപ്പൻ!'],
+ ['Thirty answers! Almost a century.','മുപ്പത്! സെഞ്ച്വറിക്ക് അടുത്ത്.']];
+const MILE = {1:0,5:1,10:2,15:3,20:4,30:5};
+function cheer(i, pct) {
+  const old = document.querySelector('.cheer'); if (old) old.remove();
+  let en, ml; if (i === 'done') { en = 'All answered! Press Submit to send it to the Core Committee.'; ml = 'എല്ലാം ആയി! കോർ കമ്മിറ്റിക്ക് അയക്കാൻ Submit അമർത്തൂ.'; } else { [en, ml] = CHEERS[i]; }
+  const d = document.createElement('div'); d.className = 'cheer'; d.innerHTML = '<div class="tav"></div><div class="b2">' + esc(en) + '<small>' + esc(ml) + '</small></div>'; document.body.appendChild(d); setTimeout(() => d.remove(), 5200);
+}
+function confetti() {
+  const c = document.createElement('canvas'); c.id = 'fx'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c); const g = c.getContext('2d'), cols = ['#c8102e', '#ffd23f', '#0b2a6f', '#2e9e3a', '#d6336c', '#1c5fd1', '#e07b00'];
+  const ps = Array.from({length: 140}, () => ({x: innerWidth / 2 + (Math.random() - .5) * 120, y: innerHeight * .55, vx: (Math.random() - .5) * 14, vy: -Math.random() * 16 - 4, s: 5 + Math.random() * 7, c: cols[Math.random() * cols.length | 0], r: Math.random() * 6, vr: (Math.random() - .5) * .4}));
+  let t = 0; (function f() { g.clearRect(0, 0, c.width, c.height); ps.forEach(p => { p.vy += .38; p.x += p.vx; p.y += p.vy; p.r += p.vr; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore(); }); if (++t < 150) requestAnimationFrame(f); else c.remove(); })();
+}
 const getp = (o, path) => path.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
 function setp(o, path, v) { const ks = path.split('.'); const last = ks.pop(); const t = ks.reduce((a, k) => a[k], o); t[last] = v; }
 function visText() { const v = S.p.vision; if (v.choice === 'own') return v.own || ''; if (v.choice === '' || v.choice == null) return ''; return S.head.vision[Number(v.choice)] || ''; }
 function builtinQs() { const vt = visText(); return S.head.questions.map(q => ({cat: q.cat, q: q.q.split('{head}').join(S.head.name), src: 'base', round: 0, a: '', flag: ''})); }
 function openHead(r) {
-  S.token = r.token; S.head = r.head; S.pres = r.presenter; S.dirty = false;
+  S.lastDone = null; S.cheered = null; S.token = r.token; S.head = r.head; S.pres = r.presenter; S.dirty = false;
   const h = r.head, d = r.draft, local = (() => { try { return JSON.parse(localStorage.getItem('pbd:' + h.n + ':' + r.presenter.reg) || 'null'); } catch (e) { return null; } })();
   const base = {vision: {choice: '', own: '', comment: ''}, pending: h.pending.map(q => ({q, a: ''})), tasks: h.tasks.map(t => ({t, status: 'agree', owner: '', date: '', comment: ''})),
     checklist: h.checklist.map(c => ({phase: c.phase, text: c.text, status: 'agree', comment: ''})), addChecks: [], qa: [], extra: [], general: '', round: 1};
@@ -167,8 +233,8 @@ function openHead(r) {
 const SEC = ['Discussed so far', 'Vision', 'Thuppan asks you', 'Pending points', 'Tasks ahead', 'Checklist review', 'Additional points', 'General comments'];
 function renderHead() {
   const h = S.head;
-  $('app').innerHTML = '<div class="hhead"><div class="tav" title="Thuppan"></div><div class="hn">' + h.n + '</div><div><h2>' + esc(h.name) + '</h2><small>Presenter: ' + esc(S.pres.name) + ' · ' + esc(h.slot) + '</small></div></div>' +
-    '<div class="note">Go through each section. Everything you type is saved as a draft on this device. Press <b>Save draft</b> any time and <b>Submit</b> at the end.</div>' + SEC.map((t, i) => '<details class="sec" id="sec' + i + '" ' + (i === 1 ? 'open' : '') + '><summary><span class="k">' + (i + 1) + '</span>' + t + '<span class="cnt" id="cnt' + i + '"></span></summary><div class="sb" id="sb' + i + '"></div></details>').join('');
+  $('app').innerHTML = '<div class="hhead" style="--c:' + (HM[h.n] || ['','#0b2a6f'])[1] + '"><div class="tav" title="Thuppan"></div><div class="hn">' + (HM[h.n] || [h.n])[0] + '</div><div><h2>' + esc(h.name) + '</h2><small>Presenter: ' + esc(S.pres.name) + ' · ' + esc(h.slot) + '</small></div></div>' +
+    '<div class="note">Go through each section. Everything you type is saved as a draft on this device. Press <b>Save draft</b> any time and <b>Submit</b> at the end.</div>' + SEC.map((t, i) => '<details class="sec" id="sec' + i + '" style="--a:' + SECM[i][1] + '" ' + (i === 1 ? 'open' : '') + '><summary><span class="k">' + SECM[i][0] + '</span>' + (i + 1) + '. ' + t + '<span class="cnt" id="cnt' + i + '"></span></summary><div class="sb" id="sb' + i + '"></div></details>').join('');
   for (let i = 0; i < SEC.length; i++) renderSec(i);
   $('barHost').innerHTML = '<div class="bar"><div class="wrap"><div class="prog"><small id="pt"></small><div class="pb"><i id="pf"></i></div></div><button class="btn sec sm" id="bsave" onclick="saveNow(false)">Save draft</button><button class="btn sm" id="bsub" onclick="submit()">Submit</button></div></div>';
   progress();
@@ -257,7 +323,9 @@ function counts() {
 function progress() {
   const p = S.p; if (!p) return; const qaTot = p.qa.length, qaDone = p.qa.filter(q => q.a || q.flag).length, pdTot = p.pending.length, pdDone = p.pending.filter(q => q.a).length;
   const tot = 1 + qaTot + pdTot, done = (visText() ? 1 : 0) + qaDone + pdDone, pct = tot ? Math.round(100 * done / tot) : 0;
-  const pt = $('pt'), pf = $('pf'); if (pt) pt.textContent = 'Answered ' + done + ' of ' + tot + ' (' + pct + '%)' + (S.dirty ? ' · unsaved' : ''); if (pf) pf.style.width = pct + '%';
+  const pt = $('pt'), pf = $('pf'); const em = pct >= 100 ? '🏆' : pct >= 60 ? '🌳' : pct >= 25 ? '🌿' : '🌱'; if (pt) pt.textContent = em + ' Answered ' + done + ' of ' + tot + ' (' + pct + '%)' + (S.dirty ? ' · unsaved' : '');
+  if (S.lastDone != null && done > S.lastDone && S.cheered !== done) { S.cheered = done; if (done in MILE) cheer(MILE[done]); else if (tot > 3 && done === tot && S.lastDone < tot) cheer('done'); }
+  S.lastDone = done; if (pf) pf.style.width = pct + '%';
 }
 async function saveNow(final) {
   if (S.saving) return; S.saving = true; const b = $(final ? 'bsub' : 'bsave'), old = b.textContent; b.disabled = true; b.innerHTML = '<span class="spin"></span>' + (final ? 'Submitting' : 'Saving');
@@ -271,7 +339,7 @@ function submit() {
   saveNow(true);
 }
 function done(r) {
-  $('barHost').innerHTML = ''; $('app').innerHTML = '<div class="ok"><div class="tick">✓</div><h1>Thank you, ' + esc(S.pres.name.split(' ')[0]) + '</h1><p class="lead">Your response for <b>' + esc(S.head.name) + '</b> has been submitted to the Core Committee.<br>Reference: <b>' + esc(r.ref) + '</b></p><p style="margin-top:14px"><button class="btn sec" onclick="renderHead2()">Edit my response</button> <button class="btn" onclick="S.dirty=false;home()">Back to all heads</button></p></div>';
+  $('barHost').innerHTML = ''; confetti(); document.querySelectorAll('.cheer').forEach(e => e.remove()); $('app').innerHTML = '<div class="ok"><img class="big" src="thuppan.png" alt="Thuppan"><h1>Shabaash, ' + esc(S.pres.name.split(' ')[0]) + '! 🎉</h1><div class="badge">🏅 KNPL-7 Playbook Contributor</div><p class="lead">Your response for <b>' + esc(S.head.name) + '</b> is with the Core Committee.<br>നിങ്ങളുടെ ഉത്തരങ്ങൾ കോർ കമ്മിറ്റിക്ക് ലഭിച്ചു. നന്ദി!<br>Reference: <b>' + esc(r.ref) + '</b></p><p style="margin-top:14px"><button class="btn sec" onclick="renderHead2()">Edit my response</button> <button class="btn" onclick="S.dirty=false;home()">Back to all heads</button></p></div>';
 }
 function renderHead2() { renderHead(); }
 window.addEventListener('beforeunload', e => { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
