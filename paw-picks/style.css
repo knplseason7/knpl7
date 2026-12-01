@@ -64,3 +64,4 @@ tr.me td{background:var(--y2);font-weight:700}
 .pr{gap:6px}.pb{min-width:0;gap:8px}.pn{min-width:0}.cv{min-width:40px;width:40px;min-height:40px;flex:none;padding:0}.srt{font-size:.8rem}
 .upi{display:flex;flex-direction:column;gap:2px;background:var(--y2);border-radius:14px;padding:12px 14px;margin:12px 0;word-break:break-all}.upi b{font-size:1.1rem}
 .qr{text-align:center;margin:14px 0 6px}.qr img{border-radius:14px;border:1px solid var(--line);background:#fff;max-width:100%;height:auto}
+.quote{margin:0 0 12px;padding:10px 14px;border-left:4px solid var(--y);background:var(--y2);border-radius:0 12px 12px 0;font-style:italic}
