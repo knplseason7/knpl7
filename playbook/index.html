@@ -273,6 +273,17 @@ const first = n => String(n || '').split(' ')[0];
 const getp = (o, path) => path.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
 function setp(o, path, v) { const ks = path.split('.'); const last = ks.pop(); const t = ks.reduce((a, k) => a[k], o); t[last] = v; }
 function visText() { const v = S.p.vision; if (v.choice === 'own') return v.own || ''; if (v.choice === '' || v.choice == null) return ''; return S.head.vision[Number(v.choice)] || ''; }
+let tailoring = false;
+async function tailorOptions() {
+  if (tailoring || !S.p || !S.token || !visText()) return;
+  const todo = S.p.qa.map((q, k) => ({k, q: q.q, t: q.tailored, src: q.src})).filter(x => !x.t && x.src === 'base');
+  if (!todo.length) return; tailoring = true; toast('Thuppan is tailoring the answer options for your head…');
+  try {
+    const r = await api('options', S.token, {vision: visText(), qs: todo.slice(0, 60).map(x => ({k: x.k, q: x.q}))});
+    let n = 0; Object.keys(r.opts || {}).forEach(k => { const q = S.p.qa[Number(k)]; if (!q) return; const o = r.opts[k].slice(); (q.sel || []).forEach(v => { if (o.indexOf(v) < 0) o.push(v); }); q.opts = o; q.tailored = true; n++; });
+    if (n) { S.dirty = true; try { localStorage.setItem('pbd:' + S.head.n + ':' + S.pres.reg, JSON.stringify(S.p)); } catch (e) {} renderSec(2); progress(); toast('Options tailored to ' + S.head.name + ' ✨'); }
+  } catch (e) { /* generic options stay */ } finally { tailoring = false; }
+}
 function builtinQs() { const vt = visText(); return S.head.questions.map(q => { const t = q.q.split('{head}').join(S.head.name); return {cat: q.cat, q: t, src: 'base', round: 0, a: '', flag: '', sel: [], opts: optsFor(t)}; }); }
 function openHead(r) {
   S.lastDone = null; S.cheered = null; S.token = r.token; S.head = r.head; S.pres = r.presenter; S.dirty = false;
@@ -287,7 +298,7 @@ function openHead(r) {
     base.pending.forEach(x => { if (pm[x.q]) x.a = pm[x.q].a || ''; }); base.tasks.forEach(x => { if (tm[x.t]) Object.assign(x, tm[x.t]); }); base.checklist.forEach(x => { if (cm[x.text]) Object.assign(x, cm[x.text]); });
   }
   S.p = base; if (visText() && !S.p.qa.length) S.p.qa = builtinQs();
-  S.submittedBefore = d && d._status === 'Submitted';
+  S.submittedBefore = d && d._status === 'Submitted'; setTimeout(tailorOptions, 600);
   $('homeBtn').classList.remove('hide'); renderHead(); window.scrollTo(0, 0);
   if (d) toast(d._status === 'Submitted' ? 'Your earlier submission is loaded; you can edit and submit again.' : 'Your saved draft is loaded.');
 }
@@ -347,7 +358,7 @@ function bindSec(el, i) {
   el.querySelectorAll('[data-seg]').forEach(b => b.addEventListener('click', () => { const cur = getp(S.p, b.dataset.seg); setp(S.p, b.dataset.seg, cur === b.dataset.val && /flag$/.test(b.dataset.seg) ? '' : b.dataset.val); touched(i); renderSec(i); }));
   el.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { const [arr, k] = b.dataset.del.split('.'); S.p[arr].splice(Number(k), 1); touched(i); renderSec(i); }));
   el.querySelectorAll('input[name=vis]').forEach(r => r.addEventListener('change', () => {
-    S.p.vision.choice = r.value; if (!S.p.qa.length && visText()) S.p.qa = builtinQs(); touched(1); renderSec(1); renderSec(2); const d2=$('sec2'); if (d2) d2.open = true; progress();
+    S.p.vision.choice = r.value; if (!S.p.qa.length && visText()) S.p.qa = builtinQs(); touched(1); renderSec(1); renderSec(2); const d2=$('sec2'); if (d2) d2.open = true; progress(); tailorOptions();
   }));
   el.querySelectorAll('[data-sel]').forEach(b => b.addEventListener('click', () => { const q = S.p.qa[Number(b.dataset.sel)]; q.sel = q.sel || []; const i = q.sel.indexOf(b.dataset.val); if (i >= 0) q.sel.splice(i, 1); else q.sel.push(b.dataset.val); b.classList.toggle('on'); const it = b.closest('.it'); if (it) it.classList.toggle('done', ans(q)); touched(2); }));
   el.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => { S.p.ideas[Number(b.dataset.cat)].cat = b.dataset.val; touched(7); renderSec(7); }));

@@ -32,6 +32,7 @@ function doPost(e) {
     else if (fn === 'upload') r = upload_(a[0], a[1]);
     else if (fn === 'save') r = save_(a[0], a[1], a[2]);
     else if (fn === 'assist') r = assist_(a[0], a[1]);
+    else if (fn === 'options') r = options_(a[0], a[1]);
     else if (fn === 'adminSummary') r = adminSummary_(a[0]);
     else throw userErr_('Unknown request.');
     return json_({ ok: true, result: r });
@@ -204,6 +205,7 @@ function assist_(token, payload) {
     head: h.name, presenter: s.name,
     vision: String(payload.vision || '').slice(0, 600),
     alreadyDecided: h.defined.map(function (d) { return strip(d.html); }).join(' ').slice(0, 5000),
+    otherAreasDecided: trends_(h.n),
     pendingPoints: h.pending, tasksAhead: h.tasks,
     checklistItems: h.checklist.map(function (c) { return c.text; }),
     questionsAskedSoFarWithAnswers: qa, round: Number(payload.round) || 1
@@ -215,6 +217,39 @@ function assist_(token, payload) {
   var m = text.match(/\[[\s\S]*\]/), arr = [];
   try { arr = JSON.parse(m ? m[0] : '[]'); } catch (e) { arr = []; }
   return { mode: 'ai', questions: arr.slice(0, 12).map(function (x) { return { cat: String(x.cat || 'AI').slice(0, 30), q: String(x.q || '').slice(0, 300), opts: Array.isArray(x.opts) ? x.opts.slice(0, 5).map(function (o) { return String(o).slice(0, 80); }).filter(function (o) { return o; }) : [] }; }).filter(function (x) { return x.q; }) };
+}
+/* How the other areas were set: decided facts of every other head, used so that suggestions stay in line with the same rules and patterns. */
+function trends_(exceptN) {
+  var out = [], strip = function (t) { return String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); };
+  Object.keys(HEADS_).forEach(function (k) { var o = HEADS_[k]; if (Number(o.n) === Number(exceptN)) return; var t = o.defined.map(function (d) { return strip(d.html); }).join(' ').slice(0, 700); if (t) out.push(o.name + ': ' + t); });
+  return out.join(' || ').slice(0, 9000);
+}
+/* Tap-options for the built-in questions, written for this head from its decided rules and the patterns of other areas. Cached per head + vision. */
+function options_(token, payload) {
+  var s = session_(token), props = PropertiesService.getScriptProperties(), gKey = props.getProperty('GEMINI_API_KEY'), aKey = props.getProperty('ANTHROPIC_API_KEY');
+  if (!gKey && !aKey) return { opts: {}, mode: 'basic' };
+  payload = payload || {};
+  var qs = (payload.qs || []).slice(0, 60).map(function (x) { return { k: Number(x.k), q: String(x.q || '').slice(0, 300) }; });
+  if (!qs.length) return { opts: {}, mode: 'basic' };
+  var cache = CacheService.getScriptCache(), h = HEADS_[String(s.n)], vision = String(payload.vision || '').slice(0, 600);
+  var raw = s.n + '|' + vision + '|' + qs.map(function (x) { return x.q; }).join('~'), ck = 'pbopt:' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, raw)).slice(0, 22), hit = cache.get(ck);
+  if (hit) { try { return { opts: JSON.parse(hit), mode: 'ai' }; } catch (e) {} }
+  var day = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyyMMdd'), lk = 'pbol:' + s.reg + day, used = Number(cache.get(lk) || 0);
+  if (used >= 15) return { opts: {}, mode: 'basic' };
+  cache.put(lk, String(used + 1), 86400);
+  var strip = function (t) { return String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); };
+  var ctx = { event: 'KNPL-7 cricket tournament, 11-14 Feb 2027, and the Mega Auction on 12 Dec 2026, Kerala', head: h.name, vision: vision,
+    alreadyDecidedForThisHead: h.defined.map(function (d) { return strip(d.html); }).join(' ').slice(0, 5000), pendingPoints: h.pending, tasksAhead: h.tasks,
+    howOtherAreasWereSet: trends_(h.n), questions: qs };
+  var sys = 'You are Thuppan, the KNPL mascot, helping presenters answer by tapping. For EACH question give 3 to 5 short, realistic answer options (each under 9 words) written for this head. Options MUST be consistent with (a) the facts already decided for this head and the KNPL Rule Book Rev. 4A, and (b) the patterns of how the other KNPL areas were set (same cut-off style, same approval route, same communication habits, closed-door and team-code practices, Word of Honour, fairness, transparency). Prefer options that apply or extend an existing decision, for example "Same as the auction cut-off rule". Never contradict a decided rule. Never invent names, numbers, prices or dates that are not in the facts; when a value is unknown phrase the option as an approach, for example "Fixed by the Core Committee". Options for one question must be different choices, not rewordings. Answer ONLY with a JSON array of objects {"k": the question number as given, "opts": ["option 1", "option 2", "option 3"]}.';
+  var text = '';
+  try { text = gKey ? geminiText_(gKey, sys, JSON.stringify(ctx), props.getProperty('GEMINI_MODEL')) : claudeText_(aKey, sys, JSON.stringify(ctx), props.getProperty('AI_MODEL')); }
+  catch (e) { console.log('options error ' + e.message); return { opts: {}, mode: 'basic' }; }
+  var m = text.match(/\[[\s\S]*\]/), arr = [], map = {};
+  try { arr = JSON.parse(m ? m[0] : '[]'); } catch (e) { arr = []; }
+  arr.forEach(function (x) { if (x && x.k != null && Array.isArray(x.opts)) { var o = x.opts.slice(0, 5).map(function (z) { return String(z).slice(0, 90); }).filter(function (z) { return z; }); if (o.length >= 2) map[String(x.k)] = o; } });
+  if (Object.keys(map).length) { try { cache.put(ck, JSON.stringify(map), 21600); } catch (e) {} }
+  return { opts: map, mode: 'ai' };
 }
 /* Gemini (free tier from aistudio.google.com/apikey); retries and falls back across Flash models like the Meeting Desk does */
 function geminiText_(key, sys, user, model) {
