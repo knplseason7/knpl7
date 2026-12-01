@@ -102,3 +102,4 @@ tr.me td{background:var(--lav)}th{color:var(--indigo)}
 .upi{background:var(--sky)}.steps li::marker{color:var(--coral);font-weight:700}
 .prac{border-color:#cfd3f5;background:#fff}
 .foot a{color:var(--coral);font-weight:700}
+.tw{overflow-x:auto}.tw table{font-size:.76rem}.tw th,.tw td{padding:6px 3px}.tw td.pc{min-width:112px}.pc .ph{width:26px;height:32px}
