@@ -114,7 +114,7 @@ szNote:['All values in inches. Sleeve length and shoulder width are given for ad
  shareTitle:['Your team\'s jersey link','നിങ്ങളുടെ ടീമിന്റെ Jersey Link'],
  shareNote:['Share this link in your team group or personally. The player picks his name and confirms with the last 4 digits of the WhatsApp number he registered for KNPL-7.','ഈ Link ടീം ഗ്രൂപ്പിലോ വ്യക്തിപരമായോ അയയ്ക്കുക. കളിക്കാരൻ സ്വന്തം പേര് തിരഞ്ഞെടുത്ത്, KNPL-7-ന് നൽകിയ WhatsApp നമ്പറിന്റെ അവസാന 4 അക്കം നൽകി ഉറപ്പാക്കണം.'],
  copy:['Copy','Copy'],copied:['Copied','Copy ചെയ്തു'],shareWa:['Share on WhatsApp','WhatsApp-ൽ അയയ്ക്കുക'],
- jd1:['Owner and drafted players: on or before 30 Nov 2026.','Owner, Drafted കളിക്കാർ: 30 നവംബർ 2026-നകം.'],
+ jd1:['Owner and drafted players: on or before 5 Dec 2026.','Owner, Drafted കളിക്കാർ: 5 ഡിസംബർ 2026-നകം.'],
  jd2:['Players bought at the Mega Auction (12 Dec 2026) are added to this list after the auction: on or before 25 Dec 2026.','Mega Auction-ൽ (12 ഡിസംബർ 2026) എടുത്ത കളിക്കാരെ ലേലത്തിന് ശേഷം ഈ ലിസ്റ്റിൽ ചേർക്കും: 25 ഡിസംബർ 2026-നകം.'],
  jd3:['Season replacement players are added after approval: on or before 10 Feb 2027.','Season Replacement കളിക്കാരെ Approval-ന് ശേഷം ചേർക്കും: 10 ഫെബ്രുവരി 2027-നകം.'],
  jd4:['Name: capitals, up to 12 characters · Number: 0–99, unique in the team · Size: XS–4XL · Sleeve: half or full.','പേര്: ഇംഗ്ലീഷ് വലിയ അക്ഷരം, പരമാവധി 12 · നമ്പർ: 0–99, ടീമിൽ ആവർത്തിക്കരുത് · Size: XS–4XL · Sleeve: Half / Full.'],
@@ -155,8 +155,8 @@ const WA_MSG = (team, link) => '🏏 *KNPL-7 | ' + team + ' – Jersey Details*\
   'Confirm with the last 4 digits of the WhatsApp number you registered for KNPL-7.\n' +
   'KNPL-7-ന് നൽകിയ WhatsApp നമ്പറിന്റെ അവസാന 4 അക്കം നൽകി ഉറപ്പാക്കുക.\n\n' +
   '👉 ' + link + '\n\n' +
-  '⏰ Owner & drafted players: by 30 Nov 2026 · Auction players: by 25 Dec 2026\n' +
-  '⏰ Owner, Drafted കളിക്കാർ: 30 നവംബർ 2026-നകം · Auction കളിക്കാർ: 25 ഡിസംബർ 2026-നകം';
+  '⏰ Owner & drafted players: by 5 Dec 2026 · Auction players: by 25 Dec 2026\n' +
+  '⏰ Owner, Drafted കളിക്കാർ: 5 ഡിസംബർ 2026-നകം · Auction കളിക്കാർ: 25 ഡിസംബർ 2026-നകം';
 let CODE = '', S = null;
 const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 function latest(code) { const l = S.payments.filter(p => p.type === code); return l[l.length - 1] || null; }
