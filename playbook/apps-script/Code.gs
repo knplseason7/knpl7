@@ -216,12 +216,12 @@ function assist_(token, payload) {
   catch (e) { console.log('AI error ' + e.message); return { mode: 'basic', questions: [], note: 'Thuppan\'s AI is busy right now; the built-in questions are shown.' }; }
   var m = text.match(/\[[\s\S]*\]/), arr = [];
   try { arr = JSON.parse(m ? m[0] : '[]'); } catch (e) { arr = []; }
-  return { mode: 'ai', questions: arr.slice(0, 12).map(function (x) { return { cat: String(x.cat || 'AI').slice(0, 30), q: String(x.q || '').slice(0, 300), opts: Array.isArray(x.opts) ? x.opts.slice(0, 5).map(function (o) { return String(o).slice(0, 80); }).filter(function (o) { return o; }) : [], sug: String(x.sug || '').slice(0, 220) }; }).filter(function (x) { return x.q; }) };
+  return { mode: 'ai', questions: arr.slice(0, 12).map(function (x) { return { cat: String(x.cat || 'AI').slice(0, 30), q: String(x.q || '').slice(0, 300), opts: Array.isArray(x.opts) ? x.opts.slice(0, 5).map(function (o) { return String(o).slice(0, 80); }).filter(function (o) { return o; }) : [], sug: String(x.sug || '').replace(/\*\*/g, '').slice(0, 220) }; }).filter(function (x) { return x.q; }) };
 }
 /* How the other areas were set: decided facts of every other head, used so that suggestions stay in line with the same rules and patterns. */
 function trends_(exceptN) {
   var out = [], strip = function (t) { return String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); };
-  Object.keys(HEADS_).forEach(function (k) { var o = HEADS_[k]; if (Number(o.n) === Number(exceptN)) return; var t = o.defined.map(function (d) { return strip(d.html); }).join(' ').slice(0, 700); if (t) out.push(o.name + ': ' + t); });
+  Object.keys(HEADS_).forEach(function (k) { var o = HEADS_[k]; if (Number(o.n) === Number(exceptN) || [11, 12, 14].indexOf(Number(o.n)) >= 0) return; var t = o.defined.map(function (d) { return strip(d.html); }).join(' ').slice(0, 700); if (t) out.push(o.name + ': ' + t); });
   return out.join(' || ').slice(0, 9000);
 }
 /* Tap-options for the built-in questions, written for this head from its decided rules and the patterns of other areas. Cached per head + vision. */
@@ -247,7 +247,7 @@ function options_(token, payload) {
   catch (e) { console.log('options error ' + e.message); return { opts: {}, mode: 'basic' }; }
   var m = text.match(/\[[\s\S]*\]/), arr = [], map = {};
   try { arr = JSON.parse(m ? m[0] : '[]'); } catch (e) { arr = []; }
-  arr.forEach(function (x) { if (x && x.k != null && Array.isArray(x.opts)) { var o = x.opts.slice(0, 5).map(function (z) { return String(z).slice(0, 90); }).filter(function (z) { return z; }); if (o.length >= 2) map[String(x.k)] = { o: o, s: String(x.sug || '').slice(0, 220) }; } });
+  arr.forEach(function (x) { if (x && x.k != null && Array.isArray(x.opts)) { var o = x.opts.slice(0, 5).map(function (z) { return String(z).slice(0, 90); }).filter(function (z) { return z; }); if (o.length >= 2) map[String(x.k)] = { o: o, s: String(x.sug || '').replace(/\*\*/g, '').slice(0, 220) }; } });
   if (Object.keys(map).length) { try { cache.put(ck, JSON.stringify(map), 21600); } catch (e) {} }
   return { opts: map, mode: 'ai' };
 }
