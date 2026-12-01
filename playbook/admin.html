@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KNPL-7 Playbook · Consolidated Responses</title><meta name="robots" content="noindex"><link rel="icon" href="knpl.png">
+<style>
+@font-face{font-family:Inter;src:url(../awards/fonts/Inter-Regular.woff) format('woff');font-weight:400}
+@font-face{font-family:Inter;src:url(../awards/fonts/Inter-Bold.woff) format('woff');font-weight:800}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,system-ui,sans-serif;background:#f4f1e6;color:#1a1a1a}
+.top{background:#0b2a6f;color:#fff;border-bottom:4px solid #ffd23f;padding:12px 16px;display:flex;gap:12px;align-items:center}.top img{width:38px;border-radius:50%;background:#fff}.top b{letter-spacing:.1em}
+.w{max-width:980px;margin:0 auto;padding:16px}
+input{padding:10px;border:1.5px solid #ddd;border-radius:9px;font:inherit}button{background:#c8102e;color:#fff;border:0;border-radius:9px;padding:10px 14px;font:800 13px Inter;cursor:pointer}button.s{background:#fff;color:#0b2a6f;border:1.5px solid #0b2a6f}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}th{background:#0b2a6f;color:#fff;text-align:left;padding:7px}td{padding:7px;border-bottom:1px solid #e3dfd0;vertical-align:top}
+.st{font-weight:800}.st.Submitted{color:#1b8a3a}.st.Draft{color:#c47400}.st.none{color:#999}
+.card{background:#fff;border:1px solid #e3dfd0;border-radius:12px;padding:14px;margin:12px 0;break-inside:avoid}.card h3{margin:0 0 4px;color:#0b2a6f}
+.card h5{margin:12px 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#c8102e}
+.card li{margin:3px 0}.mut{color:#5b6275;font-size:12.5px}.err{color:#c8102e;font-weight:700}
+@media print{.noprint{display:none}body{background:#fff}.card{border-color:#999}}
+</style></head><body>
+<div class="top"><img src="knpl.png" alt=""><b>KNPL-7 PLAYBOOK · CONSOLIDATED</b></div>
+<div class="w" id="a"><div class="noprint"><p>Enter the admin code.</p><input id="code" type="password" placeholder="Admin code"> <button onclick="go()">Open</button><p class="err" id="e"></p></div></div>
+<script src="config.js"></script>
+<script>
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D=null;
+async function go(){
+  const e=document.getElementById('e');e.textContent='';
+  try{ if(!API_URL) throw new Error('API_URL is not set in config.js yet.');
+    const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({fn:'adminSummary',args:[document.getElementById('code').value]})}); const j=await r.json(); if(!j.ok) throw new Error(j.error); D=j.result; render(); }
+  catch(x){e.textContent=x.message}
+}
+function stat(h){const r=h.response;return r?r._status:'none'}
+function render(){
+  const sub=D.heads.filter(h=>stat(h)==='Submitted').length, dr=D.heads.filter(h=>stat(h)==='Draft').length;
+  let x='<div class="noprint"><p><b>'+sub+'</b> submitted · <b>'+dr+'</b> draft · <b>'+(D.heads.length-sub-dr)+'</b> not started &nbsp; <button onclick="window.print()">Print / PDF</button> <button class="s" onclick="csv()">Download CSV</button> <a href="'+esc(D.sheet)+'" target="_blank">Open Google Sheet</a></p></div>';
+  x+='<table><tr><th>#</th><th>Head</th><th>Presenter</th><th>Status</th><th>Vision chosen</th><th>Q&amp;A answered</th></tr>'+D.heads.map(h=>{const r=h.response,v=r?visionOf(h,r):'—',qa=r?(r.qa||[]).filter(q=>q.a||q.flag).length+' / '+(r.qa||[]).length:'—';return'<tr><td>'+h.n+'</td><td>'+esc(h.name)+'</td><td>'+esc(h.presenters.join(', '))+'</td><td class="st '+stat(h)+'">'+(stat(h)==='none'?'Not started':stat(h))+'</td><td>'+esc(v).slice(0,90)+'</td><td>'+qa+'</td></tr>'}).join('')+'</table>';
+  D.heads.forEach(h=>{const r=h.response;if(!r)return;x+='<div class="card"><h3>'+h.n+'. '+esc(h.name)+'</h3><div class="mut">'+esc(h.presenters.join(' · '))+' · '+r._status+' · '+esc(r._at||'')+'</div><h5>Vision</h5><div>'+esc(visionOf(h,r))+'</div>'+(r.vision&&r.vision.comment?'<div class="mut">Comment: '+esc(r.vision.comment)+'</div>':'');
+    const qa=(r.qa||[]).filter(q=>q.a||q.flag);if(qa.length)x+='<h5>Questions &amp; answers</h5><ul>'+qa.map(q=>'<li><b>'+esc(q.q)+'</b><br>'+(q.a?esc(q.a):'<i>'+esc(q.flag)+'</i>')+'</li>').join('')+'</ul>';
+    const pd=(r.pending||[]).filter(q=>q.a);if(pd.length)x+='<h5>Pending points decided</h5><ul>'+pd.map(q=>'<li><b>'+esc(q.q)+'</b><br>'+esc(q.a)+'</li>').join('')+'</ul>';
+    const tk=(r.tasks||[]).filter(t=>t.status!=='agree'||t.owner||t.date||t.comment);if(tk.length)x+='<h5>Tasks</h5><ul>'+tk.map(t=>'<li>'+esc(t.t)+' — <b>'+esc(t.status)+'</b> '+esc([t.owner,t.date,t.comment].filter(Boolean).join(' · '))+'</li>').join('')+'</ul>';
+    const ck=(r.checklist||[]).filter(c=>c.status!=='agree');if(ck.length)x+='<h5>Checklist changes</h5><ul>'+ck.map(c=>'<li>'+esc(c.text)+' — <b>'+esc(c.status)+'</b> '+esc(c.comment||'')+'</li>').join('')+'</ul>';
+    const ac=(r.addChecks||[]).filter(c=>c.text);if(ac.length)x+='<h5>Added checklist items</h5><ul>'+ac.map(c=>'<li>'+esc(c.text)+' '+esc(c.comment||'')+'</li>').join('')+'</ul>';
+    const ex=(r.extra||[]).filter(c=>c.text||(c.files||[]).length);if(ex.length)x+='<h5>Additional points</h5><ul>'+ex.map(c=>'<li>'+esc(c.text)+' '+(c.files||[]).map(f=>'<a href="'+esc(f.url)+'" target="_blank">📎 '+esc(f.name)+'</a>').join(' ')+'</li>').join('')+'</ul>';
+    if(r.general)x+='<h5>General comments</h5><div>'+esc(r.general)+'</div>';x+='</div>'});
+  document.getElementById('a').innerHTML=x;
+}
+function visionOf(h,r){const v=r.vision||{};if(v.choice==='own')return 'Own: '+(v.own||'');if(v.choice===''||v.choice==null)return '—';return 'Option '+'ABC'[Number(v.choice)]+': '+(h.vision[Number(v.choice)]||'')}
+function csv(){const rows=[['Head','Presenter','Status','Type','Item','Response']];D.heads.forEach(h=>{const r=h.response;if(!r)return;const p=h.presenters.join(' / ');rows.push([h.name,p,r._status,'Vision','',visionOf(h,r)]);(r.qa||[]).forEach(q=>rows.push([h.name,p,r._status,'Q&A',q.q,q.a||q.flag||'']));(r.pending||[]).forEach(q=>rows.push([h.name,p,r._status,'Pending',q.q,q.a||'']));(r.tasks||[]).forEach(t=>rows.push([h.name,p,r._status,'Task',t.t,[t.status,t.owner,t.date,t.comment].filter(Boolean).join(' | ')]));(r.checklist||[]).forEach(c=>rows.push([h.name,p,r._status,'Checklist',c.text,[c.status,c.comment].filter(Boolean).join(' | ')]));(r.extra||[]).forEach(c=>rows.push([h.name,p,r._status,'Extra',c.text,(c.files||[]).map(f=>f.url).join(' ')]));if(r.general)rows.push([h.name,p,r._status,'General','',r.general])});
+  const t=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+t],{type:'text/csv'}));a.download='KNPL7-playbook-responses.csv';a.click()}
+document.getElementById('code').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+</script></body></html>
