@@ -209,7 +209,7 @@
     const upi = (pa, pn, tn) => `upi://pay?pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(pn)}&am=5&cu=INR&tn=${encodeURIComponent(tn)}`;
     return `<div class="card"><h2>Give a little, if you wish</h2><p>Playing is free and always will be. If you like, you can give Rs. 5 to Sahayog and Rs. 5 to Farmrise. It is entirely voluntary. It is not a fee, it does not buy entries, and it never affects your points, rank or prizes. The money raised is used only for these two causes.</p></div>
     <div class="card"><h3>Sahayog</h3><p class="mut">Collected through ONE (Organization For Namboodiris Evolution).</p><div class="give"><a class="btn" href="${upi('339980003460298@cnrb', 'ONE', 'Sahayog donation')}">Give Rs. 5 by UPI</a><button class="btn alt" data-act="copy" data-v="339980003460298@cnrb">Copy UPI ID</button></div></div>
-    <div class="card"><h3>Farmrise</h3><p class="mut">Payment details coming soon.</p><div class="give"><button class="btn" disabled>Give Rs. 5 by UPI</button></div></div>`;
+    <div class="card"><h3>Farmrise</h3><p class="mut">Also collected through ONE (Organization For Namboodiris Evolution).</p><div class="give"><a class="btn" href="${upi('339980003460298@cnrb', 'ONE', 'Farmrise donation')}">Give Rs. 5 by UPI</a><button class="btn alt" data-act="copy" data-v="339980003460298@cnrb">Copy UPI ID</button></div></div>`;
   }
   const stageLabel = id => (KE.STAGES.find(s => s.id === id) || { label: id }).label;
   function practicePanel() {
