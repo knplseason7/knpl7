@@ -209,10 +209,10 @@
     const UPI = '339980003460298@cnrb';
     return `<div class="card"><h2>Give a little, if you wish</h2><p>Playing is free and always will be. If you like, you can give Rs. 5 to Sahayog and Rs. 5 to Farmrise. It is entirely voluntary. It is not a fee, it does not buy entries, and it never affects your points, rank or prizes. The money raised is used only for these two causes.</p></div>
     <div class="card"><h3>Pay in 3 easy steps</h3>
-    <ol class="steps"><li>Copy the UPI ID below, or scan the QR code with any UPI app from another phone.</li><li>Open GPay, PhonePe, Paytm or any UPI app, choose <b>Pay to UPI ID</b>, and paste it.</li><li>Enter <b>Rs. 5 for Sahayog</b> and <b>Rs. 5 for Farmrise</b> (or Rs. 10 in one payment) and pay.</li></ol>
+    <ol class="steps"><li>Copy the UPI ID below, or scan the QR code with any UPI app from another phone.</li><li>Open GPay, PhonePe, Paytm or any UPI app, choose <b>Pay to UPI ID</b>, and paste it.</li><li>Enter <b>Rs. 5 for Sahayog</b> and <b>Rs. 5 for Farmrise</b> as two payments, and type <b>Sahayog</b> or <b>Farmrise</b> in the payment note or remarks, so ONE can match each payment to its cause.</li></ol>
     <div class="upi"><span class="mut">UPI ID</span><b id="upiid">${UPI}</b></div>
     <div class="give"><button class="btn" data-act="copy" data-v="${UPI}">Copy UPI ID</button><a class="btn alt" href="upi://pay?pa=${UPI}&pn=ONE&cu=INR">Open my UPI app</a></div>
-    <div class="qr"><img src="assets/one-upi-qr.png" alt="UPI QR code for ONE" width="200" height="200"><p class="mut">Scan with any UPI app. Enter Rs. 5 or Rs. 10 yourself.</p></div>
+    <div class="qr"><img src="assets/one-upi-qr.png" alt="UPI QR code for ONE" width="200" height="200"><p class="mut">Scan with any UPI app, enter Rs. 5, and type Sahayog or Farmrise in the note.</p></div>
     <p class="mut" style="font-size:.88rem">Payee: ONE (Organization For Namboodiris Evolution) \u00b7 Canara Bank, Pattikkad. Both causes are collected through ONE. If the &quot;Open my UPI app&quot; button does not work on your phone, just copy the UPI ID or scan the QR. That always works.</p></div>
     <div class="card"><h3>Prefer a bank transfer?</h3><p class="mut">A/c name ONE (Organization For Namboodiris Evolution) \u00b7 Canara Bank, Pattikkad branch</p><div class="give"><button class="btn alt" data-act="copy" data-v="120040460298">Copy account number</button><button class="btn alt" data-act="copy" data-v="CNRB0007457">Copy IFSC</button></div></div>`;
   }
