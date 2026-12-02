@@ -5,146 +5,135 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b1220">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="../desk.css?v=17"><link rel="stylesheet" href="food.css?v=2"><link rel="stylesheet" href="counter.css?v=1">
+<link rel="stylesheet" href="counter.css?v=2">
 <script src="../common.js?v=4"></script><script src="config.js?v=2"></script>
 </head><body class="ctr">
-<header><div class="wrap"><img class="hlogo" src="../a/knpl.png" alt="KNPL" style="width:44px;height:44px"><div class="sp"><div class="kick">KNPL-7 · Food Counter</div><h1 id="who">Counter</h1></div>
-<div class="lang"><button data-l="en" aria-pressed="true">EN</button><button data-l="ml" aria-pressed="false">മല</button></div></div></header>
-<main class="wrap">
-<section id="login" class="card">
-  <label class="fl" for="gsel" data-t="ground"></label><select id="gsel"><option value="0">FISAT</option><option value="1">Boundary Grounds</option></select>
-  <label class="fl" for="pin">Counter PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off">
-  <div class="row"><button class="btn or" id="go" data-t="open"></button></div><div class="msg err" id="lmsg"></div>
+<section id="login">
+  <img src="../a/knpl.png" alt="KNPL"><h1 data-t="title"></h1>
+  <label for="gsel" data-t="ground"></label><select id="gsel"><option value="0">FISAT</option><option value="1">Boundary Grounds</option></select>
+  <label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off">
+  <button class="go" id="go" data-t="open"></button><div class="err" id="lmsg"></div>
+  <div class="lg2 lang"><button data-l="en" aria-pressed="true">EN</button><button data-l="ml" aria-pressed="false">മല</button></div>
 </section>
-<section id="app" hidden>
-  <div class="note" id="mode" hidden></div>
-  <div class="offline" id="off" hidden></div>
-  <div class="bar">
-    <div><label class="fl" for="day" data-t="day"></label><select id="day"></select></div>
-    <div><label class="fl" for="meal" data-t="meal"></label><select id="meal"><option value="B">Breakfast</option><option value="L">Lunch</option><option value="T">Tea</option></select></div>
-    <div class="gname" id="gname"></div>
+<div id="app" hidden>
+  <div id="top">
+    <img src="../a/knpl.png" alt="">
+    <div id="ttl"><b id="gname"></b><span id="mm"></span></div>
+    <div class="chip" id="cBuf"><small data-t="cBuf"></small><b id="vBuf">–</b></div>
+    <div class="chip" id="cSrv"><small data-t="cSrv"></small><b id="vSrv">0</b></div>
+    <button id="menu" aria-label="Menu">☰</button>
   </div>
-  <div id="closed" class="card" hidden></div>
-  <div id="board" hidden>
-    <div class="stats" id="stats"></div>
-    <div class="legend"><span><i style="background:#fff;border:2px solid #2e7d57"></i><b data-t="lgHere"></b></span><span><i style="background:#26324f;border:2px solid #3a4a73"></i><b data-t="lgOther"></b></span><span><i style="background:#fff3d6;border:2px solid #d98a00"></i><b data-t="lgDone"></b></span></div>
-    <div class="tiles" id="tiles"></div>
-    <div class="toolbar"><button class="btn ghost" id="undo" data-t="undo"></button><button class="btn ghost" id="det" data-t="details"></button></div>
-    <div class="card" id="detcard" hidden></div>
-    <div class="card"><div class="kick2" data-t="recent"></div><ul class="recent2" id="recent"></ul></div>
-  </div>
-</section>
-</main>
+  <div id="strip" hidden></div>
+  <div id="grid"></div>
+  <div id="bar"><div id="last"></div><button id="undo" data-t="undo"></button></div>
+</div>
+<div class="ov" id="sheetov" hidden><div class="sheet" id="sheet"></div></div>
 <script>
 window.TX = {
- ground:['Ground / Counter','ഗ്രൗണ്ട് / കൗണ്ടർ'],open:['Open counter','കൗണ്ടർ തുറക്കുക'],day:['Day','ദിവസം'],meal:['Meal','നേരം'],
- lgHere:['Allotted here: tap to serve','ഇവിടെ അനുവദിച്ചത്: ടാപ്പ് ചെയ്യുക'],lgOther:['Allotted elsewhere: OK from buffer','മറ്റിടത്ത് അനുവദിച്ചത്: Buffer-ൽ നിന്ന് OK'],lgDone:['Quota finished','Quota കഴിഞ്ഞു'],
- undo:['Undo last','അവസാനത്തേത് റദ്ദാക്കുക'],details:['Team details','ടീം വിവരങ്ങൾ'],hide:['Hide details','വിവരങ്ങൾ മറയ്ക്കുക'],recent:['Last served (tap Undo to remove a wrong tap)','അവസാനം വിളമ്പിയത് (തെറ്റായ ടാപ്പ് Undo ചെയ്യാം)'],
- sThis:['Served here','ഇവിടെ വിളമ്പിയത്'],sPend:['Pending (allotted here)','ബാക്കി (ഇവിടത്തേത്)'],sBuf:['Buffer left','Buffer ബാക്കി'],sAll:['Both grounds','രണ്ട് ഗ്രൗണ്ടും'],
- served:['served','വിളമ്പി'],pending:['pending','ബാക്കി'],yes:['Yes','Yes'],guests:['Guests','അതിഥികൾ'],officials:['Officials','ഒഫീഷ്യൽസ്'],
- guest:['Guest','അതിഥി'],official:['Officials & volunteers','ഒഫീഷ്യൽസ് & വോളന്റിയർമാർ'],here:['HERE','ഇവിടെ'],noyes:['NO YES','Yes ഇല്ല'],quotaT:['QUOTA DONE','Quota കഴിഞ്ഞു'],
- popOther:['{team} is allotted to {g}. Serve one from this counter\'s buffer? Buffer left: {r}.','{team}-ന്റെ ഭക്ഷണം {g}-ൽ ആണ് അനുവദിച്ചത്. ഈ കൗണ്ടറിന്റെ Buffer-ൽ നിന്ന് ഒരാൾക്ക് വിളമ്പട്ടെ? Buffer ബാക്കി: {r}.'],
- popQuota:['{team}\'s quota is finished. Serve one from this counter\'s buffer? Buffer left: {r}.','{team}-ന്റെ Quota കഴിഞ്ഞു. ഈ കൗണ്ടറിന്റെ Buffer-ൽ നിന്ന് ഒരാൾക്ക് വിളമ്പട്ടെ? Buffer ബാക്കി: {r}.'],
- popNoyes:['{team} has no Yes count for this meal. Serve one from this counter\'s buffer? Buffer left: {r}.','{team}-ന് ഈ നേരത്തേക്ക് Yes ഇല്ല. ഈ കൗണ്ടറിന്റെ Buffer-ൽ നിന്ന് ഒരാൾക്ക് വിളമ്പട്ടെ? Buffer ബാക്കി: {r}.'],
+ title:['Food Counter','ഭക്ഷണ കൗണ്ടർ'],ground:['Ground','ഗ്രൗണ്ട്'],open:['Open counter','കൗണ്ടർ തുറക്കുക'],
+ cBuf:['Buffer','Buffer'],cSrv:['Served','വിളമ്പി'],undo:['Undo','റദ്ദാക്കുക'],
+ day:['Day','ദിവസം'],meal:['Meal','നേരം'],auto:['Auto','Auto'],menuH:['Settings','ക്രമീകരണം'],detH:['All teams','എല്ലാ ടീമുകളും'],recH:['Last entries (Undo any)','അവസാന എൻട്രികൾ (ഏതും Undo ചെയ്യാം)'],
+ sound:['Sound','ശബ്ദം'],on:['On','ഓൺ'],off:['Off','ഓഫ്'],lang:['Language','ഭാഷ'],
+ pending:['pending','ബാക്കി'],served:['served','വിളമ്പി'],
+ guest:['Guest','അതിഥി'],official:['Officials','ഒഫീഷ്യൽസ്'],officialFull:['Officials & volunteers','ഒഫീഷ്യൽസ് & വോളന്റിയർമാർ'],
+ popOther:['{team} is allotted to {g}. Serve one from this counter\'s buffer? Buffer left: {r}.','{team}-ന്റെ ഭക്ഷണം {g}-ൽ ആണ്. ഈ കൗണ്ടറിന്റെ Buffer-ൽ നിന്ന് ഒരാൾക്ക് വിളമ്പട്ടെ? Buffer ബാക്കി: {r}.'],
+ popQuota:['{team}\'s quota is finished. Serve one from buffer? Buffer left: {r}.','{team}-ന്റെ Quota കഴിഞ്ഞു. Buffer-ൽ നിന്ന് ഒരാൾക്ക് വിളമ്പട്ടെ? Buffer ബാക്കി: {r}.'],
+ popNoyes:['{team} has no Yes count for this meal. Serve one from buffer? Buffer left: {r}.','{team}-ന് ഈ നേരത്തേക്ക് Yes ഇല്ല. Buffer-ൽ നിന്ന് ഒരാൾക്ക് വിളമ്പട്ടെ? Buffer ബാക്കി: {r}.'],
  popFull:['This counter\'s buffer is finished. Please politely send them to {g}.','ഈ കൗണ്ടറിന്റെ Buffer തീർന്നു. മര്യാദപൂർവ്വം {g}-ലേക്ക് അയക്കുക.'],
  ok:['OK, serve','ശരി, വിളമ്പുക'],cancel:['Cancel','വേണ്ട'],close:['Close','അടയ്ക്കുക'],done:['Served ✔','വിളമ്പി ✔'],undone:['Undone','റദ്ദാക്കി'],
- buffer:['BUFFER','BUFFER'],allot:['ALLOT','ALLOT'],
- offline:['No internet. {n} waiting; they will be sent automatically.','ഇന്റർനെറ്റ് ഇല്ല. {n} എണ്ണം കാത്തിരിക്കുന്നു; സ്വയം അയക്കും.'],
- notopen:['This meal opens at {t}. The allotment is made at that time.','ഈ നേരം {t}-ന് തുറക്കും. അപ്പോഴാണ് അനുവദിക്കൽ.'],
- practice:['PRACTICE MODE: today is not a match day. Entries are kept separate as test entries.','PRACTICE MODE: ഇന്ന് മത്സര ദിവസമല്ല. എൻട്രികൾ test ആയി പ്രത്യേകം സൂക്ഷിക്കും.'],
- demo:['TRAINING DEMO: nothing here is saved or sent anywhere.','TRAINING DEMO: ഇവിടെ ചെയ്യുന്നതൊന്നും സേവ് ചെയ്യുകയോ അയക്കുകയോ ചെയ്യില്ല.'],
+ last:['Last','അവസാനം'],none:['No entries yet','എൻട്രികൾ ഇല്ല'],buffer:['BUFFER','BUFFER'],allot:['ALLOT','ALLOT'],
+ offline:['No internet: {n} waiting, sent automatically','ഇന്റർനെറ്റ് ഇല്ല: {n} എണ്ണം കാത്തിരിക്കുന്നു, സ്വയം അയക്കും'],
+ notopen:['This meal opens at {t}','ഈ നേരം {t}-ന് തുറക്കും'],newMeal:['{m} started','{m} തുടങ്ങി'],
+ practice:['PRACTICE: not a match day, entries are kept as test','PRACTICE: മത്സര ദിവസമല്ല, എൻട്രികൾ test ആയി സൂക്ഷിക്കും'],
+ demo:['TRAINING DEMO: nothing is saved','TRAINING DEMO: ഒന്നും സേവ് ചെയ്യില്ല'],
  thTeam:['Team','ടീം'],thYes:['Yes','Yes'],thG:['Ground','ഗ്രൗണ്ട്'],thS:['Served','വിളമ്പി'],thP:['Pending','ബാക്കി'],total:['Total','ആകെ'],
 };
-const MN = {B: 'Breakfast', L: 'Lunch', T: 'Tea'}, QK = 'knpl_food_q', DEMO = /[?&]demo=1/.test(location.search);
-let G = 0, TOKEN = '', PRACTICE = false, BD = null, RECENT = [], BUSY = 0, QUEUE = [], SHOWDET = false, TIMER = null;
-try { QUEUE = JSON.parse(localStorage.getItem(QK) || '[]'); } catch (e) {}
+const MN = {B: 'Breakfast', L: 'Lunch', T: 'Tea'}, MNL = {B: 'പ്രഭാത ഭക്ഷണം', L: 'ഉച്ച ഭക്ഷണം', T: 'ചായ'}, QK = 'knpl_food_q', DEMO = /[?&]demo=1/.test(location.search);
+let G = 0, TOKEN = '', PRACTICE = false, BD = null, RECENT = [], BUSY = 0, QUEUE = [], DAY = 1, MEAL = 'B', MANUAL = false, SOUND = true, GNAME = '', LASTTAP = {}, AC = null;
+try { QUEUE = JSON.parse(localStorage.getItem(QK) || '[]'); SOUND = localStorage.getItem('knpl_food_snd') !== '0'; } catch (e) {}
 const saveQ = () => { try { localStorage.setItem(QK, JSON.stringify(QUEUE)); } catch (e) {} };
-const ctx = () => ({token: TOKEN, day: Number($('day').value), meal: $('meal').value, test: PRACTICE});
+const ctx = () => ({token: TOKEN, day: DAY, meal: MEAL, test: PRACTICE});
 const gn = i => (BD && BD.grounds ? BD.grounds[i] : ['FISAT', 'Boundary Grounds'][i]);
 const isNet = e => /^Could not reach/.test(String((e && e.message) || ''));
-function toast(s, bad) { const d = el('div', 'toast' + (bad ? ' bad' : ''), s); document.body.append(d); setTimeout(() => d.remove(), bad ? 2600 : 1100); }
-function ask(o) {   // popup with OK / Cancel (or only Close)
+const mname = m => (LANG === 'ml' ? MNL : MN)[m];
+const hm = iso => new Date(iso).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata'});
+function beep(ok) { if (!SOUND) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = ok ? 880 : 260; g.gain.value = .05; o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + .07); } catch (e) {} }
+function toast(s, bad) { document.querySelectorAll('.toast').forEach(x => x.remove()); const d = el('div', 'toast' + (bad ? ' bad' : ''), s); document.body.append(d); setTimeout(() => d.remove(), bad ? 2600 : 900); }
+function ask(o) {
   return new Promise(res => {
     const ov = el('div', 'ov'), p = el('div', 'pop'); const im = el('img'); im.alt = ''; im.src = o.logo || ''; if (!o.logo) im.style.display = 'none'; im.onerror = () => im.remove();
-    p.append(im, el('h2', null, o.title), el('p', null, o.text)); const row = el('div', 'row');
-    const done = v => { ov.remove(); res(v); };
+    p.append(im, el('h2', null, o.title), el('p', null, o.text)); const row = el('div', 'row'); const done = v => { ov.remove(); res(v); };
     if (o.ok) { const c = el('button', 'btn no', t('cancel')); c.onclick = () => done(false); const k = el('button', 'btn ok', t('ok')); k.onclick = () => done(true); row.append(c, k); }
     else { const c = el('button', 'btn ok', t('close')); c.onclick = () => done(false); row.append(c); }
     p.append(row); ov.append(p); ov.onclick = e => { if (e.target === ov) done(false); }; document.body.append(ov);
   });
 }
 const logo = n => '../../draft/logos/' + slug(title(n)) + '.png';
-const nameOf = id => id === 'GUEST' ? t('guest') : id === 'OFFICIAL' ? t('official') : title((BD.teams.find(x => x.id === id) || {}).name || id);
+const nameOf = id => id === 'GUEST' ? t('guest') : id === 'OFFICIAL' ? t('officialFull') : title(((BD && BD.teams.find(x => x.id === id)) || {}).name || id);
 
 async function login() {
   $('lmsg').textContent = '';
   try {
-    const r = await foodApi('counterLogin', {ground: Number($('gsel').value), pin: $('pin').value}); TOKEN = r.token; G = r.ground; PRACTICE = r.practice;
-    $('who').textContent = r.groundName + ' · ' + (LANG === 'ml' ? 'കൗണ്ടർ' : 'Counter'); $('gname').textContent = r.groundName; $('login').hidden = true; $('app').hidden = false;
-    $('day').replaceChildren(...[1, 2, 3, 4].map(n => { const o = el('option', null, n); o.value = n; return o; })); $('day').value = r.day || 1; $('meal').value = r.meal;
-    if (DEMO) { $('mode').hidden = false; $('mode').textContent = t('demo'); } else if (PRACTICE) { $('mode').hidden = false; $('mode').textContent = t('practice'); }
-    await refresh(); TIMER = setInterval(() => { if (!BUSY && !QUEUE.length) refresh(true); }, 6000); setInterval(flush, 4000);
+    const r = await foodApi('counterLogin', {ground: Number($('gsel').value), pin: $('pin').value}); TOKEN = r.token; G = r.ground; PRACTICE = r.practice; GNAME = r.groundName; DAY = r.day || 1; MEAL = r.meal;
+    $('login').hidden = true; $('app').hidden = false; $('gname').textContent = GNAME; await refresh();
+    setInterval(() => { if (!BUSY && !QUEUE.length && $('sheetov').hidden) refresh(true); }, 6000); setInterval(flush, 4000); setInterval(follow, 45000);
   } catch (e) { $('lmsg').textContent = msgOf(e); }
+}
+async function follow() {   // the counter follows the clock: when the next meal starts it switches by itself (unless set by hand)
+  if (MANUAL || PRACTICE || !TOKEN) return;
+  try { const n = await foodApi('counterNow', {token: TOKEN}); if (n.day && (n.day !== DAY || n.meal !== MEAL)) { DAY = n.day; MEAL = n.meal; toast(t('newMeal', {m: mname(MEAL)})); beep(true); refresh(); } } catch (e) {}
 }
 async function refresh(quiet) {
   try { BD = await foodApi('counterBoard', ctx()); RECENT = BD.notOpen ? [] : await foodApi('counterRecent', ctx()); paint(); }
   catch (e) { if (!quiet) toast(msgOf(e), true); }
 }
-function stat(k, v, s, cls) { const d = el('div', 'stat ' + (cls || '')); d.append(el('div', 'k', t(k))); const x = el('div', 'v'); x.innerHTML = v; d.append(x); if (s) d.append(el('div', 's', s)); return d; }
+function strip() {
+  const s = $('strip'), msg = QUEUE.length ? t('offline', {n: QUEUE.length}) : DEMO ? t('demo') : PRACTICE ? t('practice') : '';
+  s.hidden = !msg; s.textContent = msg; s.classList.toggle('bad', !!QUEUE.length);
+}
+function fit() {
+  const g = $('grid'), n = g.querySelectorAll('.tile').length; if (!n) return;
+  const W = g.clientWidth - 12, H = g.clientHeight - 12, gap = 6; let b = null;
+  for (let c = 2; c <= 9; c++) { const r = Math.ceil(n / c), w = (W - gap * (c - 1)) / c, h = (H - gap * (r - 1)) / r, s = Math.min(w, h * 1.3); if (!b || s > b.s) b = {c, r, w, h, s}; }
+  g.style.gridTemplateColumns = 'repeat(' + b.c + ',minmax(0,1fr))'; g.style.gridTemplateRows = 'repeat(' + b.r + ',minmax(0,1fr))';
+  g.style.setProperty('--u', Math.min(b.w, b.h * 1.3) + 'px'); g.classList.toggle('wide', b.w / b.h > 1.35);
+}
 function paint() {
-  const off = $('off'); off.hidden = !QUEUE.length; if (QUEUE.length) off.textContent = t('offline', {n: QUEUE.length});
-  if (!BD) return;
+  strip(); $('mm').textContent = (LANG === 'ml' ? 'ദിവസം ' : 'Day ') + DAY + ' · ' + mname(MEAL);
+  const g = $('grid'); if (!BD) return;
   if (BD.notOpen) {
     const tm = new Date(BD.opensAt).toLocaleTimeString('en-GB', {hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata'});
-    $('closed').hidden = false; $('closed').textContent = t('notopen', {t: tm}); $('board').hidden = true; return;
+    g.replaceChildren(el('div', null, t('notopen', {t: tm}))); g.firstChild.id = 'msg'; g.style.gridTemplateColumns = '1fr'; g.style.gridTemplateRows = '1fr'; paintBar(); return;
   }
-  $('closed').hidden = true; $('board').hidden = false;
-  const pg = BD.perGround[G], ov = BD.overall, low = pg.bufferLeft <= Math.max(2, pg.bufferSize * 0.2);
-  const st = $('stats'); st.replaceChildren(
-    stat('sThis', pg.served, t('guests') + ' ' + pg.guest + ' · ' + t('officials') + ' ' + pg.officials),
-    stat('sPend', pg.allottedPending + '<small>/ ' + pg.allottedYes + ' ' + t('yes') + '</small>'),
-    stat('sBuf', pg.bufferLeft + '<small>/ ' + pg.bufferSize + '</small>', null, 'buf'),
-    stat('sAll', ov.served + '<small>/ ' + ov.totalYes + '</small>', t('pending') + ' ' + ov.pending + ' · ' + t('guests') + ' ' + ov.guest + ' · ' + t('officials') + ' ' + ov.officials));
-  st.children[2].querySelector('.v').classList.toggle('low', low);
-  const bb = el('div', 'bufbar'), bi = el('i'); bi.style.width = Math.max(0, Math.min(100, pg.bufferSize ? 100 * pg.bufferLeft / pg.bufferSize : 0)) + '%'; bb.append(bi); st.children[2].append(bb);
-  const tiles = $('tiles'); tiles.replaceChildren();
-  const rank = x => x.ground === G ? 0 : x.ground != null ? 1 : 2;   // teams of this ground first, then the other ground, then teams with no Yes
-  BD.teams.slice().sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name)).forEach(x => {
+  const pg = BD.perGround[G], low = pg.bufferLeft <= Math.max(2, pg.bufferSize * 0.2);
+  $('vBuf').textContent = pg.bufferLeft + '/' + pg.bufferSize; $('cBuf').classList.toggle('low', low); $('vSrv').textContent = pg.served;
+  const rank = x => x.ground === G ? 0 : x.ground != null ? 1 : 2;
+  const tiles = BD.teams.slice().sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name)).map(x => {
     const here = x.ground === G, done = here && x.pending <= 0, cls = x.ground == null ? 'noyes' : here ? (done ? 'done' : 'here') : 'other';
-    const b = el('button', 'tile ' + cls + (x.over ? ' over' : '')); b.dataset.id = x.id; b.type = 'button';
+    const b = el('button', 'tile ' + cls + (x.over ? ' over' : '')); b.type = 'button'; b.dataset.id = x.id;
     const im = el('img'); im.alt = ''; im.src = logo(x.name); im.onerror = () => im.style.visibility = 'hidden';
-    const tag = el('span', 'tag', here ? (done ? t('quotaT') : t('here')) : x.ground == null ? t('noyes') : '→ ' + gn(x.ground).split(' ')[0].toUpperCase());
-    const pe = el('div', 'pend'); pe.append(document.createTextNode(x.pending), el('small', null, t('pending')));
-    b.append(tag, im, el('div', 'nm', title(x.name)), pe, el('div', 'ys', t('yes') + ' ' + x.yes + ' · ' + t('served') + ' ' + x.served + (x.over ? ' (+' + x.over + ')' : '')));
-    b.onclick = () => tap(x.id, b); tiles.append(b);
+    b.append(im, el('div', 'nm', title(x.name)), el('div', 'pe', x.pending));
+    if (cls === 'other') b.append(el('span', 'tg', '→ ' + gn(x.ground).slice(0, 3).toUpperCase())); if (done) b.append(el('span', 'tg', '✓'));
+    b.onclick = () => tap(x.id, b); return b;
   });
   [['GUEST', '🤝', 'guest', pg.guest], ['OFFICIAL', '🪪', 'official', pg.officials]].forEach(([id, em, k, n]) => {
-    const b = el('button', 'tile sp'); b.type = 'button'; b.dataset.id = id; b.append(el('span', 'tag', t('buffer')), el('div', 'em', em), el('div', 'nm', t(k)));
-    const pe = el('div', 'pend'); pe.append(document.createTextNode(n), el('small', null, t('served'))); b.append(pe); b.onclick = () => tap(id, b); tiles.append(b);
+    const b = el('button', 'tile sp'); b.type = 'button'; b.dataset.id = id; b.append(el('div', 'em', em), el('div', 'nm', t(k)), el('div', 'pe', n)); b.onclick = () => tap(id, b); tiles.push(b);
   });
-  const rl = $('recent'); rl.replaceChildren(...RECENT.map(x => { const li = el('li'); const tg = el('span', 'tag ' + (x.kind === 'A' ? 'a' : ''), x.kind === 'A' ? t('allot') : t('buffer'));
-    const u = el('button', 'btn ghost', t('undo').split(' ')[0]); u.onclick = () => undo(x.id);
-    li.append(tg, el('span', 'nm', nameOf(x.teamId) + ' · ' + x.qty), el('span', 'small', new Date(x.ts).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata'})), u); return li; }));
-  $('undo').disabled = !RECENT.length; $('detcard').hidden = !SHOWDET; $('det').textContent = SHOWDET ? t('hide') : t('details'); if (SHOWDET) paintDet();
+  g.replaceChildren(...tiles); fit(); paintBar();
 }
-function paintDet() {
-  const rows = BD.teams.slice().sort((a, b) => a.name.localeCompare(b.name)).filter(x => x.yes > 0 || x.served > 0);
-  let h = '<table class="dt"><thead><tr><th>' + t('thTeam') + '</th><th class="n">' + t('thYes') + '</th><th>' + t('thG') + '</th><th class="n">' + gn(0).split(' ')[0] + '</th><th class="n">' + gn(1).split(' ')[0] + '</th><th class="n">' + t('thS') + '</th><th class="n">' + t('thP') + '</th></tr></thead><tbody>';
-  rows.forEach(x => { h += '<tr><td>' + title(x.name) + '</td><td class="n">' + x.yes + '</td><td>' + (x.ground == null ? '–' : gn(x.ground).split(' ')[0]) + '</td><td class="n">' + x.at[0] + '</td><td class="n">' + x.at[1] + '</td><td class="n">' + x.served + '</td><td class="n"><b>' + x.pending + '</b></td></tr>'; });
-  const o = BD.overall; h += '<tr class="tot"><td>' + t('total') + '</td><td class="n">' + o.totalYes + '</td><td></td><td class="n">' + BD.perGround[0].served + '</td><td class="n">' + BD.perGround[1].served + '</td><td class="n">' + (BD.perGround[0].served + BD.perGround[1].served) + '</td><td class="n">' + o.pending + '</td></tr></tbody></table>';
-  $('detcard').innerHTML = h;
+function paintBar() {
+  const x = RECENT[0]; $('last').innerHTML = x ? t('last') + ': <b></b> · ' + hm(x.ts) : t('none'); if (x) $('last').querySelector('b').textContent = '✔ ' + nameOf(x.teamId) + (x.qty > 1 ? ' ×' + x.qty : '');
+  $('undo').disabled = !x;
 }
 async function tap(id, btn) {
   if (!BD || BD.notOpen) return;
+  const now = Date.now(); if (LASTTAP[id] && now - LASTTAP[id] < 500) return; LASTTAP[id] = now;     // a double touch on the same tile is counted once
   const x = BD.teams.find(y => y.id === id), pg = BD.perGround[G];
-  if (x) {
-    const here = x.ground === G;
-    if (!(here && x.pending > 0)) {                                   // not a normal allotted serve: popup + OK, taken from this counter's buffer
-      const other = gn(1 - G), g = x.ground != null ? gn(x.ground) : other, r = Math.max(0, pg.bufferLeft);
-      if (r <= 0) { await ask({title: title(x.name), logo: logo(x.name), text: t('popFull', {g: x.ground != null && !here ? gn(x.ground) : other})}); return; }
-      const k = here ? 'popQuota' : x.ground != null ? 'popOther' : 'popNoyes';
-      if (!(await ask({title: title(x.name), logo: logo(x.name), ok: 1, text: t(k, {team: title(x.name), g: g, r: r})}))) return;
-    }
+  if (x && !(x.ground === G && x.pending > 0)) {                    // not a normal allotted serve: popup + OK, taken from this counter's buffer
+    const here = x.ground === G, r = Math.max(0, pg.bufferLeft);
+    if (r <= 0) { beep(false); await ask({title: title(x.name), logo: logo(x.name), text: t('popFull', {g: x.ground != null && !here ? gn(x.ground) : gn(1 - G)})}); return; }
+    const k = here ? 'popQuota' : x.ground != null ? 'popOther' : 'popNoyes';
+    if (!(await ask({title: title(x.name), logo: logo(x.name), ok: 1, text: t(k, {team: title(x.name), g: x.ground != null ? gn(x.ground) : '', r: r})}))) return;
   }
   serve(id, btn);
 }
@@ -153,13 +142,15 @@ function local(id, n) {   // show the tap at once; the server answer replaces it
   const x = BD.teams.find(y => y.id === id), pg = BD.perGround[G], ov = BD.overall;
   if (x) { const alloc = x.ground === G && x.pending > 0; x.served += n; x.pending = Math.max(0, x.yes - x.served); x.at[G] += n; if (alloc) pg.allottedPending = Math.max(0, pg.allottedPending - n); else pg.bufferUsed += n; ov.served += n; ov.pending = Math.max(0, ov.pending - n); }
   else { if (id === 'GUEST') { pg.guest += n; ov.guest += n; } else { pg.officials += n; ov.officials += n; } pg.bufferUsed += n; }
-  pg.served += n; pg.bufferLeft = pg.bufferSize - pg.bufferUsed; paint();
+  pg.served += n; pg.bufferLeft = pg.bufferSize - pg.bufferUsed; RECENT.unshift({id: '…', teamId: id, qty: n, kind: 'B', ts: new Date().toISOString()}); paint();
 }
 async function serve(id, btn) {
-  const body = Object.assign(ctx(), {teamId: id, n: 1, opId: opId()}); if (btn) { btn.classList.add('pulse'); setTimeout(() => btn.classList.remove('pulse'), 400); }
-  if (navigator.vibrate) navigator.vibrate(35); local(id, 1); toast(t('done')); BUSY++;
+  const body = Object.assign(ctx(), {teamId: id, n: 1, opId: opId()});
+  if (navigator.vibrate) navigator.vibrate(35); beep(true); local(id, 1); toast(t('done'));
+  const nb = document.querySelector('.tile[data-id="' + id + '"]'); if (nb) { nb.classList.add('pulse'); setTimeout(() => nb.classList.remove('pulse'), 450); }
+  BUSY++;
   try { await foodApi('counterServe', body); }
-  catch (e) { if (isNet(e)) { QUEUE.push(body); saveQ(); } else toast(msgOf(e), true); }
+  catch (e) { if (isNet(e)) { QUEUE.push(body); saveQ(); } else { beep(false); toast(msgOf(e), true); } }
   finally { BUSY--; if (!QUEUE.length) refresh(true); else paint(); }
 }
 async function flush() {
@@ -168,13 +159,37 @@ async function flush() {
   finally { BUSY--; refresh(true); }
 }
 async function undo(id) {
-  try { await foodApi('counterUndo', Object.assign(ctx(), id ? {id} : {})); toast(t('undone')); } catch (e) { toast(msgOf(e), true); }
-  refresh();
+  try { await foodApi('counterUndo', Object.assign(ctx(), id ? {id} : {})); toast(t('undone')); beep(false); } catch (e) { toast(msgOf(e), true); }
+  await refresh(); if (!$('sheetov').hidden) openMenu();
+}
+function openMenu() {
+  const sh = $('sheet'); sh.replaceChildren(); const x = el('button', 'x', '✕'); x.onclick = () => { $('sheetov').hidden = true; }; sh.append(x, el('h3', null, t('menuH')));
+  const r1 = el('div', 'row'); const ds = el('select'); [1, 2, 3, 4].forEach(n => { const o = el('option', null, t('day') + ' ' + n); o.value = n; ds.append(o); }); ds.value = DAY;
+  const ms = el('select'); ['B', 'L', 'T'].forEach(m => { const o = el('option', null, mname(m)); o.value = m; ms.append(o); }); ms.value = MEAL;
+  const au = el('button', 'bt', t('auto')); au.setAttribute('aria-pressed', String(!MANUAL));
+  const set = () => { DAY = Number(ds.value); MEAL = ms.value; MANUAL = true; au.setAttribute('aria-pressed', 'false'); refresh(); };
+  ds.onchange = ms.onchange = set; au.onclick = () => { MANUAL = false; au.setAttribute('aria-pressed', 'true'); follow(); };
+  r1.append(ds, ms, au); sh.append(r1);
+  const r2 = el('div', 'row'); r2.style.marginTop = '8px'; const sb = el('button', 'bt', t('sound') + ': ' + (SOUND ? t('on') : t('off'))); sb.onclick = () => { SOUND = !SOUND; try { localStorage.setItem('knpl_food_snd', SOUND ? '1' : '0'); } catch (e) {} sb.textContent = t('sound') + ': ' + (SOUND ? t('on') : t('off')); };
+  const le = el('button', 'bt', 'EN'), lm = el('button', 'bt', 'മല'); le.setAttribute('aria-pressed', String(LANG === 'en')); lm.setAttribute('aria-pressed', String(LANG === 'ml'));
+  le.onclick = () => setLang('en', () => { paint(); openMenu(); }); lm.onclick = () => setLang('ml', () => { paint(); openMenu(); }); r2.append(sb, le, lm); sh.append(r2);
+  sh.append(el('h3', null, t('recH'))); const ul = el('ul', 'rl');
+  RECENT.forEach(y => { const li = el('li'); li.append(el('span', 'tag ' + (y.kind === 'A' ? 'a' : ''), y.kind === 'A' ? t('allot') : t('buffer')), el('span', 'nm', nameOf(y.teamId) + ' · ' + y.qty), el('span', null, hm(y.ts)));
+    if (y.id && y.id !== '…') { const u = el('button', null, t('undo')); u.onclick = () => undo(y.id); li.append(u); } ul.append(li); }); sh.append(ul);
+  if (BD && !BD.notOpen) {
+    sh.append(el('h3', null, t('detH'))); const d = el('div'); const rows = BD.teams.slice().sort((a, b) => a.name.localeCompare(b.name)).filter(y => y.yes > 0 || y.served > 0);
+    let h = '<table class="dt"><thead><tr><th>' + t('thTeam') + '</th><th class="n">' + t('thYes') + '</th><th>' + t('thG') + '</th><th class="n">' + gn(0).slice(0, 3) + '</th><th class="n">' + gn(1).slice(0, 3) + '</th><th class="n">' + t('thS') + '</th><th class="n">' + t('thP') + '</th></tr></thead><tbody>';
+    rows.forEach(y => { h += '<tr><td>' + title(y.name) + '</td><td class="n">' + y.yes + '</td><td>' + (y.ground == null ? '–' : gn(y.ground).slice(0, 3)) + '</td><td class="n">' + y.at[0] + '</td><td class="n">' + y.at[1] + '</td><td class="n">' + y.served + '</td><td class="n"><b>' + y.pending + '</b></td></tr>'; });
+    const o = BD.overall; h += '<tr class="tot"><td>' + t('total') + '</td><td class="n">' + o.totalYes + '</td><td></td><td class="n">' + BD.perGround[0].served + '</td><td class="n">' + BD.perGround[1].served + '</td><td class="n">' + (BD.perGround[0].served + BD.perGround[1].served) + '</td><td class="n">' + o.pending + '</td></tr></tbody></table>';
+    d.innerHTML = h; sh.append(d);
+  }
+  $('sheetov').hidden = false;
 }
 $('go').onclick = login; $('pin').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
-$('undo').onclick = () => undo(); $('det').onclick = () => { SHOWDET = !SHOWDET; paint(); };
-['day', 'meal'].forEach(id => $(id).onchange = () => refresh());
-document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l, () => { if (!$('app').hidden) $('who').textContent = $('gname').textContent + ' · ' + (LANG === 'ml' ? 'കൗണ്ടർ' : 'Counter'); paint(); if (DEMO && !$('app').hidden) { $('mode').textContent = t('demo'); } }));
+$('undo').onclick = () => undo(); $('menu').onclick = openMenu; $('sheetov').onclick = e => { if (e.target === $('sheetov')) $('sheetov').hidden = true; };
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l, paint));
+window.addEventListener('resize', () => { if (BD && !BD.notOpen) fit(); }); window.addEventListener('orientationchange', () => setTimeout(fit, 250));
+document.addEventListener('gesturestart', e => e.preventDefault());
 applyStatic();
-if (DEMO) { const s = document.createElement('script'); s.src = 'demo.js?v=1'; s.onload = () => { $('pin').value = '1111'; }; document.head.append(s); }
+if (DEMO) { const s = document.createElement('script'); s.src = 'demo.js?v=2'; s.onload = () => { $('pin').value = '1111'; }; document.head.append(s); }
 </script></body></html>

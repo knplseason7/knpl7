@@ -18,6 +18,7 @@
   const H = F.HANDLERS_; window.__FOOD_H = H;
   window.foodApi = async function (fn, args) {
     await new Promise(r => setTimeout(r, 80));
+    if (fn === 'counterNow') return {day: 1, meal: 'B', practice: false};
     if (!H[fn]) throw new Error('Unknown request.');
     let r; try { r = H[fn](JSON.parse(JSON.stringify(args || {}))); } catch (e) { throw new Error(e.message); }
     if (fn === 'counterLogin') { r.practice = false; r.day = 1; r.meal = 'B'; }

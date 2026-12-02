@@ -327,6 +327,7 @@ function board_(a) {
   teams.forEach(function (t) { ov.totalYes += t.yes; ov.served += t.served; ov.pending += t.pending; });
   return { notOpen: false, practice: test, provisional: st.prov, locked: !!st.mt, grounds: fx.grounds, teams: teams, perGround: gs, overall: ov };
 }
+function counterNow_(a) { auth_(a.token, 'counter'); var fx = fx_(), td = todayDay_(fx); return { day: td, meal: currentMeal_(fx, td), practice: !td }; }
 function counterBoard_(a) { var c = auth_(a.token, 'counter'); var b = board_(a); b.ground = c.ground; return b; }
 function adminLive_(a) { auth_(a.token, 'admin'); return board_(a); }
 
@@ -404,7 +405,7 @@ function adminClearTest_(a) { var adm = auth_(a.token, 'admin'); return locked_(
 
 var HANDLERS_ = {
   ownerLogin: ownerLogin_, ownerState: ownerState_, ownerConsent: ownerConsent_, rsvpInfo: rsvpInfo_, rsvpSubmit: rsvpSubmit_,
-  counterLogin: counterLogin_, counterCheck: counterCheck_, counterServe: counterServe_, counterUndo: counterUndo_, counterRecent: counterRecent_, counterStats: counterStats_, counterBoard: counterBoard_, adminLive: adminLive_,
+  counterLogin: counterLogin_, counterCheck: counterCheck_, counterServe: counterServe_, counterUndo: counterUndo_, counterRecent: counterRecent_, counterStats: counterStats_, counterBoard: counterBoard_, counterNow: counterNow_, adminLive: adminLive_,
   adminLogin: adminLogin_, adminAudit: adminAudit_, adminSummary: adminSummary_, adminOverride: adminOverride_, adminSetYes: adminSetYes_, adminBuffer: adminBuffer_, adminGenerate: adminGenerate_, adminReport: adminReport_, adminClearTest: adminClearTest_
 };
 
