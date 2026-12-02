@@ -221,7 +221,7 @@ function assist_(token, payload) {
 /* How the other areas were set: decided facts of every other head, used so that suggestions stay in line with the same rules and patterns. */
 function trends_(exceptN) {
   var out = [], strip = function (t) { return String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); };
-  Object.keys(HEADS_).forEach(function (k) { var o = HEADS_[k]; if (Number(o.n) === Number(exceptN) || [11, 12, 14].indexOf(Number(o.n)) >= 0) return; var t = o.defined.map(function (d) { return strip(d.html); }).join(' ').slice(0, 700); if (t) out.push(o.name + ': ' + t); });
+  Object.keys(HEADS_).forEach(function (k) { var o = HEADS_[k]; if (Number(o.n) === Number(exceptN) || [11, 12, 14].indexOf(Number(o.n)) >= 0) return; var t = o.defined.map(function (d) { return strip(d.html); }).join(' ').split(/(?<=[.;])\s+/).filter(function (x) { return !/₹|\bRs\b|instal|advance|payment|\bpaid\b|\bfees?\b|amount|budget/i.test(x); }).join(' ').slice(0, 700); if (t) out.push(o.name + ': ' + t); });
   return out.join(' || ').slice(0, 9000);
 }
 /* Tap-options for the built-in questions, written for this head from its decided rules and the patterns of other areas. Cached per head + vision. */
