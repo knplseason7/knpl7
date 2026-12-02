@@ -4,7 +4,8 @@
     ['This system is only to make sure that food is served properly and fairly to everyone.', 'എല്ലാവർക്കും ഭക്ഷണം ശരിയായും നീതിപൂർവ്വമായും ലഭിക്കുന്നു എന്ന് ഉറപ്പാക്കാൻ മാത്രമാണ് ഈ സംവിധാനം.'],
     ['From 5 Feb 2027, the Food Arrangement tab will be open in Team Desk. Every franchise owner must read these rules and accept them there.', '2027 ഫെബ്രുവരി 5 മുതൽ Team Desk-ൽ Food Arrangement ടാബ് തുറക്കും. ഓരോ ഫ്രാഞ്ചൈസി ഉടമയും ഈ നിയമങ്ങൾ വായിച്ച് അവിടെ അംഗീകരിക്കണം.'],
     ['Each team gets one 5-digit Food Team Code in Team Desk. Share it only with your own players and never with any other team.', 'ഓരോ ടീമിനും Team Desk-ൽ ഒരു 5 അക്ക Food Team Code ലഭിക്കും. ഇത് നിങ്ങളുടെ സ്വന്തം കളിക്കാരോട് മാത്രം പങ്കുവെക്കുക, മറ്റ് ടീമുകളുമായി ഒരിക്കലും പങ്കുവെക്കരുത്.'],
-    ['Your players must mark Yes or No for every day and every meal (Breakfast, Lunch, Tea) through the link in Team Desk. The link closes on 9 Feb 2027 at 6:30 PM.', 'Team Desk-ലെ ലിങ്ക് വഴി നിങ്ങളുടെ കളിക്കാർ ഓരോ ദിവസത്തെയും ഓരോ നേരത്തെയും (Breakfast, Lunch, Tea) ഭക്ഷണത്തിന് Yes അല്ലെങ്കിൽ No രേഖപ്പെടുത്തണം. ഈ ലിങ്ക് 2027 ഫെബ്രുവരി 9 വൈകുന്നേരം 6:30-ന് അവസാനിക്കും.'],
+    ['Your players open the link from Team Desk, pick their name, confirm with the last 4 digits of their registered mobile and tap each meal they will eat (Breakfast, Lunch, Tea for each day). A player can add only 1 count per meal per day. The link closes on 9 Feb 2027 at 6:30 PM.', 'Team Desk-ലെ ലിങ്ക് തുറന്ന് കളിക്കാർ സ്വന്തം പേര് തിരഞ്ഞെടുത്ത്, രജിസ്റ്റർ ചെയ്ത മൊബൈലിന്റെ അവസാന 4 അക്കം നൽകി, കഴിക്കാനുള്ള ഓരോ നേരവും (ഓരോ ദിവസത്തെയും Breakfast, Lunch, Tea) ടാപ്പ് ചെയ്യണം. ഒരു കളിക്കാരന് ഒരു നേരത്തിന് ഒരു ദിവസം ഒരു കൗണ്ട് മാത്രം. ഈ ലിങ്ക് 2027 ഫെബ്രുവരി 9 വൈകുന്നേരം 6:30-ന് അവസാനിക്കും.'],
+    ['The franchise owner can add up to 5 guests for each meal category (Breakfast, Lunch, Tea) for the whole 4 days, from the Guests card in Team Desk. Guests are counted in your team Yes and are served at your counter. At the counter, a guest is served only from the BUFFER stock.', 'ഫ്രാഞ്ചൈസി ഉടമയ്ക്ക് Team Desk-ലെ Guests കാർഡിൽ നിന്ന് 4 ദിവസത്തേക്ക് ഓരോ നേര വിഭാഗത്തിനും (Breakfast, Lunch, Tea) പരമാവധി 5 അതിഥികളെ ചേർക്കാം. അതിഥികൾ നിങ്ങളുടെ ടീമിന്റെ Yes-ൽ കണക്കാക്കും, നിങ്ങളുടെ കൗണ്ടറിൽ വിളമ്പും. കൗണ്ടറിൽ അതിഥിക്ക് BUFFER സ്റ്റോക്കിൽ നിന്ന് മാത്രമേ വിളമ്പൂ.'],
     ['Food will be prepared on the basis of this Yes count, so please mark it carefully. After the closing time, any change can be made only by the Core Committee.', 'ഈ Yes എണ്ണത്തിന്റെ അടിസ്ഥാനത്തിലാണ് ഭക്ഷണം തയ്യാറാക്കുന്നത്, അതിനാൽ ശ്രദ്ധയോടെ രേഖപ്പെടുത്തുക. അവസാന സമയത്തിന് ശേഷമുള്ള മാറ്റങ്ങൾ Core Committee-ക്ക് മാത്രമേ വരുത്താൻ കഴിയൂ.'],
     ['Meal times are Breakfast 7:30–9:00 AM, Lunch 12:00–1:30 PM and Tea 3:00–4:30 PM.', 'ഭക്ഷണ സമയം: Breakfast രാവിലെ 7:30–9:00, Lunch ഉച്ചയ്ക്ക് 12:00–1:30, Tea വൈകുന്നേരം 3:00–4:30.'],
     ['Your food counter for a meal is the ground where your team has a match in that time. For example, if your team plays at Boundary Grounds at 12:00, your Lunch counter is at Boundary Grounds.', 'ഒരു നേരത്തെ ഭക്ഷണത്തിന് നിങ്ങളുടെ കൗണ്ടർ, ആ സമയത്ത് നിങ്ങളുടെ ടീമിന് മത്സരമുള്ള ഗ്രൗണ്ടിലായിരിക്കും. ഉദാഹരണത്തിന്, 12:00-ന് Boundary Grounds-ൽ മത്സരമുണ്ടെങ്കിൽ, Lunch കൗണ്ടർ Boundary Grounds-ൽ ആയിരിക്കും.'],
@@ -35,6 +36,7 @@
     fdAtTime: ['Shown at {t}', '{t}-ന് കാണിക്കും'], fdNowH: ['Right now', 'ഇപ്പോൾ'], fdNowTxt: ['Your {m} counter is', 'നിങ്ങളുടെ {m} കൗണ്ടർ'],
     fdBmatch: ['Match here', 'ഇവിടെ മത്സരം'], fdBnearest: ['Nearest match', 'അടുത്ത മത്സരം'], fdBbalance: ['Committee split', 'Committee വിഭജനം'], fdBadmin: ['Set by Committee', 'Committee നിശ്ചയിച്ചത്'],
     fdCopyMsg: ['Copy message', 'സന്ദേശം copy ചെയ്യുക'], fdRulesH: ['Rules', 'നിയമങ്ങൾ'], fdRefresh: ['Refresh', 'പുതുക്കുക'], fdRetry: ['Try again', 'വീണ്ടും ശ്രമിക്കുക'],
+    fdGuestH: ['Guests (max 5 per meal for 4 days)', 'അതിഥികൾ (4 ദിവസത്തേക്ക് ഓരോ നേരത്തിനും പരമാവധി 5)'], fdGuestNote: ['Tap + or − . Guests are counted in your Yes and eat from the Buffer at the counter.', '+ അല്ലെങ്കിൽ − ടാപ്പ് ചെയ്യുക. അതിഥികൾ നിങ്ങളുടെ Yes-ൽ കണക്കാകും; കൗണ്ടറിൽ Buffer-ൽ നിന്ന് വിളമ്പും.'], fdUsed: ['{u}/{m} used', '{u}/{m} ഉപയോഗിച്ചു'], fdGuestSaved: ['Saved ✔', 'സേവ് ചെയ്തു ✔'],
     fdDay: ['Day {n}', 'ദിവസം {n}'], fdBuf: ['Buffer', 'Buffer']
   });
   const MEAL = {B: ['Breakfast', '7:30', '9:00 AM', '7:30 AM'], L: ['Lunch', '12:00', '1:30 PM', '12:00 noon'], T: ['Tea', '3:00', '4:30 PM', '3:00 PM']};
@@ -49,8 +51,9 @@
     return [
       '*KNPL-7 Food Arrangement · ' + tn + '*', '',
       'Our Food Team Code is *' + c + '*. Do not share it outside the team.', 'നമ്മുടെ ടീമിന്റെ Food Team Code *' + c + '* ആണ്. ടീമിന് പുറത്ത് പങ്കുവെക്കരുത്.', '',
-      'Please mark Yes or No for every meal before ' + cl + ':', cl + '-ന് മുൻപ് ഓരോ നേരത്തിനും Yes അല്ലെങ്കിൽ No രേഖപ്പെടുത്തുക:', '👉 ' + link, '',
-      'This code is only for the Yes/No link. At the food counter, just tell your team name.', 'ഈ കോഡ് Yes/No ലിങ്കിന് മാത്രമാണ്. ഭക്ഷണ കൗണ്ടറിൽ ടീമിന്റെ പേര് പറഞ്ഞാൽ മതി.', '',
+      'Please tap every meal you will eat before ' + cl + ' (pick your name, then enter the last 4 digits of your registered mobile). One count per meal per day.', cl + '-ന് മുൻപ് നിങ്ങൾ കഴിക്കുന്ന ഓരോ നേരവും ടാപ്പ് ചെയ്യുക (പേര് തിരഞ്ഞെടുത്ത്, രജിസ്റ്റർ ചെയ്ത മൊബൈലിന്റെ അവസാന 4 അക്കം നൽകുക). ഒരു നേരത്തിന് ഒരു ദിവസം ഒരു കൗണ്ട്.', '👉 ' + link, '',
+      'Please do not waste food. Tap only the meals you will really eat.', 'ദയവായി ഭക്ഷണം പാഴാക്കരുത്. നിങ്ങൾ ശരിക്കും കഴിക്കുന്ന നേരങ്ങൾ മാത്രം ടാപ്പ് ചെയ്യുക.', '',
+      'This code is only for the meal link. At the food counter, just tell your team name.', 'ഈ കോഡ് Yes/No ലിങ്കിന് മാത്രമാണ്. ഭക്ഷണ കൗണ്ടറിൽ ടീമിന്റെ പേര് പറഞ്ഞാൽ മതി.', '',
       'Your counter for each meal will be shared on the day (7:30 AM, 12:00 noon, 3:00 PM).', 'ഓരോ നേരത്തെയും കൗണ്ടർ അന്നേ ദിവസം (രാവിലെ 7:30, ഉച്ചയ്ക്ക് 12:00, വൈകുന്നേരം 3:00) അറിയിക്കും.'
     ].join('\n');
   }
@@ -73,7 +76,7 @@
       [['On 5 Feb 2027, open this Food tab.', '2027 ഫെബ്രുവരി 5-ന് ഈ Food ടാബ് തുറക്കുക.'], ['You can read the rules below right now. The code and the Yes/No link switch on from 5 Feb.', 'താഴെയുള്ള നിയമങ്ങൾ ഇപ്പോൾത്തന്നെ വായിക്കാം. കോഡും Yes/No ലിങ്കും ഫെബ്രുവരി 5 മുതലാണ് ലഭിക്കുക.']],
       [['Accept the rules.', 'നിയമങ്ങൾ അംഗീകരിക്കുക.'], ['The franchise owner enters their name and ticks the acceptance box. Your 5-digit Food Team Code and the Yes/No link for your players then appear here.', 'ഫ്രാഞ്ചൈസി ഉടമ പേര് നൽകി അംഗീകാര ബോക്സ് ടിക്ക് ചെയ്യണം. തുടർന്ന് നിങ്ങളുടെ 5 അക്ക Food Team Code-ഉം കളിക്കാർക്കുള്ള Yes/No ലിങ്കും ഇവിടെ കാണിക്കും.']],
       [['Send the code and link to your players.', 'കോഡും ലിങ്കും കളിക്കാർക്ക് അയക്കുക.'], ['Use the WhatsApp button. The message is ready and you can edit it. Share it only with your own team, never with another team.', 'WhatsApp ബട്ടൺ ഉപയോഗിക്കുക. സന്ദേശം തയ്യാറാണ്, മാറ്റം വരുത്താം. സ്വന്തം ടീമിന് മാത്രം പങ്കുവെക്കുക, മറ്റൊരു ടീമിന് ഒരിക്കലും നൽകരുത്.']],
-      [['Get every player to answer Yes or No before ' + fmtClose() + '.', fmtClose() + '-ന് മുൻപ് എല്ലാ കളിക്കാരും Yes അല്ലെങ്കിൽ No രേഖപ്പെടുത്തണം.'], ['Each player answers for every day and every meal (Breakfast, Lunch, Tea). Watch the "players answered" count here and remind those who have not answered. Food is prepared from this Yes count, and after the closing time only the Core Committee can change it.', 'ഓരോ കളിക്കാരനും ഓരോ ദിവസത്തെയും ഓരോ നേരത്തെയും (Breakfast, Lunch, Tea) ഉത്തരം നൽകണം. "ഉത്തരം നൽകിയ കളിക്കാർ" എണ്ണം ഇവിടെ നോക്കി, ഉത്തരം നൽകാത്തവരെ ഓർമ്മിപ്പിക്കുക. ഈ Yes എണ്ണം നോക്കിയാണ് ഭക്ഷണം തയ്യാറാക്കുന്നത്; സമയം കഴിഞ്ഞാൽ Core Committee-ക്ക് മാത്രമേ മാറ്റം വരുത്താനാകൂ.']],
+      [['Get every player to tap their meals before ' + fmtClose() + '.', fmtClose() + '-ന് മുൻപ് എല്ലാ കളിക്കാരും അവരുടെ നേരങ്ങൾ ടാപ്പ് ചെയ്യണം.'], ['Each player taps the meals they will eat (1 count per meal per day). You can add up to 5 guests per meal category for the 4 days in the Guests card. Watch the "players answered" count here and remind those who have not answered. Food is prepared from this Yes count, and after the closing time only the Core Committee can change it.', 'ഓരോ കളിക്കാരനും കഴിക്കുന്ന നേരങ്ങൾ ടാപ്പ് ചെയ്യണം (ഒരു നേരത്തിന് ഒരു ദിവസം ഒരു കൗണ്ട്). Guests കാർഡിൽ 4 ദിവസത്തേക്ക് ഓരോ നേര വിഭാഗത്തിനും 5 അതിഥികളെ വരെ ചേർക്കാം. "ഉത്തരം നൽകിയ കളിക്കാർ" എണ്ണം ഇവിടെ നോക്കി, ഉത്തരം നൽകാത്തവരെ ഓർമ്മിപ്പിക്കുക. ഈ Yes എണ്ണം നോക്കിയാണ് ഭക്ഷണം തയ്യാറാക്കുന്നത്; സമയം കഴിഞ്ഞാൽ Core Committee-ക്ക് മാത്രമേ മാറ്റം വരുത്താനാകൂ.']],
       [['On match days (11–14 Feb), check this tab each morning.', 'മത്സര ദിവസങ്ങളിൽ (ഫെബ്രുവരി 11–14) എല്ലാ ദിവസവും രാവിലെ ഈ ടാബ് നോക്കുക.'], ['Your counter for each meal appears here by itself: Breakfast at 7:30 AM, Lunch at 12:00 noon and Tea at 3:00 PM. Tell your players which ground to go to.', 'ഓരോ നേരത്തെയും കൗണ്ടർ ഇവിടെ തനിയെ കാണിക്കും: Breakfast രാവിലെ 7:30, Lunch ഉച്ചയ്ക്ക് 12:00, Tea വൈകുന്നേരം 3:00. ഏത് ഗ്രൗണ്ടിലേക്ക് പോകണമെന്ന് കളിക്കാരെ അറിയിക്കുക.']],
       [['At the counter, every player tells the team name, in the team jersey.', 'കൗണ്ടറിൽ ഓരോ കളിക്കാരനും ടീമിന്റെ പേര് പറയണം, ടീം ജേഴ്സിയിൽ.'], ['The staff taps your team logo for each person, and each person is served once per meal.', 'ജീവനക്കാർ ഓരോരുത്തരെയും രേഖപ്പെടുത്തും; ഓരോ നേരത്തും ഒരാൾക്ക് ഒരിക്കൽ മാത്രം വിളമ്പും.']],
       [['Check the daily record.', 'ദിവസേനയുള്ള കണക്ക് പരിശോധിക്കുക.'], ['At the end of each day you can see here how many were served against your Yes count.', 'ഓരോ ദിവസത്തിന്റെയും അവസാനം നിങ്ങളുടെ Yes എണ്ണത്തിനെതിരെ എത്ര പേർക്ക് വിളമ്പി എന്ന് ഇവിടെ കാണാം.']]
@@ -89,6 +92,16 @@
       '<div class="note">' + esc(GUIDE.outcome[i]) + '</div></details>';
   }
   function rulesHtml() { return '<div class="card"><h3>' + esc(t('fdRulesH')) + '</h3><ol class="rules">' + RULES.map(r => '<li>' + esc(r[LANG === 'ml' ? 1 : 0]) + '</li>').join('') + '</ol></div>'; }
+  function guestsHtml() {
+    const G = FS.guests || {}, mx = FS.guestMax || 5, days = [1, 2, 3, 4], dis = FS.closed;
+    let h = '<div class="card"><h3>' + esc(t('fdGuestH')) + '</h3><p class="small muted">' + esc(t('fdGuestNote')) + '</p><table class="gtbl"><thead><tr><th></th>' + days.map(d => '<th>' + esc(t('fdDay', {n: d})) + '</th>').join('') + '</tr></thead><tbody>';
+    ['B', 'L', 'T'].forEach(m => {
+      const used = days.reduce((a, d) => a + (G[d + m] || 0), 0);
+      h += '<tr><td>' + esc(MEAL[m][0]) + '<div class="gused' + (used >= mx ? ' full' : '') + '">' + esc(t('fdUsed', {u: used, m: mx})) + '</div></td>' + days.map(d => { const n = G[d + m] || 0; return '<td><span class="stp"><button data-gm="' + d + m + '" data-dl="-1"' + (dis || n <= 0 ? ' disabled' : '') + '>−</button><b>' + n + '</b><button data-gm="' + d + m + '" data-dl="1"' + (dis || used >= mx ? ' disabled' : '') + '>+</button></span></td>'; }).join('') +
+        '</tr>';
+    });
+    return h + '</tbody></table><div class="msg" id="fdGuestMsg" role="status"></div></div>';
+  }
   function paintFood() {
     const box = $('foodbox'); if (!box) return;
     let h = '<div class="card"><div class="cardhead"><h2 style="margin:0">' + esc(t('fdTitle')) + '</h2><button class="btn ghost sm" id="fdRef">' + esc(t('fdRefresh')) + '</button></div>';
@@ -108,6 +121,7 @@
       h += '<p class="small muted" style="margin-top:12px">' + esc(t('fdAnswered', {n: FS.players.length})) + '</p>';
       if (FS.players.length) h += '<details><summary class="small">' + esc(t('fdPlayers')) + '</summary><div class="small" style="margin-top:6px">' + FS.players.map(p => esc(p.name) + ' <span class="muted">(' + Object.values(p.a).filter(v => v === 1).length + '/12 Yes)</span>').join(' · ') + '</div></details>';
       h += '</div>';
+      h += guestsHtml();
       h += '<div class="card"><h3>' + esc(t('fdPlanH')) + '</h3><p class="small muted">' + esc(t('fdPlanNote')) + '</p><div style="overflow-x:auto"><table class="ftbl"><thead><tr><th>' + esc(t('fdThMeal')) + '</th><th>' + esc(t('fdThCounter')) + '</th><th>' + esc(t('fdThYes')) + '</th><th>' + esc(t('fdThServed')) + '</th><th></th></tr></thead><tbody>';
       let lastDay = 0;
       FS.plan.forEach((p, i) => {
@@ -130,6 +144,12 @@
     if (g('fdAccept')) g('fdAccept').onclick = async () => { g('fdAccept').disabled = true; try { await foodApi('ownerConsent', {token: FTOKEN, name: g('fdOwner').value}); await loadFood(); } catch (e) { g('fdMsgBox').className = 'msg err'; g('fdMsgBox').textContent = msgOf(e); g('fdAccept').disabled = false; } };
     if (g('fdLinkCopy')) g('fdLinkCopy').onclick = () => copy(g('fdLinkIn').value, g('fdLinkCopy'));
     if (g('fdMsgIn')) { const ta = g('fdMsgIn'); ta.value = FMSG === null ? codeMessage() : FMSG; const wa = () => g('fdWa').href = 'https://wa.me/?text=' + encodeURIComponent(ta.value); wa(); ta.oninput = () => { FMSG = ta.value; wa(); }; g('fdMsgCopy').onclick = () => copy(ta.value, g('fdMsgCopy')); }
+    document.querySelectorAll('[data-gm]').forEach(b => b.onclick = async () => {
+      const k = b.dataset.gm, d = Number(k[0]), m = k[1], n = (FS.guests[k] || 0) + Number(b.dataset.dl), box = document.getElementById('fdGuestMsg');
+      document.querySelectorAll('[data-gm]').forEach(x => x.disabled = true);
+      try { const r = await foodApi('ownerGuests', {token: FTOKEN, day: d, meal: m, n}); FS.guests = r.guests; paintFood(); const bx = document.getElementById('fdGuestMsg'); bx.className = 'msg ok'; bx.textContent = t('fdGuestSaved'); }
+      catch (e) { paintFood(); const bx = document.getElementById('fdGuestMsg'); bx.className = 'msg err'; bx.textContent = msgOf(e); }
+    });
     if (g('fdNowCopy')) g('fdNowCopy').onclick = () => copy(mealMessage(nowRow()), g('fdNowCopy'));
     document.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => copy(mealMessage(FS.plan[Number(b.dataset.cm)]), b));
   }

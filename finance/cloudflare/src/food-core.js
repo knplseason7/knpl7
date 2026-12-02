@@ -44,6 +44,7 @@ var SCHEMA = {
   Teams: ['teamId', 'teamName', 'code', 'consentBy', 'consentAt'],
   RSVP: ['teamId', 'playerKey', 'player', 'day', 'meal', 'yes', 'ts'],
   Audit: ['ts', 'who', 'action', 'detail'],
+  Guests: ['teamId', 'day', 'meal', 'n', 'by', 'ts'],
   YesAdj: ['teamId', 'day', 'meal', 'yes', 'by', 'ts'],
   Alloc: ['day', 'meal', 'teamId', 'ground', 'basis', 'yes', 'ts'],
   MealMeta: ['day', 'meal', 'totalYes', 'buffer', 'lockedAt', 'by'],
@@ -119,6 +120,7 @@ function teamById_(fx, id) { var r = null; fx.teams.forEach(function (t) { if (t
 /* ---------- Yes counts, buffer, allotment ---------- */
 function yes_() {
   var m = {}; rows_('RSVP').forEach(function (r) { if (Number(r.yes) === 1) { var k = r.teamId + '|' + r.day + '|' + r.meal; m[k] = (m[k] || 0) + 1; } });
+  rows_('Guests').forEach(function (r) { var k = r.teamId + '|' + r.day + '|' + r.meal; m[k] = (m[k] || 0) + Number(r.n || 0); });   // owner's guests eat with the team and are counted in its Yes
   rows_('YesAdj').forEach(function (r) { m[r.teamId + '|' + r.day + '|' + r.meal] = Number(r.yes); });
   return m;
 }
@@ -156,16 +158,17 @@ function setupTriggers() {
 }
 
 /* ---------- owner (Team Desk) ---------- */
+var GUEST_MAX = 5;   // guests per meal category (Breakfast / Lunch / Tea) for the whole 4 days
+function jtOf_(r) { var l = r && r.jersey && r.jersey.link, m = /[?&]t=([^&#]+)/.exec(String(l || '')); return m ? decodeURIComponent(m[1]) : ''; }
 function ownerLogin_(a) {
   var code = String(a.code || '').trim(); if (!code) fail_('Enter your Team Desk code.', 'Team Desk കോഡ് നൽകുക.');
-  var cc = CacheService.getScriptCache(), ck = 'tdl_' + code, nm = cc.get(ck), j;
-  if (nm) j = { ok: true, result: { team: nm } };                     // a recognised Team Desk code is remembered for 6 hours (saves a slow call to the Team Desk)
-  else {
+  var cc = CacheService.getScriptCache(), ck = 'tdl_' + code, nm = cc.get(ck), j, fx = fx_(), t = nm ? teamByName_(fx, nm) : null;
+  if (!(nm && t && SP.getProperty('JT_' + t.id))) {   // a recognised Team Desk code is remembered for 6 hours (saves a slow call to the Team Desk)
     var r = UrlFetchApp.fetch(FOOD.TEAMDESK_API, { method: 'post', contentType: 'text/plain', payload: JSON.stringify({ fn: 'teamDeskLogin', args: [code] }), muteHttpExceptions: true, followRedirects: true });
     j = JSON.parse(r.getContentText()); if (!j.ok) fail_(j.error || 'Team code not recognised.');
-    cc.put(ck, j.result.team, 21600);
+    cc.put(ck, j.result.team, 21600); t = teamByName_(fx, j.result.team);
+    if (t) { var jt = jtOf_(j.result); if (jt) SP.setProperty('JT_' + t.id, jt); }
   }
-  var fx = fx_(), t = teamByName_(fx, j.result.team);
   if (!t) fail_('Your team is not in the fixture yet.', 'നിങ്ങളുടെ ടീം ഫിക്സ്ചറിൽ ഇതുവരെ ഇല്ല.');
   return { token: tok_('owner', { teamId: t.id, team: t.name }), team: t.name };
 }
@@ -186,7 +189,8 @@ function ownerState_(a) {
   var tr = teamRow_(o.teamId); base.consent = tr && tr.consentBy ? { by: tr.consentBy, at: tr.consentAt } : null;
   if (!base.consent) return base;
   ['B', 'L', 'T'].forEach(function (m) { var d = todayDay_(fx); if (d) ensure_(d, m); });
-  base.code = String(tr.code);
+  base.code = String(tr.code); base.guestMax = GUEST_MAX; base.guests = {};
+  rows_('Guests').filter(function (r) { return r.teamId === o.teamId; }).forEach(function (r) { base.guests[r.day + r.meal] = Number(r.n || 0); });
   base.plan = plan_(fx, o.teamId, yes_(), false);
   base.players = {};
   rows_('RSVP').filter(function (r) { return r.teamId === o.teamId; }).forEach(function (r) { var p = base.players[r.playerKey] || (base.players[r.playerKey] = { name: r.player, a: {} }); p.a[r.day + r.meal] = Number(r.yes); });
@@ -204,27 +208,63 @@ function ownerConsent_(a) {
   });
 }
 
-/* ---------- RSVP (public, by food code) ---------- */
+/* ---------- owner guests: up to GUEST_MAX per meal category over the 4 days ---------- */
+function ownerGuests_(a) {
+  var o = auth_(a.token, 'owner'), d = Number(a.day), m = String(a.meal), n = Math.floor(Number(a.n));
+  if (!isOpen_()) fail_('The Food Arrangement tab opens on 5 Feb 2027.', 'Food Arrangement ടാബ് 2027 ഫെബ്രുവരി 5-ന് തുറക്കും.');
+  if (isClosed_()) fail_('The window has closed. Please contact the Core Committee.', 'സമയം അവസാനിച്ചു. Core Committee-യെ ബന്ധപ്പെടുക.');
+  if ([1, 2, 3, 4].indexOf(d) < 0 || !FOOD.NAMES[m]) fail_('Choose the day and meal.', 'ദിവസവും നേരവും തിരഞ്ഞെടുക്കുക.');
+  if (!(n >= 0 && n <= GUEST_MAX)) fail_('Guests can be 0 to ' + GUEST_MAX + '.', 'അതിഥികൾ 0 മുതൽ ' + GUEST_MAX + ' വരെ.');
+  var tr = teamRow_(o.teamId); if (!tr || !tr.consentBy) fail_('Please accept the rules first.', 'ആദ്യം നിയമങ്ങൾ അംഗീകരിക്കുക.');
+  return locked_(function () {
+    var mine = rows_('Guests').filter(function (r) { return r.teamId === o.teamId && r.meal === m; }), ex = null, others = 0;
+    mine.forEach(function (r) { if (Number(r.day) === d) ex = r; else others += Number(r.n || 0); });
+    if (others + n > GUEST_MAX) fail_('Only ' + GUEST_MAX + ' guests are allowed for ' + FOOD.NAMES[m] + ' in the 4 days. ' + others + ' already used on other days.', FOOD.NAMES[m] + '-ന് 4 ദിവസത്തേക്ക് ' + GUEST_MAX + ' അതിഥികൾ മാത്രം. മറ്റു ദിവസങ്ങളിൽ ' + others + ' ഉപയോഗിച്ചു.');
+    if (ex) { setCell_('Guests', ex._row, 'n', n); setCell_('Guests', ex._row, 'ts', iso_()); setCell_('Guests', ex._row, 'by', 'owner'); }
+    else if (n > 0) add_('Guests', { teamId: o.teamId, day: d, meal: m, n: n, by: 'owner', ts: iso_() });
+    var g = {}; rows_('Guests').filter(function (r) { return r.teamId === o.teamId; }).forEach(function (r) { g[r.day + r.meal] = Number(r.n || 0); });
+    return { guests: g, guestMax: GUEST_MAX };
+  });
+}
+
+/* ---------- Players: pick own name, confirm with last 4 digits of the registered mobile, then tap Yes for each meal (one count per meal per day) ---------- */
 function teamByCode_(code) { var c = String(code || '').trim(), r = null; rows_('Teams').forEach(function (x) { if (String(x.code) === c && x.consentBy) r = x; }); return r; }
+function tdCall_(fn, args) {
+  var r = UrlFetchApp.fetch(FOOD.TEAMDESK_API, { method: 'post', contentType: 'text/plain', payload: JSON.stringify({ fn: fn, args: args }), muteHttpExceptions: true, followRedirects: true });
+  var j = JSON.parse(r.getContentText()); if (!j.ok) fail_(j.error || 'Could not check with Team Desk.'); return j.result;
+}
 function rsvpInfo_(a) {
   var t = teamByCode_(a.code); if (!t) fail_('This link is not valid. Please ask your team owner for the link.', 'ഈ ലിങ്ക് ശരിയല്ല. ടീം ഉടമയിൽ നിന്ന് ലിങ്ക് വാങ്ങുക.');
-  var fx = fx_(); return { team: t.teamName, open: isOpen_(), closed: isClosed_(), closes: FOOD.CLOSE, days: [1, 2, 3, 4].map(function (d) { return { day: d, date: fx.dates[d] || '' }; }) };
+  var fx = fx_(), cc = CacheService.getScriptCache(), ck = 'ros_' + t.teamId, ps = cc.get(ck); ps = ps ? JSON.parse(ps) : null;
+  if (!ps) {
+    var jt = SP.getProperty('JT_' + t.teamId); if (!jt) fail_('The owner needs to open the Food tab in Team Desk once. Please ask your team owner.', 'ടീം ഉടമ Team Desk-ലെ Food ടാബ് ഒരിക്കൽ തുറക്കണം. ഉടമയോട് പറയുക.');
+    ps = tdCall_('teamDeskJerseyTeam', [jt]).players.map(function (p) { return { id: p.id, name: p.name }; }).sort(function (x, y) { return x.name < y.name ? -1 : 1; });
+    cc.put(ck, JSON.stringify(ps), 600);
+  }
+  return { team: t.teamName, open: isOpen_(), closed: isClosed_(), closes: FOOD.CLOSE, players: ps, days: [1, 2, 3, 4].map(function (d) { return { day: d, date: fx.dates[d] || '' }; }) };
 }
-function rsvpSubmit_(a) {
+function answers_(teamId, key) { var m = {}; rows_('RSVP').forEach(function (r) { if (r.teamId === teamId && r.playerKey === key && Number(r.yes) === 1) m[r.day + r.meal] = 1; }); return m; }
+function rsvpLogin_(a) {
   var t = teamByCode_(a.code); if (!t) fail_('This link is not valid.', 'ഈ ലിങ്ക് ശരിയല്ല.');
+  var pid = String(a.pid || ''), l4 = String(a.last4 || '').replace(/\D/g, ''), cc = CacheService.getScriptCache(), fk = 'pf_' + t.teamId + '_' + pid, tries = Number(cc.get(fk) || 0);
+  if (l4.length !== 4) fail_('Enter the last 4 digits of your mobile number.', 'മൊബൈൽ നമ്പറിന്റെ അവസാന 4 അക്കം നൽകുക.');
+  if (tries >= 5) fail_('Too many wrong tries. Please wait 10 minutes.', 'ഒരുപാട് തെറ്റായ ശ്രമങ്ങൾ. 10 മിനിറ്റ് കാത്തിരിക്കുക.');
+  var jt = SP.getProperty('JT_' + t.teamId), r;
+  try { r = tdCall_('teamDeskJerseyOpen', [jt, pid, l4]); } catch (e) { cc.put(fk, String(tries + 1), 600); fail_('These digits do not match. Please try again.', 'അക്കങ്ങൾ യോജിക്കുന്നില്ല. വീണ്ടും ശ്രമിക്കുക.'); }
+  cc.remove(fk); var name = (r && r.player && r.player.name) || '', key = 'P' + pid;
+  return { token: tok_('player', { teamId: t.teamId, team: t.teamName, key: key, name: name }), name: name, answers: answers_(t.teamId, key) };
+}
+function rsvpMe_(a) { var p = auth_(a.token, 'player'); return { name: p.name, answers: answers_(p.teamId, p.key), open: isOpen_(), closed: isClosed_() }; }
+function rsvpTap_(a) {
+  var p = auth_(a.token, 'player'), d = Number(a.day), m = String(a.meal), v = a.yes ? 1 : 0;
   if (isClosed_()) fail_('The Yes/No window has closed. Please contact your team owner.', 'Yes/No സമയം അവസാനിച്ചു. ടീം ഉടമയെ ബന്ധപ്പെടുക.');
   if (!isOpen_()) fail_('The Yes/No window is not open yet.', 'Yes/No ഇതുവരെ തുറന്നിട്ടില്ല.');
-  var name = String(a.name || '').trim().replace(/\s+/g, ' ').slice(0, 40); if (name.length < 2) fail_('Enter your name.', 'നിങ്ങളുടെ പേര് നൽകുക.');
-  var l4 = String(a.last4 || '').replace(/\D/g, '').slice(-4); if (l4.length !== 4) fail_('Enter the last 4 digits of your mobile number.', 'മൊബൈൽ നമ്പറിന്റെ അവസാന 4 അക്കം നൽകുക.');
-  var ans = a.answers || {}, key = nrm_(name) + '-' + l4, combos = [];
-  [1, 2, 3, 4].forEach(function (d) { ['B', 'L', 'T'].forEach(function (m) { combos.push(d + m); }); });
-  combos.forEach(function (c) { if (ans[c] !== 0 && ans[c] !== 1) fail_('Please answer Yes or No for every meal.', 'എല്ലാ നേരത്തിനും Yes അല്ലെങ്കിൽ No നൽകുക.'); });
+  if ([1, 2, 3, 4].indexOf(d) < 0 || !FOOD.NAMES[m]) fail_('Choose the day and meal.', 'ദിവസവും നേരവും തിരഞ്ഞെടുക്കുക.');
   return locked_(function () {
-    var ex = rows_('RSVP').filter(function (r) { return r.teamId === t.teamId && r.playerKey === key; }), byk = {}; ex.forEach(function (r) { byk[r.day + r.meal] = r; });
-    combos.forEach(function (c) { var d = Number(c[0]), m = c[1], v = ans[c];
-      if (byk[c]) { setCell_('RSVP', byk[c]._row, 'yes', v); setCell_('RSVP', byk[c]._row, 'ts', iso_()); }
-      else add_('RSVP', { teamId: t.teamId, playerKey: key, player: name, day: d, meal: m, yes: v, ts: iso_() }); });
-    return { ok: true, updated: ex.length > 0 };
+    var ex = rows_('RSVP').filter(function (r) { return r.teamId === p.teamId && r.playerKey === p.key && Number(r.day) === d && r.meal === m; })[0];   // one row per player, day and meal = one count at most
+    if (ex) { setCell_('RSVP', ex._row, 'yes', v); setCell_('RSVP', ex._row, 'ts', iso_()); }
+    else add_('RSVP', { teamId: p.teamId, playerKey: p.key, player: p.name, day: d, meal: m, yes: v, ts: iso_() });
+    return { answers: answers_(p.teamId, p.key) };
   });
 }
 
@@ -404,7 +444,7 @@ function adminReport_(a) {
 function adminClearTest_(a) { var adm = auth_(a.token, 'admin'); return locked_(function () { audit_(adm, 'clear-practice', ''); var r = rows_('Serve').filter(function (x) { return Number(x.test); }).map(function (x) { return x._row; }); delRows_('Serve', r); return { cleared: r.length }; }); }
 
 var HANDLERS_ = {
-  ownerLogin: ownerLogin_, ownerState: ownerState_, ownerConsent: ownerConsent_, rsvpInfo: rsvpInfo_, rsvpSubmit: rsvpSubmit_,
+  ownerLogin: ownerLogin_, ownerState: ownerState_, ownerConsent: ownerConsent_, ownerGuests: ownerGuests_, rsvpInfo: rsvpInfo_, rsvpLogin: rsvpLogin_, rsvpMe: rsvpMe_, rsvpTap: rsvpTap_,
   counterLogin: counterLogin_, counterCheck: counterCheck_, counterServe: counterServe_, counterUndo: counterUndo_, counterRecent: counterRecent_, counterStats: counterStats_, counterBoard: counterBoard_, counterNow: counterNow_, adminLive: adminLive_,
   adminLogin: adminLogin_, adminAudit: adminAudit_, adminSummary: adminSummary_, adminOverride: adminOverride_, adminSetYes: adminSetYes_, adminBuffer: adminBuffer_, adminGenerate: adminGenerate_, adminReport: adminReport_, adminClearTest: adminClearTest_
 };
