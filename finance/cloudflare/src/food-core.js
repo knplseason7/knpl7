@@ -270,7 +270,7 @@ function check_(c, a) {
   var served = sp ? (st.sm.X[id + '|' + g] || 0) : (st.sm.T[id] || 0), pending = sp ? 0 : Math.max(0, yes - served);
   var r = { team: t.name, teamId: id, special: sp, yes: yes, served: served, pending: pending, bufferLeft: Math.max(0, bufLeft), bufferSize: st.bufSize, provisional: st.prov,
     allotted: al && yes > 0 ? fx.grounds[al.ground] : null, here: !!al && al.ground === c.ground && yes > 0 };
-  if (sp) { r.status = 'guest'; r.kind = 'B'; r.canServe = true; r.remaining = 10; r.over = bufLeft <= 0; }
+  if (sp) { r.status = 'guest'; r.kind = 'B'; r.canServe = bufLeft > 0; r.remaining = Math.max(0, bufLeft); r.over = bufLeft <= 0; }   // guests and officials come only from the buffer stock; none left = stop
   else if (r.here && pending > 0) { r.status = 'allotted'; r.remaining = pending; r.kind = 'A'; r.canServe = true; }
   else if (bufLeft > 0) { r.status = r.here ? 'quota' : (al && yes > 0 ? 'other' : 'noyes'); r.kind = 'B'; r.canServe = true; r.remaining = bufLeft; }
   else { r.status = 'full'; r.canServe = false; r.remaining = 0; }
@@ -285,7 +285,7 @@ function counterServe_(a) {
     var r = check_(c, a);
     if (r.status === 'notopen') fail_('This meal is not open yet.', 'ഈ നേരം ഇതുവരെ തുറന്നിട്ടില്ല.');
     if (!r.canServe) fail_('Buffer is finished. Please send to the other counter.', 'Buffer തീർന്നു. മറ്റേ കൗണ്ടറിലേക്ക് അയക്കുക.');
-    if (!r.special && n > r.remaining) fail_('Only ' + r.remaining + ' left for this entry.', 'ഇതിൽ ' + r.remaining + ' മാത്രം ബാക്കി.');
+    if (n > r.remaining) fail_('Only ' + r.remaining + ' left for this entry.', 'ഇതിൽ ' + r.remaining + ' മാത്രം ബാക്കി.');
     add_('Serve', { id: sid, ts: iso_(), day: Number(a.day), meal: a.meal, counter: c.ground, teamId: r.teamId, kind: r.kind, qty: n, by: c.id, undone: 0, test: a.test ? 1 : 0 });
     var r2 = check_(c, a); r2.justServed = n; r2.kindServed = r.kind; return r2;
   });

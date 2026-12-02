@@ -39,6 +39,7 @@ window.TX = {
  popOther:['{team} is allotted to {g}. Serve one from this counter\'s buffer? Buffer left: {r}.','{team}-ന്റെ ഭക്ഷണം {g}-ൽ ആണ്. ഈ കൗണ്ടറിന്റെ Buffer-ൽ നിന്ന് ഒരാൾക്ക് വിളമ്പട്ടെ? Buffer ബാക്കി: {r}.'],
  popQuota:['{team}\'s quota is finished. Serve one from buffer? Buffer left: {r}.','{team}-ന്റെ Quota കഴിഞ്ഞു. Buffer-ൽ നിന്ന് ഒരാൾക്ക് വിളമ്പട്ടെ? Buffer ബാക്കി: {r}.'],
  popNoyes:['{team} has no Yes count for this meal. Serve one from buffer? Buffer left: {r}.','{team}-ന് ഈ നേരത്തേക്ക് Yes ഇല്ല. Buffer-ൽ നിന്ന് ഒരാൾക്ക് വിളമ്പട്ടെ? Buffer ബാക്കി: {r}.'],
+ popGuest:['Serve one {w} from buffer? Buffer left: {r}.','ഒരു {w}-ന് Buffer-ൽ നിന്ന് വിളമ്പട്ടെ? Buffer ബാക്കി: {r}.'],popGuestFull:['Buffer is finished. No stock for {w}. Please inform the coordinator.','Buffer തീർന്നു. {w}-ന് സ്റ്റോക്ക് ഇല്ല. കോർഡിനേറ്ററെ അറിയിക്കുക.'],
  popFull:['This counter\'s buffer is finished. Please politely send them to {g}.','ഈ കൗണ്ടറിന്റെ Buffer തീർന്നു. മര്യാദപൂർവ്വം {g}-ലേക്ക് അയക്കുക.'],
  ok:['OK, serve','ശരി, വിളമ്പുക'],cancel:['Cancel','വേണ്ട'],close:['Close','അടയ്ക്കുക'],done:['Served ✔','വിളമ്പി ✔'],undone:['Undone','റദ്ദാക്കി'],
  last:['Last','അവസാനം'],none:['No entries yet','എൻട്രികൾ ഇല്ല'],buffer:['BUFFER','BUFFER'],allot:['ALLOT','ALLOT'],
@@ -129,6 +130,11 @@ async function tap(id, btn) {
   if (!BD || BD.notOpen) return;
   const now = Date.now(); if (LASTTAP[id] && now - LASTTAP[id] < 500) return; LASTTAP[id] = now;     // a double touch on the same tile is counted once
   const x = BD.teams.find(y => y.id === id), pg = BD.perGround[G];
+  if (!x) {                                                         // Guest / Officials: always ask, show stock, serve only if buffer is left
+    const w = nameOf(id), r = Math.max(0, pg.bufferLeft), o = {title: w, text: ''};
+    if (r <= 0) { beep(false); o.text = t('popGuestFull', {w: w}); await ask(o); return; }
+    o.ok = 1; o.text = t('popGuest', {w: w, r: r}); if (!(await ask(o))) return;
+  }
   if (x && !(x.ground === G && x.pending > 0)) {                    // not a normal allotted serve: popup + OK, taken from this counter's buffer
     const here = x.ground === G, r = Math.max(0, pg.bufferLeft);
     if (r <= 0) { beep(false); await ask({title: title(x.name), logo: logo(x.name), text: t('popFull', {g: x.ground != null && !here ? gn(x.ground) : gn(1 - G)})}); return; }
