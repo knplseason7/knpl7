@@ -3,7 +3,7 @@
  * this tab hands that session to the Food backend (FIN_CONFIG.FOOD_API_URL), which checks it with the Finance Desk. */
 (function () {
   'use strict';
-  var MN = { B: 'Breakfast', L: 'Lunch', T: 'Tea' }, S = { token: '', D: null, msg: '', bad: false, rep: null, repDay: 1, audit: null, busy: false, err: '' };
+  var MN = { B: 'Breakfast', L: 'Lunch', T: 'Tea' }, S = { token: '', D: null, msg: '', bad: false, rep: null, repDay: 1, audit: null, busy: false, err: '', live: { day: 1, meal: 'B', data: null, auto: false } };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function nice(n) { return String(n || '').toLowerCase().replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }); }
   function call(fn, args) {
@@ -37,12 +37,36 @@
     var D;
     function tn(id) { var t = D.teams.filter(function (x) { return x.id === id; })[0]; return t ? nice(t.name) : id; }
 
+
+    function liveHtml() {
+      var L = S.live, d = L.data;
+      if (!d) return '<p class="small muted">Shows, as it happens, how many people each counter has served: every team with its Yes, served and pending count, the buffer of each ground, and guests / officials.</p>';
+      if (d.notOpen) return '<p class="small muted">This meal opens at ' + esc(new Date(d.opensAt).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' })) + '. The allotment is made then.</p>';
+      var g = d.grounds, o = d.overall;
+      var sum = '<div style="overflow-x:auto"><table><thead><tr><th>Ground</th><th class="right">Allotted Yes</th><th class="right">Allotted pending</th><th class="right">Served here</th><th class="right">Buffer used</th><th class="right">Guests</th><th class="right">Officials</th></tr></thead><tbody>' +
+        d.perGround.map(function (x) { return '<tr><td><b>' + esc(x.name) + '</b></td><td class="right">' + x.allottedYes + '</td><td class="right">' + x.allottedPending + '</td><td class="right">' + x.served + '</td><td class="right"' + (x.bufferLeft <= 0 ? ' style="color:var(--red);font-weight:800"' : '') + '>' + x.bufferUsed + ' / ' + x.bufferSize + '</td><td class="right">' + x.guest + '</td><td class="right">' + x.officials + '</td></tr>'; }).join('') +
+        '<tr><td><b>Both grounds</b></td><td class="right"><b>' + o.totalYes + '</b></td><td class="right"><b>' + o.pending + '</b></td><td class="right"><b>' + (d.perGround[0].served + d.perGround[1].served) + '</b></td><td></td><td class="right">' + o.guest + '</td><td class="right">' + o.officials + '</td></tr></tbody></table></div>';
+      var rows = d.teams.filter(function (t) { return t.yes > 0 || t.served > 0; }).sort(function (a, b) { return nice(a.name).localeCompare(nice(b.name)); });
+      var tb = '<div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>Team</th><th class="right">Yes</th><th>Ground</th><th class="right">Served at ' + esc(g[0]) + '</th><th class="right">Served at ' + esc(g[1]) + '</th><th class="right">Served</th><th class="right">Pending</th></tr></thead><tbody>' +
+        rows.map(function (t) { return '<tr><td>' + esc(nice(t.name)) + '</td><td class="right">' + t.yes + '</td><td>' + (t.ground == null ? '–' : esc(g[t.ground])) + '</td><td class="right">' + t.at[0] + '</td><td class="right">' + t.at[1] + '</td><td class="right">' + t.served + (t.over ? ' <span style="color:var(--red)">(+' + t.over + ')</span>' : '') + '</td><td class="right"><b>' + t.pending + '</b></td></tr>'; }).join('') + '</tbody></table></div>';
+      return (d.provisional ? '<p class="small muted">Preview: this meal is not locked yet.</p>' : '') + sum + tb;
+    }
+    function liveCard() {
+      var L = S.live;
+      return '<div class="card"><div class="row sp-b"><h3 style="margin:0">Live counter board</h3><span class="row" style="gap:8px">Day <select id="fLD" style="width:70px">' + [1, 2, 3, 4].map(function (n) { return '<option' + (n === L.day ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select> <select id="fLM" style="width:120px">' +
+        ['B', 'L', 'T'].map(function (m) { return '<option value="' + m + '"' + (m === L.meal ? ' selected' : '') + '>' + MN[m] + '</option>'; }).join('') + '</select><button class="btn sm" id="fLive">' + (L.data ? 'Refresh' : 'Show') + '</button><label class="small"><input type="checkbox" id="fLA"' + (L.auto ? ' checked' : '') + '> auto</label></span></div>' + liveHtml() + '</div>';
+    }
+    function loadLive() {
+      return authed('adminLive', { day: S.live.day, meal: S.live.meal }, ft).then(function (d) { S.live.data = d; draw(); }).catch(function (e) { say(e.message, 1); });
+    }
+    setInterval(function () { if (S.live.auto && root.isConnected && !S.busy) loadLive(); }, 10000);
     function draw() {
       D = S.D; root.replaceChildren();
       var box = document.createElement('div'); root.appendChild(box);
       if (S.err) { box.innerHTML = '<div class="card"><b>Food tab</b><p class="muted">' + esc(S.err) + '</p><button class="btn sm" id="fRetry">Try again</button></div>'; box.querySelector('#fRetry').onclick = load; return; }
       if (!D) { box.innerHTML = '<div class="card muted">Loading Food Arrangement…</div>'; if (!S.busy) load(); return; }
       var h = '<div class="card"><div class="row sp-b"><div><h3 style="margin:0">Food Arrangement – committee</h3><div class="small muted">Signed in as ' + esc(D.person || 'committee') + '. Every change here is recorded with your name.</div></div><button class="btn ghost sm" id="fRef">Refresh</button></div>' + (S.msg ? '<div class="small" style="margin-top:8px;color:var(' + (S.bad ? '--red' : '--ok') + ')" role="status">' + esc(S.msg) + '</div>' : '') + '</div>';
+      h += liveCard();
       // RSVP status
       var tot = D.teams.length, none = D.teams.filter(function (t) { return !t.players; }), noc = D.teams.filter(function (t) { return !t.consent; });
       h += '<div class="card"><h3 style="margin-top:0">Yes / No collection</h3><div class="small muted">' + (tot - none.length) + ' of ' + tot + ' teams have at least one player answer. ' + (noc.length ? noc.length + ' owner(s) have not accepted the rules yet.' : 'All owners have accepted the rules.') + ' The window closes 9 Feb 2027, 6:30 PM; after that only you can edit.</div><div style="overflow:auto"><table><thead><tr><th>Team</th><th>Food code</th><th>Rules accepted by</th><th class="right">Players answered</th><th class="right">Meal Yes\'s</th></tr></thead><tbody>' +
@@ -66,6 +90,10 @@
       if (canClear) h += '<div class="card"><h3 style="margin-top:0">Practice mode</h3><p class="small muted">Counter volunteers can run practice entries before the event. Clear them before day 1.</p><button class="btn no sm" id="fClr">Clear all practice entries</button></div>';
       box.innerHTML = h;
       var q = function (s) { return box.querySelector(s); }, qa = function (s) { return Array.prototype.slice.call(box.querySelectorAll(s)); };
+      q('#fLD').onchange = function () { S.live.day = +q('#fLD').value; S.live.data = null; };
+      q('#fLM').onchange = function () { S.live.meal = q('#fLM').value; S.live.data = null; };
+      q('#fLive').onclick = function () { S.live.day = +q('#fLD').value; S.live.meal = q('#fLM').value; loadLive(); };
+      q('#fLA').onchange = function () { S.live.auto = q('#fLA').checked; };
       q('#fRef').onclick = function () { S.msg = ''; load(); };
       qa('[data-gen]').forEach(function (b) { b.onclick = function () { var m = D.meals[+b.dataset.gen]; if (m.locked && !confirm('Regenerate ' + MN[m.meal] + ' of day ' + m.day + '? Counter overrides for this meal will be reset.')) return; act('adminGenerate', { day: m.day, meal: m.meal }, 'Generated.'); }; });
       qa('[data-buf]').forEach(function (b) { b.onclick = function () { var i = +b.dataset.buf, m = D.meals[i]; act('adminBuffer', { day: m.day, meal: m.meal, size: q('#fBuf' + i).value }, 'Buffer saved.'); }; });
@@ -82,5 +110,5 @@
     }
     draw();
   }
-  window.FinFood = { mount: mount, reset: function () { S = { token: '', D: null, msg: '', bad: false, rep: null, repDay: 1, audit: null, busy: false, err: '' }; } };
+  window.FinFood = { mount: mount, reset: function () { S = { token: '', D: null, msg: '', bad: false, rep: null, repDay: 1, audit: null, busy: false, err: '', live: { day: 1, meal: 'B', data: null, auto: false } }; } };
 })();
