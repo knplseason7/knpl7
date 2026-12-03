@@ -37,7 +37,7 @@ export class AuctionDO extends DurableObject {
 
   pub() {
     const s = this.st;
-    return { t: 'state', practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {},
+    return { t: 'state', practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null,
       last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(([k, a]) => [k, a.length])), next: E.curPool(s).slice(0, 8), moved: s.moved || {},
       results: s.results.slice(-12), online: this.onlineMap(), viewers: this.viewers() };
   }
@@ -166,6 +166,7 @@ export class AuctionDO extends DurableObject {
         case 'mode': r = E.setMode(s, m.k, m.m); break;
         case 'bonus': r = E.setBonus(s, Number(m.team), !!m.on); break;
         case 'msg': r = E.setMsg(s, m.text); break;
+        case 'poster': if (m.k && s.phase === 'bidding') E.pause(s, now); r = E.setPoster(s, m.k, m.note); break;
         case 'coc': r = E.coc(s, Number(m.team), m.k, m.why, now); if (r.ok) fx = { coc: { team: Number(m.team), k: m.k, why: String(m.why || '').slice(0, 60) } }; break;
         case 'cocdel': r = E.cocDel(s, Number(m.team)); break;
         case 'attnclear': { const l = this.live[Number(m.team)]; if (l) l.attn = false; break; }

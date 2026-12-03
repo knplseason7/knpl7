@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KNPL-7 Mega Auction · Auctioneer</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=6">
+<title>KNPL-7 Mega Auction · Auctioneer</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=9">
 <style>
 /* calm, low-glare palette for hours of use */
 :root{--bg:#0f1318;--p1:#151a21;--p2:#1b222b;--p3:#222b36;--ln:#2a3442;--tx:#d9dee5;--mu:#8995a5;--ac:#e0b84c;--gr:#3fb27f;--rd:#d9675f;--am:#d99a3f;--bl:#5b8def}
@@ -75,6 +75,9 @@ input,select{background:var(--p2);border-color:var(--ln)}
 .hist{font-size:12px;color:var(--mu);margin-top:8px;max-height:84px;overflow:auto}
 #ask{left:50%;top:38%;transform:translate(-50%,-50%);width:min(420px,92vw);padding:20px;text-align:center}#ask.show{animation:none}
 #ask h3{font:800 24px 'Saira Condensed','Arial Narrow',sans-serif;margin-bottom:6px}#ask p{color:var(--mu);font-size:14px}
+.qp{height:38px;padding:0 12px;border-radius:10px;background:var(--p2);font:800 13px Inter;white-space:nowrap}.qp:hover{background:var(--p3)}.qp.on{background:var(--ac);color:#1a1405;box-shadow:0 0 0 3px rgba(224,184,76,.3)}
+.pchip{display:none;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:rgba(224,184,76,.16);color:var(--ac);font:800 12px Inter;white-space:nowrap}.pchip.on{display:inline-flex}.pchip button{background:none;color:var(--ac);font-weight:800}
+.pgal{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.pgal button{background:var(--p2);border:2px solid var(--ln);border-radius:12px;padding:6px;text-align:left;font:700 12px Inter}.pgal button.on{border-color:var(--ac)}.pgal .pbox{width:100%;aspect-ratio:16/9;border-radius:8px;margin-bottom:4px;pointer-events:none}
 .off{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#7a1630;padding:6px;text-align:center;font-weight:800;font-size:13px;display:none}.off.show{display:block}
 .login{max-width:380px;margin:12vh auto;text-align:center;background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:24px}
 .kbd{display:inline-block;border:1px solid var(--ln);border-radius:5px;padding:0 5px;font:700 10px Inter;color:var(--mu)}
@@ -87,7 +90,7 @@ body.pract .mainx{height:calc(100vh - 82px)}
   <div class="seg" title="Calling order for this round"><button id="mSeq" title="Highest Skill Rating first">⇣ Order</button><button id="mRand" title="Random pick">🎲 Random</button></div>
   <div class="sp"></div>
   <span id="conn" class="pill"><i></i>…</span><span class="pill" id="vw" title="Screens connected">👁 –</span>
-  <button class="ib" data-tab="call" title="Call a player">📋</button><button class="ib" data-tab="give" title="Give player (tie cash bid · Round 4)">✍️</button><button class="ib" data-tab="msg" title="Message on screens">💬</button><button class="ib" data-tab="safe" title="Backup & standby">🛟</button>
+  <button class="ib" data-tab="call" title="Call a player">📋</button><button class="ib" data-tab="give" title="Give player (tie cash bid · Round 4)">✍️</button><button class="qp" id="qLunch" title="Lunch break poster on all screens">🍛 Lunch</button><button class="qp" id="qTea" title="Tea break poster">☕ Tea</button><button class="ib" data-tab="msg" title="Posters for the live screens">🖼</button><button class="ib" data-tab="safe" title="Backup & standby">🛟</button>
   <a class="ib" href="live.html?big=1" target="_blank" title="Open big screen">📺</a>
 </div>
 <div id="loginBox" class="login" style="display:none"><img src="../bidcast/knpl-logo.png" style="height:72px" alt=""><h2 class="big" style="font-size:26px;margin:8px 0">Auctioneer</h2><input id="code" placeholder="Admin code" style="width:100%;text-align:center;text-transform:uppercase"><button class="b2 y" style="width:100%;margin-top:10px" id="go">Enter</button><p id="lerr" style="color:#f0a29b;margin-top:8px"></p></div>
@@ -103,7 +106,7 @@ body.pract .mainx{height:calc(100vh - 82px)}
     <div class="zone">
       <div class="pricerow">
         <div><div class="amtl" id="amtl">Opening</div><div class="amt" id="amt">–</div></div>
-        <div class="leader" id="lead"></div><div class="sp"></div><span class="phase" id="phase">IDLE</span><div class="ring" id="ring"><span id="secs">–</span></div>
+        <div class="leader" id="lead"></div><div class="sp"></div><span class="pchip" id="pchip">📺 <span id="pchipT"></span><button onclick="setPoster(null)" title="Clear poster">✕</button></span><span class="phase" id="phase">IDLE</span><div class="ring" id="ring"><span id="secs">–</span></div>
       </div>
       <div id="act" style="min-height:0"></div>
     </div>
@@ -126,13 +129,15 @@ body.pract .mainx{height:calc(100vh - 82px)}
 <div class="veil" id="veil"></div>
 <div class="sheet" id="teamSh"></div>
 <div class="sheet" id="tools">
-  <div class="tabs"><button data-t="call">📋 Call</button><button data-t="give">✍️ Give</button><button data-t="msg">💬 Message</button><button data-t="safe">🛟 Safety</button></div>
+  <div class="tabs"><button data-t="call">📋 Call</button><button data-t="give">✍️ Give</button><button data-t="msg">🖼 Posters</button><button data-t="safe">🛟 Safety</button></div>
   <div class="tb" id="t-call"><div class="sh">Up next in this round</div><div class="cl" id="pool" style="margin-top:6px"></div></div>
   <div class="tb" id="t-give"><div class="sh">Give a player to a team</div>
     <div style="display:grid;gap:8px;margin-top:10px"><select id="mPid"></select><select id="mTeam"></select><input id="mAmt" type="number" placeholder="Points"></div>
     <div class="row" style="font-size:13px"><label><input type="checkbox" id="mCash"> 🤝 Tie cash bid</label><label><input type="checkbox" id="mExtra"> Round 4</label><label><input type="checkbox" id="mForce"> Override checks</label></div>
     <div class="row"><button class="b2 y" id="mGo">Give player</button></div></div>
-  <div class="tb" id="t-msg"><div class="sh">Message on all screens</div><input id="msg" style="width:100%;margin-top:10px" placeholder="e.g. Lunch break – back at 1:30"><div class="row"><button class="b2 y" id="msgGo">Show</button><button class="b2" id="msgClr">Clear</button></div></div>
+  <div class="tb" id="t-msg"><div class="sh">Poster on live screens <span style="text-transform:none;letter-spacing:0;font-weight:600">· clears itself when bidding resumes</span></div>
+    <div class="row"><input id="pNote" style="flex:1" placeholder="Back at (optional) e.g. 1:30 PM"><button class="b2" id="pClr">✕ Clear</button></div>
+    <div class="pgal" id="pgal"></div></div>
   <div class="tb" id="t-safe"><div class="sh">Backup</div><div class="row"><button class="b2" id="bExp">⬇ Backup file</button><button class="b2" id="bCsv">⬇ Results (Excel)</button></div><div id="bakInfo" style="color:var(--mu);font-size:12px;margin-top:6px"></div>
     <div class="sh" style="margin-top:18px">Standby</div><div class="row"><button class="b2 r" id="bOff">Switch to STANDBY</button><button class="b2" id="bUp" style="display:none">⬆ Send to server</button><label class="b2" style="cursor:pointer">⬆ Load file<input type="file" id="fBak" accept=".json" style="display:none"></label></div>
     <div class="sh" style="margin-top:18px">Practice reset</div><div class="row"><input id="rst" placeholder="Type RESET" style="width:130px"><button class="b2 r" id="bRst">Reset</button></div>
@@ -140,7 +145,7 @@ body.pract .mainx{height:calc(100vh - 82px)}
 </div>
 <div class="sheet" id="ask"><h3 id="askT"></h3><p id="askP"></p><div class="row" style="justify-content:center;margin-top:16px"><button class="b2" id="askN">Cancel</button><button class="b2 y" id="askY">OK</button></div></div>
 <div class="off" id="offBar">STANDBY – running on this laptop. Tap a team for paddle bids. <a href="live.html?local=1&big=1" target="_blank" style="color:#fff">Open standby screen ↗</a></div>
-<script src="engine.js?v=5"></script><script src="common.js?v=6"></script>
+<script src="engine.js?v=6"></script><script src="common.js?v=9"></script>
 <script>
 var E = KEngine, C = null, S = null, CODE = '', OFF = false, L = null, bc = new BroadcastChannel('knpl-auction'), SHOWN = null, SHEET = null, WHY = '';
 var SHORT = { DOM1: 'DOM 1', DOM2: 'DOM 2', RSE1: 'RSE 1', RSE2: 'RSE 2', RSC1: 'RSC 1', RSC2: 'RSC 2', R3: 'R 3' };
@@ -156,7 +161,7 @@ function closeAll() { if (askCb) return askEnd(false); SHEET = null; $('teamSh')
 $('veil').onclick = closeAll;
 
 /* ---------- standby: same rules, run in this browser */
-function pubLocal(fx) { var s = L; return Object.assign({ t: 'state', now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(function (e) { return [e[0], e[1].length]; })), next: E.curPool(s).slice(0, 8), moved: s.moved || {}, results: s.results.slice(-12), online: {}, viewers: 1 }, fx ? { fx: fx } : {}); }
+function pubLocal(fx) { var s = L; return Object.assign({ t: 'state', now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(function (e) { return [e[0], e[1].length]; })), next: E.curPool(s).slice(0, 8), moved: s.moved || {}, results: s.results.slice(-12), online: {}, viewers: 1 }, fx ? { fx: fx } : {}); }
 function local(m) {
   var s = L, P = KA.P, now = Date.now(), r = { ok: true }, fx = null;
   switch (m.t) {
@@ -171,6 +176,7 @@ function local(m) {
     case 'bonus': r = E.setBonus(s, Number(m.team), !!m.on); break; case 'msg': r = E.setMsg(s, m.text); break;
     case 'coc': r = E.coc(s, Number(m.team), m.k, m.why, now); if (r.ok) fx = { coc: { team: Number(m.team), k: m.k, why: m.why || '' } }; break;
     case 'cocdel': r = E.cocDel(s, Number(m.team)); break;
+    case 'poster': if (m.k && s.phase === 'bidding') E.pause(s, now); r = E.setPoster(s, m.k, m.note); break;
     case 'reset': if (m.confirm === 'RESET') { var v0 = L.v; L = E.init(KA.DATA); L.v = v0 + 1; s = L; } break;
     default: return;
   }
@@ -220,7 +226,18 @@ function openTools(t) { SHEET = 'tools'; $('tools').className = 'sheet show'; $(
 [].forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.onclick = function () { openTools(b.dataset.tab); }; });
 [].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.onclick = function () { openTools(b.dataset.t); }; });
 $('mGo').onclick = function () { var pid = $('mPid').value, t = $('mTeam').value, a = Number($('mAmt').value); if (!pid || t === '' || !a) return KA.toast('Choose player, team and points', true); ask('Give player?', KA.P[pid].n + ' → ' + KA.team(Number(t)).n + ' · ' + KA.fmt(a) + ($('mCash').checked ? ' · tie cash bid' : ''), 'Give').then(function (y) { if (y) { act({ t: 'manual', pid: pid, team: Number(t), amt: a, cash: $('mCash').checked, extra: $('mExtra').checked, force: $('mForce').checked }); closeAll(); } }); };
-$('msgGo').onclick = function () { act({ t: 'msg', text: $('msg').value }); KA.toast('Shown on screens'); }; $('msgClr').onclick = function () { $('msg').value = ''; act({ t: 'msg', text: '' }); };
+function setPoster(k) { act({ t: 'poster', k: k, note: k ? $('pNote').value.trim() : '' }); if (k) KA.toast((KA.PINFO[k].ico || '') + ' ' + KA.PINFO[k].t + ' on screens'); }
+$('pClr').onclick = function () { setPoster(null); };
+$('pNote').oninput = function () { GALK = ''; if (S) renderPosters(S); };
+$('qLunch').onclick = function () { setPoster(S && S.poster && S.poster.k === 'lunch' ? null : 'lunch'); };
+$('qTea').onclick = function () { setPoster(S && S.poster && S.poster.k === 'tea' ? null : 'tea'); };
+var GALK = '';
+function renderPosters(s) {
+  var on = s.poster ? s.poster.k : '', key = on + '|' + s.v;
+  if (GALK === key) return; GALK = key;
+  $('pgal').innerHTML = E.POSTERS.map(function (k) { return '<button class="' + (k === on ? 'on' : '') + '" onclick="setPoster(\'' + k + '\')"><div class="pbox">' + KA.poster(s, k, $('pNote').value.trim()) + '</div>' + KA.PINFO[k].ico + ' ' + KA.PINFO[k].t + (k === on ? ' · ON SCREEN' : '') + '</button>'; }).join('');
+  [].forEach.call($('pgal').querySelectorAll('.pbox'), KA.fit);
+}
 $('bExp').onclick = function () { if (OFF) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ ok: true, state: L, log: [] })])); a.download = 'KNPL7-auction-standby-' + Date.now() + '.json'; a.click(); return; } pullBackup(true).catch(function (e) { KA.toast('Backup failed: ' + e.message, true); }); };
 $('bCsv').onclick = function () {
   var go = function (st) { var P = KA.P, rows = [['Reg ID', 'Player', 'Category', 'Skill Rating', 'Team', 'Points', 'How', 'Step']];
@@ -265,6 +282,7 @@ function cocDel(i) { ask('Remove last card?', KA.team(i).n, 'Remove').then(funct
 var spotI = 0, spotPid = null;
 function renderPlayer(s, pl) {
   if (SHOWN === (pl ? pl.id : null)) return; SHOWN = pl ? pl.id : null; spotI = 0;
+  document.querySelector('.fbox').style.visibility = pl ? '' : 'hidden'; $('cat').style.display = pl ? '' : 'none';
   if (!pl) { $('ph').src = '../bidcast/knpl-logo.png'; $('cat').textContent = ''; $('cat').className = 'chip'; $('srb').style.visibility = 'hidden'; $('pn').textContent = 'Ready'; $('pm').textContent = 'Press ▶ Next to call a player'; $('parts').innerHTML = ''; $('form').innerHTML = ''; $('keys').innerHTML = ''; return; }
   $('ph').src = KA.photo(pl.id); $('cat').textContent = pl.c; $('cat').className = 'chip ' + KA.catS(pl.c); $('srb').style.visibility = ''; $('sr').textContent = pl.s;
   $('pn').textContent = pl.n; var st = pl.st || {}; $('pm').textContent = [pl.sty, st.m ? st.m + ' matches' : '', st.runs ? KA.fmt(st.runs) + ' runs' : '', st.wk ? st.wk + ' wkts' : ''].filter(Boolean).join(' · ');
@@ -307,6 +325,8 @@ function render(s) {
       (bidding && !k.ok && !lead ? '<div class="why" title="' + KA.esc(k.why) + '">⛔ ' + KA.esc(k.why) + '</div>' : '') + '</button>';
   }).join('');
   $('nx').innerHTML = '<span style="background:none;color:var(--mu);padding:0">Next ' + (s.mode[s.step] === 'rand' ? '🎲' : '⇣') + '</span>' + (s.mode[s.step] === 'rand' ? '<span>Random · ' + (s.pools[s.step] || 0) + ' left</span>' : (s.next || []).slice(0, 4).map(function (id) { var p = P[id]; return '<span>' + KA.esc(p.n) + ' · ' + p.s + '</span>'; }).join('')) + '<div class="sp"></div><button class="b2" style="padding:5px 10px;font-size:12px" onclick="openTools(\'call\')">📋 Call</button>';
+  var pk = s.poster ? s.poster.k : null; $('qLunch').className = 'qp' + (pk === 'lunch' ? ' on' : ''); $('qTea').className = 'qp' + (pk === 'tea' ? ' on' : '');
+  $('pchip').className = 'pchip' + (pk ? ' on' : ''); $('pchipT').textContent = pk ? KA.PINFO[pk].t + ' on screens' : '';
   renderTeam(s); if (SHEET === 'tools') renderTools(s);
 }
 function showSpot() {
@@ -320,7 +340,7 @@ function renderTools(s) {
   var cur = s.cur, pl = cur && s.phase !== 'idle' ? P[cur.pid] : null, avail = Object.keys(P).filter(function (id) { return s.status[id] === 'pool' || s.status[id] === 'unsold'; });
   var keep = $('mPid').value; $('mPid').innerHTML = '<option value="">Player…</option>' + avail.map(function (id) { return '<option value="' + id + '"' + ((keep ? keep === id : pl && pl.id === id) ? ' selected' : '') + '>' + KA.esc(P[id].n) + ' · ' + KA.catS(P[id].c) + ' ' + P[id].s + '</option>'; }).join('');
   if (!$('mTeam').options.length) $('mTeam').innerHTML = '<option value="">Team…</option>' + KA.DATA.teams.map(function (t, i) { return '<option value="' + i + '">' + t.n + '</option>'; }).join('');
-  $('msg').placeholder = s.msg ? 'Now showing: ' + s.msg : 'e.g. Lunch break – back at 1:30';
+  if ($('t-msg').className.indexOf('on') >= 0) renderPosters(s);
 }
 setInterval(function () { if (!S || !S.cur || S.phase !== 'bidding' || !S.cur.deadline) { $('secs').textContent = S && S.phase === 'going' ? '🔨' : S && S.phase === 'paused' ? '❚❚' : '–'; $('ring').style.setProperty('--p', 0); return; } var now = OFF ? Date.now() : C.now(), left = Math.max(0, S.cur.deadline - now), tot = S.cur.bid == null ? E.FIRST_MS : E.NEXT_MS; $('secs').textContent = Math.ceil(left / 1000); $('ring').style.setProperty('--p', left / tot); $('ring').className = 'ring' + (left < 4000 ? ' hot' : ''); }, 200);
 KA.load().then(function () { var c = KA.PRACT ? 'PRACTICE' : localStorage.getItem(KA.k('knplAucAdmin')); if (c) start(c); else $('loginBox').style.display = ''; });

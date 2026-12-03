@@ -157,5 +157,47 @@ var KA = (function () {
     var h = ''; for (var i = 0; i < c.w; i++) h += '<i class="yc"></i>'; for (var j = 0; j < c.m; j++) h += '<i class="rc"></i>';
     return '<span class="cards">' + h + '</span>';
   }
-  return { parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
+
+  /* ---------- KNPL posters for the live screens (designed at 1600 × 900, scaled to fit) */
+  var PINFO = {
+    welcome: { t: 'WELCOME', ml: 'സ്വാഗതം', s: 'KNPL-7 Mega Auction', ico: '🏏', bg: 'bgw' },
+    lunch: { t: 'LUNCH BREAK', ml: 'ഊണിന് ശേഷം ലേലം തുടരും', s: 'Bidding resumes after lunch', ico: '🍛', bg: 'bgl' },
+    tea: { t: 'TEA BREAK', ml: 'ചായയ്ക്ക് ശേഷം ലേലം തുടരും', s: 'Bidding resumes soon', ico: '☕', bg: 'bgt' },
+    tech: { t: 'SHORT PAUSE', ml: 'ഒരു നിമിഷം', s: 'Quick check – back in a moment', ico: '⏸', bg: 'bgk' },
+    round: { t: 'ROUND COMPLETE', ml: 'അടുത്ത റൗണ്ട് ഉടൻ', s: '', ico: '🏁', bg: 'bgr' },
+    stats: { t: 'TEAM STATS', ml: '', s: 'Bidding resumes soon', ico: '📊', bg: 'bgs' },
+    thanks: { t: 'THANK YOU', ml: 'നന്ദി', s: 'See you at KNPL-7 · 11–14 Feb 2027 · FISAT & Boundary Grounds, Angamaly', ico: '🏆', bg: 'bgth' }
+  };
+  function nextRound(s) { var o = s.order || ['DOM1', 'DOM2', 'RSE1', 'RSE2', 'RSC1', 'RSC2', 'R3'], i = o.indexOf(s.step); for (var j = i + 1; j < o.length; j++) if ((s.pools[o[j]] || 0) > 0) return stepName(o[j]); return ''; }
+  function teamStrip(s) {
+    return '<div class="pstrip">' + s.teams.map(function (tm, i) { var t = team(i); return '<div><img src="' + t.logo + '" alt=""><b>' + t.c + '</b><span>' + tm.squad.length + '/14 · ' + fmt(KEngine.PURSE - tm.pts) + '</span></div>'; }).join('') + '</div>';
+  }
+  function board(s, cap, sub2) {
+    var E = KEngine, P = KA.P, sold = 0, uns = 0, spent = 0;
+    Object.keys(s.status).forEach(function (id) { if (s.status[id] === 'sold') sold++; if (s.status[id] === 'unsold') uns++; });
+    s.teams.forEach(function (tm) { spent += tm.pts; });
+    var cards = s.teams.map(function (tm, i) {
+      var t = team(i), last = null; for (var j = tm.squad.length - 1; j >= 0; j--) { var so = s.sold[tm.squad[j]]; if (so && so.step !== 'OWNER' && so.step !== 'DRAFT') { last = tm.squad[j]; break; } }
+      var n = E.counts(s, P, i), cap2 = E.SR_CAP + (tm.bonus ? E.BONUS : 0);
+      return '<div class="bc"><div class="bh"><img src="' + t.logo + '" alt=""><div><b>' + esc(t.n) + '</b><small>' + tm.squad.length + '/14 players</small></div></div>' +
+        '<i class="m"><b style="width:' + (tm.squad.length / 14 * 100) + '%"></b></i>' +
+        '<div class="bn"><div><span>Points left</span><b>' + fmt(E.PURSE - tm.pts) + '</b></div><div><span>SR left</span><b>' + (cap2 - tm.sr) + '</b></div></div>' +
+        '<div class="bk">' + [['C', n.C], ['D', n.D], ['RSE', n.RSE], ['RSC', n.RSC]].map(function (x) { return '<em>' + x[0] + ' ' + x[1] + '</em>'; }).join('') + '</div>' +
+        (last ? '<div class="bl">Latest: ' + esc(P[last].n) + '</div>' : '<div class="bl">&nbsp;</div>') + '</div>';
+    }).join('');
+    return '<div class="board"><div class="bcap"><img src="../bidcast/knpl-logo.png" alt=""><div><h2>' + esc(cap) + '</h2>' + (sub2 ? '<p>' + esc(sub2) + '</p>' : '') + '</div><div class="sp"></div><div class="bsum"><div><b>' + sold + '</b><span>sold</span></div><div><b>' + uns + '</b><span>unsold</span></div><div><b>' + fmt(spent) + '</b><span>points spent</span></div></div></div><div class="bg2">' + cards + '</div></div>';
+  }
+  function poster(s, k, note) {
+    var p = PINFO[k]; if (!p) return '';
+    if (k === 'stats') return board(s, note || 'Have a tea break…', 'Bidding resumes soon');
+    var sub2 = k === 'round' ? stepName(s.step) + ' done' + (nextRound(s) ? ' · Next: ' + nextRound(s) : '') : p.s;
+    var body = '<div class="pico">' + p.ico + '</div><h1' + (p.t.length > 11 ? ' class="lg"' : '') + '>' + p.t + '</h1>' + (p.ml ? '<div class="pml">' + p.ml + '</div>' : '') + '<p>' + esc(sub2) + '</p>' + (note ? '<div class="pnote">' + esc(note) + '</div>' : '');
+    if (k === 'welcome') body += '<div class="pmeta">12 December 2026 · Chola Farm Resorts, Karukutty</div>';
+    if (k === 'thanks') body = '<img class="ptro" src="../bidcast/trophy.png" alt="">' + body.replace('<div class="pico">🏆</div>', '');
+    return '<div class="poster ' + p.bg + '"><div class="ptop"><img src="../bidcast/knpl-logo.png" alt=""><span>KNPL-7 MEGA AUCTION</span><div class="sp"></div><img class="ptv" src="../bidcast/tenvox-logo.png" alt=""></div><div class="pmid">' + body + '</div>' +
+      (k === 'lunch' || k === 'tea' || k === 'tech' || k === 'round' ? teamStrip(s) : '<div class="ptag">Making the Impossible a Reality · ടീം സമം, കളി കേമം</div>') + '</div>';
+  }
+  /* fit a 1600 × 900 design into any box */
+  function fit(box) { var w = box.clientWidth, h = box.clientHeight, inner = box.firstElementChild; if (!inner || !w || !h) return; var k = Math.min(w / 1600, h / 900); inner.style.transform = 'translate(' + ((w - 1600 * k) / 2) + 'px,' + ((h - 900 * k) / 2) + 'px) scale(' + k + ')'; }
+  return { PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
 })();

@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1222">
-<title>KNPL-7 Mega Auction · Team</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=6">
+<title>KNPL-7 Mega Auction · Team</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=9">
 <style>
 :root{--bg:#0b1222;--p1:#121b2f;--p2:#18233b;--ln:rgba(255,255,255,.08);--tx:#eef2f8;--mu:#8e9bb3;--ac:#f0c04c;--gr:#2fbf7a;--rd:#e5544f}
 html,body{background:var(--bg);color:var(--tx);height:100%;overflow:hidden}
@@ -92,7 +92,7 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
 </main>
 <nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="next"><i>⏭</i>Next</button></nav>
 <div class="cocpop" id="cocpop"><div class="cd" id="cocCard"></div><h3 id="cocT"></h3><p id="cocP"></p></div>
-<script src="engine.js?v=5"></script><script src="common.js?v=6"></script>
+<script src="engine.js?v=6"></script><script src="common.js?v=9"></script>
 <script>
 var SHOWN = null, spotPid = null, spotI = 0, E = KEngine, C = null, ME = null, S = null, busy = false, attn = false;
 function $(i) { return document.getElementById(i); }
@@ -142,6 +142,7 @@ function render(s) {
   if (ph === 'bidding' && pl) { if (cur.by === ME) why = ''; else { var k = E.check(s, P, ME, pl.id, amt); can = k.ok; why = k.ok ? '' : k.why; } }
   else why = { idle: 'Waiting for the auctioneer', presented: 'Bidding opens soon', going: 'Going… waiting for the hammer', paused: 'Paused', sold: s.last && s.last.team === ME ? '🎉 Yours!' : 'Sold', unsold: 'Unsold' }[ph] || '';
   btn.disabled = !can || busy; btn.textContent = can ? 'BID ' + KA.fmt(amt) : (ph === 'bidding' && cur && cur.by === ME ? '✓ YOU LEAD ' + KA.fmt(cur.bid) : 'BID');
+  if (s.poster && !can) { var pi = KA.PINFO[s.poster.k] || {}; why = (pi.ico || '') + ' ' + (pi.t || '') + (s.poster.note ? ' · ' + s.poster.note : '') + ' – bidding resumes soon'; }
   $('why').textContent = can ? '' : why;
   var tie = false; if ((ph === 'bidding' || ph === 'going') && cur && cur.bid != null && cur.by !== ME) { tie = E.check(s, P, ME, pl.id, cur.bid).ok && !E.check(s, P, ME, pl.id, amt).ok && s.ties.indexOf(ME) < 0; }
   $('tieBtn').style.display = tie ? 'block' : 'none';

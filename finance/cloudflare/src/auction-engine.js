@@ -132,11 +132,11 @@ var KEngine = (function () {
     var pool = curPool(st);
     if (pool.indexOf(pid) < 0) return { ok: false, err: 'Player is not in the current pool.' };
     st.cur = { pid: pid, step: st.step, open: openingBid(st, P, pid), bid: null, by: null, hist: [], deadline: null, remain: null, at: now };
-    st.ties = []; st.phase = 'presented'; st.v++;
+    st.ties = []; st.phase = 'presented'; st.poster = null; st.v++;
     return { ok: true };
   }
 
-  function openBidding(st, now) {
+  function openBidding(st, now) { st.poster = null;
     if (st.phase !== 'presented') return { ok: false, err: 'Present a player first.' };
     st.phase = 'bidding'; st.cur.deadline = now + FIRST_MS; st.v++;
     return { ok: true };
@@ -173,7 +173,7 @@ var KEngine = (function () {
     if (st.phase !== 'bidding') return { ok: false, err: 'Nothing to pause.' };
     st.cur.remain = Math.max(st.cur.deadline - now, 3000); st.cur.deadline = null; st.phase = 'paused'; st.v++; return { ok: true };
   }
-  function resume(st, now) {
+  function resume(st, now) { st.poster = null;
     if (st.phase !== 'paused') return { ok: false, err: 'Not paused.' };
     st.cur.deadline = now + Math.max(st.cur.remain || NEXT_MS, 5000); st.cur.remain = null; st.phase = 'bidding'; st.v++; return { ok: true };
   }
@@ -259,6 +259,9 @@ var KEngine = (function () {
     st.coc = st.coc || {}; (st.coc[t] = st.coc[t] || []).push({ k: kind, why: String(why || '').slice(0, 60), at: now }); st.v++; return { ok: true };
   }
   function cocDel(st, t) { var a = cocList(st, t); if (!a.length) return { ok: false, err: 'Nothing to remove.' }; a.pop(); st.v++; return { ok: true }; }
+  /* poster on the live screens (lunch, tea, welcome …); cleared automatically when bidding starts or resumes */
+  var POSTERS = ['welcome', 'lunch', 'tea', 'tech', 'round', 'stats', 'thanks'];
+  function setPoster(st, k, note) { if (k && POSTERS.indexOf(k) < 0) return { ok: false, err: 'Unknown poster.' }; st.poster = k ? { k: k, note: String(note || '').slice(0, 40) } : null; st.v++; return { ok: true }; }
   function setMsg(st, m) { st.msg = String(m || '').slice(0, 140); st.v++; return { ok: true }; }
 
   /* Auto-advance to the next step whose pool has players */
@@ -274,7 +277,7 @@ var KEngine = (function () {
     CAT: CAT, STEPS: STEPS, STEP: STEP, inc: inc, nextBid: nextBid, init: init, idx: idx, check: check, counts: counts,
     srReserve: srReserve, openingBid: openingBid, pickNext: pickNext, present: present, openBidding: openBidding, bid: bid,
     claimTie: claimTie, timeUp: timeUp, pause: pause, resume: resume, reopen: reopen, sell: sell, unsold: unsold, manual: manual,
-    coc: coc, cocDel: cocDel, cocCount: cocCount, undo: undo, setStep: setStep, setMode: setMode, setBonus: setBonus, setMsg: setMsg, autoStep: autoStep, curPool: curPool, limitsApply: limitsApply
+    setPoster: setPoster, POSTERS: POSTERS, coc: coc, cocDel: cocDel, cocCount: cocCount, undo: undo, setStep: setStep, setMode: setMode, setBonus: setBonus, setMsg: setMsg, autoStep: autoStep, curPool: curPool, limitsApply: limitsApply
   };
 })();
 
