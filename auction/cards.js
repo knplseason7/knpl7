@@ -24,8 +24,8 @@ var KCards = (function () {
     '.kc .bdg{display:flex;flex-wrap:wrap;gap:10px}.kc .bdg span{background:rgba(240,192,76,.18);border:2px solid rgba(240,192,76,.6);color:#ffe08a;border-radius:99px;padding:8px 16px;font:800 20px Inter}' +
     '.kc .st{display:flex;gap:16px}.kc .st div{flex:1;background:rgba(0,0,0,.25);border-radius:18px;padding:14px 18px}.kc .st span{display:block;font:700 14px Inter;letter-spacing:.12em;text-transform:uppercase;opacity:.75}.kc .st b{font:800 46px "Saira Condensed","Arial Narrow",sans-serif}</style>';
   function chip(p) { var c = { CV: '#7b2fbf', CC: '#7b2fbf', DA: '#b4233c', DC: '#e07a1f', RSE: '#1a8f5c', RSC: '#3a5fb0' }[KA.catS(p.c)] || '#24427e'; return '<span class="tag" style="background:' + c + '">' + KA.catS(p.c) + ' ' + p.s + '</span>'; }
-  function top(h) { return '<div class="top"><img src="../bidcast/knpl-logo.png" alt=""><span>KNPL-7 MEGA AUCTION</span><div class="sp"></div><img class="tv" src="../bidcast/tenvox-logo.png" alt=""></div>'; }
-  function foot() { return '<div class="ft"><span>KNPL-7 · 11–14 February 2027 · FISAT &amp; Boundary Grounds, Angamaly</span><div class="sp"></div><span style="font-size:13px;letter-spacing:.2em;opacity:.8">POWERED BY</span><img src="../bidcast/tenvox-logo.png" alt=""></div>'; }
+  function top(h) { return '<div class="top"><img src="../bidcast/knpl-logo.png" alt=""><span>KNPL-7 MEGA AUCTION</span><img src="m/xbid-dark.png" alt="XBID" style="height:54px"><div class="sp"></div><img class="tv" src="../bidcast/tenvox-logo.png" alt=""></div>'; }
+  function foot() { return '<div class="ft"><span>KNPL-7 · 11–14 February 2027 · FISAT &amp; Boundary Grounds, Angamaly</span><div class="sp"></div><img src="m/xbid-dark.png" alt="XBID" style="height:34px;background:none;padding:0"><span style="font-size:13px;letter-spacing:.2em;opacity:.8">POWERED BY</span><img src="../bidcast/tenvox-logo.png" alt=""></div>'; }
   function bubble(who, text) { var m = KA.MASCOT[who]; return '<div class="bb"><img src="' + m.img + '" alt=""><div><b>' + m.n + ' says</b>' + esc(text) + '</div></div>'; }
 
   function squad(s, t) {

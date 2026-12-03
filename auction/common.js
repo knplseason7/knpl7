@@ -197,7 +197,7 @@ var KA = (function () {
     var body = '<div class="pico">' + p.ico + '</div><h1' + (p.t.length > 11 ? ' class="lg"' : '') + '>' + p.t + '</h1>' + (p.ml ? '<div class="pml">' + p.ml + '</div>' : '') + '<p>' + esc(sub2) + '</p>' + (note ? '<div class="pnote">' + esc(note) + '</div>' : '');
     if (k === 'welcome') body += '<div class="pmeta">12 December 2026 · Chola Farm Resorts, Karukutty</div>';
     if (k === 'thanks') body = '<img class="ptro" src="../bidcast/trophy.png" alt="">' + body.replace('<div class="pico">🏆</div>', '');
-    return '<div class="poster ' + p.bg + '"><div class="ptop"><img src="../bidcast/knpl-logo.png" alt=""><span>KNPL-7 MEGA AUCTION</span><div class="sp"></div>' + spotHTML('break', 'Break time by', 'big') + '<img class="ptv" src="../bidcast/tenvox-logo.png" alt=""></div><div class="pmid">' + body + '</div>' +
+    return '<div class="poster ' + p.bg + '"><div class="ptop"><img src="../bidcast/knpl-logo.png" alt=""><span>KNPL-7 MEGA AUCTION</span><img src="m/xbid-dark.png" alt="XBID" style="height:58px"><div class="sp"></div>' + spotHTML('break', 'Break time by', 'big') + '<img class="ptv" src="../bidcast/tenvox-logo.png" alt=""></div><div class="pmid">' + body + '</div>' +
       (k === 'lunch' || k === 'tea' || k === 'tech' || k === 'round' ? teamStrip(s) : '<div class="ptag">Making the Impossible a Reality · ടീം സമം, കളി കേമം</div>') + '</div>';
   }
   /* fit a 1600 × 900 design into any box */

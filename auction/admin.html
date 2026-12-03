@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KNPL-7 Mega Auction · Auctioneer</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=11">
+<title>XBID · Auctioneer · KNPL-7 Mega Auction</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=11">
 <style>
 /* calm, low-glare palette for hours of use */
 :root{--bg:#0f1318;--p1:#151a21;--p2:#1b222b;--p3:#222b36;--ln:#2a3442;--tx:#d9dee5;--mu:#8995a5;--ac:#e0b84c;--gr:#3fb27f;--rd:#d9675f;--am:#d99a3f;--bl:#5b8def}
@@ -90,7 +90,7 @@ body.pract .mainx{height:calc(100vh - 82px)}
 @media(max-height:640px){.fbox .k{display:none}.keys{display:none}}
 </style></head><body>
 <div class="bar">
-  <img class="k" src="../bidcast/knpl-logo.png" alt=""><div class="t">AUCTIONEER</div><span class="modeb" id="modeB">DEMO</span>
+  <img class="k" src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png" alt="XBID" style="height:26px"><div class="t" style="font-size:15px">AUCTIONEER</div><span class="modeb" id="modeB">DEMO</span>
   <div class="seg" id="steps"></div>
   <div class="seg" title="Calling order for this round"><button id="mSeq" title="Highest Skill Rating first">⇣ Order</button><button id="mRand" title="Random pick">🎲 Random</button></div>
   <div class="sp"></div>
@@ -98,7 +98,7 @@ body.pract .mainx{height:calc(100vh - 82px)}
   <button class="ib" data-tab="call" title="Call a player">📋</button><button class="ib" data-tab="give" title="Give player (tie cash bid · Round 4)">✍️</button><button class="qp" id="qLunch" title="Lunch break poster on all screens">🍛 Lunch</button><button class="qp" id="qTea" title="Tea break poster">☕ Tea</button><button class="ib" data-tab="msg" title="Posters for the live screens">🖼</button><button class="ib" data-tab="cards" title="Team posters with grade">🎖</button><button class="ib" data-tab="safe" title="Backup & standby">🛟</button>
   <a class="ib" href="live.html?big=1" target="_blank" title="Open big screen">📺</a>
 </div>
-<div id="loginBox" class="login" style="display:none"><img src="../bidcast/knpl-logo.png" style="height:72px" alt=""><h2 class="big" style="font-size:26px;margin:8px 0">Auctioneer</h2><input id="code" placeholder="Admin code" style="width:100%;text-align:center;text-transform:uppercase"><button class="b2 y" style="width:100%;margin-top:10px" id="go">Enter</button><p id="lerr" style="color:#f0a29b;margin-top:8px"></p></div>
+<div id="loginBox" class="login" style="display:none"><div style="display:flex;align-items:center;justify-content:center;gap:12px"><img src="../bidcast/knpl-logo.png" style="height:72px" alt=""><img src="m/xbid-dark.png" style="height:54px" alt="XBID"></div><h2 class="big" style="font-size:26px;margin:8px 0">Auctioneer</h2><input id="code" placeholder="Admin code" style="width:100%;text-align:center;text-transform:uppercase"><button class="b2 y" style="width:100%;margin-top:10px" id="go">Enter</button><p id="lerr" style="color:#f0a29b;margin-top:8px"></p></div>
 <div class="mainx" id="app" style="display:none">
   <div class="pane stage">
     <div class="pr">
@@ -164,7 +164,7 @@ body.pract .mainx{height:calc(100vh - 82px)}
 <div class="sheet" id="br" style="left:50%;top:40%;transform:translate(-50%,-50%);width:min(500px,92vw);padding:22px;text-align:center;border-color:var(--ac)"></div>
 <div class="sheet" id="ask"><h3 id="askT"></h3><p id="askP"></p><div class="row" style="justify-content:center;margin-top:16px"><button class="b2" id="askN">Cancel</button><button class="b2 y" id="askY">OK</button></div></div>
 <div class="off" id="offBar">STANDBY – running on this laptop. Tap a team for paddle bids. <a href="live.html?local=1&big=1" target="_blank" style="color:#fff">Open standby screen ↗</a></div>
-<script src="cards.js?v=2" defer></script><script src="engine.js?v=11"></script><script src="common.js?v=12"></script>
+<script src="cards.js?v=3" defer></script><script src="engine.js?v=11"></script><script src="common.js?v=13"></script>
 <script>
 var E = KEngine, C = null, S = null, CODE = '', OFF = false, L = null, bc = new BroadcastChannel('knpl-auction'), SHOWN = null, SHEET = null, WHY = '';
 var SHORT = { DOM1: 'DOM 1', DOM2: 'DOM 2', RSE1: 'RSE 1', RSE2: 'RSE 2', RSC1: 'RSC 1', RSC2: 'RSC 2', R3: 'R 3' };

@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070d1a">
-<title>KNPL-7 Mega Auction · LIVE · TENVOX Bidcast</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=11">
+<title>KNPL-7 Mega Auction · LIVE on XBID</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=11">
 <style>
 :root{--bg:#070d1a;--p1:#0e1729;--p2:#152038;--ln:rgba(255,255,255,.07);--tx:#f2f5fb;--mu:#8a98b3;--ac:#f0c04c;--gr:#2fbf7a;--rd:#e5544f;--tc:#f0c04c}
 html,body{background:var(--bg);color:var(--tx);height:100%;overflow:hidden}
@@ -8,6 +8,8 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
 /* header */
 .hd{display:flex;align-items:center;gap:1.2vw;padding:1.1vh 1.6vw;border-bottom:1px solid var(--ln)}
 .hd .k1{height:clamp(38px,7vh,72px)}.hd .tv{height:clamp(28px,5vh,52px);background:#fff;border-radius:8px;padding:3px 8px}
+.hd .xb{height:clamp(26px,4.6vh,50px);margin-left:.6vw}
+@media(orientation:portrait){.hd .xb{display:none}}
 .hd h1{font:800 clamp(18px,3.2vh,34px) 'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:.04em;line-height:1}.hd h1 small{display:block;font:700 clamp(9px,1.3vh,13px) Inter;letter-spacing:.24em;color:var(--ac)}
 .rd{font:700 clamp(11px,1.6vh,16px) Inter;color:var(--mu);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live{display:inline-flex;align-items:center;gap:6px;font:800 clamp(10px,1.4vh,14px) Inter;letter-spacing:.16em;color:#ff8a85}.live i{width:9px;height:9px;border-radius:50%;background:var(--rd);box-shadow:0 0 0 4px rgba(229,84,79,.2)}
@@ -86,7 +88,7 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
 @media(orientation:landscape) and (max-height:500px){.corner{display:none}.tms{grid-template-rows:auto minmax(0,1fr)}.pcol .keys,.info .ins,.mt{display:none}.st{grid-template-columns:minmax(0,1fr) 36vw}.tm .s{display:none}.hd{padding:4px 1.6vw}.nm{font-size:8vh}}
 .mob{display:none;grid-column:1/-1;gap:10px}
 </style></head><body>
-<div class="hd"><img class="k1" src="../bidcast/knpl-logo.png" alt="KNPL"><h1>KNPL-7 MEGA AUCTION<small>TENVOX BIDCAST</small></h1><div class="sp"></div><span class="rd" id="step"></span><span class="live"><i></i>LIVE</span><span class="pill" id="conn" style="display:none"><i></i></span><button class="snd" id="snd" title="Background music">🔈 Music</button><div class="pwr"><small>POWERED<br>BY</small><img class="tv" src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div></div>
+<div class="hd"><img class="k1" src="../bidcast/knpl-logo.png" alt="KNPL"><h1>KNPL-7 MEGA AUCTION<small>LIVE ON XBID · UNLIMITED BIDDING</small></h1><img class="xb" src="m/xbid-dark.png" alt="XBID"><div class="sp"></div><span class="rd" id="step"></span><span class="live"><i></i>LIVE</span><span class="pill" id="conn" style="display:none"><i></i></span><button class="snd" id="snd" title="Background music">🔈 Music</button><div class="pwr"><small>POWERED<br>BY</small><img class="tv" src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div></div>
 <div class="st">
   <div class="hero off" id="hero">
     <div class="pcol"><img class="ph" id="ph" src="../bidcast/knpl-logo.png" alt=""><div class="keys" id="keys"></div></div>
@@ -97,14 +99,14 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
       <div class="bid" id="bid"><div><div class="al" id="bk">Opening</div><div style="display:flex;align-items:center;gap:1.2vw"><div class="amt" id="amt">–</div><div class="ring" id="ring"><span id="secs">–</span></div><span id="spClock"></span></div><div class="ld" id="lead"></div></div><div class="act" id="act"></div></div>
     </div>
     <div class="mob" id="mob"></div>
-    <div class="idle"><img src="../bidcast/knpl-logo.png" alt=""><h2 id="idleT">Mega Auction · 12 December 2026</h2><p id="idleP">Chola Farm Resorts, Karukutty</p></div>
+    <div class="idle"><div style="display:flex;align-items:center;gap:3vw"><img src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-badge.png" alt="XBID" style="height:clamp(110px,22vh,260px)"></div><h2 id="idleT">Mega Auction · 12 December 2026</h2><p id="idleP">Chola Farm Resorts, Karukutty</p></div>
     <div class="ov" id="ov"><div class="w" id="ovw">SOLD</div><img id="ovl" src="" alt=""><div class="t" id="ovt"></div><div id="spHammer" style="margin-top:1vh"></div></div>
   </div>
   <div class="tms"><div class="fl">Teams · points left</div><div class="tg" id="teams"></div><div class="corner"><div class="ch">🏏 Thuppan &amp; Shankaran<span class="sp"></span><span id="spCorner"></span></div><div class="talk" id="talk"></div></div><div class="res" id="res" style="display:none"></div></div>
 </div>
 <div id="pz" class="pbox"></div><div id="bn"></div>
 <div class="ft"><div class="ticker"><div class="run" id="tick"></div></div><div class="spons"><img src="../bidcast/lp-vaidyaratnam.jpg" alt=""><img src="../bidcast/lp-kpnamboodiris.png" alt=""></div></div>
-<script src="engine.js?v=11"></script><script src="common.js?v=12"></script>
+<script src="engine.js?v=11"></script><script src="common.js?v=13"></script>
 <script>
 var SHOWN = null, spotPid = null, spotI = 0, S = null, C = null, BIG = /big=1/.test(location.search), LOCAL = /local=1/.test(location.search), PORT = function () { return matchMedia("(orientation:portrait)").matches; };
 function $(i) { return document.getElementById(i); }
@@ -210,7 +212,7 @@ document.querySelector('.st').appendChild($('pz')); document.querySelector('.st'
 KA.keepAlive({ backMsg: 'Live view stays open' });
 KA.load().then(function () {
   KA.spons(null, sponsRender);
-  addTalk([{ who: 'S', t: '248 players, 16 teams, one trophy. Let\'s go!' }, { who: 'T', t: 'Welcome to the KNPL-7 Mega Auction! Paddles ready, mone.' }]);
+  addTalk([{ who: 'S', t: 'Welcome to XBID – unlimited bidding! 248 players, 16 teams, one trophy.' }, { who: 'T', t: 'Welcome to the KNPL-7 Mega Auction! Paddles ready, mone.' }]);
   if (LOCAL) { var bc = new BroadcastChannel('knpl-auction'); bc.onmessage = function (e) { S = e.data; render(S); fx(S); }; return; }
   C = new KA.Conn({ role: 'view', onStatus: function (s, r) { $('conn').style.display = s === 'online' || s === 'online-http' ? 'none' : ''; KA.connPill($('conn'), s, r); }, onState: function (s) { S = s; render(s); fx(s); } });
 });

@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1222">
-<title>KNPL-7 Mega Auction · Team</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=11">
+<title>XBID · KNPL-7 Mega Auction · Team</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=11">
 <style>
 :root{--bg:#0b1222;--p1:#121b2f;--p2:#18233b;--ln:rgba(255,255,255,.08);--tx:#eef2f8;--mu:#8e9bb3;--ac:#f0c04c;--gr:#2fbf7a;--rd:#e5544f}
 html,body{background:var(--bg);color:var(--tx);height:100%;overflow:hidden}
@@ -13,7 +13,7 @@ body{display:flex;flex-direction:column;height:100dvh}
 .bon{height:36px;padding:0 10px;border-radius:10px;background:rgba(240,192,76,.16);color:var(--ac);font:800 13px Inter;white-space:nowrap;flex:none}.bon:disabled{opacity:1;background:var(--p2);color:var(--mu)}.bon.used{background:rgba(240,192,76,.1);color:var(--ac)}
 .hd .ts{display:none}@media(max-width:480px){.hd .tl{display:none}.hd .ts{display:inline}.hd .pill{font-size:0;padding:6px}.hd .pill i{margin:0}}
 .bopt{display:none;flex-direction:column;align-items:center;gap:6px;background:rgba(240,192,76,.1);border:1px solid rgba(240,192,76,.35);border-radius:12px;padding:8px}.bopt.show{display:flex}.bopt div{display:flex;gap:8px}.bopt button{padding:8px 14px;border-radius:10px;font:800 13px Inter}.bopt .y{background:var(--ac);color:#231a00}.bopt .n{background:var(--p2);color:var(--tx)}.bopt a{font-size:11px;color:var(--mu);cursor:pointer}
-.pwrt{display:flex;align-items:center;gap:8px;margin-top:10px;opacity:.9}.pwrt small{font:800 9px Inter;letter-spacing:.2em;color:var(--mu)}.pwrt img{height:30px;background:#fff;border-radius:7px;padding:3px 8px}
+.pwrt{display:flex;align-items:center;gap:8px;margin-top:10px;opacity:.9}.pwrt small{font:800 9px Inter;letter-spacing:.2em;color:var(--mu)}.pwrt img{height:30px;background:#fff;border-radius:7px;padding:3px 8px}.pwrt img.xbw{background:none;padding:0;height:34px;margin-right:6px}
 .grd{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;background:var(--p1);border-radius:14px;padding:10px 12px}.grd:empty{display:none}
 .grd .gb{width:56px;height:56px;border-radius:14px;background:var(--ac);color:#231a00;display:grid;place-items:center;font:800 30px 'Saira Condensed','Arial Narrow',sans-serif}
 .grd .gl{font-size:12px;color:var(--mu)}.grd .bub{margin-top:4px}.grd .bub img{width:28px;height:28px}.grd .bub div{font-size:12px;padding:4px 8px}
@@ -63,7 +63,7 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
   .ph{width:clamp(110px,20vh,170px)}
 }
 @media(max-height:690px) and (max-width:899px){.ins .fbars{height:44px}.ins .parts .pt:nth-child(n+4){display:none}.spot{display:none}}
-.login{max-width:360px;margin:10vh auto;text-align:center;padding:20px}.login img{height:76px}
+.login{max-width:360px;margin:10vh auto;text-align:center;padding:20px}.login img{height:76px}.login .pwrt img{height:30px}
 .cocpop{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(5,10,20,.88);text-align:center;padding:20px}
 .cocpop.show{display:flex}.cocpop .cd{width:110px;height:154px;border-radius:12px;animation:flip .6s ease-out}
 @keyframes flip{from{transform:rotateY(90deg) scale(.6)}to{transform:none}}
@@ -71,7 +71,7 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
 .banner{flex:none}
 </style></head><body>
 <div id="loginBox" class="login" style="display:none">
-  <img src="../bidcast/knpl-logo.png" alt=""><h2 class="big" style="font-size:28px;margin:8px 0">Team login</h2>
+  <div style="display:flex;align-items:center;justify-content:center;gap:14px"><img src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png" alt="XBID" style="height:60px"></div><h2 class="big" style="font-size:28px;margin:8px 0">Team login</h2>
   <input id="code" placeholder="Team code" style="width:100%;text-transform:uppercase;text-align:center;font-weight:800;letter-spacing:.08em">
   <button class="btn y" style="width:100%;margin-top:10px" id="go">Enter</button><p id="lerr" class="why" style="margin-top:8px"></p><div class="pwrt" style="justify-content:center"><small>POWERED BY</small><img src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div>
 </div>
@@ -93,17 +93,17 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
     <div class="wal" id="wallet"></div>
     <div class="sq" id="sq"></div>
     <div class="grd" id="grd"></div>
-    <div class="pwrt"><small>POWERED BY</small><img src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div>
+    <div class="pwrt"><img src="m/xbid-dark.png" alt="XBID" class="xbw"><small>POWERED BY</small><img src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div>
   </section>
   <section class="tabv" id="v-next">
     <div class="al">Coming up</div><div class="nx" id="next"></div>
     <a class="pill" href="net.html" target="_blank" style="align-self:start;margin-top:8px">📶 Network check</a>
-    <div class="pwrt"><small>POWERED BY</small><img src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div>
+    <div class="pwrt"><img src="m/xbid-dark.png" alt="XBID" class="xbw"><small>POWERED BY</small><img src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div>
   </section>
 </main>
 <nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="next"><i>⏭</i>Next</button></nav>
 <div class="cocpop" id="cocpop"><div class="cd" id="cocCard"></div><h3 id="cocT"></h3><p id="cocP"></p></div>
-<script src="engine.js?v=11"></script><script src="common.js?v=12"></script>
+<script src="engine.js?v=11"></script><script src="common.js?v=13"></script>
 <script>
 var SHOWN = null, spotPid = null, spotI = 0, E = KEngine, C = null, ME = null, S = null, busy = false, attn = false;
 function $(i) { return document.getElementById(i); }
@@ -137,7 +137,7 @@ function tab(v) { try { sessionStorage.setItem('knplTab', v); } catch (e) {} [].
 function render(s) {
   var t = KA.team(ME), tm = s.teams[ME], P = KA.P, cur = s.cur, ph = s.phase;
   var pl = cur && ph !== 'idle' ? P[cur.pid] : null, live = pl && ph !== 'sold' && ph !== 'unsold';
-  $('tlogo').src = t.logo; $('tcode').innerHTML = '<span class="tl">' + KA.esc(t.n) + '</span><span class="ts">' + t.c + '</span>'; document.title = t.c + ' · KNPL-7 Auction';
+  $('tlogo').src = t.logo; $('tcode').innerHTML = '<span class="tl">' + KA.esc(t.n) + '</span><span class="ts">' + t.c + '</span>'; document.title = t.c + ' · XBID · KNPL-7 Auction';
   $('stepName').textContent = KA.stepName(s.step) + (s.mode[s.step] === 'rand' ? ' · random' : '');
   // player (redrawn only when a new player is called)
   if (pl && SHOWN !== pl.id) {
