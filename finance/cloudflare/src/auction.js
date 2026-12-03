@@ -37,7 +37,7 @@ export class AuctionDO extends DurableObject {
 
   pub() {
     const s = this.st;
-    return { t: 'state', practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk,
+    return { t: 'state', practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, breq: s.breq || {},
       last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(([k, a]) => [k, a.length])), next: E.curPool(s).slice(0, 8), moved: s.moved || {},
       results: s.results.slice(-12), online: this.onlineMap(), viewers: this.viewers() };
   }
@@ -148,6 +148,12 @@ export class AuctionDO extends DurableObject {
       if (m.t === 'bid' && this.askGuard(now)) { say({ t: 'nack', k: 'bid', error: 'Please wait – the auctioneer is confirming LIVE or mock.' }); return out; }
       if (m.t === 'bid') r = E.bid(this.st, P, a.team, Number(m.amt), now);
       else if (m.t === 'tie') r = E.claimTie(this.st, P, a.team);
+      else if (m.t === 'bonusreq') {                    // team asks for the one-time +25 bonus – the auctioneer decides
+        const tm = this.st.teams[a.team];
+        if (tm.bonus) { say({ t: 'nack', k: 'bonusreq', error: 'Your +25 bonus is already used.' }); return out; }
+        this.st.breq = this.st.breq || {}; if (!this.st.breq[a.team]) { this.st.breq[a.team] = now; this.st.v++; this.save(); this.log('team' + a.team, { bonusreq: true }); this.broadcast({ fx: { breq: a.team } }); }
+        say({ t: 'ack', k: 'bonusreq' }); return out;
+      }
       else if (m.t === 'attn') { const l = this.live[a.team] = this.live[a.team] || {}; l.attn = !!m.on; this.log('team' + a.team, { attn: !!m.on }); this.broadcast(); return out; }
       else return out;
       if (!r.ok) { say({ t: 'nack', k: m.t, error: r.err, moved: !!r.moved }); return out; }
@@ -172,7 +178,8 @@ export class AuctionDO extends DurableObject {
         case 'undo': r = E.undo(s, P); break;
         case 'step': r = E.setStep(s, m.k); break;
         case 'mode': r = E.setMode(s, m.k, m.m); break;
-        case 'bonus': r = E.setBonus(s, Number(m.team), !!m.on); break;
+        case 'bonus': { const had = s.teams[Number(m.team)] && s.teams[Number(m.team)].bonus; r = E.setBonus(s, Number(m.team), !!m.on); if (r.ok && m.on && !had) fx = { bonus: Number(m.team) }; break; }
+        case 'bonusno': if (s.breq) delete s.breq[Number(m.team)]; s.v++; fx = { bonusno: Number(m.team) }; break;
         case 'msg': r = E.setMsg(s, m.text); break;
         case 'poster': if (m.k && s.phase === 'bidding') E.pause(s, now); r = E.setPoster(s, m.k, m.note); break;
         case 'coc': r = E.coc(s, Number(m.team), m.k, m.why, now); if (r.ok) fx = { coc: { team: Number(m.team), k: m.k, why: String(m.why || '').slice(0, 60) } }; break;

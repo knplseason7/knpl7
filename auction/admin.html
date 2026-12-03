@@ -108,7 +108,7 @@ body.pract .mainx{height:calc(100vh - 82px)}
     <div class="zone">
       <div class="pricerow">
         <div><div class="amtl" id="amtl">Opening</div><div class="amt" id="amt">–</div></div>
-        <div class="leader" id="lead"></div><div class="sp"></div><span class="pchip" id="pchip">📺 <span id="pchipT"></span><button onclick="setPoster(null)" title="Clear poster">✕</button></span><span class="phase" id="phase">IDLE</span><div class="ring" id="ring"><span id="secs">–</span></div>
+        <div class="leader" id="lead"></div><div class="sp"></div><button class="pchip" id="brChip" onclick="brLater=0;brShow()" style="cursor:pointer"></button><span class="pchip" id="pchip">📺 <span id="pchipT"></span><button onclick="setPoster(null)" title="Clear poster">✕</button></span><span class="phase" id="phase">IDLE</span><div class="ring" id="ring"><span id="secs">–</span></div>
       </div>
       <div id="act" style="min-height:0"></div>
     </div>
@@ -153,9 +153,10 @@ body.pract .mainx{height:calc(100vh - 82px)}
   <p style="color:var(--mu);font-size:14px">It is past 8:10 AM on 12 December and RESET FOR LIVE has not been done. Bids are on hold.</p>
   <div class="row" style="justify-content:center;margin-top:16px"><button class="b2 r" id="lmLive" style="padding:14px 18px">🔴 LIVE auction – reset for LIVE</button><button class="b2" id="lmMock" style="padding:14px 18px">Mock / demo</button></div>
   <p style="color:var(--mu);font-size:12px;margin-top:10px">LIVE clears all demo bids and starts the real auction (owners and drafted players stay). Call the player again after it.</p></div>
+<div class="sheet" id="br" style="left:50%;top:40%;transform:translate(-50%,-50%);width:min(500px,92vw);padding:22px;text-align:center;border-color:var(--ac)"></div>
 <div class="sheet" id="ask"><h3 id="askT"></h3><p id="askP"></p><div class="row" style="justify-content:center;margin-top:16px"><button class="b2" id="askN">Cancel</button><button class="b2 y" id="askY">OK</button></div></div>
 <div class="off" id="offBar">STANDBY – running on this laptop. Tap a team for paddle bids. <a href="live.html?local=1&big=1" target="_blank" style="color:#fff">Open standby screen ↗</a></div>
-<script src="engine.js?v=8"></script><script src="common.js?v=10"></script>
+<script src="engine.js?v=9"></script><script src="common.js?v=10"></script>
 <script>
 var E = KEngine, C = null, S = null, CODE = '', OFF = false, L = null, bc = new BroadcastChannel('knpl-auction'), SHOWN = null, SHEET = null, WHY = '';
 var SHORT = { DOM1: 'DOM 1', DOM2: 'DOM 2', RSE1: 'RSE 1', RSE2: 'RSE 2', RSC1: 'RSC 1', RSC2: 'RSC 2', R3: 'R 3' };
@@ -172,11 +173,27 @@ function lmShow(on) { $('lm').className = 'sheet' + (on ? ' show' : ''); $('veil
 function needAsk(s) { return s && !s.real && !s.mockOk && !KA.PRACT && (OFF || !C ? Date.now() : C.now()) >= E.LIVE_FROM + 10 * 60000; }
 $('lmLive').onclick = function () { ask('Reset for LIVE now?', 'Demo bids are cleared. From now every bid is REAL.', 'Go LIVE', 'r').then(function (y) { if (y) { act({ t: 'reset', mode: 'live', confirm: 'LIVE' }); lmShow(false); } }); };
 $('lmMock').onclick = function () { act({ t: 'mockok' }); lmShow(false); KA.toast('Carrying on as a mock run'); };
+/* +25 bonus requests from teams */
+var brLater = 0, brSeen = {};
+function brPending(s) { return Object.keys(s.breq || {}).map(Number).filter(function (t) { return !s.teams[t].bonus; }).sort(function (a, b) { return s.breq[a] - s.breq[b]; }); }
+function brShow() {
+  var q = S ? brPending(S) : [];
+  if (!q.length || brLater) { $('br').className = 'sheet'; if (!SHEET && !lmOpen() && !askCb) $('veil').className = 'veil'; return; }
+  var i = q[0], t = KA.team(i), tm = S.teams[i], P = KA.P, probe = S.cur && S.phase !== 'idle' ? S.cur.pid : null;
+  var before = E.check(S, P, i, probe || Object.keys(P)[0], null), room = Math.max(before.srRoom, 0);
+  $('br').innerHTML = '<img src="' + t.logo + '" style="width:64px;height:64px;border-radius:50%;background:#fff;padding:3px"><h3 class="big" style="font-size:26px;margin:8px 0 2px">⭐ ' + KA.esc(t.n) + '</h3><p style="color:var(--mu)">requests the one-time <b style="color:var(--ac)">+25 Skill Rating bonus</b></p>' +
+    '<div class="four" style="grid-template-columns:repeat(3,1fr);margin:14px 0"><div class="f4"><span>SR used</span><b>' + tm.sr + '</b></div><div class="f4"><span>Cap</span><b>560 → 585</b></div><div class="f4"><span>SR room now</span><b>' + room + ' → ' + (room + 25) + '</b></div></div>' +
+    '<p style="color:var(--mu);font-size:12px">Rule: once in the whole KNPL-7 – 9 cycle, on the squad cap. It cannot be taken back once the squad goes above 560.</p>' +
+    '<div class="row" style="justify-content:center;margin-top:14px"><button class="b2 y" style="padding:13px 18px" onclick="brOk(' + i + ')">✓ Approve & announce</button><button class="b2" onclick="brNo(' + i + ')">Decline</button><button class="b2" onclick="brLater=1;brShow()">Later</button></div>' + (q.length > 1 ? '<p style="color:var(--mu);font-size:12px;margin-top:8px">+' + (q.length - 1) + ' more request(s) waiting</p>' : '');
+  $('br').className = 'sheet show'; $('veil').className = 'veil show';
+}
+function brOk(i) { act({ t: 'bonus', team: i, on: true }); brLater = 0; KA.toast('⭐ +25 bonus given to ' + KA.team(i).c); }
+function brNo(i) { act({ t: 'bonusno', team: i }); brLater = 0; }
 function closeAll() { if (askCb) return askEnd(false); SHEET = null; $('teamSh').className = 'sheet'; $('tools').className = 'sheet'; $('veil').className = 'veil'; }
 $('veil').onclick = closeAll;
 
 /* ---------- standby: same rules, run in this browser */
-function pubLocal(fx) { var s = L; return Object.assign({ t: 'state', now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(function (e) { return [e[0], e[1].length]; })), next: E.curPool(s).slice(0, 8), moved: s.moved || {}, results: s.results.slice(-12), online: {}, viewers: 1 }, fx ? { fx: fx } : {}); }
+function pubLocal(fx) { var s = L; return Object.assign({ t: 'state', now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, breq: s.breq || {}, last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(function (e) { return [e[0], e[1].length]; })), next: E.curPool(s).slice(0, 8), moved: s.moved || {}, results: s.results.slice(-12), online: {}, viewers: 1 }, fx ? { fx: fx } : {}); }
 function local(m) {
   var s = L, P = KA.P, now = Date.now(), r = { ok: true }, fx = null;
   switch (m.t) {
@@ -188,7 +205,8 @@ function local(m) {
     case 'unsold': r = E.unsold(s, P, now); if (r.ok) { fx = { unsold: s.last }; E.autoStep(s); } break;
     case 'manual': r = E.manual(s, P, m.pid, Number(m.team), Number(m.amt), { force: !!m.force, extra: !!m.extra, cash: !!m.cash }, now); if (r.ok) fx = { sold: { pid: m.pid, team: Number(m.team), amt: Number(m.amt) } }; break;
     case 'undo': r = E.undo(s, P); break; case 'step': r = E.setStep(s, m.k); break; case 'mode': r = E.setMode(s, m.k, m.m); break;
-    case 'bonus': r = E.setBonus(s, Number(m.team), !!m.on); break; case 'msg': r = E.setMsg(s, m.text); break;
+    case 'bonus': r = E.setBonus(s, Number(m.team), !!m.on); if (r.ok && m.on) fx = { bonus: Number(m.team) }; break;
+    case 'bonusno': if (s.breq) delete s.breq[Number(m.team)]; s.v++; break; case 'msg': r = E.setMsg(s, m.text); break;
     case 'coc': r = E.coc(s, Number(m.team), m.k, m.why, now); if (r.ok) fx = { coc: { team: Number(m.team), k: m.k, why: m.why || '' } }; break;
     case 'cocdel': r = E.cocDel(s, Number(m.team)); break;
     case 'poster': if (m.k && s.phase === 'bidding') E.pause(s, now); r = E.setPoster(s, m.k, m.note); break;
@@ -230,7 +248,7 @@ $('bNext').onclick = doNext; $('bOpen').onclick = function () { if (needAsk(S)) 
 $('bSell').onclick = function () { act({ t: 'sell' }); }; $('bUnsold').onclick = function () { act({ t: 'unsold' }); }; $('bUndo').onclick = doUndo;
 $('mSeq').onclick = function () { act({ t: 'mode', k: S.step, m: 'seq' }); }; $('mRand').onclick = function () { act({ t: 'mode', k: S.step, m: 'rand' }); };
 document.addEventListener('keydown', function (e) {
-  if (lmOpen()) return;
+  if (lmOpen() || $('br').className.indexOf('show') >= 0) return;
   if (e.key === 'Escape') return closeAll();
   if (askCb) { if (e.key === 'Enter') { e.preventDefault(); askEnd(true); } return; }
   if (!S || SHEET || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -287,12 +305,13 @@ function renderTeam(s) {
     (pl ? '<div style="margin-top:12px">' + KA.four(s, i, pl.id, cur.bid == null ? cur.open : nb) + '</div>' : '') +
     '<div class="row" style="margin-top:12px"><button class="b2 g" ' + (canBid ? '' : 'disabled') + ' onclick="act({t:\'bidfor\',team:' + i + ',amt:' + nb + '})">🏏 Paddle bid ' + (nb ? KA.fmt(nb) : '') + '</button><button class="b2" ' + (canTie ? '' : 'disabled') + ' onclick="act({t:\'tiefor\',team:' + i + '})">🤝 Tie</button>' +
     (on && on.attn ? '<button class="b2" onclick="act({t:\'attnclear\',team:' + i + '})">✋ Clear help</button>' : '') +
-    '<label style="margin-left:auto;font-size:13px"><input type="checkbox" ' + (s.teams[i].bonus ? 'checked' : '') + ' onchange="bonus(' + i + ',this)"> +25 SR bonus</label></div>' +
+    (s.teams[i].bonus ? '<span style="margin-left:auto;font:800 13px Inter;color:var(--ac)">⭐ +25 used</span>' + (s.teams[i].sr <= 560 ? '<button class="b2" style="padding:6px 10px;font-size:12px" onclick="bonusOff(' + i + ')">undo</button>' : '') : '<button class="b2 y" style="margin-left:auto" onclick="bonusGive(' + i + ')">⭐ Give +25 bonus</button>') + '</div>' +
     '<div class="sh" style="margin-top:16px">Code of conduct</div><div class="why2" id="whyB">' + REASONS.map(function (r) { return '<button class="' + (WHY === r ? 'on' : '') + '" onclick="WHY=\'' + r + '\';renderTeam(S)">' + r + '</button>'; }).join('') + '</div>' +
     '<div class="row"><button class="b2 w" onclick="coc(' + i + ',\'warn\')">🟨 Warning</button><button class="b2 r" ' + (cc.armed ? '' : 'disabled title="Give a warning first"') + ' onclick="coc(' + i + ',\'mark\')">🟥 Marking</button>' + (hist.length ? '<button class="b2" onclick="cocDel(' + i + ')">↶ Remove last</button>' : '') + '<span style="color:var(--mu);font-size:12px">' + (cc.armed ? 'Warned – marking allowed' : 'Warning comes first') + '</span></div>' +
     (hist.length ? '<div class="hist">' + hist.slice().reverse().map(function (h) { return '<div>' + (h.k === 'warn' ? '🟨' : '🟥') + ' ' + new Date(h.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (h.why ? ' · ' + KA.esc(h.why) : '') + '</div>'; }).join('') + '</div>' : '');
 }
-function bonus(i, el) { var on = el.checked; el.checked = !on; ask((on ? 'Give' : 'Remove') + ' +25 SR bonus?', KA.team(i).n, 'Yes').then(function (y) { if (y) act({ t: 'bonus', team: i, on: on }); }); }
+function bonusGive(i) { ask('Give the +25 bonus?', KA.team(i).n + ' · one time in the KNPL-7 – 9 cycle · cap 560 → 585', 'Give & announce').then(function (y) { if (y) act({ t: 'bonus', team: i, on: true }); }); }
+function bonusOff(i) { ask('Take back the +25 bonus?', KA.team(i).n + ' · only for a mistake', 'Take back', 'r').then(function (y) { if (y) act({ t: 'bonus', team: i, on: false }); }); }
 function coc(i, k) { ask(k === 'warn' ? '🟨 Warning' : '🟥 Marking', KA.team(i).n + (WHY ? ' · ' + WHY : ''), k === 'warn' ? 'Give warning' : 'Give marking', k === 'warn' ? 'w' : 'r').then(function (y) { if (y) { act({ t: 'coc', team: i, k: k, why: WHY }); WHY = ''; } }); }
 function cocDel(i) { ask('Remove last card?', KA.team(i).n, 'Remove').then(function (y) { if (y) act({ t: 'cocdel', team: i }); }); }
 
@@ -338,7 +357,7 @@ function render(s) {
     var cls = 'tl' + (lead ? ' lead' : bidding ? (k.ok ? ' can' : ' no') : '') + (on && on.attn ? ' attn' : '');
     var dot = OFF ? '' : '<i class="dot ' + (on ? (on.rtt == null || on.rtt < 300 ? 'ok' : 'warn') : '') + '" title="' + (on ? (on.rtt || '–') + ' ms' : 'offline') + '"></i>';
     var base = k || E.check(s, P, i, Object.keys(P).find(function (id) { return s.status[id] === 'pool' || s.status[id] === 'unsold'; }) || Object.keys(P)[0], null);
-    return '<button class="' + cls + '" onclick="openTeam(' + i + ')">' + (on && on.attn ? '<span class="hand">✋</span>' : '') + '<div class="h"><img src="' + t.logo + '"><b>' + t.c + '</b>' + KA.cards(s, i) + dot + '</div>' +
+    return '<button class="' + cls + '" onclick="openTeam(' + i + ')">' + (on && on.attn ? '<span class="hand">✋</span>' : '') + '<div class="h"><img src="' + t.logo + '"><b>' + t.c + '</b>' + (tm.bonus ? '<span title="+25 bonus used" style="color:var(--ac);font-size:12px">⭐</span>' : (s.breq && s.breq[i]) ? '<span title="Bonus requested" style="color:var(--ac);font-size:12px;animation:at 1.2s infinite">⭐?</span>' : '') + KA.cards(s, i) + dot + '</div>' +
       '<div class="r"><span>👥</span><b>' + tm.squad.length + '/14</b></div><div class="r"><span>💰</span><b>' + KA.fmt(Math.max(base.maxBid, 0)) + '</b></div><div class="r"><span>⭐</span><b>' + Math.max(base.srRoom, 0) + '</b></div>' +
       (bidding && !k.ok && !lead ? '<div class="why" title="' + KA.esc(k.why) + '">⛔ ' + KA.esc(k.why) + '</div>' : '') + '</button>';
   }).join('');
@@ -347,6 +366,10 @@ function render(s) {
   if (s.real && !$('rstArea').dataset.locked) $('rstArea').dataset.locked = 1, $('rstArea').innerHTML = '<div class="rbox"><h4>🔒 Reset locked</h4><p>Auction LIVE since ' + (s.realAt ? new Date(s.realAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') + '. Every bid is real. Use Undo for a single wrong result.</p></div>';
   if (!s.real && $('liveBox')) $('liveBox').style.display = (OFF || !C ? Date.now() : C.now()) >= E.LIVE_FROM ? '' : 'none';
   if (s.ask && !s.real && !lmOpen()) lmShow(true); if ((s.real || s.mockOk) && lmOpen()) lmShow(false);
+  var bq = brPending(s); $('brChip').className = 'pchip' + (bq.length ? ' on' : ''); $('brChip').textContent = bq.length ? '⭐ ' + bq.length + ' bonus request' + (bq.length > 1 ? 's' : '') : '';
+  var fresh = bq.filter(function (t) { return brSeen[t] !== s.breq[t]; }); bq.forEach(function (t) { brSeen[t] = s.breq[t]; });
+  if (fresh.length) { brLater = 0; try { var ac = new (window.AudioContext || window.webkitAudioContext)(), o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.value = .08; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .25); } catch (e) {} }
+  if (bq.length && !brLater && !lmOpen()) brShow(); else if (!bq.length && $('br').className.indexOf('show') >= 0) brShow();
   var pk = s.poster ? s.poster.k : null; $('qLunch').className = 'qp' + (pk === 'lunch' ? ' on' : ''); $('qTea').className = 'qp' + (pk === 'tea' ? ' on' : '');
   $('pchip').className = 'pchip' + (pk ? ' on' : ''); $('pchipT').textContent = pk ? KA.PINFO[pk].t + ' on screens' : '';
   renderTeam(s); if (SHEET === 'tools') renderTools(s);

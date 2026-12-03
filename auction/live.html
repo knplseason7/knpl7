@@ -80,6 +80,7 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
   .ov{border-radius:14px}
 }
 .st{position:relative}
+#bn{position:absolute;left:50%;top:1.2vh;transform:translateX(-50%);z-index:7;display:none;align-items:center;gap:1vw;padding:1.2vh 2vw;border-radius:16px;background:linear-gradient(90deg,#3a2a05,#6b4d0c);border:2px solid var(--ac);font:800 clamp(16px,2.8vh,30px) 'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:.03em;white-space:nowrap;box-shadow:0 20px 60px rgba(0,0,0,.5)}#bn.show{display:flex;animation:pop .45s ease-out}#bn img{width:clamp(36px,6vh,64px);height:clamp(36px,6vh,64px);border-radius:50%;background:#fff;object-fit:contain;padding:2px}
 #pz{position:absolute;inset:0;z-index:6;display:none;background:var(--bg)}#pz.show{display:block;animation:pop .4s ease-out}
 @media(orientation:landscape) and (max-height:500px){.pcol .keys,.info .ins,.mt{display:none}.st{grid-template-columns:minmax(0,1fr) 36vw}.tm .s{display:none}.hd{padding:4px 1.6vw}.nm{font-size:8vh}}
 .mob{display:none;grid-column:1/-1;gap:10px}
@@ -100,9 +101,9 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
   </div>
   <div class="tms"><div class="fl">Teams · points left</div><div class="tg" id="teams"></div><div class="res" id="res"></div></div>
 </div>
-<div id="pz" class="pbox"></div>
+<div id="pz" class="pbox"></div><div id="bn"></div>
 <div class="ft"><div class="ticker"><div class="run" id="tick"></div></div><div class="spons"><img src="../bidcast/lp-vaidyaratnam.jpg" alt=""><img src="../bidcast/lp-kpnamboodiris.png" alt=""></div></div>
-<script src="engine.js?v=8"></script><script src="common.js?v=10"></script>
+<script src="engine.js?v=9"></script><script src="common.js?v=10"></script>
 <script>
 var SHOWN = null, spotPid = null, spotI = 0, S = null, C = null, BIG = /big=1/.test(location.search), LOCAL = /local=1/.test(location.search), PORT = function () { return matchMedia("(orientation:portrait)").matches; };
 function $(i) { return document.getElementById(i); }
@@ -172,6 +173,7 @@ setInterval(function () { if (spotPid) { spotI++; $('act').dataset.l = ''; showS
 function fx(s) {
   if (!s.fx) return;
   if (s.fx.bid != null) { var el = $('tm' + s.fx.bid); if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } beep(880, .12, .08); }
+  if (s.fx.bonus != null) { var t = KA.team(s.fx.bonus); $('bn').innerHTML = '<img src="' + t.logo + '" alt="">⭐ ' + KA.esc(t.n) + ' use their one-time +25 Skill Rating bonus · cap 585'; $('bn').className = 'show'; clearTimeout(window.bnT); window.bnT = setTimeout(function () { $('bn').className = ''; }, 7000); beep(660, .2); setTimeout(function () { beep(990, .3); }, 160); }
   if (s.fx.sold) { beep(523, .25); setTimeout(function () { beep(659, .25); }, 180); setTimeout(function () { beep(784, .5); }, 360); }
 }
 setInterval(function () {
@@ -180,7 +182,7 @@ setInterval(function () {
   $('secs').textContent = Math.ceil(left / 1000); $('ring').style.setProperty('--p', left / tot); $('ring').className = 'ring' + (left < 4000 ? ' hot' : '');
 }, 200);
 addEventListener('resize', function () { if (S) { SHOWN = null; render(S); } });
-document.querySelector('.st').appendChild($('pz'));
+document.querySelector('.st').appendChild($('pz')); document.querySelector('.st').appendChild($('bn'));
 KA.load().then(function () {
   if (LOCAL) { var bc = new BroadcastChannel('knpl-auction'); bc.onmessage = function (e) { S = e.data; render(S); fx(S); }; return; }
   C = new KA.Conn({ role: 'view', onStatus: function (s, r) { $('conn').style.display = s === 'online' || s === 'online-http' ? 'none' : ''; KA.connPill($('conn'), s, r); }, onState: function (s) { S = s; render(s); fx(s); } });

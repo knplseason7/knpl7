@@ -248,7 +248,12 @@ var KEngine = (function () {
     st.step = k; st.cur = null; st.phase = 'idle'; st.v++; return { ok: true };
   }
   function setMode(st, k, m) { if (!STEP[k] || (m !== 'seq' && m !== 'rand')) return { ok: false, err: 'Bad mode.' }; st.mode[k] = m; st.v++; return { ok: true }; }
-  function setBonus(st, t, on) { var tm = st.teams[t]; if (!tm) return { ok: false, err: 'Bad team.' }; tm.bonus = !!on; st.v++; return { ok: true }; }
+  /* one-time +25 Skill Rating bonus (once in the KNPL-7–9 cycle). Can only be taken back while the squad is still within 560. */
+  function setBonus(st, t, on) {
+    var tm = st.teams[t]; if (!tm) return { ok: false, err: 'Bad team.' };
+    if (!on && tm.bonus && tm.sr > SR_CAP) return { ok: false, err: 'Cannot remove – squad is already above 560 with the bonus.' };
+    tm.bonus = !!on; if (st.breq) delete st.breq[t]; st.v++; return { ok: true };
+  }
   /* Code of conduct: a warning (yellow) must come before every marking (red).  st.coc[team] = [{k:'warn'|'mark', why, at}] */
   function cocList(st, t) { st.coc = st.coc || {}; return st.coc[t] || []; }
   function cocCount(st, t) { var a = cocList(st, t), w = 0, m = 0, open = false; a.forEach(function (x) { if (x.k === 'warn') { w++; open = true; } else { m++; open = false; } }); return { w: w, m: m, armed: open }; }
