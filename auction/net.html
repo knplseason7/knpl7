@@ -7,7 +7,7 @@
 <div class="wrap" style="max-width:640px">
  <div class="card"><p>Checks your connection to the auction server the same way bidding does. Takes about 20 seconds. Run it on the phone / laptop and Wi-Fi you will use on 12 December – and again on your mobile hotspot.</p>
   <button class="btn y" id="run" style="width:100%;margin-top:12px;font-size:18px">▶ Start network check</button><div class="bar"><i id="bar"></i></div>
-  <div class="res"><div><span class="k">Bid speed (response time)</span><b id="r1">–</b></div><div><span class="k">Steadiness (jitter)</span><b id="r2">–</b></div><div><span class="k">Live link (WebSocket)</span><b id="r3">–</b></div><div><span class="k">Download speed</span><b id="r4">–</b></div><div><span class="k">Lost checks</span><b id="r5">–</b></div><div><span class="k">Connection type</span><b id="r6" style="font-size:22px">–</b></div></div>
+  <div class="res"><div><span class="k">Bid speed (response time)</span><b id="r1">–</b></div><div><span class="k">Steadiness (jitter)</span><b id="r2">–</b></div><div><span class="k">Live link (WebSocket)</span><b id="r3">–</b></div><div><span class="k">Download speed</span><b id="r4">–</b></div><div><span class="k">Lost checks</span><b id="r5">–</b></div><div><span class="k">Checked at</span><b id="r6" style="font-size:22px">–</b></div></div>
   <div class="verdict" id="v"></div>
  </div>
  <div class="foot">If the result is Poor: move closer to the router, close other apps/videos, or switch to your mobile hotspot and check again. During the auction raise ✋ Attention if your link drops – the auctioneer will pause.</div>
@@ -19,7 +19,7 @@ function med(a) { var b = a.slice().sort(function (x, y) { return x - y; }); ret
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 $('run').onclick = async function () {
   $('run').disabled = true; $('v').style.display = 'none'; ['r1', 'r2', 'r3', 'r4', 'r5'].forEach(function (k) { $(k).textContent = '…'; });
-  var c = navigator.connection; $('r6').textContent = c ? ((c.effectiveType || '').toUpperCase() + (c.type ? ' · ' + c.type : '')) : 'Not shown by browser';
+  $('r6').textContent = new Date().toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit'});
   var rt = [], lost = 0, N = 15;
   for (var i = 0; i < N; i++) { var t0 = performance.now(); try { var ctl = new AbortController(); var tm = setTimeout(function () { ctl.abort(); }, 3000); await fetch(KA.API + '/ping?x=' + Math.random(), { cache: 'no-store', signal: ctl.signal }); clearTimeout(tm); rt.push(performance.now() - t0); } catch (e) { lost++; } $('bar').style.width = (i / N * 50) + '%'; await sleep(150); }
   var m = med(rt.slice(1)), jit = rt.length > 2 ? Math.round(rt.slice(1).reduce(function (a, x, i, arr) { return i ? a + Math.abs(x - arr[i - 1]) : a; }, 0) / Math.max(rt.length - 2, 1)) : null;
