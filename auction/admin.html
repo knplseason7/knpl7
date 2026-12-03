@@ -148,6 +148,11 @@ body.pract .mainx{height:calc(100vh - 82px)}
     </div>
     <p style="color:var(--mu);font-size:12px;margin-top:14px">Keys: <span class="kbd">N</span> next · <span class="kbd">O</span> open · <span class="kbd">P</span> pause/resume · <span class="kbd">R</span> +10 s · <span class="kbd">S</span> sold · <span class="kbd">U</span> unsold · <span class="kbd">Z</span> undo · <span class="kbd">Esc</span> close</p></div>
 </div>
+<div class="sheet" id="lm" style="left:50%;top:40%;transform:translate(-50%,-50%);width:min(480px,92vw);padding:22px;text-align:center;border-color:var(--rd)">
+  <div style="font-size:40px">⚠️</div><h3 class="big" style="font-size:28px;margin:6px 0">LIVE auction or mock?</h3>
+  <p style="color:var(--mu);font-size:14px">It is past 8:10 AM on 12 December and RESET FOR LIVE has not been done. Bids are on hold.</p>
+  <div class="row" style="justify-content:center;margin-top:16px"><button class="b2 r" id="lmLive" style="padding:14px 18px">🔴 LIVE auction – reset for LIVE</button><button class="b2" id="lmMock" style="padding:14px 18px">Mock / demo</button></div>
+  <p style="color:var(--mu);font-size:12px;margin-top:10px">LIVE clears all demo bids and starts the real auction (owners and drafted players stay). Call the player again after it.</p></div>
 <div class="sheet" id="ask"><h3 id="askT"></h3><p id="askP"></p><div class="row" style="justify-content:center;margin-top:16px"><button class="b2" id="askN">Cancel</button><button class="b2 y" id="askY">OK</button></div></div>
 <div class="off" id="offBar">STANDBY – running on this laptop. Tap a team for paddle bids. <a href="live.html?local=1&big=1" target="_blank" style="color:#fff">Open standby screen ↗</a></div>
 <script src="engine.js?v=8"></script><script src="common.js?v=10"></script>
@@ -162,11 +167,16 @@ var askCb = null;
 function ask(t, p, ok, cls) { return new Promise(function (res) { $('askT').textContent = t; $('askP').textContent = p || ''; $('askY').textContent = ok || 'OK'; $('askY').className = 'b2 ' + (cls || 'y'); $('ask').className = 'sheet show'; $('veil').className = 'veil show'; askCb = res; setTimeout(function () { $('askY').focus(); }, 30); }); }
 function askEnd(v) { $('ask').className = 'sheet'; if (!SHEET) $('veil').className = 'veil'; var f = askCb; askCb = null; if (f) f(v); }
 $('askY').onclick = function () { askEnd(true); }; $('askN').onclick = function () { askEnd(false); };
+function lmOpen() { return $('lm').className.indexOf('show') >= 0; }
+function lmShow(on) { $('lm').className = 'sheet' + (on ? ' show' : ''); $('veil').className = 'veil' + (on || SHEET ? ' show' : ''); }
+function needAsk(s) { return s && !s.real && !s.mockOk && !KA.PRACT && (OFF || !C ? Date.now() : C.now()) >= E.LIVE_FROM + 10 * 60000; }
+$('lmLive').onclick = function () { ask('Reset for LIVE now?', 'Demo bids are cleared. From now every bid is REAL.', 'Go LIVE', 'r').then(function (y) { if (y) { act({ t: 'reset', mode: 'live', confirm: 'LIVE' }); lmShow(false); } }); };
+$('lmMock').onclick = function () { act({ t: 'mockok' }); lmShow(false); KA.toast('Carrying on as a mock run'); };
 function closeAll() { if (askCb) return askEnd(false); SHEET = null; $('teamSh').className = 'sheet'; $('tools').className = 'sheet'; $('veil').className = 'veil'; }
 $('veil').onclick = closeAll;
 
 /* ---------- standby: same rules, run in this browser */
-function pubLocal(fx) { var s = L; return Object.assign({ t: 'state', now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(function (e) { return [e[0], e[1].length]; })), next: E.curPool(s).slice(0, 8), moved: s.moved || {}, results: s.results.slice(-12), online: {}, viewers: 1 }, fx ? { fx: fx } : {}); }
+function pubLocal(fx) { var s = L; return Object.assign({ t: 'state', now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(function (e) { return [e[0], e[1].length]; })), next: E.curPool(s).slice(0, 8), moved: s.moved || {}, results: s.results.slice(-12), online: {}, viewers: 1 }, fx ? { fx: fx } : {}); }
 function local(m) {
   var s = L, P = KA.P, now = Date.now(), r = { ok: true }, fx = null;
   switch (m.t) {
@@ -216,10 +226,11 @@ $('code').onkeydown = function (e) { if (e.key === 'Enter') $('go').click(); };
 function doNext() { act({ t: 'next' }); }
 function doPause() { act({ t: S.phase === 'paused' ? 'resume' : 'pause' }); }
 function doUndo() { var r = S.results && S.results[S.results.length - 1]; ask('Undo last result?', r ? KA.P[r.pid].n + (r.r === 'sold' ? ' · ' + KA.team(r.team).c + ' · ' + KA.fmt(r.amt) : ' · unsold') : '', 'Undo', 'r').then(function (y) { if (y) act({ t: 'undo' }); }); }
-$('bNext').onclick = doNext; $('bOpen').onclick = function () { act({ t: 'open' }); }; $('bPause').onclick = doPause; $('bReopen').onclick = function () { act({ t: 'reopen' }); };
+$('bNext').onclick = doNext; $('bOpen').onclick = function () { if (needAsk(S)) return lmShow(true); act({ t: 'open' }); }; $('bPause').onclick = doPause; $('bReopen').onclick = function () { act({ t: 'reopen' }); };
 $('bSell').onclick = function () { act({ t: 'sell' }); }; $('bUnsold').onclick = function () { act({ t: 'unsold' }); }; $('bUndo').onclick = doUndo;
 $('mSeq').onclick = function () { act({ t: 'mode', k: S.step, m: 'seq' }); }; $('mRand').onclick = function () { act({ t: 'mode', k: S.step, m: 'rand' }); };
 document.addEventListener('keydown', function (e) {
+  if (lmOpen()) return;
   if (e.key === 'Escape') return closeAll();
   if (askCb) { if (e.key === 'Enter') { e.preventDefault(); askEnd(true); } return; }
   if (!S || SHEET || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -334,7 +345,8 @@ function render(s) {
   $('nx').innerHTML = '<span style="background:none;color:var(--mu);padding:0">Next ' + (s.mode[s.step] === 'rand' ? '🎲' : '⇣') + '</span>' + (s.mode[s.step] === 'rand' ? '<span>Random · ' + (s.pools[s.step] || 0) + ' left</span>' : (s.next || []).slice(0, 4).map(function (id) { var p = P[id]; return '<span>' + KA.esc(p.n) + ' · ' + p.s + '</span>'; }).join('')) + '<div class="sp"></div><button class="b2" style="padding:5px 10px;font-size:12px" onclick="openTools(\'call\')">📋 Call</button>';
   $('modeB').className = 'modeb' + (s.real ? ' live' : ''); $('modeB').textContent = s.real ? '🔴 LIVE · REAL BIDS' : (KA.PRACT ? 'PRACTICE' : 'DEMO');
   if (s.real && !$('rstArea').dataset.locked) $('rstArea').dataset.locked = 1, $('rstArea').innerHTML = '<div class="rbox"><h4>🔒 Reset locked</h4><p>Auction LIVE since ' + (s.realAt ? new Date(s.realAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') + '. Every bid is real. Use Undo for a single wrong result.</p></div>';
-  if (!s.real && $('liveBox')) $('liveBox').style.display = (OFF ? Date.now() : C.now()) >= E.LIVE_FROM ? '' : 'none';
+  if (!s.real && $('liveBox')) $('liveBox').style.display = (OFF || !C ? Date.now() : C.now()) >= E.LIVE_FROM ? '' : 'none';
+  if (s.ask && !s.real && !lmOpen()) lmShow(true); if ((s.real || s.mockOk) && lmOpen()) lmShow(false);
   var pk = s.poster ? s.poster.k : null; $('qLunch').className = 'qp' + (pk === 'lunch' ? ' on' : ''); $('qTea').className = 'qp' + (pk === 'tea' ? ' on' : '');
   $('pchip').className = 'pchip' + (pk ? ' on' : ''); $('pchipT').textContent = pk ? KA.PINFO[pk].t + ' on screens' : '';
   renderTeam(s); if (SHEET === 'tools') renderTools(s);

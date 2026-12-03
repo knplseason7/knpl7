@@ -37,7 +37,7 @@ export class AuctionDO extends DurableObject {
 
   pub() {
     const s = this.st;
-    return { t: 'state', practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null,
+    return { t: 'state', practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk,
       last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(([k, a]) => [k, a.length])), next: E.curPool(s).slice(0, 8), moved: s.moved || {},
       results: s.results.slice(-12), online: this.onlineMap(), viewers: this.viewers() };
   }
@@ -45,6 +45,13 @@ export class AuctionDO extends DurableObject {
   teamOf(code, h) {
     if (this.practice) { const c = String(code || '').trim().toUpperCase().split('-')[0]; return DATA.teams.findIndex((t) => t.c === c); }
     return HASH.teams.indexOf(h);
+  }
+  /* safety net for 12 Dec: from 8:10 AM a bid in DEMO mode is held until the auctioneer says LIVE or mock */
+  askGuard(now) {
+    const s = this.st;
+    if (this.practice || s.real || s.mockOk || now < E.LIVE_FROM + 10 * 60000) return false;
+    if (!s.ask) { s.ask = true; s.v++; this.save(); this.log('system', { ask: 'live-or-mock' }); this.broadcast(); }
+    return true;
   }
   sockets(role) { return this.ctx.getWebSockets().filter((w) => { const a = w.deserializeAttachment() || {}; return !role || a.role === role; }); }
   viewers() { return this.ctx.getWebSockets().length; }
@@ -138,6 +145,7 @@ export class AuctionDO extends DurableObject {
     const out = [], say = (o) => out.push(o);
     if (a.role === 'team') {
       let r;
+      if (m.t === 'bid' && this.askGuard(now)) { say({ t: 'nack', k: 'bid', error: 'Please wait – the auctioneer is confirming LIVE or mock.' }); return out; }
       if (m.t === 'bid') r = E.bid(this.st, P, a.team, Number(m.amt), now);
       else if (m.t === 'tie') r = E.claimTie(this.st, P, a.team);
       else if (m.t === 'attn') { const l = this.live[a.team] = this.live[a.team] || {}; l.attn = !!m.on; this.log('team' + a.team, { attn: !!m.on }); this.broadcast(); return out; }
@@ -153,7 +161,7 @@ export class AuctionDO extends DurableObject {
       switch (m.t) {
         case 'next': { E.autoStep(s); const pid = m.pid || E.pickNext(s); r = pid ? E.present(s, P, pid, now) : { ok: false, err: 'No players left in this step.' }; break; }
         case 'open': r = E.openBidding(s, now); break;
-        case 'bidfor': r = E.bid(s, P, Number(m.team), Number(m.amt), now); if (r.ok) fx = { bid: Number(m.team) }; break;   // paddle bid entered by the auctioneer / simulator
+        case 'bidfor': if (this.askGuard(now)) { r = { ok: false, err: 'Confirm LIVE or mock first.' }; break; } r = E.bid(s, P, Number(m.team), Number(m.amt), now); if (r.ok) fx = { bid: Number(m.team) }; break;   // paddle bid entered by the auctioneer / simulator
         case 'tiefor': r = E.claimTie(s, P, Number(m.team)); break;
         case 'pause': r = E.pause(s, now); break;
         case 'resume': r = E.resume(s, now); break;
@@ -168,6 +176,7 @@ export class AuctionDO extends DurableObject {
         case 'msg': r = E.setMsg(s, m.text); break;
         case 'poster': if (m.k && s.phase === 'bidding') E.pause(s, now); r = E.setPoster(s, m.k, m.note); break;
         case 'coc': r = E.coc(s, Number(m.team), m.k, m.why, now); if (r.ok) fx = { coc: { team: Number(m.team), k: m.k, why: String(m.why || '').slice(0, 60) } }; break;
+        case 'mockok': s.mockOk = true; s.ask = false; s.v++; break;   // auctioneer: this is a mock run
         case 'cocdel': r = E.cocDel(s, Number(m.team)); break;
         case 'attnclear': { const l = this.live[Number(m.team)]; if (l) l.attn = false; break; }
         case 'import': {                                  // restore from standby / backup – owners and drafted players must stay with their teams
