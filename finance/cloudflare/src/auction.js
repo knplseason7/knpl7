@@ -29,6 +29,7 @@ export class AuctionDO extends DurableObject {
     const row = this.sql.exec("SELECT v FROM kv WHERE k = 'state'").toArray()[0];
     this.st = row ? JSON.parse(row.v) : E.init(DATA);
     this.live = {};   // team index -> {rtt, at, attn}
+    this.practice = (this.sql.exec("SELECT v FROM kv WHERE k = 'room'").toArray()[0] || {}).v === 'practice';
   }
 
   save() { this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('state', ?)", JSON.stringify(this.st)); }
@@ -36,9 +37,14 @@ export class AuctionDO extends DurableObject {
 
   pub() {
     const s = this.st;
-    return { t: 'state', now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties,
+    return { t: 'state', practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties,
       last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(([k, a]) => [k, a.length])), next: E.curPool(s).slice(0, 8), moved: s.moved || {},
       results: s.results.slice(-12), online: this.onlineMap(), viewers: this.viewers() };
+  }
+  /* real room: team code hash; practice room: the team's short code (e.g. MAM) is enough */
+  teamOf(code, h) {
+    if (this.practice) { const c = String(code || '').trim().toUpperCase().split('-')[0]; return DATA.teams.findIndex((t) => t.c === c); }
+    return HASH.teams.indexOf(h);
   }
   sockets(role) { return this.ctx.getWebSockets().filter((w) => { const a = w.deserializeAttachment() || {}; return !role || a.role === role; }); }
   viewers() { return this.ctx.getWebSockets().length; }
@@ -64,6 +70,7 @@ export class AuctionDO extends DurableObject {
   async fetch(req) {
     const url = new URL(req.url), path = url.pathname.replace(/^\/auction/, '').replace(/\/+$/, '') || '/';
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: hdr(req) });
+    if (req.headers.get('X-Room') === 'practice' && !this.practice) { this.practice = true; this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('room', 'practice')"); }
     if (req.headers.get('Upgrade') === 'websocket') {
       const pair = new WebSocketPair();
       this.ctx.acceptWebSocket(pair[1]);
@@ -75,15 +82,15 @@ export class AuctionDO extends DurableObject {
     if (path === '/state') return new Response(JSON.stringify(this.pub()), { headers: hdr(req) });
     if (path === '/export' && req.method === 'POST') {
       const b = await req.json().catch(() => ({}));
-      if ((await sha(b.code)) !== HASH.admin) return new Response(JSON.stringify({ ok: false, error: 'Wrong admin code.' }), { status: 403, headers: hdr(req) });
+      if (!this.practice && (await sha(b.code)) !== HASH.admin) return new Response(JSON.stringify({ ok: false, error: 'Wrong admin code.' }), { status: 403, headers: hdr(req) });
       const log = this.sql.exec('SELECT id, at, who, ev FROM log ORDER BY id').toArray();
       return new Response(JSON.stringify({ ok: true, state: this.st, log }), { headers: hdr(req) });
     }
     if (path === '/act' && req.method === 'POST') {                  // fallback when a network blocks WebSockets
       const b = await req.json().catch(() => ({})), h = await sha(b.code);
       let a = null;
-      if (b.role === 'admin' && h === HASH.admin) a = { role: 'admin' };
-      if (b.role === 'team') { const t = HASH.teams.indexOf(h); if (t >= 0) a = { role: 'team', team: t }; }
+      if (b.role === 'admin' && (h === HASH.admin || this.practice)) a = { role: 'admin' };
+      if (b.role === 'team') { const t = this.teamOf(b.code, h); if (t >= 0) a = { role: 'team', team: t }; }
       if (!a) return new Response(JSON.stringify({ ok: false, error: 'Wrong code.' }), { status: 403, headers: hdr(req) });
       if (!b.m) return new Response(JSON.stringify({ ok: true, auth: a, state: this.pub() }), { headers: hdr(req) });
       const out = await this.act(a, b.m, Date.now());
@@ -106,12 +113,12 @@ export class AuctionDO extends DurableObject {
     if (m.t === 'hello') {
       const h = await sha(m.code);
       if (m.role === 'admin') {
-        if (h !== HASH.admin) return say({ t: 'auth', ok: false, error: 'Wrong admin code.' });
+        if (h !== HASH.admin && !this.practice) return say({ t: 'auth', ok: false, error: 'Wrong admin code.' });
         ws.serializeAttachment({ role: 'admin' }); say({ t: 'auth', ok: true, role: 'admin' }); return say(this.pub());
       }
       if (m.role === 'team') {
-        const t = HASH.teams.indexOf(h);
-        if (t < 0) return say({ t: 'auth', ok: false, error: 'Wrong team code.' });
+        const t = this.teamOf(m.code, h);
+        if (t < 0) return say({ t: 'auth', ok: false, error: this.practice ? 'Practice room: type your team short code, e.g. MAM.' : 'Wrong team code.' });
         for (const w of this.sockets('team')) {           // one login per team: the new device takes over
           const b = w.deserializeAttachment();
           if (b.team === t && w !== ws) { try { w.send(JSON.stringify({ t: 'kicked', error: 'Your team logged in on another device.' })); w.close(4000, 'replaced'); } catch (e) {} }

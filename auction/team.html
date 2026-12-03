@@ -52,7 +52,7 @@
   </div>
 </div>
 <div class="foot">KNPL-7 Mega Auction · <img src="../bidcast/tenvox-logo.png" alt="TENVOX"> Powered by TENVOX Sports · Raise ✋ Attention for any network problem – the auctioneer will pause.</div>
-<script src="engine.js?v=1"></script><script src="common.js?v=1"></script>
+<script src="engine.js?v=1"></script><script src="common.js?v=2"></script>
 <script>
 var E = KEngine, C = null, ME = null, S = null, busy = false, attn = false;
 function $(i) { return document.getElementById(i); }
@@ -60,7 +60,7 @@ function start(code) {
   C = new KA.Conn({ role: 'team', code: code,
     onStatus: function (s, r, m) { KA.connPill($('conn'), s, r, m); if (s === 'kicked') $('kicked').className = 'banner show'; },
     onMsg: function (m) {
-      if (m.t === 'auth') { if (!m.ok) { $('lerr').textContent = m.error; localStorage.removeItem('knplAucCode'); showLogin(); return; } ME = m.team; localStorage.setItem('knplAucCode', code); $('loginBox').style.display = 'none'; $('app').style.display = ''; if (S) render(S); }
+      if (m.t === 'auth') { if (!m.ok) { $('lerr').textContent = m.error; localStorage.removeItem(KA.k('knplAucCode')); showLogin(); return; } ME = m.team; localStorage.setItem(KA.k('knplAucCode'), code); $('loginBox').style.display = 'none'; $('app').style.display = ''; if (S) render(S); }
       if (m.t === 'ack' && m.k === 'bid') { busy = false; }
       if (m.t === 'nack') { busy = false; KA.toast(m.error, true); if (S) render(S); }
       if (m.t === 'kicked') $('kicked').className = 'banner show';
@@ -116,5 +116,5 @@ setInterval(function () {
   var left = Math.max(0, S.cur.deadline - C.now()), tot = S.cur.bid == null ? KEngine.FIRST_MS : KEngine.NEXT_MS;
   $('secs').textContent = Math.ceil(left / 1000); $('ring').style.setProperty('--p', left / tot); $('ring').className = 'ring' + (left < 4000 ? ' hot' : '');
 }, 200);
-KA.load().then(function () { var c = localStorage.getItem('knplAucCode'); if (c) { $('code').value = c; start(c); } else showLogin(); });
+KA.load().then(function () { if (KA.PRACT) { $('code').placeholder = 'Practice: team short code, e.g. MAM'; } var c = localStorage.getItem(KA.k('knplAucCode')); if (c) { $('code').value = c; start(c); } else showLogin(); });
 </script></body></html>

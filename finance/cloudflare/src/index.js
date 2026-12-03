@@ -29,6 +29,11 @@ export default {
   async fetch(req, env) {
     const ap = new URL(req.url).pathname;                                                // KNPL-7 Mega Auction room (own Durable Object)
     if (ap === '/auction' || ap.startsWith('/auction/')) return env.AUCTION.get(env.AUCTION.idFromName('knpl7'), { locationHint: 'apac' }).fetch(req);
+    if (ap === '/auction-practice' || ap.startsWith('/auction-practice/')) {            // separate practice room: no codes, never touches the real auction
+      const u = new URL(req.url); u.pathname = ap.replace(/^\/auction-practice/, '/auction');
+      const r2 = new Request(u.toString(), req); r2.headers.set('X-Room', 'practice');
+      return env.AUCTION.get(env.AUCTION.idFromName('practice'), { locationHint: 'apac' }).fetch(r2);
+    }
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(env, req) });
     if (req.method === 'GET') return reply(env, req, { ok: true, result: { service: 'KNPL-7 Finance Desk', version: FinCore.VERSION, backend: 'cloudflare' } });
     if (req.method !== 'POST') return reply(env, req, { ok: false, error: 'Bad request.' }, 405);

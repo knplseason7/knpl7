@@ -1,6 +1,15 @@
 /* KNPL-7 Mega Auction – shared page code: data, live connection (WebSocket with auto-reconnect and HTTP fallback), helpers. */
 var KA = (function () {
-  var API = 'https://knpl7-finance-api.sobhapremierleague2020.workers.dev/auction';
+  var PRACT = /[?&]room=practice\b/.test(location.search);       // practice room: separate server room, no codes
+  var API = 'https://knpl7-finance-api.sobhapremierleague2020.workers.dev/auction' + (PRACT ? '-practice' : '');
+  function k(name) { return PRACT ? name + 'Practice' : name; }   // practice never overwrites the real saved codes/backup
+  function link(u) { return PRACT ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'room=practice' : u; }
+  if (PRACT) document.addEventListener('DOMContentLoaded', function () {
+    var b = document.createElement('div'); b.textContent = 'PRACTICE ROOM – not the real auction';
+    b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;background:#ffcc33;color:#111;text-align:center;font:800 13px/28px system-ui;letter-spacing:.08em';
+    document.body.appendChild(b);
+    document.querySelectorAll('a[href$=".html"],a[href*=".html?"]').forEach(function (a) { a.setAttribute('href', link(a.getAttribute('href'))); });
+  });
   var WS = API.replace(/^https/, 'wss') + '/ws';
   var DATA = null, P = {};
   function fmt(n) { return n == null ? '–' : Number(n).toLocaleString('en-IN'); }
@@ -79,5 +88,5 @@ var KA = (function () {
     el.className = 'pill ' + cls; el.innerHTML = '<i></i>' + txt;
   }
   function stepName(k) { return KEngine.STEP[k] ? KEngine.STEP[k].name : k; }
-  return { API: API, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
+  return { API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
 })();

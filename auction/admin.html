@@ -48,7 +48,7 @@
   </div>
  </div>
 </div>
-<script src="engine.js?v=1"></script><script src="common.js?v=1"></script>
+<script src="engine.js?v=1"></script><script src="common.js?v=2"></script>
 <script>
 var E = KEngine, C = null, S = null, CODE = '', OFF = false, L = null, bc = new BroadcastChannel('knpl-auction');
 function $(i) { return document.getElementById(i); }
@@ -69,14 +69,14 @@ function local(m) {
     default: return;
   }
   if (!r.ok) return KA.toast(r.err, true);
-  localStorage.setItem('knplAucBackup', JSON.stringify({ at: Date.now(), state: L }));
+  localStorage.setItem(KA.k('knplAucBackup'), JSON.stringify({ at: Date.now(), state: L }));
   var p = pubLocal(fx); S = p; render(p); bc.postMessage(p);
 }
-setInterval(function () { if (OFF && L && E.timeUp(L, Date.now())) { var p = pubLocal(); S = p; render(p); bc.postMessage(p); localStorage.setItem('knplAucBackup', JSON.stringify({ at: Date.now(), state: L })); } }, 250);
+setInterval(function () { if (OFF && L && E.timeUp(L, Date.now())) { var p = pubLocal(); S = p; render(p); bc.postMessage(p); localStorage.setItem(KA.k('knplAucBackup'), JSON.stringify({ at: Date.now(), state: L })); } }, 250);
 /* ---------- backup pulled from the server every 15 s */
 function pullBackup(save) {
   return fetch(KA.API + '/export', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: CODE }) }).then(function (r) { return r.json(); }).then(function (j) {
-    if (!j.ok) throw new Error(j.error); localStorage.setItem('knplAucBackup', JSON.stringify({ at: Date.now(), state: j.state })); $('bakInfo').textContent = 'Standby copy saved on this laptop at ' + new Date().toLocaleTimeString() + ' · ' + j.log.length + ' log entries';
+    if (!j.ok) throw new Error(j.error); localStorage.setItem(KA.k('knplAucBackup'), JSON.stringify({ at: Date.now(), state: j.state })); $('bakInfo').textContent = 'Standby copy saved on this laptop at ' + new Date().toLocaleTimeString() + ' · ' + j.log.length + ' log entries';
     if (save) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(j)], { type: 'application/json' })); a.download = 'KNPL7-auction-backup-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json'; a.click(); }
     return j;
   });
@@ -86,7 +86,7 @@ function start(code) {
   C = new KA.Conn({ role: 'admin', code: code,
     onStatus: function (s, r) { if (!OFF) KA.connPill($('conn'), s, r); },
     onMsg: function (m) {
-      if (m.t === 'auth') { if (!m.ok) { $('lerr').textContent = m.error; localStorage.removeItem('knplAucAdmin'); $('loginBox').style.display = ''; return; } localStorage.setItem('knplAucAdmin', code); $('loginBox').style.display = 'none'; $('app').style.display = ''; pullBackup().catch(function () {}); }
+      if (m.t === 'auth') { if (!m.ok) { $('lerr').textContent = m.error; localStorage.removeItem(KA.k('knplAucAdmin')); $('loginBox').style.display = ''; return; } localStorage.setItem(KA.k('knplAucAdmin'), code); $('loginBox').style.display = 'none'; $('app').style.display = ''; pullBackup().catch(function () {}); }
       if (m.t === 'nack') KA.toast(m.error, true);
     },
     onState: function (s) { if (OFF) return; S = s; render(s); if (s.fx && (s.fx.sold || s.fx.unsold)) pullBackup().catch(function () {}); } });
@@ -108,13 +108,13 @@ $('bCsv').onclick = function () {
   if (s) go(s); else pullBackup().then(function (j) { go(j.state); }).catch(function (e) { KA.toast(e.message, true); });
 };
 $('bOff').onclick = function () {
-  if (!OFF) { var b = JSON.parse(localStorage.getItem('knplAucBackup') || 'null'); if (!b) return KA.toast('No standby copy on this laptop yet.', true);
+  if (!OFF) { var b = JSON.parse(localStorage.getItem(KA.k('knplAucBackup')) || 'null'); if (!b) return KA.toast('No standby copy on this laptop yet.', true);
     if (!confirm('Switch to STANDBY? The auction continues on this laptop from the copy saved at ' + new Date(b.at).toLocaleTimeString() + '. Team phones will not be used.')) return;
     OFF = true; L = b.state; $('offBar').className = 'off show'; $('bOff').textContent = 'Back to ONLINE'; $('bUp').style.display = ''; $('conn').className = 'pill warn'; $('conn').innerHTML = '<i></i>Standby (offline)'; local({ t: 'msg', text: L.msg || '' });
   } else { if (!confirm('Go back ONLINE? Send the standby state to the server first if the auction continued offline.')) return; OFF = false; $('offBar').className = 'off'; $('bOff').textContent = 'Switch to STANDBY (offline)'; $('bUp').style.display = 'none'; if (C.state) { S = C.state; render(S); } }
 };
 $('bUp').onclick = function () { if (!confirm('Replace the server state with this standby state?')) return; C.send({ t: 'import', state: L }); KA.toast('Sent to server'); };
-$('fBak').onchange = function (e) { var f = e.target.files[0]; if (!f) return; f.text().then(function (t) { var j = JSON.parse(t); localStorage.setItem('knplAucBackup', JSON.stringify({ at: Date.now(), state: j.state })); KA.toast('Backup loaded as the standby copy'); }); };
+$('fBak').onchange = function (e) { var f = e.target.files[0]; if (!f) return; f.text().then(function (t) { var j = JSON.parse(t); localStorage.setItem(KA.k('knplAucBackup'), JSON.stringify({ at: Date.now(), state: j.state })); KA.toast('Backup loaded as the standby copy'); }); };
 $('bRst').onclick = function () { if ($('rst').value !== 'RESET') return KA.toast('Type RESET first', true); if (confirm('Reset the whole auction to the start?')) act({ t: 'reset', confirm: 'RESET' }); };
 
 function render(s) {
@@ -147,5 +147,5 @@ function render(s) {
   if (cur && cur.bid != null && !$('mAmt').value) $('mAmt').placeholder = 'Points (tied amount ' + cur.bid + ')';
 }
 setInterval(function () { if (!S || !S.cur || S.phase !== 'bidding' || !S.cur.deadline) { $('secs').textContent = S && S.phase === 'going' ? '🔨' : '–'; $('ring').style.setProperty('--p', 0); return; } var now = OFF ? Date.now() : C.now(), left = Math.max(0, S.cur.deadline - now), tot = S.cur.bid == null ? E.FIRST_MS : E.NEXT_MS; $('secs').textContent = Math.ceil(left / 1000); $('ring').style.setProperty('--p', left / tot); $('ring').className = 'ring' + (left < 4000 ? ' hot' : ''); }, 200);
-KA.load().then(function () { var c = localStorage.getItem('knplAucAdmin'); if (c) start(c); else $('loginBox').style.display = ''; });
+KA.load().then(function () { var c = KA.PRACT ? 'PRACTICE' : localStorage.getItem(KA.k('knplAucAdmin')); if (c) start(c); else $('loginBox').style.display = ''; });
 </script></body></html>
