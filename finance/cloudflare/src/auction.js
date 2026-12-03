@@ -167,8 +167,8 @@ export class AuctionDO extends DurableObject {
         case 'bonus': r = E.setBonus(s, Number(m.team), !!m.on); break;
         case 'msg': r = E.setMsg(s, m.text); break;
         case 'attnclear': { const l = this.live[Number(m.team)]; if (l) l.attn = false; break; }
-        case 'import': if (m.state && m.state.teams && m.state.status) { this.st = m.state; this.st.v = (this.st.v || 0) + 1; } else r = { ok: false, err: 'Bad backup file.' }; break;
-        case 'reset': if (m.confirm === 'RESET') { this.st = E.init(DATA); this.st.v = Date.now() % 100000; } else r = { ok: false, err: 'Type RESET to confirm.' }; break;
+        case 'import': if (m.state && m.state.teams && m.state.status) { const v0 = this.st.v || 0; this.st = m.state; this.st.v = Math.max(v0, this.st.v || 0) + 1; } else r = { ok: false, err: 'Bad backup file.' }; break;
+        case 'reset': if (m.confirm === 'RESET') { const v0 = this.st.v || 0; this.st = E.init(DATA); this.st.v = v0 + 1; } else r = { ok: false, err: 'Type RESET to confirm.' }; break;
         default: return out;
       }
       if (!r.ok) { say({ t: 'nack', k: m.t, error: r.err }); return out; }
