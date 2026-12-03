@@ -6,6 +6,7 @@ var KEngine = (function () {
   'use strict';
   var PURSE = 100000, SQUAD = 14, SR_CAP = 560, BONUS = 25, PTS_RES = 2000, MAX_TOP = 6;
   var FIRST_MS = 15000, NEXT_MS = 10000;
+  var LIVE_FROM = Date.UTC(2026, 11, 12, 2, 30);   // RESET FOR LIVE opens at 8:00 AM IST on 12 Dec 2026
   var CAT = {
     'Conqueror Vanguard': { g: 'C', bp: 12000, r2: 10000, price: 10000, s: 'CV' },
     'Conqueror Core':     { g: 'C', bp: 10000, r2: 8000,  price: 8000,  s: 'CC' },
@@ -278,7 +279,7 @@ var KEngine = (function () {
   }
 
   return {
-    MAX_TOP: MAX_TOP, PURSE: PURSE, SQUAD: SQUAD, SR_CAP: SR_CAP, BONUS: BONUS, PTS_RES: PTS_RES, FIRST_MS: FIRST_MS, NEXT_MS: NEXT_MS,
+    LIVE_FROM: LIVE_FROM, MAX_TOP: MAX_TOP, PURSE: PURSE, SQUAD: SQUAD, SR_CAP: SR_CAP, BONUS: BONUS, PTS_RES: PTS_RES, FIRST_MS: FIRST_MS, NEXT_MS: NEXT_MS,
     CAT: CAT, STEPS: STEPS, STEP: STEP, inc: inc, nextBid: nextBid, init: init, idx: idx, check: check, counts: counts,
     srReserve: srReserve, openingBid: openingBid, pickNext: pickNext, present: present, openBidding: openBidding, bid: bid,
     claimTie: claimTie, timeUp: timeUp, pause: pause, resume: resume, reopen: reopen, sell: sell, unsold: unsold, manual: manual,

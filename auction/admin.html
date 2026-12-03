@@ -144,13 +144,13 @@ body.pract .mainx{height:calc(100vh - 82px)}
     <div class="sh" style="margin-top:18px">Standby</div><div class="row"><button class="b2 r" id="bOff">Switch to STANDBY</button><button class="b2" id="bUp" style="display:none">⬆ Send to server</button><label class="b2" style="cursor:pointer">⬆ Load file<input type="file" id="fBak" accept=".json" style="display:none"></label></div>
     <div class="sh" style="margin-top:18px">Reset</div><div id="rstArea">
       <div class="rbox"><h4>🔁 Reset for DEMO</h4><p>Clears all bids for another mock run. Owners and drafted players stay with their teams.</p><div class="row"><input id="rstD" placeholder="Type DEMO" style="width:130px"><button class="b2 y" id="bRstD">RESET FOR DEMO</button></div></div>
-      <div class="rbox" style="border-color:rgba(217,103,95,.5)"><h4>🔴 Reset for LIVE</h4><p>Starts the real auction. From then every bid is REAL and reset is locked for good.</p><div class="row"><input id="rstL" placeholder="Type LIVE" style="width:130px"><button class="b2 r" id="bRstL">RESET FOR LIVE</button></div></div>
+      <div class="rbox" id="liveBox" style="border-color:rgba(217,103,95,.5);display:none"><h4>🔴 Reset for LIVE</h4><p>Starts the real auction. From then every bid is REAL and reset is locked for good.</p><div class="row"><input id="rstL" placeholder="Type LIVE" style="width:130px"><button class="b2 r" id="bRstL">RESET FOR LIVE</button></div></div>
     </div>
     <p style="color:var(--mu);font-size:12px;margin-top:14px">Keys: <span class="kbd">N</span> next · <span class="kbd">O</span> open · <span class="kbd">P</span> pause/resume · <span class="kbd">R</span> +10 s · <span class="kbd">S</span> sold · <span class="kbd">U</span> unsold · <span class="kbd">Z</span> undo · <span class="kbd">Esc</span> close</p></div>
 </div>
 <div class="sheet" id="ask"><h3 id="askT"></h3><p id="askP"></p><div class="row" style="justify-content:center;margin-top:16px"><button class="b2" id="askN">Cancel</button><button class="b2 y" id="askY">OK</button></div></div>
 <div class="off" id="offBar">STANDBY – running on this laptop. Tap a team for paddle bids. <a href="live.html?local=1&big=1" target="_blank" style="color:#fff">Open standby screen ↗</a></div>
-<script src="engine.js?v=7"></script><script src="common.js?v=10"></script>
+<script src="engine.js?v=8"></script><script src="common.js?v=10"></script>
 <script>
 var E = KEngine, C = null, S = null, CODE = '', OFF = false, L = null, bc = new BroadcastChannel('knpl-auction'), SHOWN = null, SHEET = null, WHY = '';
 var SHORT = { DOM1: 'DOM 1', DOM2: 'DOM 2', RSE1: 'RSE 1', RSE2: 'RSE 2', RSC1: 'RSC 1', RSC2: 'RSC 2', R3: 'R 3' };
@@ -334,6 +334,7 @@ function render(s) {
   $('nx').innerHTML = '<span style="background:none;color:var(--mu);padding:0">Next ' + (s.mode[s.step] === 'rand' ? '🎲' : '⇣') + '</span>' + (s.mode[s.step] === 'rand' ? '<span>Random · ' + (s.pools[s.step] || 0) + ' left</span>' : (s.next || []).slice(0, 4).map(function (id) { var p = P[id]; return '<span>' + KA.esc(p.n) + ' · ' + p.s + '</span>'; }).join('')) + '<div class="sp"></div><button class="b2" style="padding:5px 10px;font-size:12px" onclick="openTools(\'call\')">📋 Call</button>';
   $('modeB').className = 'modeb' + (s.real ? ' live' : ''); $('modeB').textContent = s.real ? '🔴 LIVE · REAL BIDS' : (KA.PRACT ? 'PRACTICE' : 'DEMO');
   if (s.real && !$('rstArea').dataset.locked) $('rstArea').dataset.locked = 1, $('rstArea').innerHTML = '<div class="rbox"><h4>🔒 Reset locked</h4><p>Auction LIVE since ' + (s.realAt ? new Date(s.realAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') + '. Every bid is real. Use Undo for a single wrong result.</p></div>';
+  if (!s.real && $('liveBox')) $('liveBox').style.display = (OFF ? Date.now() : C.now()) >= E.LIVE_FROM ? '' : 'none';
   var pk = s.poster ? s.poster.k : null; $('qLunch').className = 'qp' + (pk === 'lunch' ? ' on' : ''); $('qTea').className = 'qp' + (pk === 'tea' ? ' on' : '');
   $('pchip').className = 'pchip' + (pk ? ' on' : ''); $('pchipT').textContent = pk ? KA.PINFO[pk].t + ' on screens' : '';
   renderTeam(s); if (SHEET === 'tools') renderTools(s);
@@ -352,5 +353,6 @@ function renderTools(s) {
   if ($('t-msg').className.indexOf('on') >= 0) renderPosters(s);
 }
 setInterval(function () { if (!S || !S.cur || S.phase !== 'bidding' || !S.cur.deadline) { $('secs').textContent = S && S.phase === 'going' ? '🔨' : S && S.phase === 'paused' ? '❚❚' : '–'; $('ring').style.setProperty('--p', 0); return; } var now = OFF ? Date.now() : C.now(), left = Math.max(0, S.cur.deadline - now), tot = S.cur.bid == null ? E.FIRST_MS : E.NEXT_MS; $('secs').textContent = Math.ceil(left / 1000); $('ring').style.setProperty('--p', left / tot); $('ring').className = 'ring' + (left < 4000 ? ' hot' : ''); }, 200);
+setInterval(function () { if (S && !S.real && $('liveBox')) $('liveBox').style.display = (OFF || !C ? Date.now() : C.now()) >= E.LIVE_FROM ? '' : 'none'; }, 20000);
 KA.load().then(function () { var c = KA.PRACT ? 'PRACTICE' : localStorage.getItem(KA.k('knplAucAdmin')); if (c) start(c); else $('loginBox').style.display = ''; });
 </script></body></html>

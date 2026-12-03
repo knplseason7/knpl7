@@ -180,6 +180,7 @@ export class AuctionDO extends DurableObject {
           const live = m.mode === 'live';
           if (m.confirm !== (live ? 'LIVE' : 'DEMO') && m.confirm !== 'RESET') { r = { ok: false, err: 'Type ' + (live ? 'LIVE' : 'DEMO') + ' to confirm.' }; break; }
           if (live && m.confirm !== 'LIVE') { r = { ok: false, err: 'Type LIVE to confirm.' }; break; }
+          if (live && !this.practice && now < E.LIVE_FROM) { r = { ok: false, err: 'RESET FOR LIVE opens at 8:00 AM on 12 Dec 2026.' }; break; }
           const v0 = s.v || 0; this.st = E.init(DATA); this.st.v = v0 + 1;
           if (live && !this.practice) { this.st.real = true; this.st.realAt = now; fx = { live: true }; }
           if (!live) fx = { demo: true };
