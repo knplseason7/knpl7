@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KNPL-7 Auction · Network check</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=1">
+<style>.res{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}.res div{background:rgba(255,255,255,.05);border-radius:12px;padding:12px}.res b{display:block;font:800 32px 'Saira Condensed','Arial Narrow',sans-serif}
+.verdict{margin-top:14px;padding:16px;border-radius:14px;font-weight:800;font-size:18px;text-align:center;display:none}.v-good{background:rgba(31,180,106,.2);border:2px solid var(--green)}.v-ok{background:rgba(245,166,35,.18);border:2px solid var(--amber)}.v-bad{background:rgba(229,72,77,.2);border:2px solid var(--red)}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}</style></head><body>
+<div class="top"><img class="k" src="../bidcast/knpl-logo.png" alt=""><div class="ttl">NETWORK CHECK<small>KNPL-7 Mega Auction</small></div><div class="sp"></div><img class="tv" src="../bidcast/tenvox-logo.png" alt=""></div>
+<div class="wrap" style="max-width:640px">
+ <div class="card"><p>Checks your connection to the auction server the same way bidding does. Takes about 20 seconds. Run it on the phone / laptop and Wi-Fi you will use on 12 December – and again on your mobile hotspot.</p>
+  <button class="btn y" id="run" style="width:100%;margin-top:12px;font-size:18px">▶ Start network check</button><div class="bar"><i id="bar"></i></div>
+  <div class="res"><div><span class="k">Bid speed (response time)</span><b id="r1">–</b></div><div><span class="k">Steadiness (jitter)</span><b id="r2">–</b></div><div><span class="k">Live link (WebSocket)</span><b id="r3">–</b></div><div><span class="k">Download speed</span><b id="r4">–</b></div><div><span class="k">Lost checks</span><b id="r5">–</b></div><div><span class="k">Connection type</span><b id="r6" style="font-size:22px">–</b></div></div>
+  <div class="verdict" id="v"></div>
+ </div>
+ <div class="foot">If the result is Poor: move closer to the router, close other apps/videos, or switch to your mobile hotspot and check again. During the auction raise ✋ Attention if your link drops – the auctioneer will pause.</div>
+</div>
+<script src="engine.js?v=1"></script><script src="common.js?v=1"></script>
+<script>
+function $(i) { return document.getElementById(i); }
+function med(a) { var b = a.slice().sort(function (x, y) { return x - y; }); return b.length ? b[Math.floor(b.length / 2)] : null; }
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+$('run').onclick = async function () {
+  $('run').disabled = true; $('v').style.display = 'none'; ['r1', 'r2', 'r3', 'r4', 'r5'].forEach(function (k) { $(k).textContent = '…'; });
+  var c = navigator.connection; $('r6').textContent = c ? ((c.effectiveType || '').toUpperCase() + (c.type ? ' · ' + c.type : '')) : 'Not shown by browser';
+  var rt = [], lost = 0, N = 15;
+  for (var i = 0; i < N; i++) { var t0 = performance.now(); try { var ctl = new AbortController(); var tm = setTimeout(function () { ctl.abort(); }, 3000); await fetch(KA.API + '/ping?x=' + Math.random(), { cache: 'no-store', signal: ctl.signal }); clearTimeout(tm); rt.push(performance.now() - t0); } catch (e) { lost++; } $('bar').style.width = (i / N * 50) + '%'; await sleep(150); }
+  var m = med(rt.slice(1)), jit = rt.length > 2 ? Math.round(rt.slice(1).reduce(function (a, x, i, arr) { return i ? a + Math.abs(x - arr[i - 1]) : a; }, 0) / Math.max(rt.length - 2, 1)) : null;
+  $('r1').textContent = m == null ? 'Failed' : Math.round(m) + ' ms'; $('r2').textContent = jit == null ? '–' : '± ' + jit + ' ms'; $('r5').textContent = lost + ' / ' + N;
+  // WebSocket
+  var wsr = await new Promise(function (res) { var done = false, ws, t0 = performance.now(), got = []; try { ws = new WebSocket(KA.API.replace(/^https/, 'wss') + '/ws'); } catch (e) { return res(null); }
+    var to = setTimeout(function () { if (!done) { done = true; try { ws.close(); } catch (e) {} res(null); } }, 7000);
+    ws.onmessage = function (e) { var d = JSON.parse(e.data); if (d.t === 'pong') { got.push(performance.now() - d.c); if (got.length >= 5) { done = true; clearTimeout(to); ws.close(); res(med(got)); } else ws.send(JSON.stringify({ t: 'ping', c: performance.now() })); } };
+    ws.onopen = function () { ws.send(JSON.stringify({ t: 'ping', c: performance.now() })); }; ws.onerror = function () { if (!done) { done = true; clearTimeout(to); res(null); } }; });
+  $('r3').textContent = wsr == null ? 'Blocked (backup used)' : Math.round(wsr) + ' ms'; $('bar').style.width = '75%';
+  // download ~1 MB
+  var mbps = null; try { var t1 = performance.now(), r = await fetch('../bidcast/data.json?x=' + Math.random(), { cache: 'no-store' }), b = await r.arrayBuffer(); mbps = (b.byteLength * 8 / 1e6) / ((performance.now() - t1) / 1000); } catch (e) {}
+  $('r4').textContent = mbps == null ? 'Failed' : mbps.toFixed(1) + ' Mbps'; $('bar').style.width = '100%';
+  var score = (m != null && m < 300 ? 2 : m != null && m < 700 ? 1 : 0) + (lost === 0 ? 1 : 0) + (wsr != null ? 1 : 0) + (mbps != null && mbps >= 1 ? 1 : 0);
+  var v = $('v'); v.style.display = 'block';
+  if (score >= 5) { v.className = 'verdict v-good'; v.textContent = '✅ GOOD – this connection is ready for bidding.'; }
+  else if (score >= 3) { v.className = 'verdict v-ok'; v.textContent = '⚠️ OK – bidding will work, but keep your mobile hotspot ready.'; }
+  else { v.className = 'verdict v-bad'; v.textContent = '❌ POOR – switch to another Wi-Fi or your mobile hotspot and check again.'; }
+  $('run').disabled = false; $('run').textContent = '↻ Check again';
+};
+</script></body></html>

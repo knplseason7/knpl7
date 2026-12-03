@@ -7,6 +7,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import FinCore from './core.js';
 export { FoodDO } from './food.js';
+export { AuctionDO } from './auction.js';
 
 const SYNC_GAP_MS = 120000;
 const BRIDGE_FNS = { saveFile: 1, fetchSources: 1, teamDeskDecide: 1, sponsorDecide: 1, regList: 1, teamDesk: 1, jersey: 1 };
@@ -26,6 +27,8 @@ export default {
     ctx.waitUntil(env.FOOD.get(env.FOOD.idFromName('main'), { locationHint: 'apac' }).tick());
   },
   async fetch(req, env) {
+    const ap = new URL(req.url).pathname;                                                // KNPL-7 Mega Auction room (own Durable Object)
+    if (ap === '/auction' || ap.startsWith('/auction/')) return env.AUCTION.get(env.AUCTION.idFromName('knpl7'), { locationHint: 'apac' }).fetch(req);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(env, req) });
     if (req.method === 'GET') return reply(env, req, { ok: true, result: { service: 'KNPL-7 Finance Desk', version: FinCore.VERSION, backend: 'cloudflare' } });
     if (req.method !== 'POST') return reply(env, req, { ok: false, error: 'Bad request.' }, 405);

@@ -1,0 +1,271 @@
+/* GENERATED from auction/engine.js – do not edit */
+/* KNPL-7 Mega Auction – rules engine (Rule Book Rev. 4 – Final).
+ * One file used by the Cloudflare auction room, the auctioneer's offline standby and every page.
+ * Pure functions on a plain state object; no clocks are read here – the caller passes `now`. */
+var KEngine = (function () {
+  'use strict';
+  var PURSE = 100000, SQUAD = 14, SR_CAP = 560, BONUS = 25, PTS_RES = 2000, MAX_TOP = 6;
+  var FIRST_MS = 15000, NEXT_MS = 10000;
+  var CAT = {
+    'Conqueror Vanguard': { g: 'C', bp: 12000, r2: 10000, price: 10000, s: 'CV' },
+    'Conqueror Core':     { g: 'C', bp: 10000, r2: 8000,  price: 8000,  s: 'CC' },
+    'Dominator Apex':     { g: 'D', bp: 8000,  r2: 6000,  price: 6000,  s: 'DA' },
+    'Dominator Core':     { g: 'D', bp: 6000,  r2: 4000,  price: 4000,  s: 'DC' },
+    'Rising Star Elite':  { g: 'R', bp: 4000,  r2: 2000,  price: 2000,  s: 'RSE' },
+    'Rising Star Core':   { g: 'R', bp: 2000,  r2: 2000,  price: 1000,  s: 'RSC' }
+  };
+  /* Steps of the KNPL-7 order (no Conqueror left after the draft, so Steps 1-2 are not held). */
+  var STEPS = [
+    { k: 'DOM1', name: 'Dominator – 1st round',            mode: 'seq',  limits: 'all', open: 'bp', next: 'DOM2' },
+    { k: 'DOM2', name: 'Dominator – 2nd round',            mode: 'seq',  limits: 'none', open: 'r2', next: 'RSC1' },
+    { k: 'RSE1', name: 'Rising Star Elite – 1st round',    mode: 'seq',  limits: 'all', open: 'bp', next: 'RSE2' },
+    { k: 'RSE2', name: 'Rising Star Elite – 2nd round',    mode: 'seq',  limits: 'none', open: 'r2', next: 'RSC1' },
+    { k: 'RSC1', name: 'Rising Star Core + all unsold',    mode: 'rand', limits: 'rsc', open: 2000, next: 'RSC2' },
+    { k: 'RSC2', name: 'Rising Star Core – 2nd round',     mode: 'rand', limits: 'none', open: 2000, next: 'R3' },
+    { k: 'R3',   name: 'Round 3 – teams short of 14',      mode: 'rand', limits: 'none', open: 2000, next: null }
+  ];
+  var STEP = {}; STEPS.forEach(function (s, i) { s.i = i; STEP[s.k] = s; });
+
+  function inc(b) { return b < 4000 ? 100 : b < 6000 ? 200 : b < 8000 ? 250 : b < 10000 ? 400 : 500; }
+  function nextBid(cur) { return cur.bid == null ? cur.open : cur.bid + inc(cur.bid); }
+
+  /* ---------- build a fresh state from data.json */
+  function init(data) {
+    var P = {}, st = { v: 1, phase: 'idle', step: 'DOM1', mode: {}, cur: null, status: {}, sold: {}, results: [], pools: {}, teams: [], ties: [], msg: '' };
+    data.players.forEach(function (p) { P[p.id] = p; st.status[p.id] = 'pool'; });
+    STEPS.forEach(function (s) { st.mode[s.k] = s.mode; st.pools[s.k] = []; });
+    data.teams.forEach(function (t, i) {
+      var tm = { i: i, squad: [], pts: 0, sr: 0, bonus: false };
+      t.init.forEach(function (x) { tm.squad.push(x.id); tm.pts += x.pt; tm.sr += P[x.id].s; st.status[x.id] = 'squad'; st.sold[x.id] = { team: i, amt: x.pt, step: x.role === 'Owner' ? 'OWNER' : 'DRAFT' }; });
+      st.teams.push(tm);
+    });
+    var pool = data.players.filter(function (p) { return st.status[p.id] === 'pool'; });
+    var bySR = function (a, b) { return b.s - a.s || (a.id < b.id ? -1 : 1); };
+    st.pools.DOM1 = pool.filter(function (p) { return CAT[p.c].g === 'D' || CAT[p.c].g === 'C'; }).sort(bySR).map(function (p) { return p.id; });
+    st.pools.RSE1 = pool.filter(function (p) { return p.c === 'Rising Star Elite'; }).sort(bySR).map(function (p) { return p.id; });
+    st.pools.RSC1 = pool.filter(function (p) { return p.c === 'Rising Star Core'; }).sort(bySR).map(function (p) { return p.id; });
+    /* order of steps actually run: DOM1, DOM2, RSE1, RSE2, RSC1, RSC2, R3 */
+    st.order = ['DOM1', 'DOM2', 'RSE1', 'RSE2', 'RSC1', 'RSC2', 'R3'];
+    return st;
+  }
+
+  function idx(data) { var P = {}; data.players.forEach(function (p) { P[p.id] = p; }); return P; }
+
+  /* ---------- reserves */
+  function available(st) { return Object.keys(st.status).filter(function (id) { var s = st.status[id]; return s === 'pool' || s === 'unsold'; }); }
+  function srReserve(st, P) {
+    var av = available(st), order = ['Rising Star Core', 'Rising Star Elite', 'Dominator Core', 'Dominator Apex', 'Conqueror Core', 'Conqueror Vanguard'];
+    for (var k = 0; k < order.length; k++) {
+      var l = av.filter(function (id) { return P[id].c === order[k]; });
+      if (l.length) return Math.ceil(l.reduce(function (a, id) { return a + P[id].s; }, 0) / l.length);
+    }
+    return 0;
+  }
+
+  function counts(st, P, t) {
+    var c = { C: 0, D: 0, DA: 0, DC: 0, RSE: 0, RSC: 0, R: 0 };
+    st.teams[t].squad.forEach(function (id) {
+      var k = CAT[P[id].c]; c[k.g]++;
+      if (k.s === 'DA') c.DA++; if (k.s === 'DC') c.DC++; if (k.s === 'RSE') c.RSE++; if (k.s === 'RSC') c.RSC++;
+    });
+    return c;
+  }
+
+  /* Which limits apply to this player in this step (Rule 7.2) */
+  function limitsApply(st, P, pid) {
+    var s = STEP[st.step]; if (!s) return false;
+    if (s.limits === 'all') return true;
+    if (s.limits === 'rsc') return P[pid].c === 'Rising Star Core' && !(st.moved && st.moved[pid]);
+    return false;
+  }
+
+  /* Can team t buy player pid at amount amt?  -> {ok, why, maxBid, srRoom, places} */
+  function check(st, P, t, pid, amt, opt) {
+    opt = opt || {};
+    var tm = st.teams[t], pl = P[pid], k = CAT[pl.c];
+    var places = SQUAD - tm.squad.length;
+    var ptsLeft = PURSE - tm.pts;
+    var srr = srReserve(st, P);
+    var cap = SR_CAP + (tm.bonus ? BONUS : 0);
+    var r = { ok: true, why: '', places: places, ptsLeft: ptsLeft, maxBid: ptsLeft - PTS_RES * Math.max(places - 1, 0), srLeft: cap - tm.sr, srRoom: cap - tm.sr - srr * Math.max(places - 1, 0), srRes: srr };
+    function no(w) { r.ok = false; r.why = r.why || w; }
+    if (places <= 0 && !opt.extra) no('Squad full (14)');
+    if (amt != null && amt > r.maxBid && !opt.extra) no('Points reserve – max bid ' + r.maxBid.toLocaleString('en-IN'));
+    if (pl.s > r.srRoom && !opt.extra) no('Skill Rating cap – room ' + r.srRoom);
+    var c = counts(st, P, t);
+    if (c.C + c.D + (k.g === 'C' || k.g === 'D' ? 1 : 0) > MAX_TOP) no('Max 6 Conqueror + Dominator');
+    if (limitsApply(st, P, pid)) {
+      if (k.g === 'C') { if (c.C >= 1) no('Conqueror limit (1)'); if (c.C + c.D >= 4) no('Top-tier limit (4)'); }
+      if (k.g === 'D') {
+        if (k.s === 'DA' && c.DA >= 1) no('Dominator Apex limit (1)');
+        var dmax = c.C === 0 ? 4 : 3;
+        if (c.D >= dmax) no('Dominator limit (' + dmax + ')');
+        if (c.C + c.D >= 4) no('Top-tier limit (4)');
+        if (k.s === 'DA' && c.C === 0 && c.D >= 3) no('Extra place is for Dominator Core only');
+      }
+      if (k.s === 'RSE' && c.RSE >= 7) no('Rising Star Elite limit (7)');
+      if (k.s === 'RSC' && c.RSC >= 4) no('Rising Star Core limit (4)');
+      if (k.g === 'R' && c.R >= 10) no('Rising Star limit (10)');
+    }
+    return r;
+  }
+
+  function openingBid(st, P, pid) {
+    var s = STEP[st.step], k = CAT[P[pid].c];
+    if (s.open === 'bp') return k.bp;
+    if (s.open === 'r2') return k.r2;
+    return s.open;
+  }
+
+  /* ---------- auctioneer actions. Each returns {ok, err} and mutates st. */
+  function curPool(st) { return st.pools[st.step] || []; }
+
+  function pickNext(st, rnd) {
+    var pool = curPool(st);
+    if (!pool.length) return null;
+    if (st.mode[st.step] === 'rand') return pool[Math.floor((rnd == null ? Math.random() : rnd) * pool.length)];
+    return pool[0];
+  }
+
+  function present(st, P, pid, now) {
+    if (st.phase === 'bidding' || st.phase === 'going' || st.phase === 'paused') return { ok: false, err: 'Finish the current player first.' };
+    var pool = curPool(st);
+    if (pool.indexOf(pid) < 0) return { ok: false, err: 'Player is not in the current pool.' };
+    st.cur = { pid: pid, step: st.step, open: openingBid(st, P, pid), bid: null, by: null, hist: [], deadline: null, remain: null, at: now };
+    st.ties = []; st.phase = 'presented'; st.v++;
+    return { ok: true };
+  }
+
+  function openBidding(st, now) {
+    if (st.phase !== 'presented') return { ok: false, err: 'Present a player first.' };
+    st.phase = 'bidding'; st.cur.deadline = now + FIRST_MS; st.v++;
+    return { ok: true };
+  }
+
+  function bid(st, P, t, amt, now) {
+    if (st.phase !== 'bidding') return { ok: false, err: st.phase === 'paused' ? 'Bidding is paused.' : 'Bidding is closed.' };
+    var cur = st.cur;
+    if (cur.by === t) return { ok: false, err: 'You are already the highest bidder.' };
+    var want = nextBid(cur);
+    if (amt !== want) return { ok: false, err: 'Price moved to ' + want.toLocaleString('en-IN') + '.', moved: true };
+    var c = check(st, P, t, cur.pid, amt);
+    if (!c.ok) return { ok: false, err: c.why };
+    cur.bid = amt; cur.by = t; cur.hist.push({ t: t, a: amt, at: now }); cur.deadline = now + NEXT_MS; st.ties = []; st.v++;
+    return { ok: true };
+  }
+
+  /* Team that is allowed exactly the current amount but not the next can claim a tie */
+  function claimTie(st, P, t) {
+    if ((st.phase !== 'bidding' && st.phase !== 'going') || st.cur.bid == null) return { ok: false, err: 'No bid to tie with.' };
+    if (st.cur.by === t) return { ok: false, err: 'You are the highest bidder.' };
+    var c = check(st, P, t, st.cur.pid, st.cur.bid);
+    if (!c.ok) return { ok: false, err: c.why };
+    if (st.ties.indexOf(t) < 0) st.ties.push(t);
+    st.v++; return { ok: true };
+  }
+
+  function timeUp(st, now) {
+    if (st.phase === 'bidding' && st.cur.deadline != null && now >= st.cur.deadline) { st.phase = 'going'; st.v++; return true; }
+    return false;
+  }
+
+  function pause(st, now) {
+    if (st.phase !== 'bidding') return { ok: false, err: 'Nothing to pause.' };
+    st.cur.remain = Math.max(st.cur.deadline - now, 3000); st.cur.deadline = null; st.phase = 'paused'; st.v++; return { ok: true };
+  }
+  function resume(st, now) {
+    if (st.phase !== 'paused') return { ok: false, err: 'Not paused.' };
+    st.cur.deadline = now + Math.max(st.cur.remain || NEXT_MS, 5000); st.cur.remain = null; st.phase = 'bidding'; st.v++; return { ok: true };
+  }
+  /* auctioneer may reopen bidding after the timer ended (e.g. a team raised the ATTENTION baton) */
+  function reopen(st, now) {
+    if (st.phase !== 'going') return { ok: false, err: 'Not closed.' };
+    st.phase = 'bidding'; st.cur.deadline = now + NEXT_MS; st.v++; return { ok: true };
+  }
+
+  function removeFromPool(st, pid) { STEPS.forEach(function (s) { var a = st.pools[s.k], i = a.indexOf(pid); if (i >= 0) a.splice(i, 1); }); }
+
+  function assign(st, P, pid, t, amt, how, now) {
+    var tm = st.teams[t];
+    removeFromPool(st, pid);
+    tm.squad.push(pid); tm.pts += amt; tm.sr += P[pid].s;
+    st.status[pid] = 'sold'; st.sold[pid] = { team: t, amt: amt, step: st.step, how: how, at: now };
+    st.results.push({ pid: pid, r: 'sold', team: t, amt: amt, step: st.step, how: how, at: now });
+  }
+
+  function sell(st, P, now) {
+    if (st.phase !== 'going' && st.phase !== 'bidding' && st.phase !== 'paused') return { ok: false, err: 'No live bid.' };
+    if (st.cur.by == null) return { ok: false, err: 'No bid yet – mark unsold.' };
+    if (st.ties.length) return { ok: false, err: 'Tie claimed – settle by cash bid and use Assign.' };
+    assign(st, P, st.cur.pid, st.cur.by, st.cur.bid, 'bid', now);
+    st.phase = 'sold'; st.last = { pid: st.cur.pid, team: st.cur.by, amt: st.cur.bid }; st.v++;
+    return { ok: true };
+  }
+
+  function unsold(st, P, now) {
+    if (!st.cur || (st.phase !== 'going' && st.phase !== 'bidding' && st.phase !== 'presented' && st.phase !== 'paused')) return { ok: false, err: 'No player on the block.' };
+    if (st.cur.by != null) return { ok: false, err: 'There is a bid – sell or undo.' };
+    var pid = st.cur.pid, s = STEP[st.step];
+    removeFromPool(st, pid);
+    st.status[pid] = 'unsold';
+    if (s.next) { st.pools[s.next].push(pid); if (s.next === 'RSC1') { st.moved = st.moved || {}; st.moved[pid] = 1; } }
+    st.results.push({ pid: pid, r: 'unsold', step: st.step, to: s.next, at: now });
+    st.phase = 'unsold'; st.last = { pid: pid, unsold: true }; st.v++;
+    return { ok: true };
+  }
+
+  /* Manual sale: tie settled by cash bid, Round 4, or a correction. opt.extra lets a 15th player in (Round 4). */
+  function manual(st, P, pid, t, amt, opt, now) {
+    opt = opt || {};
+    if (st.status[pid] === 'sold' || st.status[pid] === 'squad') return { ok: false, err: 'Player already in a squad.' };
+    if (!opt.force) { var c = check(st, P, t, pid, amt, opt); if (!c.ok) return { ok: false, err: c.why + ' (tick "override" to force)' }; }
+    assign(st, P, pid, t, amt, opt.extra ? 'round4' : (opt.cash ? 'tie-cash' : 'manual'), now);
+    if (st.cur && st.cur.pid === pid) { st.phase = 'sold'; st.last = { pid: pid, team: t, amt: amt }; }
+    st.ties = []; st.v++;
+    return { ok: true };
+  }
+
+  function undo(st, P) {
+    var r = st.results.pop(); if (!r) return { ok: false, err: 'Nothing to undo.' };
+    if (r.r === 'sold') {
+      var tm = st.teams[r.team], i = tm.squad.lastIndexOf(r.pid);
+      if (i >= 0) tm.squad.splice(i, 1);
+      tm.pts -= r.amt; tm.sr -= P[r.pid].s; delete st.sold[r.pid];
+    } else {
+      if (r.to) { var a = st.pools[r.to], j = a.lastIndexOf(r.pid); if (j >= 0) a.splice(j, 1); }
+      if (st.moved) delete st.moved[r.pid];
+    }
+    st.status[r.pid] = 'pool';
+    if (st.pools[r.step].indexOf(r.pid) < 0) st.pools[r.step].unshift(r.pid);
+    st.step = r.step;
+    st.cur = null; st.phase = 'idle'; st.last = null; st.ties = []; st.v++;
+    return { ok: true, pid: r.pid };
+  }
+
+  function setStep(st, k) {
+    if (!STEP[k]) return { ok: false, err: 'Unknown step.' };
+    if (st.phase === 'bidding' || st.phase === 'going' || st.phase === 'paused') return { ok: false, err: 'Finish the current player first.' };
+    st.step = k; st.cur = null; st.phase = 'idle'; st.v++; return { ok: true };
+  }
+  function setMode(st, k, m) { if (!STEP[k] || (m !== 'seq' && m !== 'rand')) return { ok: false, err: 'Bad mode.' }; st.mode[k] = m; st.v++; return { ok: true }; }
+  function setBonus(st, t, on) { var tm = st.teams[t]; if (!tm) return { ok: false, err: 'Bad team.' }; tm.bonus = !!on; st.v++; return { ok: true }; }
+  function setMsg(st, m) { st.msg = String(m || '').slice(0, 140); st.v++; return { ok: true }; }
+
+  /* Auto-advance to the next step whose pool has players */
+  function autoStep(st) {
+    if (curPool(st).length) return false;
+    var i = st.order.indexOf(st.step);
+    for (var j = i + 1; j < st.order.length; j++) if (st.pools[st.order[j]].length) { st.step = st.order[j]; st.v++; return true; }
+    return false;
+  }
+
+  return {
+    PURSE: PURSE, SQUAD: SQUAD, SR_CAP: SR_CAP, BONUS: BONUS, PTS_RES: PTS_RES, FIRST_MS: FIRST_MS, NEXT_MS: NEXT_MS,
+    CAT: CAT, STEPS: STEPS, STEP: STEP, inc: inc, nextBid: nextBid, init: init, idx: idx, check: check, counts: counts,
+    srReserve: srReserve, openingBid: openingBid, pickNext: pickNext, present: present, openBidding: openBidding, bid: bid,
+    claimTie: claimTie, timeUp: timeUp, pause: pause, resume: resume, reopen: reopen, sell: sell, unsold: unsold, manual: manual,
+    undo: undo, setStep: setStep, setMode: setMode, setBonus: setBonus, setMsg: setMsg, autoStep: autoStep, curPool: curPool, limitsApply: limitsApply
+  };
+})();
+
+export default KEngine;

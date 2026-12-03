@@ -1,0 +1,176 @@
+/* KNPL-7 Mega Auction room – one Durable Object ("knpl7") holds the live auction.
+ * Every bid arrives here and is handled one at a time, so 16 teams pressing Bid Up together can never double-sell.
+ * The rules are auction/engine.js (copied to auction-engine.js); the timer is a Durable Object alarm (server clock).
+ * Sockets use the hibernation API: idle sockets cost nothing, and the room survives restarts because state is saved
+ * to SQLite after every change. */
+import { DurableObject } from 'cloudflare:workers';
+import E from './auction-engine.js';
+import DATA from './auction-data.js';
+import HASH from './auction-hash.js';
+
+const P = E.idx(DATA);
+const ORIGIN_OK = /^https:\/\/knplseason7\.github\.io$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
+function hdr(req) {
+  const o = req.headers.get('Origin') || '';
+  return { 'Access-Control-Allow-Origin': ORIGIN_OK.test(o) ? o : '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8' };
+}
+async function sha(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s || '').trim().toUpperCase()));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+
+export class AuctionDO extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS log (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, who TEXT, ev TEXT NOT NULL)');
+    const row = this.sql.exec("SELECT v FROM kv WHERE k = 'state'").toArray()[0];
+    this.st = row ? JSON.parse(row.v) : E.init(DATA);
+    this.live = {};   // team index -> {rtt, at, attn}
+  }
+
+  save() { this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('state', ?)", JSON.stringify(this.st)); }
+  log(who, ev) { this.sql.exec('INSERT INTO log (at, who, ev) VALUES (?, ?, ?)', Date.now(), who, JSON.stringify(ev)); }
+
+  pub() {
+    const s = this.st;
+    return { t: 'state', now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties,
+      last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(([k, a]) => [k, a.length])), next: E.curPool(s).slice(0, 8), moved: s.moved || {},
+      results: s.results.slice(-12), online: this.onlineMap(), viewers: this.viewers() };
+  }
+  sockets(role) { return this.ctx.getWebSockets().filter((w) => { const a = w.deserializeAttachment() || {}; return !role || a.role === role; }); }
+  viewers() { return this.ctx.getWebSockets().length; }
+  onlineMap() {
+    const m = {};
+    for (const w of this.sockets('team')) { const a = w.deserializeAttachment(); const l = this.live[a.team] || {}; m[a.team] = { rtt: l.rtt || null, attn: !!l.attn }; }
+    return m;
+  }
+  broadcast(extra) {
+    const msg = JSON.stringify(Object.assign(this.pub(), extra || {}));
+    for (const w of this.ctx.getWebSockets()) { try { w.send(msg); } catch (e) {} }
+  }
+  async armTimer() {
+    const c = this.st.cur;
+    if (this.st.phase === 'bidding' && c && c.deadline) await this.ctx.storage.setAlarm(c.deadline);
+    else await this.ctx.storage.deleteAlarm();
+  }
+  async alarm() {
+    if (E.timeUp(this.st, Date.now() + 30)) { this.log('timer', { phase: 'going', pid: this.st.cur.pid }); this.save(); this.broadcast(); }
+    else if (this.st.phase === 'bidding') await this.armTimer();
+  }
+
+  async fetch(req) {
+    const url = new URL(req.url), path = url.pathname.replace(/^\/auction/, '').replace(/\/+$/, '') || '/';
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: hdr(req) });
+    if (req.headers.get('Upgrade') === 'websocket') {
+      const pair = new WebSocketPair();
+      this.ctx.acceptWebSocket(pair[1]);
+      pair[1].serializeAttachment({ role: 'view' });
+      pair[1].send(JSON.stringify(this.pub()));
+      return new Response(null, { status: 101, webSocket: pair[0] });
+    }
+    if (path === '/ping') return new Response(JSON.stringify({ ok: true, now: Date.now() }), { headers: hdr(req) });
+    if (path === '/state') return new Response(JSON.stringify(this.pub()), { headers: hdr(req) });
+    if (path === '/export' && req.method === 'POST') {
+      const b = await req.json().catch(() => ({}));
+      if ((await sha(b.code)) !== HASH.admin) return new Response(JSON.stringify({ ok: false, error: 'Wrong admin code.' }), { status: 403, headers: hdr(req) });
+      const log = this.sql.exec('SELECT id, at, who, ev FROM log ORDER BY id').toArray();
+      return new Response(JSON.stringify({ ok: true, state: this.st, log }), { headers: hdr(req) });
+    }
+    if (path === '/act' && req.method === 'POST') {                  // fallback when a network blocks WebSockets
+      const b = await req.json().catch(() => ({})), h = await sha(b.code);
+      let a = null;
+      if (b.role === 'admin' && h === HASH.admin) a = { role: 'admin' };
+      if (b.role === 'team') { const t = HASH.teams.indexOf(h); if (t >= 0) a = { role: 'team', team: t }; }
+      if (!a) return new Response(JSON.stringify({ ok: false, error: 'Wrong code.' }), { status: 403, headers: hdr(req) });
+      if (!b.m) return new Response(JSON.stringify({ ok: true, auth: a, state: this.pub() }), { headers: hdr(req) });
+      const out = await this.act(a, b.m, Date.now());
+      return new Response(JSON.stringify({ ok: true, auth: a, out, state: this.pub() }), { headers: hdr(req) });
+    }
+    return new Response(JSON.stringify({ ok: true, service: 'KNPL-7 Mega Auction room', v: this.st.v }), { headers: hdr(req) });
+  }
+
+  async webSocketMessage(ws, raw) {
+    let m; try { m = JSON.parse(raw); } catch (e) { return; }
+    const a = ws.deserializeAttachment() || { role: 'view' };
+    const now = Date.now();
+    const say = (o) => { try { ws.send(JSON.stringify(o)); } catch (e) {} };
+
+    if (m.t === 'ping') {
+      say({ t: 'pong', c: m.c, now });
+      if (a.role === 'team') { const l = this.live[a.team] = this.live[a.team] || {}; l.rtt = m.rtt || null; l.at = now; }
+      return;
+    }
+    if (m.t === 'hello') {
+      const h = await sha(m.code);
+      if (m.role === 'admin') {
+        if (h !== HASH.admin) return say({ t: 'auth', ok: false, error: 'Wrong admin code.' });
+        ws.serializeAttachment({ role: 'admin' }); say({ t: 'auth', ok: true, role: 'admin' }); return say(this.pub());
+      }
+      if (m.role === 'team') {
+        const t = HASH.teams.indexOf(h);
+        if (t < 0) return say({ t: 'auth', ok: false, error: 'Wrong team code.' });
+        for (const w of this.sockets('team')) {           // one login per team: the new device takes over
+          const b = w.deserializeAttachment();
+          if (b.team === t && w !== ws) { try { w.send(JSON.stringify({ t: 'kicked', error: 'Your team logged in on another device.' })); w.close(4000, 'replaced'); } catch (e) {} }
+        }
+        ws.serializeAttachment({ role: 'team', team: t }); this.log('team' + t, { login: true });
+        say({ t: 'auth', ok: true, role: 'team', team: t }); this.broadcast(); return;
+      }
+      return;
+    }
+
+    const out = await this.act(a, m, now);
+    for (const o of out) say(o);
+  }
+
+  /* Team / admin actions; returns the messages for the sender. Used by WebSockets and by the HTTP fallback. */
+  async act(a, m, now) {
+    const out = [], say = (o) => out.push(o);
+    if (a.role === 'team') {
+      let r;
+      if (m.t === 'bid') r = E.bid(this.st, P, a.team, Number(m.amt), now);
+      else if (m.t === 'tie') r = E.claimTie(this.st, P, a.team);
+      else if (m.t === 'attn') { const l = this.live[a.team] = this.live[a.team] || {}; l.attn = !!m.on; this.log('team' + a.team, { attn: !!m.on }); this.broadcast(); return out; }
+      else return out;
+      if (!r.ok) { say({ t: 'nack', k: m.t, error: r.err, moved: !!r.moved }); return out; }
+      this.log('team' + a.team, { t: m.t, amt: m.amt, pid: this.st.cur && this.st.cur.pid });
+      this.save(); await this.armTimer(); say({ t: 'ack', k: m.t }); this.broadcast({ fx: m.t === 'bid' ? { bid: a.team } : null });
+      return out;
+    }
+
+    if (a.role === 'admin') {
+      const s = this.st; let r = { ok: true }, fx = null;
+      switch (m.t) {
+        case 'next': { E.autoStep(s); const pid = m.pid || E.pickNext(s); r = pid ? E.present(s, P, pid, now) : { ok: false, err: 'No players left in this step.' }; break; }
+        case 'open': r = E.openBidding(s, now); break;
+        case 'bidfor': r = E.bid(s, P, Number(m.team), Number(m.amt), now); if (r.ok) fx = { bid: Number(m.team) }; break;   // paddle bid entered by the auctioneer / simulator
+        case 'tiefor': r = E.claimTie(s, P, Number(m.team)); break;
+        case 'pause': r = E.pause(s, now); break;
+        case 'resume': r = E.resume(s, now); break;
+        case 'reopen': r = E.reopen(s, now); break;
+        case 'sell': r = E.sell(s, P, now); if (r.ok) fx = { sold: s.last }; break;
+        case 'unsold': r = E.unsold(s, P, now); if (r.ok) { fx = { unsold: s.last }; E.autoStep(s); } break;
+        case 'manual': r = E.manual(s, P, m.pid, Number(m.team), Number(m.amt), { force: !!m.force, extra: !!m.extra, cash: !!m.cash }, now); if (r.ok) fx = { sold: { pid: m.pid, team: Number(m.team), amt: Number(m.amt) } }; break;
+        case 'undo': r = E.undo(s, P); break;
+        case 'step': r = E.setStep(s, m.k); break;
+        case 'mode': r = E.setMode(s, m.k, m.m); break;
+        case 'bonus': r = E.setBonus(s, Number(m.team), !!m.on); break;
+        case 'msg': r = E.setMsg(s, m.text); break;
+        case 'attnclear': { const l = this.live[Number(m.team)]; if (l) l.attn = false; break; }
+        case 'import': if (m.state && m.state.teams && m.state.status) { this.st = m.state; this.st.v = (this.st.v || 0) + 1; } else r = { ok: false, err: 'Bad backup file.' }; break;
+        case 'reset': if (m.confirm === 'RESET') { this.st = E.init(DATA); this.st.v = Date.now() % 100000; } else r = { ok: false, err: 'Type RESET to confirm.' }; break;
+        default: return out;
+      }
+      if (!r.ok) { say({ t: 'nack', k: m.t, error: r.err }); return out; }
+      this.log('admin', Object.assign({}, m, { state: undefined }));
+      this.save(); await this.armTimer(); say({ t: 'ack', k: m.t }); this.broadcast(fx ? { fx } : null);
+    }
+    return out;
+  }
+
+  async webSocketClose(ws) { this.broadcast(); }
+  async webSocketError(ws) { }
+}

@@ -12,6 +12,11 @@ class_name = "FinanceDO"
 name = "FOOD"
 class_name = "FoodDO"
 
+# KNPL-7 Mega Auction room (live bidding, WebSockets)
+[[durable_objects.bindings]]
+name = "AUCTION"
+class_name = "AuctionDO"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["FinanceDO"]
@@ -19,6 +24,10 @@ new_sqlite_classes = ["FinanceDO"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["FoodDO"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["AuctionDO"]
 
 # Food meal timer (7:30 / 12:00 / 3:00 allotment): runs every minute
 [triggers]
