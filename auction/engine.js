@@ -30,7 +30,7 @@ var KEngine = (function () {
 
   /* ---------- build a fresh state from data.json */
   function init(data) {
-    var P = {}, st = { v: 1, phase: 'idle', step: 'DOM1', mode: {}, cur: null, status: {}, sold: {}, results: [], pools: {}, teams: [], ties: [], msg: '' };
+    var P = {}, st = { v: 1, phase: 'idle', step: 'DOM1', mode: {}, cur: null, status: {}, sold: {}, results: [], pools: {}, teams: [], ties: [], msg: '', coc: {} };
     data.players.forEach(function (p) { P[p.id] = p; st.status[p.id] = 'pool'; });
     STEPS.forEach(function (s) { st.mode[s.k] = s.mode; st.pools[s.k] = []; });
     data.teams.forEach(function (t, i) {
@@ -248,6 +248,16 @@ var KEngine = (function () {
   }
   function setMode(st, k, m) { if (!STEP[k] || (m !== 'seq' && m !== 'rand')) return { ok: false, err: 'Bad mode.' }; st.mode[k] = m; st.v++; return { ok: true }; }
   function setBonus(st, t, on) { var tm = st.teams[t]; if (!tm) return { ok: false, err: 'Bad team.' }; tm.bonus = !!on; st.v++; return { ok: true }; }
+  /* Code of conduct: a warning (yellow) must come before every marking (red).  st.coc[team] = [{k:'warn'|'mark', why, at}] */
+  function cocList(st, t) { st.coc = st.coc || {}; return st.coc[t] || []; }
+  function cocCount(st, t) { var a = cocList(st, t), w = 0, m = 0, open = false; a.forEach(function (x) { if (x.k === 'warn') { w++; open = true; } else { m++; open = false; } }); return { w: w, m: m, armed: open }; }
+  function coc(st, t, kind, why, now) {
+    if (!st.teams[t]) return { ok: false, err: 'Bad team.' };
+    if (kind !== 'warn' && kind !== 'mark') return { ok: false, err: 'Bad conduct action.' };
+    if (kind === 'mark' && !cocCount(st, t).armed) return { ok: false, err: 'Give a warning first.' };
+    st.coc = st.coc || {}; (st.coc[t] = st.coc[t] || []).push({ k: kind, why: String(why || '').slice(0, 60), at: now }); st.v++; return { ok: true };
+  }
+  function cocDel(st, t) { var a = cocList(st, t); if (!a.length) return { ok: false, err: 'Nothing to remove.' }; a.pop(); st.v++; return { ok: true }; }
   function setMsg(st, m) { st.msg = String(m || '').slice(0, 140); st.v++; return { ok: true }; }
 
   /* Auto-advance to the next step whose pool has players */
@@ -259,11 +269,11 @@ var KEngine = (function () {
   }
 
   return {
-    PURSE: PURSE, SQUAD: SQUAD, SR_CAP: SR_CAP, BONUS: BONUS, PTS_RES: PTS_RES, FIRST_MS: FIRST_MS, NEXT_MS: NEXT_MS,
+    MAX_TOP: MAX_TOP, PURSE: PURSE, SQUAD: SQUAD, SR_CAP: SR_CAP, BONUS: BONUS, PTS_RES: PTS_RES, FIRST_MS: FIRST_MS, NEXT_MS: NEXT_MS,
     CAT: CAT, STEPS: STEPS, STEP: STEP, inc: inc, nextBid: nextBid, init: init, idx: idx, check: check, counts: counts,
     srReserve: srReserve, openingBid: openingBid, pickNext: pickNext, present: present, openBidding: openBidding, bid: bid,
     claimTie: claimTie, timeUp: timeUp, pause: pause, resume: resume, reopen: reopen, sell: sell, unsold: unsold, manual: manual,
-    undo: undo, setStep: setStep, setMode: setMode, setBonus: setBonus, setMsg: setMsg, autoStep: autoStep, curPool: curPool, limitsApply: limitsApply
+    coc: coc, cocDel: cocDel, cocCount: cocCount, undo: undo, setStep: setStep, setMode: setMode, setBonus: setBonus, setMsg: setMsg, autoStep: autoStep, curPool: curPool, limitsApply: limitsApply
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = KEngine;

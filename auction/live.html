@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KNPL-7 Mega Auction · LIVE · TENVOX Bidcast</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=1">
+<title>KNPL-7 Mega Auction · LIVE · TENVOX Bidcast</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=5">
 <style>
 body{overflow-x:hidden}
 .hd{display:flex;align-items:center;gap:14px;padding:12px 20px;background:linear-gradient(90deg,#07142e,#0f2a5c 55%,#0b3b37);border-bottom:2px solid var(--gold)}
@@ -28,6 +28,13 @@ body{overflow-x:hidden}
 .tm .c{margin-left:auto;text-align:right;font:800 18px 'Saira Condensed','Arial Narrow',sans-serif}
 .ticker{display:flex;gap:26px;align-items:center;padding:10px 20px;border-top:1px solid var(--line);background:#06112a;white-space:nowrap;overflow:hidden}
 .ticker .run{display:inline-flex;gap:26px;animation:run 40s linear infinite}@keyframes run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ins{display:grid;grid-template-columns:1.3fr auto;gap:18px;margin-top:12px;align-items:end}
+.zone2{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.bidder{display:flex;align-items:center;gap:10px;font:800 24px 'Saira Condensed','Arial Narrow',sans-serif;margin-bottom:8px}.bidder img{width:44px;height:44px}
+.lbl{font:800 12px Inter;letter-spacing:.14em;color:var(--gold);margin-bottom:4px}
+.zone2 .spot{font-size:26px}
+.pl img{width:230px;height:292px}
+@media(max-width:900px){.ins,.zone2{grid-template-columns:1fr}.four{grid-template-columns:repeat(2,1fr)}}
 .spons{display:flex;gap:18px;align-items:center;justify-content:center;padding:10px;background:#fff}.spons img{height:34px}
 </style></head><body>
 <div class="hd"><img class="k1" src="../bidcast/knpl-logo.png" alt="KNPL"><h1>KNPL-7 MEGA AUCTION<small>TENVOX BIDCAST · LIVE</small></h1><div class="sp"></div><span class="live">● LIVE</span><span class="pill" id="conn"><i></i>…</span><span class="pill" id="view">👁 –</span><img class="tv" src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div>
@@ -37,10 +44,13 @@ body{overflow-x:hidden}
     <div class="pl" style="margin-top:12px"><img id="ph" src="../bidcast/knpl-logo.png" alt=""><div>
       <span class="chip" id="cat"></span><span class="srb" id="srb" style="display:none">SR <b id="sr"></b></span>
       <h2 id="pn">Mega Auction · 12 December 2026</h2><div class="meta" id="pm">Chola Farm Resorts, Karukutty</div>
-      <div class="stats" id="ps"></div><div class="hl" id="phl"></div>
-      <div class="bidrow"><div><div class="k" id="bk">Current bid</div><div class="amt" id="amt">–</div></div><div class="ring" id="ring" style="width:110px;height:110px"><span id="secs" style="width:90px;height:90px;font-size:38px">–</span></div></div>
-      <div class="lead" id="lead" style="margin-top:8px"></div>
+      <div class="stats" id="ps"></div>
+      <div class="ins" id="ins"></div>
     </div></div>
+    <div class="zone2" id="zone2" style="display:none">
+      <div><div class="k" id="bk">Current bid</div><div style="display:flex;align-items:center;gap:14px"><div class="amt" id="amt">–</div><div class="ring" id="ring" style="width:100px;height:100px"><span id="secs" style="width:82px;height:82px;font-size:34px">–</span></div></div><div class="lead" id="lead" style="margin-top:6px"></div></div>
+      <div id="act"></div>
+    </div>
     <div class="ov" id="ov"><div class="w" id="ovw">SOLD</div><img id="ovl" src="" alt=""><div class="t" id="ovt"></div></div>
   </div>
   <div class="card"><div class="k" style="margin-bottom:10px">Teams · players / points left</div><div class="teams" id="teams"></div>
@@ -48,23 +58,30 @@ body{overflow-x:hidden}
 </div>
 <div class="ticker"><div class="run" id="tick"></div></div>
 <div class="spons"><img src="../bidcast/lp-vaidyaratnam.jpg" alt=""><img src="../bidcast/lp-kpnamboodiris.png" alt=""><span style="color:#0f2a5c;font:800 13px Inter">Powered by</span><img src="../bidcast/tenvox-logo.png" alt=""></div>
-<script src="engine.js?v=1"></script><script src="common.js?v=2"></script>
+<script src="engine.js?v=4"></script><script src="common.js?v=4"></script>
 <script>
-var S = null, C = null, BIG = /big=1/.test(location.search), LOCAL = /local=1/.test(location.search), lastV = 0;
+var SHOWN = null, spotPid = null, spotI = 0, S = null, C = null, BIG = /big=1/.test(location.search), LOCAL = /local=1/.test(location.search), lastV = 0;
 function $(i) { return document.getElementById(i); }
 var AC = null; function beep(f, d, v) { if (!BIG) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; g.gain.value = v || .15; o.connect(g); g.connect(AC.destination); o.start(); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.stop(AC.currentTime + d); } catch (e) {} }
 function render(s) {
   var P = KA.P, cur = s.cur, pl = cur && s.phase !== 'idle' ? P[cur.pid] : null;
   $('step').textContent = KA.stepName(s.step) + (s.mode[s.step] === 'rand' ? ' · random pick' : ' · highest Skill Rating first') + (s.msg ? ' · ' + s.msg : '');
   $('view').textContent = '👁 ' + (s.viewers || '–');
-  if (pl) {
+  $('zone2').style.display = pl ? '' : 'none';
+  if (pl && SHOWN !== pl.id) {
+    SHOWN = pl.id; spotI = 0;
+    $('ins').innerHTML = '<div>' + KA.parts(pl) + '<div style="margin-top:10px">' + KA.keys(pl, 4) + '</div></div><div><div class="k" style="margin-bottom:4px">Form · MVP / match</div>' + KA.form(pl) + '</div>';
     $('ph').src = KA.photo(pl.id); $('pn').textContent = pl.n; $('cat').textContent = pl.c; $('cat').className = 'chip ' + KA.catS(pl.c);
     $('srb').style.display = ''; $('sr').textContent = pl.s; $('pm').textContent = pl.id + (pl.sty ? ' · ' + pl.sty : '') + (pl.role ? ' · ' + pl.role : '');
     var st = pl.st || {}; $('ps').innerHTML = [['Matches', st.m], ['Runs', st.runs], ['Avg', st.avg], ['HS', st.hs], ['6s', st.s6], ['Wickets', st.wk], ['Catches', st.ct], ['PoM', st.pom]].map(function (x) { return '<span>' + x[0] + ' <b>' + (x[1] == null ? 0 : x[1]) + '</b></span>'; }).join('');
-    $('phl').innerHTML = (pl.hl || []).map(function (h) { return '<span>★ ' + KA.esc(h) + '</span>'; }).join('');
+  }
+  if (pl) {
     $('bk').textContent = cur.bid == null ? 'Opening bid' : 'Current bid'; $('amt').textContent = KA.fmt(cur.bid == null ? cur.open : cur.bid);
     $('lead').innerHTML = cur.by == null ? (s.phase === 'presented' ? '<span style="color:var(--mut)">Bidding opens soon…</span>' : '') : '<img class="tlogo" src="' + KA.team(cur.by).logo + '">' + KA.esc(KA.team(cur.by).n);
-  }
+    if (cur.by != null) { spotPid = null; $('act').innerHTML = '<div class="bidder"><img class="tlogo" src="' + KA.team(cur.by).logo + '">' + KA.esc(KA.team(cur.by).n) + ' · after this bid</div>' + KA.four(s, cur.by, pl.id, cur.bid); }
+    else if (s.phase === 'presented' || s.phase === 'bidding') { if (spotPid !== pl.id) { spotPid = pl.id; showSpot(); } else showSpot(true); }
+    else spotPid = null;
+  } else { SHOWN = null; spotPid = null; }
   // overlay
   var ov = $('ov');
   if (s.phase === 'sold' && s.last && s.last.team != null) { $('ovw').textContent = 'SOLD!'; $('ovw').style.color = 'var(--gold)'; $('ovl').src = KA.team(s.last.team).logo; $('ovl').style.display = ''; $('ovt').textContent = P[s.last.pid].n + ' → ' + KA.team(s.last.team).n + ' · ' + KA.fmt(s.last.amt); ov.className = 'ov show'; }
@@ -79,6 +96,13 @@ function render(s) {
   tk.unshift('KNPL-7 · 11–14 Feb 2027 · FISAT & Boundary Grounds, Angamaly', 'ടീം സമം, കളി കേമം', 'Making the Impossible a Reality');
   $('tick').innerHTML = tk.concat(tk).map(function (x) { return '<span>' + x + '</span>'; }).join('');
 }
+function showSpot(keep) {
+  if (!spotPid || !S || !S.cur) return; var a = KA.spot(KA.P[spotPid]); spotI = spotI % a.length;
+  var lbl = S.phase === 'bidding' ? 'NO BID YET · WHO WANTS HIM?' : 'KEY FACTS';
+  if (keep && $('act').dataset.l === lbl) return;
+  $('act').dataset.l = lbl; $('act').innerHTML = '<div class="lbl">' + lbl + '</div><div class="spot">' + KA.esc(a[spotI]) + '</div>';
+}
+setInterval(function () { if (spotPid) { spotI++; $('act').dataset.l = ''; showSpot(); } }, 4000);
 function fx(s) {
   if (!s.fx) return;
   if (s.fx.bid != null) { var el = $('tm' + s.fx.bid); if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } $('amt').classList.remove('flash'); void $('amt').offsetWidth; $('amt').classList.add('flash'); beep(880, .12, .08); }

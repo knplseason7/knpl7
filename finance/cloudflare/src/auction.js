@@ -37,7 +37,7 @@ export class AuctionDO extends DurableObject {
 
   pub() {
     const s = this.st;
-    return { t: 'state', practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties,
+    return { t: 'state', practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {},
       last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(([k, a]) => [k, a.length])), next: E.curPool(s).slice(0, 8), moved: s.moved || {},
       results: s.results.slice(-12), online: this.onlineMap(), viewers: this.viewers() };
   }
@@ -166,6 +166,8 @@ export class AuctionDO extends DurableObject {
         case 'mode': r = E.setMode(s, m.k, m.m); break;
         case 'bonus': r = E.setBonus(s, Number(m.team), !!m.on); break;
         case 'msg': r = E.setMsg(s, m.text); break;
+        case 'coc': r = E.coc(s, Number(m.team), m.k, m.why, now); if (r.ok) fx = { coc: { team: Number(m.team), k: m.k, why: String(m.why || '').slice(0, 60) } }; break;
+        case 'cocdel': r = E.cocDel(s, Number(m.team)); break;
         case 'attnclear': { const l = this.live[Number(m.team)]; if (l) l.attn = false; break; }
         case 'import': if (m.state && m.state.teams && m.state.status) { const v0 = this.st.v || 0; this.st = m.state; this.st.v = Math.max(v0, this.st.v || 0) + 1; } else r = { ok: false, err: 'Bad backup file.' }; break;
         case 'reset': if (m.confirm === 'RESET') { const v0 = this.st.v || 0; this.st = E.init(DATA); this.st.v = v0 + 1; } else r = { ok: false, err: 'Type RESET to confirm.' }; break;

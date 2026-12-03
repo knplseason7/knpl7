@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KNPL-7 Mega Auction · Team Bidding</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=1">
+<title>KNPL-7 Mega Auction · Team Bidding</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=5">
 <style>
 .login{max-width:420px;margin:8vh auto;text-align:center}.login img{height:90px}
 .blk{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
@@ -17,8 +17,24 @@
 .sq div{text-align:center;font-size:11px}.sq img{width:64px;height:80px;object-fit:cover;border-radius:10px;display:block;margin:0 auto 4px}
 .sq .empty{border:1px dashed var(--line);border-radius:10px;height:80px;display:grid;place-items:center;color:var(--mut)}
 @media(min-width:900px){.main{grid-template-columns:1.3fr 1fr}}
+/* fair-play ribbon – always visible on this team's page */
+.fair{display:flex;align-items:center;gap:10px;padding:8px 14px;font:800 13px Inter;position:sticky;top:61px;z-index:4}
+.fair.clean{background:rgba(31,180,106,.14);color:#7fe0b0}.fair.warn{background:#f2c94c;color:#2a1f00}.fair.mark{background:#e5484d;color:#fff}
+.fair .cards i{width:14px;height:19px}
+body.cw #app{box-shadow:inset 0 0 0 3px #f2c94c;border-radius:18px}body.cm #app{box-shadow:inset 0 0 0 3px #e5484d;border-radius:18px}
+.cocpop{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(5,10,20,.8);text-align:center;padding:20px}
+.cocpop.show{display:flex}.cocpop .cd{width:120px;height:168px;border-radius:12px;animation:flip .7s ease-out;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+@keyframes flip{from{transform:rotateY(90deg) scale(.6)}to{transform:none}}
+.cocpop h3{font:800 34px 'Saira Condensed','Arial Narrow',sans-serif}.cocpop p{color:var(--mut);max-width:320px}
+#tspot{margin-top:10px;text-align:center}.tins{margin-top:12px;display:grid;gap:12px}
+@media(min-width:600px){.tins{grid-template-columns:1fr auto}}
+.spot{font-size:18px}
+.blk{grid-template-columns:minmax(0,1fr) auto}.player{min-width:0}.player>div{min-width:0}
+@media(max-width:520px){.player img{width:84px;height:106px}.player h2{font-size:26px}.ring{width:64px;height:64px}.ring span{width:52px;height:52px;font-size:22px}.price{font-size:46px}.wrap{padding:10px}.card{padding:12px}}
 </style></head><body>
 <div class="top"><img class="k" src="../bidcast/knpl-logo.png" alt=""><div class="ttl">KNPL-7 MEGA AUCTION<small id="tname">Team bidding</small></div><div class="sp"></div><span id="conn" class="pill"><i></i>…</span><a class="pill" href="net.html" target="_blank">Network check</a></div>
+<div id="fair" class="fair clean" style="display:none"></div>
+<div class="cocpop" id="cocpop"><div class="cd" id="cocCard"></div><h3 id="cocT"></h3><p id="cocP"></p></div>
 <div id="kicked" class="banner">This team is now logged in on another device. Only one device can bid for a team.</div>
 <div id="loginBox" class="login card" style="display:none">
   <img src="../bidcast/knpl-logo.png" alt=""><h2 class="big" style="font-size:30px;margin:8px 0">Team login</h2>
@@ -36,13 +52,15 @@
         <div class="ring" id="ring"><span id="secs">–</span></div>
       </div>
       <div style="margin-top:14px" class="blk"><div><div class="k">Current bid</div><div class="price" id="price">–</div><div class="hb" id="hb"></div></div><div style="text-align:right"><div class="k">Opening</div><div class="big" style="font-size:24px" id="open">–</div></div></div>
-      <div style="margin-top:14px"><button id="bidBtn" disabled>–</button><button id="tieBtn">Want at the same amount (tie → cash bid)</button><div class="why" id="why"></div></div>
+      <div style="margin-top:14px"><button id="bidBtn" disabled>–</button><div id="tspot"></div><button id="tieBtn">Want at the same amount (tie → cash bid)</button><div class="why" id="why"></div></div>
+      <div class="tins" id="tins"></div>
     </div>
     <div class="card"><div class="k">Coming up</div><div id="next" style="margin-top:8px;font-size:13px;color:var(--mut)"></div></div>
   </div>
   <div class="grid">
     <div class="card"><div style="display:flex;align-items:center;gap:10px"><img class="tlogo" id="tlogo" src="" alt=""><div class="big" style="font-size:24px" id="tname2"></div><div class="sp"></div><button class="btn o" id="attn">✋ Attention</button></div>
-      <div class="wallet" style="margin-top:12px">
+      <div id="mine" style="margin-top:12px"></div>
+      <div class="wallet" id="wallet" style="margin-top:12px">
         <div><span class="k">Points left</span><b id="w1">–</b></div><div><span class="k">Max bid now</span><b id="w2">–</b></div><div><span class="k">Places to fill</span><b id="w3">–</b></div>
         <div><span class="k">Skill Rating left</span><b id="w4">–</b></div><div><span class="k">Max SR now</span><b id="w5">–</b></div><div><span class="k">Squad</span><b id="w6">–</b></div>
       </div>
@@ -52,9 +70,9 @@
   </div>
 </div>
 <div class="foot">KNPL-7 Mega Auction · <img src="../bidcast/tenvox-logo.png" alt="TENVOX"> Powered by TENVOX Sports · Raise ✋ Attention for any network problem – the auctioneer will pause.</div>
-<script src="engine.js?v=1"></script><script src="common.js?v=2"></script>
+<script src="engine.js?v=4"></script><script src="common.js?v=4"></script>
 <script>
-var E = KEngine, C = null, ME = null, S = null, busy = false, attn = false;
+var SHOWN = null, spotPid = null, spotI = 0, E = KEngine, C = null, ME = null, S = null, busy = false, attn = false;
 function $(i) { return document.getElementById(i); }
 function start(code) {
   C = new KA.Conn({ role: 'team', code: code,
@@ -81,14 +99,23 @@ function render(s) {
   var cur = s.cur, pl = cur ? P[cur.pid] : null;
   if (pl && s.phase !== 'idle') {
     $('ph').src = KA.photo(pl.id); $('pname').textContent = pl.n; $('cat').textContent = pl.c; $('cat').className = 'chip ' + KA.catS(pl.c);
-    $('pmeta').textContent = pl.id + ' · Skill Rating ' + pl.s + (pl.sty ? ' · ' + pl.sty : '');
+    $('pmeta').textContent = 'Skill Rating ' + pl.s + (pl.sty ? ' · ' + pl.sty : '');
+    if (SHOWN !== pl.id) { SHOWN = pl.id; spotI = 0; $('tins').innerHTML = '<div>' + KA.parts(pl) + '<div style="margin-top:8px">' + KA.keys(pl, 3) + '</div></div><div>' + KA.form(pl) + '</div>'; }
     var st = pl.st || {}; $('pstats').innerHTML = [['M', st.m], ['Runs', st.runs], ['Avg', st.avg], ['HS', st.hs], ['Wkts', st.wk], ['Ct', st.ct]].map(function (x) { return '<span>' + x[0] + ' <b>' + (x[1] == null ? 0 : x[1]) + '</b></span>'; }).join('');
     $('open').textContent = KA.fmt(cur.open);
     $('price').innerHTML = cur.bid == null ? '<small>No bid yet</small>' : KA.fmt(cur.bid);
     $('hb').innerHTML = cur.by == null ? '' : '<img class="tlogo" src="' + KA.team(cur.by).logo + '">' + (cur.by === ME ? '<span class="me">YOU are the highest bidder</span>' : KA.esc(KA.team(cur.by).n));
-  } else { $('pname').textContent = s.phase === 'idle' ? 'Waiting for the next player…' : ''; $('ph').src = '../bidcast/knpl-logo.png'; $('cat').textContent = ''; $('pmeta').textContent = ''; $('pstats').innerHTML = ''; $('price').textContent = '–'; $('hb').innerHTML = ''; $('open').textContent = '–'; }
+  } else { SHOWN = null; $('tins').innerHTML = ''; $('pname').textContent = s.phase === 'idle' ? 'Waiting for the next player…' : ''; $('ph').src = '../bidcast/knpl-logo.png'; $('cat').textContent = ''; $('pmeta').textContent = ''; $('pstats').innerHTML = ''; $('price').textContent = '–'; $('hb').innerHTML = ''; $('open').textContent = '–'; }
   // wallet
   var chk = pl ? E.check(s, P, ME, pl.id, cur.bid == null ? cur.open : E.nextBid(cur)) : E.check(s, P, ME, Object.keys(P).find(function (id) { return s.status[id] === 'pool'; }) || Object.keys(P)[0], null);
+  var onStage = pl && s.phase !== 'idle' && s.phase !== 'sold' && s.phase !== 'unsold';
+  $('mine').innerHTML = onStage ? KA.four(s, ME, pl.id, cur.bid == null ? cur.open : E.nextBid(cur)) : ''; $('wallet').style.display = onStage ? 'none' : ''; $('lim').style.display = onStage ? 'none' : '';
+  // fair play ribbon
+  var cc = E.cocCount(s, ME), hist = (s.coc && s.coc[ME]) || [], lastC = hist[hist.length - 1];
+  $('fair').style.display = ''; $('fair').className = 'fair ' + (cc.m ? 'mark' : cc.w ? 'warn' : 'clean');
+  $('fair').innerHTML = (cc.m || cc.w ? KA.cards(s, ME) : '') + '<span>' + (cc.m ? 'Code of conduct: ' + cc.m + ' marking' + (cc.m > 1 ? 's' : '') : cc.w ? 'Code of conduct: warning' + (cc.w > 1 ? ' ×' + cc.w : '') : '✓ Fair play – thank you') + (lastC && lastC.why ? ' · ' + KA.esc(lastC.why) : '') + '</span>';
+  document.body.className = cc.m ? 'cm' : cc.w ? 'cw' : '';
+  if (s.fx && s.fx.coc && s.fx.coc.team === ME) cocPop(s.fx.coc);
   $('w1').textContent = KA.fmt(chk.ptsLeft); $('w2').textContent = KA.fmt(Math.max(chk.maxBid, 0)); $('w3').textContent = Math.max(chk.places, 0);
   $('w4').textContent = chk.srLeft; $('w5').textContent = Math.max(chk.srRoom, 0); $('w6').textContent = tm.squad.length + '/14';
   var c = E.counts(s, P, ME), noC = c.C === 0;
@@ -105,12 +132,24 @@ function render(s) {
   } else why = { idle: 'Waiting for the auctioneer', presented: 'Bidding opens soon', going: 'Bidding closed – waiting for the hammer', paused: 'Paused by the auctioneer', sold: 'Sold', unsold: 'Unsold' }[s.phase] || '';
   btn.disabled = !can || busy; btn.textContent = can ? 'BID  ' + KA.fmt(amt) : (s.phase === 'bidding' && cur && cur.by === ME ? 'YOU LEAD at ' + KA.fmt(cur.bid) : 'BID');
   $('why').textContent = can ? '' : why;
+  btn.style.display = s.phase === 'bidding' || s.phase === 'going' ? '' : 'none';
+  if (pl && cur.by == null && (s.phase === 'presented' || s.phase === 'bidding')) { if (spotPid !== pl.id) { spotPid = pl.id; showSpot(); } } else { spotPid = null; $('tspot').innerHTML = ''; }
   // tie option: can afford the current amount but not the next one
   var tie = false;
   if ((s.phase === 'bidding' || s.phase === 'going') && cur && cur.bid != null && cur.by !== ME) { var a = E.check(s, P, ME, pl.id, cur.bid), b = E.check(s, P, ME, pl.id, amt); tie = a.ok && !b.ok && s.ties.indexOf(ME) < 0; }
   $('tieBtn').style.display = tie ? 'block' : 'none';
   $('next').innerHTML = (s.mode[s.step] === 'rand' ? 'Random order in this step – ' + s.pools[s.step] + ' players left.' : (s.next || []).map(function (id) { var p = P[id]; return p ? KA.esc(p.n) + ' <span class="chip ' + KA.catS(p.c) + '">' + KA.catS(p.c) + ' ' + p.s + '</span>' : ''; }).join(' · '));
 }
+function showSpot() { if (!spotPid) return; var a = KA.spot(KA.P[spotPid]); spotI = spotI % a.length; $('tspot').innerHTML = '<div class="k" style="color:var(--gold)">' + (S.phase === 'bidding' ? 'No bid yet' : 'Key facts') + '</div><div class="spot">' + KA.esc(a[spotI]) + '</div>'; }
+setInterval(function () { if (spotPid) { spotI++; showSpot(); } }, 4000);
+var popT = null;
+function cocPop(c) {
+  $('cocCard').style.background = c.k === 'warn' ? '#f2c94c' : '#e5484d';
+  $('cocT').textContent = c.k === 'warn' ? 'WARNING' : 'MARKING';
+  $('cocP').textContent = (c.why ? c.why + ' · ' : '') + (c.k === 'warn' ? 'Please keep the auction smooth. A marking follows the next time.' : 'Recorded against your team by the auctioneer.');
+  $('cocpop').className = 'cocpop show'; clearTimeout(popT); popT = setTimeout(function () { $('cocpop').className = 'cocpop'; }, 5000);
+}
+$('cocpop').onclick = function () { $('cocpop').className = 'cocpop'; };
 setInterval(function () {
   if (!S || !S.cur || S.phase !== 'bidding' || !S.cur.deadline) { $('secs').textContent = S && S.phase === 'paused' ? '❚❚' : '–'; $('ring').style.setProperty('--p', 0); return; }
   var left = Math.max(0, S.cur.deadline - C.now()), tot = S.cur.bid == null ? KEngine.FIRST_MS : KEngine.NEXT_MS;

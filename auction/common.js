@@ -5,7 +5,7 @@ var KA = (function () {
   function k(name) { return PRACT ? name + 'Practice' : name; }   // practice never overwrites the real saved codes/backup
   function link(u) { return PRACT ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'room=practice' : u; }
   if (PRACT) document.addEventListener('DOMContentLoaded', function () {
-    var b = document.createElement('div'); b.textContent = 'PRACTICE ROOM – not the real auction';
+    document.body.classList.add('pract'); var b = document.createElement('div'); b.textContent = 'PRACTICE ROOM – not the real auction';
     b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;background:#ffcc33;color:#111;text-align:center;font:800 13px/28px system-ui;letter-spacing:.08em';
     document.body.appendChild(b);
     document.querySelectorAll('a[href$=".html"],a[href*=".html?"]').forEach(function (a) { a.setAttribute('href', link(a.getAttribute('href'))); });
@@ -88,5 +88,74 @@ var KA = (function () {
     el.className = 'pill ' + cls; el.innerHTML = '<i></i>' + txt;
   }
   function stepName(k) { return KEngine.STEP[k] ? KEngine.STEP[k].name : k; }
-  return { API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
+
+  /* ---------- player insights (shared by auctioneer, team and live pages) */
+  var PARTS = [['P', 'Performance'], ['W', 'Win Impact'], ['Aw', 'Awards'], ['C', 'Consistency'], ['E', 'Experience']];
+  function parts(pl) {
+    if (!pl.x) return '<div class="ins-na">Rating parts not available</div>';
+    return '<div class="parts">' + PARTS.map(function (q) { var v = Math.round(pl.x[q[0]] || 0); return '<div class="pt"><span>' + q[1] + '</span><i><b style="width:' + v + '%"></b></i><em>' + v + '</em></div>'; }).join('') + '</div>';
+  }
+  function trend(pl) {
+    var f = pl.f || [null, null, null], prev = [f[0], f[1]].filter(function (v) { return v != null; });
+    if (f[2] == null && !prev.length) return { k: 'na', t: 'No season data' };
+    if (f[2] == null) return { k: 'idle', t: 'Missed latest season' };
+    if (!prev.length) return { k: 'new', t: 'New face' };
+    var avg = prev.reduce(function (a, b) { return a + b; }, 0) / prev.length;
+    if (f[2] >= avg * 1.15) return { k: 'up', t: '▲ Rising' };
+    if (f[2] <= avg * 0.85) return { k: 'down', t: '▼ Dipping' };
+    return { k: 'flat', t: '● Steady' };
+  }
+  function form(pl) {
+    var f = pl.f || [null, null, null], mx = Math.max.apply(null, f.map(function (v) { return v || 0; }).concat([1])), tr = trend(pl);
+    return '<div class="form"><div class="fbars">' + ['Older', 'Last', 'Latest'].map(function (l, i) { var v = f[i]; return '<div class="fb' + (i === 2 ? ' now' : '') + '"><em>' + (v == null ? '–' : v) + '</em><i style="height:' + (v == null ? 3 : Math.max(8, v / mx * 100)) + '%"></i><span>' + l + '</span></div>'; }).join('') + '</div><div class="ftr ' + tr.k + '">' + tr.t + '</div></div>';
+  }
+  function keys(pl, n) {
+    var a = (pl.ks || []).map(function (k) { return '<span class="ks">' + (k[2] === 'Champion' ? '🏆 ' : k[2] ? '🥈 ' : '🔥 ') + esc(k[0]) + ' · ' + k[1] + '/match' + (k[2] ? ' · ' + esc(k[2]) : '') + '</span>'; });
+    (pl.hl || []).forEach(function (h) { a.push('<span>★ ' + esc(h) + '</span>'); });
+    return '<div class="keys">' + a.slice(0, n || 6).join('') + '</div>';
+  }
+  /* lines that rotate on screens while nobody has bid yet */
+  function spot(pl) {
+    var st = pl.st || {}, a = [];
+    (pl.hl || []).forEach(function (h) { a.push('★ ' + h); });
+    (pl.ks || []).forEach(function (k) { a.push((k[2] === 'Champion' ? '🏆 ' : '🔥 ') + k[0] + ' – ' + k[1] + ' MVP points a match' + (k[2] ? ' · ' + k[2] : '')); });
+    if (st.runs) a.push('🏏 ' + fmt(st.runs) + ' runs' + (st.avg ? ' @ ' + st.avg : '') + (st.hs ? ' · best ' + st.hs : ''));
+    if (st.s6) a.push('💥 ' + st.s6 + ' sixes');
+    if (st.wk) a.push('🎯 ' + st.wk + ' wickets');
+    if (st.pom) a.push('🏅 ' + st.pom + ' Player of the Match');
+    var tr = trend(pl); if (tr.k === 'up') a.push('📈 Form rising in the latest season');
+    if (pl.x) a.push('⭐ Performance ' + Math.round(pl.x.P) + ' · Win Impact ' + Math.round(pl.x.W) + ' · Consistency ' + Math.round(pl.x.C));
+    if (!a.length) a.push('Skill Rating ' + pl.s + ' · ' + pl.c);
+    return a;
+  }
+  /* the 4 details of a team for a player: players, max bid / reserve, Skill Rating room, category slots */
+  function four(s, t, pid, amt) {
+    var E = KEngine, P = KA.P, tm = s.teams[t], pl = P[pid], c = E.check(s, P, t, pid, amt), n = E.counts(s, P, t), k = E.CAT[pl.c];
+    var places = E.SQUAD - tm.squad.length, res = E.PTS_RES * Math.max(places - 1, 0);
+    var lim = [], on = E.limitsApply(s, P, pid);
+    if (k.g === 'C' || k.g === 'D') lim.push(['Con+Dom', n.C + n.D, E.MAX_TOP]);
+    if (on) {
+      if (k.g === 'C') lim.push(['Conqueror', n.C, 1], ['Top 4', n.C + n.D, 4]);
+      if (k.g === 'D') { lim.push(['Dominator', n.D, n.C === 0 ? 4 : 3], ['Top 4', n.C + n.D, 4]); if (k.s === 'DA') lim.push(['Apex', n.DA, 1]); }
+      if (k.s === 'RSE') lim.push(['RS Elite', n.RSE, 7]);
+      if (k.s === 'RSC') lim.push(['RS Core', n.RSC, 4]);
+      if (k.g === 'R') lim.push(['Rising Star', n.R, 10]);
+    }
+    var bar = function (v, m) { return '<i class="m"><b style="width:' + Math.min(100, Math.max(0, v / m * 100)) + '%"></b></i>'; };
+    var cls = function (bad) { return bad ? ' bad' : ''; };
+    var srBad = pl.s > c.srRoom, ptBad = amt != null && amt > c.maxBid;
+    return '<div class="four">' +
+      '<div class="f4' + cls(places <= 0) + '"><span>👥 Players</span><b>' + tm.squad.length + '<small>/14</small></b>' + bar(tm.squad.length, 14) + '</div>' +
+      '<div class="f4' + cls(ptBad) + '"><span>💰 Max bid</span><b>' + fmt(Math.max(c.maxBid, 0)) + '</b><small>Reserve ' + fmt(res) + '</small></div>' +
+      '<div class="f4' + cls(srBad) + '"><span>⭐ SR room</span><b>' + Math.max(c.srRoom, 0) + '</b><small>Left ' + c.srLeft + ' of ' + (E.SR_CAP + (tm.bonus ? E.BONUS : 0)) + '</small></div>' +
+      '<div class="f4' + cls(lim.some(function (x) { return x[1] >= x[2]; })) + '"><span>🏷 Category</span><div class="lims">' + (lim.length ? lim.map(function (x) { return '<em class="' + (x[1] >= x[2] ? 'full' : '') + '">' + x[0] + ' ' + x[1] + '/' + x[2] + '</em>'; }).join('') : '<em>No limit</em>') + '</div></div>' +
+      '</div>' + (c.ok ? '' : '<div class="f4why">⛔ ' + esc(c.why) + '</div>');
+  }
+  /* code of conduct cards: yellow = warning, red = marking */
+  function cards(s, t, big) {
+    var c = KEngine.cocCount(s, t); if (!c.w && !c.m) return big ? '<span class="cards clean">✓ Fair play</span>' : '';
+    var h = ''; for (var i = 0; i < c.w; i++) h += '<i class="yc"></i>'; for (var j = 0; j < c.m; j++) h += '<i class="rc"></i>';
+    return '<span class="cards">' + h + '</span>';
+  }
+  return { parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
 })();
