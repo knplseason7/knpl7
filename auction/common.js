@@ -32,7 +32,8 @@ var KA = (function () {
     this.status = function (s) { self.st = s; if (opts.onStatus) opts.onStatus(s, self.rtt, self.mode); };
     this.open();
     setInterval(function () { self.ping(); }, 3000);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden && (!self.ws || self.ws.readyState > 1) && self.mode === 'ws') self.open(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (self.mode === 'ws' && (!self.ws || self.ws.readyState > 1 || Date.now() - (self.lastMsg || 0) > 6000)) self.open(); });
+    addEventListener('pageshow', function (e) { if (e.persisted && self.mode === 'ws') self.open(); });
     window.addEventListener('online', function () { self.fails = 0; self.mode = 'ws'; self.open(); });
   }
   Conn.prototype.now = function () { return Date.now() + this.offset; };
@@ -67,6 +68,7 @@ var KA = (function () {
       .then(function () { setTimeout(function () { self.poll(); }, 1000); });
   };
   Conn.prototype.handle = function (m) {
+    this.lastMsg = Date.now();
     if (m.t === 'pong') { this.rtt = Date.now() - m.c; this.offset = m.now - (m.c + this.rtt / 2); this.status(this.mode === 'ws' ? 'online' : 'online-http'); return; }
     if (m.t === 'state') { if (!this.state || m.v >= this.state.v || m.fx) { this.state = m; if (this.opts.onState) this.opts.onState(m); } return; }
     if (m.t === 'auth' && m.ok) this.authed = true;
@@ -179,13 +181,14 @@ var KA = (function () {
     var cards = s.teams.map(function (tm, i) {
       var t = team(i), last = null; for (var j = tm.squad.length - 1; j >= 0; j--) { var so = s.sold[tm.squad[j]]; if (so && so.step !== 'OWNER' && so.step !== 'DRAFT') { last = tm.squad[j]; break; } }
       var n = E.counts(s, P, i), cap2 = E.SR_CAP + (tm.bonus ? E.BONUS : 0);
-      return '<div class="bc"><div class="bh"><img src="' + t.logo + '" alt=""><div><b>' + esc(t.n) + '</b><small>' + tm.squad.length + '/14 players</small></div></div>' +
+      var gr = auctionBuys(s).some(function (id) { return s.sold[id].team === i; }) ? grade(s, i).g : '';
+      return '<div class="bc"><div class="bh"><img src="' + t.logo + '" alt=""><div style="flex:1;min-width:0"><b>' + esc(t.n) + '</b><small>' + tm.squad.length + '/14 players</small></div>' + (gr ? '<span class="gch" title="Grade so far">' + gr + '</span>' : '') + '</div>' +
         '<i class="m"><b style="width:' + (tm.squad.length / 14 * 100) + '%"></b></i>' +
         '<div class="bn"><div><span>Points left</span><b>' + fmt(E.PURSE - tm.pts) + '</b></div><div><span>SR left</span><b>' + (cap2 - tm.sr) + '</b></div></div>' +
         '<div class="bk">' + [['C', n.C], ['D', n.D], ['RSE', n.RSE], ['RSC', n.RSC]].map(function (x) { return '<em>' + x[0] + ' ' + x[1] + '</em>'; }).join('') + '</div>' +
         (last ? '<div class="bl">Latest: ' + esc(P[last].n) + '</div>' : '<div class="bl">&nbsp;</div>') + '</div>';
     }).join('');
-    return '<div class="board"><div class="bcap"><img src="../bidcast/knpl-logo.png" alt=""><div><h2>' + esc(cap) + '</h2>' + (sub2 ? '<p>' + esc(sub2) + '</p>' : '') + '</div><div class="sp"></div><div class="bsum"><div><b>' + sold + '</b><span>sold</span></div><div><b>' + uns + '</b><span>unsold</span></div><div><b>' + fmt(spent) + '</b><span>points spent</span></div></div></div><div class="bg2">' + cards + '</div></div>';
+    return '<div class="board"><div class="bcap"><img src="../bidcast/knpl-logo.png" alt=""><div><h2>' + esc(cap) + '</h2>' + (sub2 ? '<p>' + esc(sub2) + '</p>' : '') + '</div><div class="sp"></div>' + spotHTML('break', 'Break time by', 'big') + '<div class="bsum"><div><b>' + sold + '</b><span>sold</span></div><div><b>' + uns + '</b><span>unsold</span></div><div><b>' + fmt(spent) + '</b><span>points spent</span></div></div></div><div class="bg2">' + cards + '</div></div>';
   }
   function poster(s, k, note) {
     var p = PINFO[k]; if (!p) return '';
@@ -194,7 +197,7 @@ var KA = (function () {
     var body = '<div class="pico">' + p.ico + '</div><h1' + (p.t.length > 11 ? ' class="lg"' : '') + '>' + p.t + '</h1>' + (p.ml ? '<div class="pml">' + p.ml + '</div>' : '') + '<p>' + esc(sub2) + '</p>' + (note ? '<div class="pnote">' + esc(note) + '</div>' : '');
     if (k === 'welcome') body += '<div class="pmeta">12 December 2026 · Chola Farm Resorts, Karukutty</div>';
     if (k === 'thanks') body = '<img class="ptro" src="../bidcast/trophy.png" alt="">' + body.replace('<div class="pico">🏆</div>', '');
-    return '<div class="poster ' + p.bg + '"><div class="ptop"><img src="../bidcast/knpl-logo.png" alt=""><span>KNPL-7 MEGA AUCTION</span><div class="sp"></div><img class="ptv" src="../bidcast/tenvox-logo.png" alt=""></div><div class="pmid">' + body + '</div>' +
+    return '<div class="poster ' + p.bg + '"><div class="ptop"><img src="../bidcast/knpl-logo.png" alt=""><span>KNPL-7 MEGA AUCTION</span><div class="sp"></div>' + spotHTML('break', 'Break time by', 'big') + '<img class="ptv" src="../bidcast/tenvox-logo.png" alt=""></div><div class="pmid">' + body + '</div>' +
       (k === 'lunch' || k === 'tea' || k === 'tech' || k === 'round' ? teamStrip(s) : '<div class="ptag">Making the Impossible a Reality · ടീം സമം, കളി കേമം</div>') + '</div>';
   }
   /* fit a 1600 × 900 design into any box */
@@ -207,5 +210,119 @@ var KA = (function () {
     if (el) el.style.display = demo ? '' : 'none';
     document.body.classList.toggle('pract', demo);
   }
-  return { modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
+
+  /* ---------- keep the page alive on phones: back button, calls, screen sleep */
+  function keepAlive(opts) {
+    opts = opts || {};
+    try { history.replaceState({ k: 1 }, ''); history.pushState({ k: 2 }, ''); } catch (e) {}
+    addEventListener('popstate', function () { try { history.pushState({ k: 2 }, ''); } catch (e) {} toast(opts.backMsg || 'Still here – the auction stays open'); });
+    if (opts.confirmLeave) addEventListener('beforeunload', function (e) { if (opts.confirmLeave()) { e.preventDefault(); e.returnValue = ''; } });
+    var lock = null;
+    function wake() { if (!('wakeLock' in navigator) || document.hidden) return; navigator.wakeLock.request('screen').then(function (l) { lock = l; }).catch(function () {}); }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
+    document.addEventListener('click', function once() { wake(); document.removeEventListener('click', once); });
+    wake();
+  }
+
+  /* ---------- sponsor spots (fetched apart from the auction state, only when they change) */
+  var SPON = { v: -1, spots: {} }, sponCb = [];
+  function spons(s, cb) {
+    if (cb) sponCb.push(cb);
+    var want = s && s.sv != null ? s.sv : 0;
+    if (want === SPON.v || spons.busy) return;
+    spons.busy = true;
+    fetch(API + '/spons?v=' + want).then(function (r) { return r.json(); }).then(function (j) { SPON = j; SPON.v = want; sponCb.forEach(function (f) { f(SPON); }); }).catch(function () {}).then(function () { spons.busy = false; });
+  }
+  function sspot(k) { return SPON.spots && SPON.spots[k]; }
+  function spotHTML(k, label, cls) { var x = sspot(k); if (!x || (!x.logo && !x.n)) return ''; return '<span class="spn ' + (cls || '') + '"><em>' + label + '</em>' + (x.logo ? '<img src="' + x.logo + '" alt="' + esc(x.n) + '">' : '<b>' + esc(x.n) + '</b>') + '</span>'; }
+
+  /* ---------- Thuppan & Shankaran: comments worked out on each screen from the state it already has */
+  var MASCOT = { T: { n: 'Thuppan', img: 'm/thuppan-head.png' }, S: { n: 'Shankaran', img: 'm/shankaran-head.png' } };
+  function hsh(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function pick(arr, seed) { return arr[hsh(seed) % arr.length]; }
+  function fill(t, d) { return t.replace(/\{(\w+)\}/g, function (_, k) { return d[k] == null ? '' : d[k]; }); }
+  var PN = { P: 'Performance', W: 'Win Impact', Aw: 'Awards', C: 'Consistency', E: 'Experience' };
+  function auctionBuys(s) { return Object.keys(s.sold).filter(function (id) { var x = s.sold[id]; return x.step !== 'OWNER' && x.step !== 'DRAFT'; }); }
+  function talk(prev, s) {
+    var out = [], P = KA.P, cur = s.cur, E = KEngine; if (!P || !s) return out;
+    var say = function (who, arr, seed, d) { out.push({ who: who, t: fill(pick(arr, seed), d || {}) }); };
+    if (prev && prev.step !== s.step && prev.step) say('S', ['{a} done! Up next: {b}.', 'That wraps {a}. Now – {b}!'], 'r' + s.step, { a: stepName(prev.step), b: stepName(s.step) });
+    var pid = cur && s.phase !== 'idle' ? cur.pid : null, pl = pid ? P[pid] : null;
+    if (pl && (!prev || !prev.cur || prev.cur.pid !== pid) && s.phase === 'presented') {
+      var st = pl.st || {}, d = { name: pl.n, cat: pl.c, sr: pl.s, runs: fmt(st.runs || 0), wk: st.wk || 0, m: st.m || 0 };
+      say('S', ['{name} walks in! {cat}, Skill Rating {sr}.', 'Next up: {name} – {runs} runs, {wk} wickets in {m} matches.', 'Eyes on {name}! SR {sr}, {cat}.'], 'i' + pid, d);
+      var x = pl.x, tr = trend(pl), top = null;
+      if (x) Object.keys(PN).forEach(function (k) { if (x[k] >= 80 && (!top || x[k] > x[top])) top = k; });
+      var champ = (pl.ks || []).filter(function (k) { return k[2] === 'Champion'; })[0];
+      if (champ) say('T', ['Champion in {s}. Winners know the way, mone.', '{s} champion. That medal is not for show!'], 'c' + pid, { s: champ[0] });
+      else if (top) say('T', ['{p} {v}! This one is the real deal, mone.', '{p} at {v} – I have not seen many like that this morning.'], 'p' + pid, { p: PN[top], v: Math.round(x[top]) });
+      else if (tr.k === 'up') say('T', ['Form is rising – {v} MVP a match last season. Watch him.', 'Climbing every season. Buy him before he becomes costly!'], 'u' + pid, { v: (pl.f || [])[2] });
+      else if (tr.k === 'down') say('T', ['A small dip lately. Bargain hunters, wake up!', 'Last season was quiet. Could be a smart buy, mone.'], 'd' + pid);
+      else if (!pl.x || pl.ns === 0) say('T', ['A fresh face! Somebody take a chance.', 'New name, new story. Who believes?'], 'n' + pid);
+      else say('T', ['Steady player. Every team needs one, mone.', 'Solid, no drama. That is how matches are won.'], 'g' + pid);
+    }
+    if (s.fx && s.fx.bid != null && pl && cur.bid != null) {
+      var team = KA.team(s.fx.bid).c, h = cur.hist || [], n = h.length, teams = {}, x2 = cur.bid / cur.open;
+      h.forEach(function (b) { teams[b.t] = 1; }); var nt = Object.keys(teams).length;
+      var mb = E.check(s, P, s.fx.bid, pid, null).maxBid;
+      if (n === 1) say('S', ['{t} open the bidding at {a}!', 'First paddle up – {t}!', '{t} want him! {a} on the board.'], 'b1' + pid, { t: team, a: fmt(cur.bid) });
+      else if (nt >= 3 && !(prev && prev.cur && prev.cur.hist && (function () { var q = {}; prev.cur.hist.forEach(function (b) { q[b.t] = 1; }); return Object.keys(q).length >= nt; })()) && (nt === 3 || nt === 5)) say('T', ['{n} teams in the fight. Ayyo, this is getting hot!', 'Bidding war! {n} teams want him.'], 'w' + nt + pid, { n: nt });
+      else if (x2 >= 2 && prev && prev.cur && prev.cur.bid / prev.cur.open < 2) say('S', ['Double the opening already – {a}!', '2× the base! {t} mean business.'], 'x2' + pid, { a: fmt(cur.bid), t: team });
+      else if (x2 >= 3 && prev && prev.cur && prev.cur.bid / prev.cur.open < 3) say('T', ['Three times the opening! Somebody really believes, mone.'], 'x3' + pid);
+      else if (mb > 0 && cur.bid >= mb * 0.85 && n > 1) say('T', ['{t} are close to their limit – max bid {m}. Careful, mone!', '{t}, think twice. Only {m} max bid left.'], 'l' + n + pid, { t: team, m: fmt(mb) });
+      else if (n % 4 === 0) say('S', ['{t} push it to {a}.', '{a} now – {t} lead!', 'Still going! {t} at {a}.'], 'n' + n + pid, { t: team, a: fmt(cur.bid) });
+    }
+    if (s.fx && s.fx.sold && s.last && s.last.team != null) {
+      var lp = P[s.last.pid], tn = KA.team(s.last.team).n, buys = auctionBuys(s), amt = s.last.amt, op = prev && prev.cur && prev.cur.pid === s.last.pid ? prev.cur.open : null;
+      say('S', ['SOLD! {p} to {t} for {a}.', '{p} goes to {t} – {a}!', 'Hammer down! {t} get {p} for {a}.'], 's' + s.last.pid, { p: lp.n, t: tn, a: fmt(amt) });
+      var maxOther = 0; buys.forEach(function (id) { if (id !== s.last.pid) maxOther = Math.max(maxOther, s.sold[id].amt); });
+      var tb = buys.filter(function (id) { return s.sold[id].team === s.last.team; }).length, tm = s.teams[s.last.team];
+      if (amt > maxOther && buys.length > 3) say('T', ['Highest buy of the day so far! Adipoli!', 'New record, mone! Nobody has paid more today.'], 'rec' + s.last.pid);
+      else if (op && amt === op) say('T', ['Sold at the opening price – that is a steal, mone.', 'Nobody else moved! Bargain for {t}.'], 'bg' + s.last.pid, { t: KA.team(s.last.team).c });
+      else if (tm.squad.length === 14) say('T', ['{t} squad complete – 14 of 14! Sit back and enjoy, mone.'], 'full' + s.last.team, { t: tn });
+      else if (tb === 1) say('T', ['{t} open their account!', 'First buy for {t}. Good start, mone.'], 'f1' + s.last.team, { t: tn });
+    }
+    if (s.fx && s.fx.unsold && s.last) say('T', ['No takers for {p}. Don\'t worry – he comes back later.', '{p} unsold for now. Second chances are coming, mone.'], 'un' + s.last.pid + (s.results || []).length, { p: P[s.last.pid].n });
+    if (s.fx && s.fx.bonus != null) say('S', ['{t} use their one-time +25 bonus! Big move.', '⭐ Bonus time for {t} – room for one more star!'], 'bo' + s.fx.bonus, { t: KA.team(s.fx.bonus).n });
+    if (prev && prev.phase !== 'paused' && s.phase === 'paused') say('T', ['Chaya time! ☕ Stretch your legs, check your purse.', 'Short break. Count your points, mone!'], 'pa' + (s.v || 0));
+    return out;
+  }
+
+  /* ---------- system grade for a team: how it attended the auction */
+  var GC = {};
+  function grade(s, t, opts) {
+    var E = KEngine, P = KA.P, tm = s.teams[t], buys = auctionBuys(s).filter(function (id) { return s.sold[id].team === t; });
+    var all = auctionBuys(s), spentAll = 0, srAll = 0; all.forEach(function (id) { spentAll += s.sold[id].amt; srAll += P[id].s; });
+    var spent = 0, sr = 0, bargains = 0, rising = 0; buys.forEach(function (id) { spent += s.sold[id].amt; sr += P[id].s; if (trend(P[id]).k === 'up') rising++; if (s.sold[id].open && s.sold[id].amt <= s.sold[id].open) bargains++; });
+    var n = E.counts(s, P, t), cap = E.SR_CAP + (tm.bonus ? E.BONUS : 0), cc = E.cocCount(s, t);
+    var lg = spentAll ? srAll / spentAll : 0, val = spent && lg ? (sr / spent) / lg : 1;
+    var m = {
+      squad: tm.squad.length / 14,
+      strength: Math.min(1, tm.sr / cap),
+      value: Math.max(0, Math.min(1, 0.5 + (val - 1) * 0.8)),
+      balance: Math.min(1, ((n.C + n.D >= 3 ? 1 : (n.C + n.D) / 3) + (n.RSE >= 4 ? 1 : n.RSE / 4) + (n.RSC >= 2 ? 1 : n.RSC / 2)) / 3),
+      form: buys.length ? Math.min(1, 0.4 + rising / buys.length) : 0.4,
+      conduct: Math.max(0, 1 - cc.w * 0.15 - cc.m * 0.4)
+    };
+    var raw = m.squad * .15 + m.strength * .25 + m.value * .2 + m.balance * .15 + m.form * .1 + m.conduct * .15;
+    if (opts && opts.raw) return raw;
+    /* relative to the other teams, so grades spread fairly */
+    var key = s.v + ':' + auctionBuys(s).length, all = GC[key];
+    if (!all) { all = []; for (var j = 0; j < s.teams.length; j++) all.push(grade(s, j, { raw: true })); GC = {}; GC[key] = all; }
+    var mean = all.reduce(function (a, b) { return a + b; }, 0) / all.length, sd = Math.sqrt(all.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / all.length) || 0.01;
+    var score = Math.max(35, Math.min(99, Math.round(74 + 11 * (raw - mean) / sd - cc.w * 3 - cc.m * 8)));
+    var g = score >= 90 ? 'A+' : score >= 82 ? 'A' : score >= 74 ? 'B+' : score >= 66 ? 'B' : score >= 58 ? 'C+' : 'C';
+    var badges = [];
+    if (cc.w + cc.m === 0) badges.push('🤝 Fair Play');
+    if (val >= 1.15 && buys.length >= 3) badges.push('💎 Value Hunter');
+    if (m.strength >= 0.97) badges.push('⭐ Star Power');
+    if (rising >= 3) badges.push('📈 Form Scout');
+    if (m.balance >= 0.99) badges.push('⚖️ Balanced Squad');
+    if (tm.bonus) badges.push('➕ Used the +25');
+    var seed = 'g' + t + g;
+    var tl = { 'A+': ['Adipoli! This is a title-winning squad, mone.', 'I have watched six seasons – this one is special.'], 'A': ['Very well built. The trophy is not far, mone.', 'Smart buying, strong spine. I like it.'], 'B+': ['Good squad. A little luck and you are there.', 'Solid work – a couple of sharp moves away from great.'], 'B': ['Decent squad, mone. Matches will tell the rest.', 'Not bad. Now the captain has to do the magic.'], 'C+': ['Hmm, some gaps here. Play as one team, mone.', 'The paper is weak, but cricket is played on grass!'], 'C': ['Tough squad to judge. Prove me wrong on the ground!', 'Ayyo… but underdogs win KNPL too, mone.'] }[g];
+    var sl = val >= 1.1 ? ['Value for money – {v}% more rating per point than the league!', 'Every point well spent. Shrewd buying!'] : m.strength >= .95 ? ['{sr} Skill Rating – packed with talent!', 'They used almost all of their {cap} cap. Full power!'] : ['{sr} Skill Rating from {n} players. Let the games begin!', 'Ready for 11 February? I am!'];
+    return { score: score, g: g, m: m, badges: badges, buys: buys.length, spent: spent, sr: tm.sr, cap: cap, left: E.PURSE - tm.pts, T: pick(tl, seed + 'T'), S: fill(pick(sl, seed + 'S'), { v: Math.round((val - 1) * 100), sr: tm.sr, cap: cap, n: tm.squad.length }) };
+  }
+  return { keepAlive: keepAlive, spons: spons, sspot: sspot, spotHTML: spotHTML, MASCOT: MASCOT, talk: talk, grade: grade, auctionBuys: auctionBuys, modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
 })();

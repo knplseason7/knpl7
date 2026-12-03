@@ -97,3 +97,21 @@ body.pract{padding-bottom:28px}
 .bn{display:flex;justify-content:space-between}.bn span{display:block;font:700 11px Inter;color:#8a98b3;letter-spacing:.08em;text-transform:uppercase}.bn b{font:800 26px 'Saira Condensed','Arial Narrow',sans-serif}
 .bk{display:flex;gap:5px}.bk em{font:700 12px Inter;font-style:normal;background:rgba(255,255,255,.08);border-radius:6px;padding:2px 7px}
 .bl{font:600 12px Inter;color:#f0c04c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---------- sponsor spots */
+.spn{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}.spn em{font:700 10px Inter;font-style:normal;letter-spacing:.12em;text-transform:uppercase;opacity:.7;white-space:nowrap}
+.spn img{height:28px;max-width:120px;object-fit:contain;background:#fff;border-radius:6px;padding:2px 6px}.spn b{font:800 14px Inter}
+/* ---------- Thuppan & Shankaran corner */
+.corner{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
+.corner .ch{display:flex;align-items:center;gap:8px;font:800 11px Inter;letter-spacing:.14em;color:#f0c04c;text-transform:uppercase}.corner .ch .sp{flex:1}
+.talk{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
+.bub{display:flex;align-items:flex-start;gap:8px;animation:bubin .45s ease-out}.bub img{width:38px;height:38px;border-radius:50%;flex:none;background:#fff;box-shadow:0 0 0 2px rgba(240,192,76,.5)}
+.bub div{background:rgba(255,255,255,.07);border-radius:4px 14px 14px 14px;padding:6px 10px;font:600 13px/1.3 Inter;min-width:0}.bub div b{display:block;font:800 10px Inter;letter-spacing:.12em;color:#f0c04c;text-transform:uppercase;margin-bottom:1px}
+.bub.S div{background:rgba(91,141,239,.14)}.bub.S div b{color:#8fb2ff}
+.bub.old{opacity:.55}
+@keyframes bubin{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.pwr{display:flex;align-items:center;gap:8px}.pwr small{font:800 9px Inter;letter-spacing:.2em;color:#8a98b3;writing-mode:horizontal-tb}
+.pwr img{background:#fff;border-radius:8px;padding:3px 8px}
+.snd{border-radius:99px;background:rgba(255,255,255,.08);padding:6px 10px;font:800 12px Inter;color:#fff}
+.gch{font:800 24px 'Saira Condensed','Arial Narrow',sans-serif;color:#1a1405;background:#f0c04c;border-radius:10px;padding:2px 10px;flex:none}
+.spn.big em{font-size:16px}.spn.big img{height:64px;max-width:240px;border-radius:10px;padding:4px 10px}.spn.big b{font-size:26px}
+.spn.v{flex-direction:column;gap:3px}.spn.v img{height:clamp(22px,3.4vh,40px)}

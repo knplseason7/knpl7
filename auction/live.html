@@ -1,13 +1,13 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070d1a">
-<title>KNPL-7 Mega Auction · LIVE · TENVOX Bidcast</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=9">
+<title>KNPL-7 Mega Auction · LIVE · TENVOX Bidcast</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=11">
 <style>
 :root{--bg:#070d1a;--p1:#0e1729;--p2:#152038;--ln:rgba(255,255,255,.07);--tx:#f2f5fb;--mu:#8a98b3;--ac:#f0c04c;--gr:#2fbf7a;--rd:#e5544f;--tc:#f0c04c}
 html,body{background:var(--bg);color:var(--tx);height:100%;overflow:hidden}
 body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);height:100dvh}
 /* header */
 .hd{display:flex;align-items:center;gap:1.2vw;padding:1.1vh 1.6vw;border-bottom:1px solid var(--ln)}
-.hd .k1{height:clamp(34px,6vh,64px)}.hd .tv{height:clamp(24px,4.2vh,44px);background:#fff;border-radius:8px;padding:3px 6px}
+.hd .k1{height:clamp(38px,7vh,72px)}.hd .tv{height:clamp(28px,5vh,52px);background:#fff;border-radius:8px;padding:3px 8px}
 .hd h1{font:800 clamp(18px,3.2vh,34px) 'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:.04em;line-height:1}.hd h1 small{display:block;font:700 clamp(9px,1.3vh,13px) Inter;letter-spacing:.24em;color:var(--ac)}
 .rd{font:700 clamp(11px,1.6vh,16px) Inter;color:var(--mu);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live{display:inline-flex;align-items:center;gap:6px;font:800 clamp(10px,1.4vh,14px) Inter;letter-spacing:.16em;color:#ff8a85}.live i{width:9px;height:9px;border-radius:50%;background:var(--rd);box-shadow:0 0 0 4px rgba(229,84,79,.2)}
@@ -47,7 +47,8 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
 .ov img{width:clamp(90px,18vh,200px);height:clamp(90px,18vh,200px);border-radius:50%;background:#fff;object-fit:contain;padding:6px;box-shadow:0 0 0 6px var(--tc),0 0 80px var(--tc)}
 .ov .t{font:800 clamp(22px,4.4vh,48px) 'Saira Condensed','Arial Narrow',sans-serif}
 /* teams */
-.tms{display:grid;grid-template-rows:auto 1fr auto;gap:1vh;min-height:0}
+.tms{display:grid;grid-template-rows:auto minmax(0,1fr) clamp(150px,27vh,270px);gap:1vh;min-height:0}
+.corner .bub div{font-size:clamp(12px,1.6vh,16px)}.corner .bub img{width:clamp(32px,4.6vh,48px);height:clamp(32px,4.6vh,48px)}
 .tg{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:.7vh .6vw;min-height:0}
 .tm{display:flex;align-items:center;gap:.6vw;padding:0 .6vw;border-radius:12px;background:var(--p1);border:1px solid transparent;min-height:0;overflow:hidden;transition:border-color .3s,background .3s}
 .tm img{width:clamp(24px,3.6vh,40px);height:clamp(24px,3.6vh,40px);border-radius:50%;background:#fff;object-fit:contain;padding:1px;flex:none}
@@ -75,17 +76,17 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
   .mob .act .four{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.mob .f4{padding:5px 6px}.mob .f4>b{font-size:18px}.mob .f4 small,.mob .lims em{font-size:9px}
   .spot{font-size:16px}
   .tg{grid-template-columns:repeat(8,1fr);grid-auto-rows:auto;gap:3px}.tm{flex-direction:column;padding:3px 1px;gap:0;text-align:center;border-radius:8px}.tm img{width:24px;height:24px}.tm .n{font-size:10px!important}.tm .c{font-size:10px!important}.tm .c{margin:0;font-size:12px}.tm .s{display:none}.tm .n{font-size:11px}
-  .tms{grid-template-rows:auto}.res,.tms>.fl{display:none}
+  .tms{grid-template-rows:auto auto}.res,.tms>.fl{display:none}.corner{max-height:112px}.corner .ch{display:none}.talk .bub:nth-child(n+3){display:none}
   .spons{display:none}.ft{grid-template-columns:1fr}
   .ov{border-radius:14px}
 }
 .st{position:relative}
 #bn{position:absolute;left:50%;top:1.2vh;transform:translateX(-50%);z-index:7;display:none;align-items:center;gap:1vw;padding:1.2vh 2vw;border-radius:16px;background:linear-gradient(90deg,#3a2a05,#6b4d0c);border:2px solid var(--ac);font:800 clamp(16px,2.8vh,30px) 'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:.03em;white-space:nowrap;box-shadow:0 20px 60px rgba(0,0,0,.5)}#bn.show{display:flex;animation:pop .45s ease-out}#bn img{width:clamp(36px,6vh,64px);height:clamp(36px,6vh,64px);border-radius:50%;background:#fff;object-fit:contain;padding:2px}
 #pz{position:absolute;inset:0;z-index:6;display:none;background:var(--bg)}#pz.show{display:block;animation:pop .4s ease-out}
-@media(orientation:landscape) and (max-height:500px){.pcol .keys,.info .ins,.mt{display:none}.st{grid-template-columns:minmax(0,1fr) 36vw}.tm .s{display:none}.hd{padding:4px 1.6vw}.nm{font-size:8vh}}
+@media(orientation:landscape) and (max-height:500px){.corner{display:none}.tms{grid-template-rows:auto minmax(0,1fr)}.pcol .keys,.info .ins,.mt{display:none}.st{grid-template-columns:minmax(0,1fr) 36vw}.tm .s{display:none}.hd{padding:4px 1.6vw}.nm{font-size:8vh}}
 .mob{display:none;grid-column:1/-1;gap:10px}
 </style></head><body>
-<div class="hd"><img class="k1" src="../bidcast/knpl-logo.png" alt="KNPL"><h1>KNPL-7 MEGA AUCTION<small>TENVOX BIDCAST</small></h1><div class="sp"></div><span class="rd" id="step"></span><span class="live"><i></i>LIVE</span><span class="pill" id="conn" style="display:none"><i></i></span><img class="tv" src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div>
+<div class="hd"><img class="k1" src="../bidcast/knpl-logo.png" alt="KNPL"><h1>KNPL-7 MEGA AUCTION<small>TENVOX BIDCAST</small></h1><div class="sp"></div><span class="rd" id="step"></span><span class="live"><i></i>LIVE</span><span class="pill" id="conn" style="display:none"><i></i></span><button class="snd" id="snd" title="Background music">🔈 Music</button><div class="pwr"><small>POWERED<br>BY</small><img class="tv" src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div></div>
 <div class="st">
   <div class="hero off" id="hero">
     <div class="pcol"><img class="ph" id="ph" src="../bidcast/knpl-logo.png" alt=""><div class="keys" id="keys"></div></div>
@@ -93,17 +94,17 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
       <div class="cat"><span class="chip" id="cat"></span><span class="sr">SR<b id="sr">–</b></span></div>
       <div class="nm" id="pn"></div><div class="mt" id="pm"></div>
       <div class="ins" id="ins"></div>
-      <div class="bid" id="bid"><div><div class="al" id="bk">Opening</div><div style="display:flex;align-items:center;gap:1.2vw"><div class="amt" id="amt">–</div><div class="ring" id="ring"><span id="secs">–</span></div></div><div class="ld" id="lead"></div></div><div class="act" id="act"></div></div>
+      <div class="bid" id="bid"><div><div class="al" id="bk">Opening</div><div style="display:flex;align-items:center;gap:1.2vw"><div class="amt" id="amt">–</div><div class="ring" id="ring"><span id="secs">–</span></div><span id="spClock"></span></div><div class="ld" id="lead"></div></div><div class="act" id="act"></div></div>
     </div>
     <div class="mob" id="mob"></div>
     <div class="idle"><img src="../bidcast/knpl-logo.png" alt=""><h2 id="idleT">Mega Auction · 12 December 2026</h2><p id="idleP">Chola Farm Resorts, Karukutty</p></div>
-    <div class="ov" id="ov"><div class="w" id="ovw">SOLD</div><img id="ovl" src="" alt=""><div class="t" id="ovt"></div></div>
+    <div class="ov" id="ov"><div class="w" id="ovw">SOLD</div><img id="ovl" src="" alt=""><div class="t" id="ovt"></div><div id="spHammer" style="margin-top:1vh"></div></div>
   </div>
-  <div class="tms"><div class="fl">Teams · points left</div><div class="tg" id="teams"></div><div class="res" id="res"></div></div>
+  <div class="tms"><div class="fl">Teams · points left</div><div class="tg" id="teams"></div><div class="corner"><div class="ch">🏏 Thuppan &amp; Shankaran<span class="sp"></span><span id="spCorner"></span></div><div class="talk" id="talk"></div></div><div class="res" id="res" style="display:none"></div></div>
 </div>
 <div id="pz" class="pbox"></div><div id="bn"></div>
 <div class="ft"><div class="ticker"><div class="run" id="tick"></div></div><div class="spons"><img src="../bidcast/lp-vaidyaratnam.jpg" alt=""><img src="../bidcast/lp-kpnamboodiris.png" alt=""></div></div>
-<script src="engine.js?v=9"></script><script src="common.js?v=10"></script>
+<script src="engine.js?v=11"></script><script src="common.js?v=12"></script>
 <script>
 var SHOWN = null, spotPid = null, spotI = 0, S = null, C = null, BIG = /big=1/.test(location.search), LOCAL = /local=1/.test(location.search), PORT = function () { return matchMedia("(orientation:portrait)").matches; };
 function $(i) { return document.getElementById(i); }
@@ -137,7 +138,8 @@ function render(s) {
   if (ph === 'sold' && s.last && s.last.team != null) { document.documentElement.style.setProperty('--tc', tcol(s.last.team)); $('ovw').textContent = 'SOLD!'; $('ovw').style.color = 'var(--ac)'; $('ovl').src = KA.team(s.last.team).logo; $('ovl').style.display = ''; $('ovt').textContent = P[s.last.pid].n + ' → ' + KA.team(s.last.team).n + ' · ' + KA.fmt(s.last.amt); ov.className = 'ov show'; }
   else if (ph === 'unsold' && s.last) { $('ovw').textContent = 'UNSOLD'; $('ovw').style.color = 'var(--mu)'; $('ovl').style.display = 'none'; $('ovt').textContent = P[s.last.pid].n + ' · comes back later'; ov.className = 'ov show'; }
   else ov.className = 'ov';
-  layer(s); KA.modeTag(s);
+  layer(s); KA.modeTag(s); KA.spons(s);
+  addTalk(KA.talk(PREV, s)); PREV = s;
   // teams
   var lead = cur && (ph === 'bidding' || ph === 'going') ? cur.by : null;
   $('teams').innerHTML = s.teams.map(function (tm, i) { var t = KA.team(i); return '<div class="tm' + (lead === i ? ' lead' : '') + '" id="tm' + i + '"><img src="' + t.logo + '" alt=""><div><div class="n">' + t.c + '</div><div class="s">' + tm.squad.length + '/14</div></div><div class="c">' + KA.fmt(KEngine.PURSE - tm.pts) + '</div></div>'; }).join('');
@@ -163,6 +165,28 @@ function layer(s) {
 }
 setInterval(function () { layer(S); }, 1000);
 addEventListener('resize', function () { if (PZH) KA.fit($('pz')); });
+/* Thuppan & Shankaran corner */
+var PREV = null, TALK = [];
+function addTalk(list) {
+  if (!list.length) return;
+  list.forEach(function (c) { TALK.unshift(c); }); TALK = TALK.slice(0, 4);
+  $('talk').innerHTML = TALK.map(function (c, i) { var m = KA.MASCOT[c.who]; return '<div class="bub ' + c.who + (i > 1 ? ' old' : '') + '"' + (i >= list.length ? ' style="animation:none"' : '') + '><img src="' + m.img + '" alt=""><div><b>' + m.n + '</b>' + KA.esc(c.t) + '</div></div>'; }).join('');
+}
+function sponsRender() {
+  $('spCorner').innerHTML = KA.spotHTML('corner', 'presented by');
+  $('spClock').innerHTML = KA.spotHTML('clock', 'Bid clock by', 'v');
+  $('spHammer').innerHTML = KA.spotHTML('hammer', 'Hammer by');
+  PZH = ''; layer(S);
+}
+/* background music – downloaded only when switched on */
+var BGM = null;
+function music(on) {
+  if (on) { if (!BGM) { BGM = new Audio('m/bgm.mp3'); BGM.loop = true; BGM.volume = .35; } BGM.play().then(function () { $('snd').textContent = '🔊 Music'; }).catch(function () { $('snd').textContent = '🔈 Tap for music'; }); }
+  else if (BGM) BGM.pause();
+  $('snd').textContent = on ? '🔊 Music' : '🔈 Music'; try { localStorage.setItem('knplMusic', on ? '1' : '0'); } catch (e) {}
+}
+$('snd').onclick = function () { music(!(BGM && !BGM.paused)); };
+if (localStorage.getItem('knplMusic') === '1') document.addEventListener('click', function f() { music(true); document.removeEventListener('click', f); });
 function showSpot(keep) {
   if (!spotPid || !S || !S.cur) return; var a = KA.spot(KA.P[spotPid]); spotI = spotI % a.length;
   var lbl = S.phase === 'bidding' ? 'No bid yet' : 'Key facts';
@@ -183,7 +207,10 @@ setInterval(function () {
 }, 200);
 addEventListener('resize', function () { if (S) { SHOWN = null; render(S); } });
 document.querySelector('.st').appendChild($('pz')); document.querySelector('.st').appendChild($('bn'));
+KA.keepAlive({ backMsg: 'Live view stays open' });
 KA.load().then(function () {
+  KA.spons(null, sponsRender);
+  addTalk([{ who: 'S', t: '248 players, 16 teams, one trophy. Let\'s go!' }, { who: 'T', t: 'Welcome to the KNPL-7 Mega Auction! Paddles ready, mone.' }]);
   if (LOCAL) { var bc = new BroadcastChannel('knpl-auction'); bc.onmessage = function (e) { S = e.data; render(S); fx(S); }; return; }
   C = new KA.Conn({ role: 'view', onStatus: function (s, r) { $('conn').style.display = s === 'online' || s === 'online-http' ? 'none' : ''; KA.connPill($('conn'), s, r); }, onState: function (s) { S = s; render(s); fx(s); } });
 });

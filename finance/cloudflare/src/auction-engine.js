@@ -199,6 +199,7 @@ var KEngine = (function () {
     if (st.cur.by == null) return { ok: false, err: 'No bid yet – mark unsold.' };
     if (st.ties.length) return { ok: false, err: 'Tie claimed – settle by cash bid and use Assign.' };
     assign(st, P, st.cur.pid, st.cur.by, st.cur.bid, 'bid', now);
+    if (st.sold[st.cur.pid]) st.sold[st.cur.pid].open = st.cur.open;   // for the team report card (bargains)
     st.phase = 'sold'; st.last = { pid: st.cur.pid, team: st.cur.by, amt: st.cur.bid }; st.v++;
     return { ok: true };
   }

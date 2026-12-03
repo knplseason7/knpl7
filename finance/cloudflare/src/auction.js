@@ -29,6 +29,7 @@ export class AuctionDO extends DurableObject {
     const row = this.sql.exec("SELECT v FROM kv WHERE k = 'state'").toArray()[0];
     this.st = row ? JSON.parse(row.v) : E.init(DATA);
     this.live = {};   // team index -> {rtt, at, attn}
+    const sp = this.sql.exec("SELECT v FROM kv WHERE k = 'spons'").toArray()[0]; this.spons = sp ? JSON.parse(sp.v) : { v: 0, spots: {} };
     this.practice = (this.sql.exec("SELECT v FROM kv WHERE k = 'room'").toArray()[0] || {}).v === 'practice';
   }
 
@@ -37,7 +38,7 @@ export class AuctionDO extends DurableObject {
 
   pub() {
     const s = this.st;
-    return { t: 'state', practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, breq: s.breq || {},
+    return { t: 'state', practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, breq: s.breq || {}, sv: this.spons ? this.spons.v : 0,
       last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(([k, a]) => [k, a.length])), next: E.curPool(s).slice(0, 8), moved: s.moved || {},
       results: s.results.slice(-12), online: this.onlineMap(), viewers: this.viewers() };
   }
@@ -86,6 +87,7 @@ export class AuctionDO extends DurableObject {
       return new Response(null, { status: 101, webSocket: pair[0] });
     }
     if (path === '/ping') return new Response(JSON.stringify({ ok: true, now: Date.now() }), { headers: hdr(req) });
+    if (path === '/spons') return new Response(JSON.stringify(this.spons), { headers: Object.assign(hdr(req), { 'Cache-Control': 'public, max-age=30' }) });
     if (path === '/state') return new Response(JSON.stringify(this.pub()), { headers: hdr(req) });
     if (path === '/export' && req.method === 'POST') {
       const b = await req.json().catch(() => ({}));
@@ -183,6 +185,14 @@ export class AuctionDO extends DurableObject {
         case 'msg': r = E.setMsg(s, m.text); break;
         case 'poster': if (m.k && s.phase === 'bidding') E.pause(s, now); r = E.setPoster(s, m.k, m.note); break;
         case 'coc': r = E.coc(s, Number(m.team), m.k, m.why, now); if (r.ok) fx = { coc: { team: Number(m.team), k: m.k, why: String(m.why || '').slice(0, 60) } }; break;
+        case 'spons': {                                   // sponsor spots on the live screen – stored apart from the auction state
+          const SP = ['hammer', 'clock', 'break', 'corner'];
+          if (SP.indexOf(m.spot) < 0) { r = { ok: false, err: 'Unknown sponsor spot.' }; break; }
+          const logo = String(m.logo || ''); if (logo && (!/^data:image\/(png|jpeg|webp);base64,/.test(logo) || logo.length > 300000)) { r = { ok: false, err: 'Logo must be a PNG / JPG under 200 KB.' }; break; }
+          if (m.clear) delete this.spons.spots[m.spot]; else this.spons.spots[m.spot] = { n: String(m.n || '').slice(0, 40), logo };
+          this.spons.v = (this.spons.v || 0) + 1; this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('spons', ?)", JSON.stringify(this.spons));
+          s.sv = this.spons.v; s.v++; break;
+        }
         case 'mockok': s.mockOk = true; s.ask = false; s.v++; break;   // auctioneer: this is a mock run
         case 'cocdel': r = E.cocDel(s, Number(m.team)); break;
         case 'attnclear': { const l = this.live[Number(m.team)]; if (l) l.attn = false; break; }
@@ -205,7 +215,7 @@ export class AuctionDO extends DurableObject {
         default: return out;
       }
       if (!r.ok) { say({ t: 'nack', k: m.t, error: r.err }); return out; }
-      this.log('admin', Object.assign({}, m, { state: undefined }));
+      this.log('admin', Object.assign({}, m, { state: undefined, logo: m.logo ? '[logo]' : undefined }));
       this.save(); await this.armTimer(); say({ t: 'ack', k: m.t }); this.broadcast(fx ? { fx } : null);
     }
     return out;
