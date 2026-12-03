@@ -12,6 +12,7 @@ body{display:flex;flex-direction:column;height:100dvh}
 .ib{width:36px;height:36px;border-radius:10px;background:var(--p2);display:grid;place-items:center;font-size:17px;flex:none}.ib.on{background:var(--rd)}
 .bon{height:36px;padding:0 10px;border-radius:10px;background:rgba(240,192,76,.16);color:var(--ac);font:800 13px Inter;white-space:nowrap;flex:none}.bon:disabled{opacity:1;background:var(--p2);color:var(--mu)}.bon.used{background:rgba(240,192,76,.1);color:var(--ac)}
 .hd .ts{display:none}@media(max-width:480px){.hd .tl{display:none}.hd .ts{display:inline}.hd .pill{font-size:0;padding:6px}.hd .pill i{margin:0}}
+.bopt{display:none;flex-direction:column;align-items:center;gap:6px;background:rgba(240,192,76,.1);border:1px solid rgba(240,192,76,.35);border-radius:12px;padding:8px}.bopt.show{display:flex}.bopt div{display:flex;gap:8px}.bopt button{padding:8px 14px;border-radius:10px;font:800 13px Inter}.bopt .y{background:var(--ac);color:#231a00}.bopt .n{background:var(--p2);color:var(--tx)}.bopt a{font-size:11px;color:var(--mu);cursor:pointer}
 .fair{flex:none;display:none;align-items:center;gap:8px;padding:6px 12px;font:800 12px Inter}
 .fair.warn{display:flex;background:#f2c94c;color:#2a1f00}.fair.mark{display:flex;background:var(--rd);color:#fff}
 body.cw main{box-shadow:inset 0 0 0 2px #f2c94c}body.cm main{box-shadow:inset 0 0 0 2px var(--rd)}
@@ -79,7 +80,7 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
     <div class="spot" id="tspot"></div>
     <div class="bz">
       <div class="pr"><div><div class="al" id="al">Current bid</div><div class="amt" id="price">–</div><div class="ld" id="hb"></div></div><div class="ring" id="ring"><span id="secs">–</span></div></div>
-      <button id="bidBtn" disabled>BID</button><button id="tieBtn">🤝 Want at same amount (tie)</button><div class="why" id="why"></div>
+      <button id="bidBtn" disabled>BID</button><button id="tieBtn">🤝 Want at same amount (tie)</button><div class="why" id="why"></div><div class="bopt" id="bopt"></div>
     </div>
   </section>
   <section class="tabv" id="v-team">
@@ -119,7 +120,8 @@ $('bonB').onclick = function () {
   if (!confirmBon) { confirmBon = true; $('bonB').textContent = 'Tap again'; setTimeout(function () { confirmBon = false; if (S) render(S); }, 3000); return; }
   confirmBon = false; C.send({ t: 'bonusreq' }); KA.toast('⭐ Request sent to the auctioneer');
 };
-var confirmBon = false;
+var confirmBon = false, skipPid = null;
+function bonusAsk() { if (!S || S.teams[ME].bonus || (S.breq && S.breq[ME])) return; C.send({ t: 'bonusreq' }); KA.toast('⭐ Request sent to the auctioneer'); }
 $('attn').onclick = function () { attn = !attn; C.send({ t: 'attn', on: attn }); $('attn').className = 'ib' + (attn ? ' on' : ''); KA.toast(attn ? 'Auctioneer alerted – tap ✋ again to clear' : 'Cleared'); };
 [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { tab(b.dataset.v); }; });
 function tab(v) { [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.className = b.dataset.v === v ? 'on' : ''; }); [].forEach.call(document.querySelectorAll('.tabv'), function (d) { d.className = 'tabv' + (d.id === 'v-' + v ? ' on' : ''); }); }
@@ -172,7 +174,11 @@ function render(s) {
   else if (!confirmBon) { bb.disabled = false; bb.className = 'bon'; bb.textContent = '⭐ +25'; }
   if (s.fx && s.fx.bonus === ME) KA.toast('⭐ +25 bonus approved · your cap is now 585');
   if (s.fx && s.fx.bonusno === ME) KA.toast('Bonus request declined by the auctioneer', true);
-  if (!can && ph === 'bidding' && pl && !tm.bonus && /Skill Rating cap/.test(why)) { var k2 = E.check(s, P, ME, pl.id, amt); if (pl.s <= k2.srRoom + E.BONUS) $('why').textContent = why + ' · tap ⭐ +25 to request your bonus'; }
+  // over the cap, but +25 would make room: offer the bonus – the team may also say no
+  var offer = !can && ph === 'bidding' && pl && !tm.bonus && !(s.breq && s.breq[ME]) && /Skill Rating cap/.test(why) && pl.s <= E.check(s, P, ME, pl.id, amt).srRoom + E.BONUS && skipPid !== pl.id && localStorage.getItem(KA.k('knplNoBonusHint')) !== '1';
+  $('bopt').className = 'bopt' + (offer ? ' show' : '');
+  if (offer && $('bopt').dataset.p !== pl.id) { $('bopt').dataset.p = pl.id; $('bopt').innerHTML = '<span style="font:700 12px Inter">Over the SR cap by ' + (pl.s - Math.max(E.check(s, P, ME, pl.id, amt).srRoom, 0)) + ' – use your one-time +25 bonus?</span><div><button class="y" onclick="bonusAsk()">⭐ Request +25</button><button class="n" onclick="skipPid=\'' + pl.id + '\';render(S)">Not now</button></div><a onclick="localStorage.setItem(KA.k(\'knplNoBonusHint\'),\'1\');render(S)">Don\'t remind me</a>'; }
+  if (!offer) $('bopt').dataset.p = '';
   // code of conduct: cards in header, ribbon + frame stay on the page
   var cc = E.cocCount(s, ME), hist = (s.coc && s.coc[ME]) || [], lc = hist[hist.length - 1];
   $('cards').innerHTML = KA.cards(s, ME);
