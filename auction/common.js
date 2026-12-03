@@ -110,7 +110,7 @@ var KA = (function () {
     return '<div class="form"><div class="fbars">' + ['Older', 'Last', 'Latest'].map(function (l, i) { var v = f[i]; return '<div class="fb' + (i === 2 ? ' now' : '') + '"><em>' + (v == null ? '–' : v) + '</em><i style="height:' + (v == null ? 3 : Math.max(8, v / mx * 100)) + '%"></i><span>' + l + '</span></div>'; }).join('') + '</div><div class="ftr ' + tr.k + '">' + tr.t + '</div></div>';
   }
   function keys(pl, n) {
-    var a = (pl.ks || []).map(function (k) { return '<span class="ks">' + (k[2] === 'Champion' ? '🏆 ' : k[2] ? '🥈 ' : '🔥 ') + esc(k[0]) + ' · ' + k[1] + '/match' + (k[2] ? ' · ' + esc(k[2]) : '') + '</span>'; });
+    var a = (pl.ks || []).filter(function (k) { return k[1] >= 1; }).map(function (k) { return '<span class="ks">' + (k[2] === 'Champion' ? '🏆 ' : k[2] ? '🥈 ' : '🔥 ') + esc(k[0]) + ' · ' + k[1] + '/match' + (k[2] ? ' · ' + esc(k[2]) : '') + '</span>'; });
     (pl.hl || []).forEach(function (h) { a.push('<span>★ ' + esc(h) + '</span>'); });
     return '<div class="keys">' + a.slice(0, n || 6).join('') + '</div>';
   }
@@ -118,7 +118,7 @@ var KA = (function () {
   function spot(pl) {
     var st = pl.st || {}, a = [];
     (pl.hl || []).forEach(function (h) { a.push('★ ' + h); });
-    (pl.ks || []).forEach(function (k) { a.push((k[2] === 'Champion' ? '🏆 ' : '🔥 ') + k[0] + ' – ' + k[1] + ' MVP points a match' + (k[2] ? ' · ' + k[2] : '')); });
+    (pl.ks || []).filter(function (k) { return k[1] >= 1; }).forEach(function (k) { a.push((k[2] === 'Champion' ? '🏆 ' : '🔥 ') + k[0] + ' – ' + k[1] + ' MVP points a match' + (k[2] ? ' · ' + k[2] : '')); });
     if (st.runs) a.push('🏏 ' + fmt(st.runs) + ' runs' + (st.avg ? ' @ ' + st.avg : '') + (st.hs ? ' · best ' + st.hs : ''));
     if (st.s6) a.push('💥 ' + st.s6 + ' sixes');
     if (st.wk) a.push('🎯 ' + st.wk + ' wickets');
