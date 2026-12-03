@@ -30,7 +30,7 @@ var KEngine = (function () {
 
   /* ---------- build a fresh state from data.json */
   function init(data) {
-    var P = {}, st = { v: 1, phase: 'idle', step: 'DOM1', mode: {}, cur: null, status: {}, sold: {}, results: [], pools: {}, teams: [], ties: [], msg: '', coc: {} };
+    var P = {}, st = { v: 1, phase: 'idle', step: 'DOM1', mode: {}, cur: null, status: {}, sold: {}, results: [], pools: {}, teams: [], ties: [], msg: '', coc: {}, real: false };
     data.players.forEach(function (p) { P[p.id] = p; st.status[p.id] = 'pool'; });
     STEPS.forEach(function (s) { st.mode[s.k] = s.mode; st.pools[s.k] = []; });
     data.teams.forEach(function (t, i) {
@@ -261,6 +261,11 @@ var KEngine = (function () {
   /* poster on the live screens (lunch, tea, welcome …); cleared automatically when bidding starts or resumes */
   var POSTERS = ['welcome', 'lunch', 'tea', 'tech', 'round', 'stats', 'thanks'];
   function setPoster(st, k, note) { if (k && POSTERS.indexOf(k) < 0) return { ok: false, err: 'Unknown poster.' }; st.poster = k ? { k: k, note: String(note || '').slice(0, 40) } : null; st.v++; return { ok: true }; }
+  /* owners and drafted players are fixed to their teams: check a state still has every one of them */
+  function frozenOk(st, data) {
+    var bad = []; data.teams.forEach(function (t, i) { t.init.forEach(function (x) { var so = st.sold && st.sold[x.id]; if (!st.teams[i] || st.teams[i].squad.indexOf(x.id) < 0 || !so || so.team !== i) bad.push(x.id); }); });
+    return bad;
+  }
   function setMsg(st, m) { st.msg = String(m || '').slice(0, 140); st.v++; return { ok: true }; }
 
   /* Auto-advance to the next step whose pool has players */
@@ -276,7 +281,7 @@ var KEngine = (function () {
     CAT: CAT, STEPS: STEPS, STEP: STEP, inc: inc, nextBid: nextBid, init: init, idx: idx, check: check, counts: counts,
     srReserve: srReserve, openingBid: openingBid, pickNext: pickNext, present: present, openBidding: openBidding, bid: bid,
     claimTie: claimTie, timeUp: timeUp, pause: pause, resume: resume, reopen: reopen, sell: sell, unsold: unsold, manual: manual,
-    setPoster: setPoster, POSTERS: POSTERS, coc: coc, cocDel: cocDel, cocCount: cocCount, undo: undo, setStep: setStep, setMode: setMode, setBonus: setBonus, setMsg: setMsg, autoStep: autoStep, curPool: curPool, limitsApply: limitsApply
+    frozenOk: frozenOk, setPoster: setPoster, POSTERS: POSTERS, coc: coc, cocDel: cocDel, cocCount: cocCount, undo: undo, setStep: setStep, setMode: setMode, setBonus: setBonus, setMsg: setMsg, autoStep: autoStep, curPool: curPool, limitsApply: limitsApply
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = KEngine;

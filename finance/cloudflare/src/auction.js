@@ -37,7 +37,7 @@ export class AuctionDO extends DurableObject {
 
   pub() {
     const s = this.st;
-    return { t: 'state', practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null,
+    return { t: 'state', practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null,
       last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(([k, a]) => [k, a.length])), next: E.curPool(s).slice(0, 8), moved: s.moved || {},
       results: s.results.slice(-12), online: this.onlineMap(), viewers: this.viewers() };
   }
@@ -170,8 +170,21 @@ export class AuctionDO extends DurableObject {
         case 'coc': r = E.coc(s, Number(m.team), m.k, m.why, now); if (r.ok) fx = { coc: { team: Number(m.team), k: m.k, why: String(m.why || '').slice(0, 60) } }; break;
         case 'cocdel': r = E.cocDel(s, Number(m.team)); break;
         case 'attnclear': { const l = this.live[Number(m.team)]; if (l) l.attn = false; break; }
-        case 'import': if (m.state && m.state.teams && m.state.status) { const v0 = this.st.v || 0; this.st = m.state; this.st.v = Math.max(v0, this.st.v || 0) + 1; } else r = { ok: false, err: 'Bad backup file.' }; break;
-        case 'reset': if (m.confirm === 'RESET') { const v0 = this.st.v || 0; this.st = E.init(DATA); this.st.v = v0 + 1; } else r = { ok: false, err: 'Type RESET to confirm.' }; break;
+        case 'import': {                                  // restore from standby / backup – owners and drafted players must stay with their teams
+          if (!(m.state && m.state.teams && m.state.status)) { r = { ok: false, err: 'Bad backup file.' }; break; }
+          const bad = E.frozenOk(m.state, DATA); if (bad.length) { r = { ok: false, err: 'Backup changes owners / drafted players (' + bad.slice(0, 3).join(', ') + ') – not loaded.' }; break; }
+          const v0 = this.st.v || 0, wasReal = !!this.st.real; this.st = m.state; if (wasReal) { this.st.real = true; this.st.realAt = this.st.realAt || s.realAt; } this.st.v = Math.max(v0, this.st.v || 0) + 1; break;
+        }
+        case 'reset': {                                   // RESET FOR DEMO (mock runs) or RESET FOR LIVE (real auction, once)
+          if (s.real) { r = { ok: false, err: 'The auction is LIVE – reset is locked.' }; break; }
+          const live = m.mode === 'live';
+          if (m.confirm !== (live ? 'LIVE' : 'DEMO') && m.confirm !== 'RESET') { r = { ok: false, err: 'Type ' + (live ? 'LIVE' : 'DEMO') + ' to confirm.' }; break; }
+          if (live && m.confirm !== 'LIVE') { r = { ok: false, err: 'Type LIVE to confirm.' }; break; }
+          const v0 = s.v || 0; this.st = E.init(DATA); this.st.v = v0 + 1;
+          if (live && !this.practice) { this.st.real = true; this.st.realAt = now; fx = { live: true }; }
+          if (!live) fx = { demo: true };
+          break;
+        }
         default: return out;
       }
       if (!r.ok) { say({ t: 'nack', k: m.t, error: r.err }); return out; }

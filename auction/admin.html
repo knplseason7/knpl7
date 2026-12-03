@@ -78,6 +78,8 @@ input,select{background:var(--p2);border-color:var(--ln)}
 .qp{height:38px;padding:0 12px;border-radius:10px;background:var(--p2);font:800 13px Inter;white-space:nowrap}.qp:hover{background:var(--p3)}.qp.on{background:var(--ac);color:#1a1405;box-shadow:0 0 0 3px rgba(224,184,76,.3)}
 .pchip{display:none;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:rgba(224,184,76,.16);color:var(--ac);font:800 12px Inter;white-space:nowrap}.pchip.on{display:inline-flex}.pchip button{background:none;color:var(--ac);font-weight:800}
 .pgal{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.pgal button{background:var(--p2);border:2px solid var(--ln);border-radius:12px;padding:6px;text-align:left;font:700 12px Inter}.pgal button.on{border-color:var(--ac)}.pgal .pbox{width:100%;aspect-ratio:16/9;border-radius:8px;margin-bottom:4px;pointer-events:none}
+.modeb{padding:5px 9px;border-radius:8px;font:800 11px Inter;letter-spacing:.1em;background:rgba(224,184,76,.18);color:var(--ac);white-space:nowrap}.modeb.live{background:var(--rd);color:#fff}
+.rbox{border:1px solid var(--ln);border-radius:12px;padding:12px;margin-top:10px}.rbox h4{font:800 15px Inter;margin-bottom:4px}.rbox p{color:var(--mu);font-size:12px}
 .off{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#7a1630;padding:6px;text-align:center;font-weight:800;font-size:13px;display:none}.off.show{display:block}
 .login{max-width:380px;margin:12vh auto;text-align:center;background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:24px}
 .kbd{display:inline-block;border:1px solid var(--ln);border-radius:5px;padding:0 5px;font:700 10px Inter;color:var(--mu)}
@@ -85,7 +87,7 @@ body.pract .mainx{height:calc(100vh - 82px)}
 @media(max-height:640px){.fbox .k{display:none}.keys{display:none}}
 </style></head><body>
 <div class="bar">
-  <img class="k" src="../bidcast/knpl-logo.png" alt=""><div class="t">AUCTIONEER</div>
+  <img class="k" src="../bidcast/knpl-logo.png" alt=""><div class="t">AUCTIONEER</div><span class="modeb" id="modeB">DEMO</span>
   <div class="seg" id="steps"></div>
   <div class="seg" title="Calling order for this round"><button id="mSeq" title="Highest Skill Rating first">⇣ Order</button><button id="mRand" title="Random pick">🎲 Random</button></div>
   <div class="sp"></div>
@@ -140,12 +142,15 @@ body.pract .mainx{height:calc(100vh - 82px)}
     <div class="pgal" id="pgal"></div></div>
   <div class="tb" id="t-safe"><div class="sh">Backup</div><div class="row"><button class="b2" id="bExp">⬇ Backup file</button><button class="b2" id="bCsv">⬇ Results (Excel)</button></div><div id="bakInfo" style="color:var(--mu);font-size:12px;margin-top:6px"></div>
     <div class="sh" style="margin-top:18px">Standby</div><div class="row"><button class="b2 r" id="bOff">Switch to STANDBY</button><button class="b2" id="bUp" style="display:none">⬆ Send to server</button><label class="b2" style="cursor:pointer">⬆ Load file<input type="file" id="fBak" accept=".json" style="display:none"></label></div>
-    <div class="sh" style="margin-top:18px">Practice reset</div><div class="row"><input id="rst" placeholder="Type RESET" style="width:130px"><button class="b2 r" id="bRst">Reset</button></div>
+    <div class="sh" style="margin-top:18px">Reset</div><div id="rstArea">
+      <div class="rbox"><h4>🔁 Reset for DEMO</h4><p>Clears all bids for another mock run. Owners and drafted players stay with their teams.</p><div class="row"><input id="rstD" placeholder="Type DEMO" style="width:130px"><button class="b2 y" id="bRstD">RESET FOR DEMO</button></div></div>
+      <div class="rbox" style="border-color:rgba(217,103,95,.5)"><h4>🔴 Reset for LIVE</h4><p>Starts the real auction. From then every bid is REAL and reset is locked for good.</p><div class="row"><input id="rstL" placeholder="Type LIVE" style="width:130px"><button class="b2 r" id="bRstL">RESET FOR LIVE</button></div></div>
+    </div>
     <p style="color:var(--mu);font-size:12px;margin-top:14px">Keys: <span class="kbd">N</span> next · <span class="kbd">O</span> open · <span class="kbd">P</span> pause/resume · <span class="kbd">R</span> +10 s · <span class="kbd">S</span> sold · <span class="kbd">U</span> unsold · <span class="kbd">Z</span> undo · <span class="kbd">Esc</span> close</p></div>
 </div>
 <div class="sheet" id="ask"><h3 id="askT"></h3><p id="askP"></p><div class="row" style="justify-content:center;margin-top:16px"><button class="b2" id="askN">Cancel</button><button class="b2 y" id="askY">OK</button></div></div>
 <div class="off" id="offBar">STANDBY – running on this laptop. Tap a team for paddle bids. <a href="live.html?local=1&big=1" target="_blank" style="color:#fff">Open standby screen ↗</a></div>
-<script src="engine.js?v=6"></script><script src="common.js?v=9"></script>
+<script src="engine.js?v=7"></script><script src="common.js?v=10"></script>
 <script>
 var E = KEngine, C = null, S = null, CODE = '', OFF = false, L = null, bc = new BroadcastChannel('knpl-auction'), SHOWN = null, SHEET = null, WHY = '';
 var SHORT = { DOM1: 'DOM 1', DOM2: 'DOM 2', RSE1: 'RSE 1', RSE2: 'RSE 2', RSC1: 'RSC 1', RSC2: 'RSC 2', R3: 'R 3' };
@@ -161,7 +166,7 @@ function closeAll() { if (askCb) return askEnd(false); SHEET = null; $('teamSh')
 $('veil').onclick = closeAll;
 
 /* ---------- standby: same rules, run in this browser */
-function pubLocal(fx) { var s = L; return Object.assign({ t: 'state', now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(function (e) { return [e[0], e[1].length]; })), next: E.curPool(s).slice(0, 8), moved: s.moved || {}, results: s.results.slice(-12), online: {}, viewers: 1 }, fx ? { fx: fx } : {}); }
+function pubLocal(fx) { var s = L; return Object.assign({ t: 'state', now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(function (e) { return [e[0], e[1].length]; })), next: E.curPool(s).slice(0, 8), moved: s.moved || {}, results: s.results.slice(-12), online: {}, viewers: 1 }, fx ? { fx: fx } : {}); }
 function local(m) {
   var s = L, P = KA.P, now = Date.now(), r = { ok: true }, fx = null;
   switch (m.t) {
@@ -177,7 +182,7 @@ function local(m) {
     case 'coc': r = E.coc(s, Number(m.team), m.k, m.why, now); if (r.ok) fx = { coc: { team: Number(m.team), k: m.k, why: m.why || '' } }; break;
     case 'cocdel': r = E.cocDel(s, Number(m.team)); break;
     case 'poster': if (m.k && s.phase === 'bidding') E.pause(s, now); r = E.setPoster(s, m.k, m.note); break;
-    case 'reset': if (m.confirm === 'RESET') { var v0 = L.v; L = E.init(KA.DATA); L.v = v0 + 1; s = L; } break;
+    case 'reset': if (L.real) r = { ok: false, err: 'The auction is LIVE – reset is locked.' }; else { var v0 = L.v; L = E.init(KA.DATA); L.v = v0 + 1; s = L; } break;
     default: return;
   }
   if (!r.ok) return KA.toast(r.err, true);
@@ -255,7 +260,9 @@ $('bOff').onclick = function () {
 };
 $('bUp').onclick = function () { ask('Replace server state?', 'The server takes this laptop\'s standby state.', 'Send', 'r').then(function (y) { if (y) { C.send({ t: 'import', state: L }); KA.toast('Sent to server'); } }); };
 $('fBak').onchange = function (e) { var f = e.target.files[0]; if (!f) return; f.text().then(function (t) { var j = JSON.parse(t); localStorage.setItem(KA.k('knplAucBackup'), JSON.stringify({ at: Date.now(), state: j.state })); KA.toast('Loaded as the standby copy'); }); };
-$('bRst').onclick = function () { if ($('rst').value !== 'RESET') return KA.toast('Type RESET first', true); ask('Reset the auction?', 'Everything goes back to the start. Download a backup first.', 'Reset', 'r').then(function (y) { if (y) { act({ t: 'reset', confirm: 'RESET' }); $('rst').value = ''; closeAll(); } }); };
+$('bRstD').onclick = function () { if ($('rstD').value.trim().toUpperCase() !== 'DEMO') return KA.toast('Type DEMO first', true); ask('Reset for DEMO?', 'All mock bids are cleared. Owners and drafted players stay.', 'Reset for demo', 'y').then(function (y) { if (y) { act({ t: 'reset', mode: 'demo', confirm: 'DEMO' }); $('rstD').value = ''; closeAll(); } }); };
+$('bRstL').onclick = function () { if ($('rstL').value.trim().toUpperCase() !== 'LIVE') return KA.toast('Type LIVE first', true);
+  ask('Start the REAL auction?', 'All demo bids are cleared. From now every bid is REAL and reset can never be used again.', 'Go LIVE', 'r').then(function (y) { if (!y) return; ask('Final check – go LIVE now?', 'This cannot be undone.', 'Yes, go LIVE', 'r').then(function (y2) { if (y2) { act({ t: 'reset', mode: 'live', confirm: 'LIVE' }); $('rstL').value = ''; closeAll(); } }); }); };
 
 /* ---------- team sheet: paddle bid, tie, conduct */
 function openTeam(i) { SHEET = i; WHY = ''; $('veil').className = 'veil show'; $('teamSh').className = 'sheet show'; renderTeam(S); }
@@ -325,6 +332,8 @@ function render(s) {
       (bidding && !k.ok && !lead ? '<div class="why" title="' + KA.esc(k.why) + '">⛔ ' + KA.esc(k.why) + '</div>' : '') + '</button>';
   }).join('');
   $('nx').innerHTML = '<span style="background:none;color:var(--mu);padding:0">Next ' + (s.mode[s.step] === 'rand' ? '🎲' : '⇣') + '</span>' + (s.mode[s.step] === 'rand' ? '<span>Random · ' + (s.pools[s.step] || 0) + ' left</span>' : (s.next || []).slice(0, 4).map(function (id) { var p = P[id]; return '<span>' + KA.esc(p.n) + ' · ' + p.s + '</span>'; }).join('')) + '<div class="sp"></div><button class="b2" style="padding:5px 10px;font-size:12px" onclick="openTools(\'call\')">📋 Call</button>';
+  $('modeB').className = 'modeb' + (s.real ? ' live' : ''); $('modeB').textContent = s.real ? '🔴 LIVE · REAL BIDS' : (KA.PRACT ? 'PRACTICE' : 'DEMO');
+  if (s.real && !$('rstArea').dataset.locked) $('rstArea').dataset.locked = 1, $('rstArea').innerHTML = '<div class="rbox"><h4>🔒 Reset locked</h4><p>Auction LIVE since ' + (s.realAt ? new Date(s.realAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') + '. Every bid is real. Use Undo for a single wrong result.</p></div>';
   var pk = s.poster ? s.poster.k : null; $('qLunch').className = 'qp' + (pk === 'lunch' ? ' on' : ''); $('qTea').className = 'qp' + (pk === 'tea' ? ' on' : '');
   $('pchip').className = 'pchip' + (pk ? ' on' : ''); $('pchipT').textContent = pk ? KA.PINFO[pk].t + ' on screens' : '';
   renderTeam(s); if (SHEET === 'tools') renderTools(s);

@@ -92,7 +92,7 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
 </main>
 <nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="next"><i>⏭</i>Next</button></nav>
 <div class="cocpop" id="cocpop"><div class="cd" id="cocCard"></div><h3 id="cocT"></h3><p id="cocP"></p></div>
-<script src="engine.js?v=6"></script><script src="common.js?v=9"></script>
+<script src="engine.js?v=7"></script><script src="common.js?v=10"></script>
 <script>
 var SHOWN = null, spotPid = null, spotI = 0, E = KEngine, C = null, ME = null, S = null, busy = false, attn = false;
 function $(i) { return document.getElementById(i); }
@@ -162,7 +162,7 @@ function render(s) {
   $('cards').innerHTML = KA.cards(s, ME);
   $('fair').className = 'fair' + (cc.m ? ' mark' : cc.w ? ' warn' : '');
   $('fair').innerHTML = cc.m || cc.w ? KA.cards(s, ME) + '<span>' + (cc.m ? 'Marking' + (cc.m > 1 ? ' ×' + cc.m : '') : 'Warning' + (cc.w > 1 ? ' ×' + cc.w : '')) + (lc && lc.why ? ' · ' + KA.esc(lc.why) : '') + ' – code of conduct</span>' : '';
-  document.body.className = (KA.PRACT ? 'pract ' : '') + (cc.m ? 'cm' : cc.w ? 'cw' : '');
+  document.body.className = (KA.PRACT || !s.real ? 'pract ' : '') + (cc.m ? 'cm' : cc.w ? 'cw' : ''); KA.modeTag(s);
   if (s.fx && s.fx.coc && s.fx.coc.team === ME) cocPop(s.fx.coc);
   if (s.fx && s.fx.sold && s.fx.sold.team === ME) KA.toast('🎉 ' + P[s.fx.sold.pid].n + ' is yours · ' + KA.fmt(s.fx.sold.amt));
 }

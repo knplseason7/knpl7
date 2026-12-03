@@ -199,5 +199,13 @@ var KA = (function () {
   }
   /* fit a 1600 × 900 design into any box */
   function fit(box) { var w = box.clientWidth, h = box.clientHeight, inner = box.firstElementChild; if (!inner || !w || !h) return; var k = Math.min(w / 1600, h / 900); inner.style.transform = 'translate(' + ((w - 1600 * k) / 2) + 'px,' + ((h - 900 * k) / 2) + 'px) scale(' + k + ')'; }
-  return { PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
+  /* DEMO strip on every page until the auctioneer presses RESET FOR LIVE */
+  function modeTag(s) {
+    if (PRACT) return;
+    var demo = !s.real, el = document.getElementById('demoStrip');
+    if (demo && !el) { el = document.createElement('div'); el.id = 'demoStrip'; el.textContent = 'DEMO · MOCK AUCTION – bids are not real'; el.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;background:#f0c04c;color:#111;text-align:center;font:800 13px/28px system-ui;letter-spacing:.08em'; document.body.appendChild(el); }
+    if (el) el.style.display = demo ? '' : 'none';
+    document.body.classList.toggle('pract', demo);
+  }
+  return { modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
 })();
