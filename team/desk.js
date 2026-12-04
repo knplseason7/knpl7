@@ -641,7 +641,7 @@ async function renderDesigns() {
   if (DESIGN_IMG === undefined) { box.append(el('div', 'dswait', t('dsLoading'))); try { const r = await api('teamDeskDesign', CODE); DESIGN_IMG = r ? 'data:' + r.mime + ';base64,' + r.data : null; } catch (e) { DESIGN_IMG = null; } box.replaceChildren(); }
   if (DESIGN_IMG) { const a = el('a'), im = el('img'); im.src = DESIGN_IMG; im.alt = 'Final design'; a.href = DESIGN_IMG; a.download = 'KNPL-7 final jersey design.jpg'; a.append(im); box.append(a); }
 }
-const FIX_BASE = 'https://knplseason7.github.io/knpl7-fixture/?v=15';
+const FIX_BASE = 'https://knplseason7.github.io/knpl7-fixture/?v=16';
 const LIVE_URL = 'https://knplseason7.github.io/knpl7/bidcast/';
 function LIVE_MSG(team) { return '🔴 *TENVOX BIDCAST* – KNPL-7 Mega Auction, LIVE! 🏏\n' +
   'KNPL-7 മെഗാ ഓക്ഷൻ ഇനി ലൈവ് ആയി കാണാം!\n\n' +
