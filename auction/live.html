@@ -65,7 +65,8 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
 .spons{display:flex;gap:1.2vw;align-items:center;padding:.6vh 1.2vw;background:#fff;height:100%}.spons img{height:clamp(20px,3.4vh,38px)}
 /* portrait phones */
 @media(orientation:portrait){
-  .hd{gap:8px;padding:8px 10px}.hd h1{font-size:18px;white-space:nowrap}.hd h1 small{font-size:8px}.rd{display:none}.hd .k1{height:34px}.hd .tv{height:24px}
+  .hd{gap:6px;padding:6px 8px}.hd h1{font-size:15px;white-space:nowrap}.hd h1 small{display:none}.rd{display:none}.hd .k1{height:32px}.hd .tv{height:24px;padding:2px 5px}
+  .hd .live{font-size:0;gap:0}.hd .live i{margin:0}.hd h1{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.hd>.sp{display:none}#conn{font-size:0;padding:5px}#conn i{margin:0}.snd{font-size:0;padding:5px 7px}.snd::first-letter{font-size:15px}.pwr small{display:none}
   .st{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:8px 10px;gap:8px}
   .hero{display:block;overflow:hidden}
   .pcol{float:left;width:30vw;margin-right:12px}.pcol .keys{display:none}.ph{max-height:none;border-radius:14px;box-shadow:0 0 0 2px var(--tc)}
@@ -84,8 +85,13 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
 }
 .st{position:relative}
 #bn{position:absolute;left:50%;top:1.2vh;transform:translateX(-50%);z-index:7;display:none;align-items:center;gap:1vw;padding:1.2vh 2vw;border-radius:16px;background:linear-gradient(90deg,#3a2a05,#6b4d0c);border:2px solid var(--ac);font:800 clamp(16px,2.8vh,30px) 'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:.03em;white-space:nowrap;box-shadow:0 20px 60px rgba(0,0,0,.5)}#bn.show{display:flex;animation:pop .45s ease-out}#bn img{width:clamp(36px,6vh,64px);height:clamp(36px,6vh,64px);border-radius:50%;background:#fff;object-fit:contain;padding:2px}
+.pzm{position:absolute;inset:0;z-index:6;display:none;background:radial-gradient(400px 300px at 90% 0%,#17305f 0,transparent 60%),#08101f;padding:12px;overflow:hidden;flex-direction:column;gap:8px}.pzm.show{display:flex;animation:pop .35s ease-out}
+.pzm .mh{display:flex;align-items:center;gap:10px}.pzm .mh .ic{font-size:34px}.pzm .mh b{display:block;font:800 26px/1 'Saira Condensed','Arial Narrow',sans-serif}.pzm .mh span{font:700 12px Inter;color:var(--ac)}.pzm .ml{font:800 16px 'Noto Sans Malayalam','Nirmala UI',sans-serif;color:#ffe08a}
+.pzm .ln{display:grid;grid-template-columns:26px minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:5px 8px;border-radius:9px;background:rgba(255,255,255,.05);font:700 12px Inter}.pzm .ln img{width:26px;height:26px;border-radius:50%;background:#fff;object-fit:contain;padding:1px}.pzm .ln em{font-style:normal;color:var(--mu);font-size:11px}.pzm .ln .g{background:var(--ac);color:#1a1405;border-radius:6px;padding:1px 6px;font-weight:800}
+.pzm .lh{display:grid;grid-template-columns:26px minmax(0,1fr) auto auto auto;gap:8px;padding:0 8px;font:800 9px Inter;letter-spacing:.1em;color:var(--mu);text-transform:uppercase}
+@media(orientation:portrait) and (max-height:760px){.pzm{gap:5px;padding:8px 10px}.pzm .ln{padding:2px 8px;font-size:11px}.pzm .ln img{width:20px;height:20px}.pzm .mh .ic{font-size:24px}.pzm .mh b{font-size:20px}.pzm .ml{font-size:13px}.pzm>div:last-child{gap:3px!important}}
 #pz{position:absolute;inset:0;z-index:6;display:none;background:var(--bg)}#pz.show{display:block;animation:pop .4s ease-out}
-@media(orientation:landscape) and (max-height:500px){.corner{display:none}.tms{grid-template-rows:auto minmax(0,1fr)}.pcol .keys,.info .ins,.mt{display:none}.st{grid-template-columns:minmax(0,1fr) 36vw}.tm .s{display:none}.hd{padding:4px 1.6vw}.nm{font-size:8vh}}
+@media(orientation:landscape) and (max-height:500px){.corner{display:none}.tms{grid-template-rows:auto minmax(0,1fr)}.hd h1 small,.rd,.pwr small,.hd .xb{display:none}.hd h1{font-size:4.4vh}.act,#spClock{display:none}.bid{grid-template-columns:1fr;margin-top:auto}.amt{font-size:13vh}.ring{width:13vh;height:13vh}.ring span{font-size:5vh}.ld{font-size:4.6vh}.ld img{width:7vh;height:7vh}.ph{max-height:58vh}.hero{grid-template-columns:24vw minmax(0,1fr)}.info{gap:1vh}.cat .chip{font-size:3vh}.sr b{font-size:6vh}.st{padding:1vh 1.6vw}.ticker{padding:.6vh 0}.pcol .keys,.info .ins,.mt{display:none}.st{grid-template-columns:minmax(0,1fr) 36vw}.tm .s{display:none}.hd{padding:4px 1.6vw}.nm{font-size:8vh}}
 .mob{display:none;grid-column:1/-1;gap:10px}
 </style></head><body>
 <div class="hd"><img class="k1" src="../bidcast/knpl-logo.png" alt="KNPL"><h1>KNPL-7 MEGA AUCTION<small>LIVE ON XBID · UNLIMITED BIDDING</small></h1><img class="xb" src="m/xbid-dark.png" alt="XBID"><div class="sp"></div><span class="rd" id="step"></span><span class="live"><i></i>LIVE</span><span class="pill" id="conn" style="display:none"><i></i></span><button class="snd" id="snd" title="Background music">🔈 Music</button><div class="pwr"><small>POWERED<br>BY</small><img class="tv" src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div></div>
@@ -162,8 +168,21 @@ function layer(s) {
   else if (s.phase === 'paused') html = KA.board(s, 'Have a tea break…', 'Bidding resumes soon');
   else if ((s.phase === 'sold' || s.phase === 'unsold') && gap > 5000) html = roundDone ? KA.board(s, 'Round complete', (KA.nextRound(s) ? KA.nextRound(s) + ' starts soon' : 'Bidding resumes soon')) : KA.board(s, 'Next player coming up…', 'Bidding resumes soon');
   else if (s.phase === 'idle' && (s.results || []).length) html = KA.board(s, roundDone && KA.nextRound(s) ? 'Round complete' : 'Bidding resumes soon', roundDone && KA.nextRound(s) ? KA.nextRound(s) + ' starts soon' : '');
-  if (html !== PZH) { PZH = html; $('pz').innerHTML = html; $('pz').className = 'pbox' + (html ? ' show' : ''); }
-  if (html) KA.fit($('pz'));
+  var port = PORT();
+  if (html && port) html = mobileLayer(s);
+  if (html !== PZH) { PZH = html; $('pz').innerHTML = html; $('pz').className = (port ? 'pzm' : 'pbox') + (html ? ' show' : ''); }
+  if (html && !port) KA.fit($('pz'));
+}
+/* phones held upright: simple caption + readable team list instead of the big-screen design */
+function mobileLayer(s) {
+  var P = KA.P, roundDone = (s.pools[s.step] || 0) === 0, pi = s.poster ? KA.PINFO[s.poster.k] : null, ic, t1, t2, ml = '';
+  if (pi) { ic = pi.ico; t1 = pi.t; ml = pi.ml || ''; t2 = s.poster.note || (s.poster.k === 'round' ? (KA.nextRound(s) ? 'Next: ' + KA.nextRound(s) : '') : pi.s); }
+  else if (s.phase === 'paused') { ic = '☕'; t1 = 'Have a tea break…'; t2 = 'Bidding resumes soon'; }
+  else if (roundDone && KA.nextRound(s)) { ic = '🏁'; t1 = 'Round complete'; t2 = KA.nextRound(s) + ' starts soon'; }
+  else { ic = '⏭'; t1 = 'Next player coming up…'; t2 = 'Bidding resumes soon'; }
+  var rows = s.teams.map(function (tm, i) { var t = KA.team(i), g = KA.auctionBuys(s).some(function (id) { return s.sold[id].team === i; }) ? KA.grade(s, i).g : ''; return '<div class="ln"><img src="' + t.logo + '" alt=""><span>' + KA.esc(t.n) + '</span><em>' + tm.squad.length + '/14</em><b>' + KA.fmt(KEngine.PURSE - tm.pts) + '</b>' + (g ? '<span class="g">' + g + '</span>' : '<span></span>') + '</div>'; }).join('');
+  return '<div class="mh"><span class="ic">' + ic + '</span><div><b>' + KA.esc(t1) + '</b><span>' + KA.esc(t2 || '') + '</span></div></div>' + (ml ? '<div class="ml">' + ml + '</div>' : '') + KA.spotHTML('break', 'Break time by') +
+    '<div class="lh"><span></span><span>Team</span><span>Players</span><span>Points left</span><span>Grade</span></div><div style="display:grid;gap:4px;min-height:0;overflow:hidden">' + rows + '</div>';
 }
 setInterval(function () { layer(S); }, 1000);
 addEventListener('resize', function () { if (PZH) KA.fit($('pz')); });
