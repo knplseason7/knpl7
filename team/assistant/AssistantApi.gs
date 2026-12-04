@@ -4,8 +4,8 @@
    1. Create a new Google Sheet "KNPL-7 Auction Assistants". Extensions > Apps Script. Paste this whole file (replace Code.gs).
    2. Project Settings > Script properties: add  ADMIN_EMAIL  (where new requests are mailed, e.g. the committee email).
    3. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone. Copy the /exec URL into team/assistant/config.js (ASST_API_URL).
-   4. The committee works in the sheet: tab "Requests". Change the Status column to APPROVED or REJECTED. The owner sees it in the Team Desk at once.
-   Owners are checked with the Team Desk code, exactly as the Food tab does. One pending request per team at a time.
+   4. Requests are APPROVED automatically when the owner ticks all 4 promises and the jersey confirmation (the server checks this). One approved assistant per team. To cancel one, set Status to REJECTED in tab "Requests": the team may then submit again.
+   Owners are checked with the Team Desk code, exactly as the Food tab does. One approved assistant per team.
    ============================================================================ */
 var TEAMDESK_API = 'https://script.google.com/macros/s/AKfycbxX7MQ9VkfZo7USkdxQzldaOVKIkE8hFiwe-xZsJl_ynAKcGBu8wRX6OmwMBTb22ARg/exec';
 var HEAD = ['ts', 'team', 'status', 'name', 'phone', 'mail', 'size', 'sleeve', 'pname', 'num', 'owner', 'promises', 'jerseyTerms', 'note'];
@@ -37,7 +37,7 @@ function state_(a) { return { requests: mine_(auth_(a.token).team) }; }
 function submit_(a) {
   var u = auth_(a.token), q = a.req || {}, l = LockService.getScriptLock(); l.waitLock(20000);
   try {
-    if (mine_(u.team).some(function (x) { return x.status === 'PENDING'; })) fail_('You already have a request waiting for approval.', 'നിങ്ങൾക്ക് Approval കാത്തിരിക്കുന്ന ഒരു അപേക്ഷ ഉണ്ട്.');
+    if (mine_(u.team).some(function (x) { return x.status === 'APPROVED' || x.status === 'PENDING'; })) fail_('You already have an approved Auction Assistant. Only one is allowed per team.', 'നിങ്ങൾക്ക് ഇതിനകം Approve ചെയ്ത ഒരു Auction Assistant ഉണ്ട്. ഒരു ടീമിന് ഒരാൾ മാത്രം.');
     var name = String(q.name || '').trim(), phone = String(q.phone || '').replace(/\D/g, ''), mail = String(q.mail || '').trim(), size = String(q.size || ''), sl = String(q.sleeve || ''), pn = String(q.pname || '').toUpperCase().trim(), num = String(q.num == null ? '' : q.num);
     if (name.length < 3) fail_('Enter the full name.', 'മുഴുവൻ പേര് നൽകുക.');
     if (!/^[6-9]\d{9}$/.test(phone)) fail_('Enter a 10-digit mobile number.', '10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.');
@@ -47,8 +47,8 @@ function submit_(a) {
     if (!/^[A-Z][A-Z .\-']{0,11}$/.test(pn)) fail_('Enter the name to print.', 'പ്രിന്റ് ചെയ്യേണ്ട പേര് നൽകുക.');
     if (!/^\d{1,2}$/.test(num)) fail_('Enter a number from 0 to 99.', '0 മുതൽ 99 വരെ ഒരു നമ്പർ നൽകുക.');
     if (!(q.agreed && q.agreed.length === 4 && q.jerseyTerms)) fail_('All promises must be accepted.', 'എല്ലാ ഉറപ്പുകളും അംഗീകരിക്കണം.');
-    sheet_().appendRow([new Date().toISOString(), u.team, 'PENDING', name, "'" + phone, mail, size, sl, pn, num, u.owner, q.agreed.join(' | '), q.jerseyTerms, '']);
-    try { var em = PropertiesService.getScriptProperties().getProperty('ADMIN_EMAIL'); if (em) MailApp.sendEmail(em, 'KNPL-7 Auction Assistant request: ' + u.team, u.team + ' (owner ' + u.owner + ') requests ' + name + ', ' + phone + ', ' + mail + '. Jersey: ' + pn + ' ' + num + ', ' + size + ', ' + sl + ' sleeve. Approve or reject in the sheet.'); } catch (e) {}
+    sheet_().appendRow([new Date().toISOString(), u.team, 'APPROVED', name, "'" + phone, mail, size, sl, pn, num, u.owner, q.agreed.join(' | '), q.jerseyTerms, '']);
+    try { var em = PropertiesService.getScriptProperties().getProperty('ADMIN_EMAIL'); if (em) MailApp.sendEmail(em, 'KNPL-7 Auction Assistant approved automatically: ' + u.team, u.team + ' (owner ' + u.owner + ') added ' + name + ', ' + phone + ', ' + mail + '. Jersey: ' + pn + ' ' + num + ', ' + size + ', ' + sl + ' sleeve. To cancel, set Status to REJECTED in the sheet.'); } catch (e) {}
     return { requests: mine_(u.team) };
   } finally { l.releaseLock(); }
 }

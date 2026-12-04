@@ -3,12 +3,12 @@
   Object.assign(window.TX, {
     tabAsst: ['Auction assistant', 'Auction Assistant'],
     asTitle: ['Add an Auction Assistant', 'Auction Assistant-നെ ചേർക്കാം'],
-    asIntro: ['Use this form to request one Auction Assistant for your team. It takes about 3 minutes.', 'നിങ്ങളുടെ ടീമിന് ഒരു Auction Assistant-നെ ചേർക്കാനുള്ള അപേക്ഷ ഇവിടെ നൽകാം. ഏകദേശം 3 മിനിറ്റ് മതി.'],
+    asIntro: ['Use this form to add one Auction Assistant to your team. It takes about 3 minutes.', 'നിങ്ങളുടെ ടീമിന് ഒരു Auction Assistant-നെ ചേർക്കാൻ ഈ ഫോം ഉപയോഗിക്കുക. ഏകദേശം 3 മിനിറ്റ് മതി.'],
     asHandyH: ['Please keep these details handy before you start', 'തുടങ്ങുന്നതിന് മുമ്പ് ഈ വിവരങ്ങൾ കയ്യിൽ കരുതുക'],
     asHandy: [['Full name of the assistant', 'Mobile number', 'Email ID', 'Jersey size', 'Number to be printed on the jersey', 'Name to be printed on the jersey', 'Sleeve: half or full'], ['അസിസ്റ്റന്റിന്റെ മുഴുവൻ പേര്', 'മൊബൈൽ നമ്പർ', 'Email ID', 'Jersey Size', 'Jersey-യിൽ പ്രിന്റ് ചെയ്യേണ്ട നമ്പർ', 'Jersey-യിൽ പ്രിന്റ് ചെയ്യേണ്ട പേര്', 'Sleeve: Half അല്ലെങ്കിൽ Full']],
     asStepsH: ['How it works', 'എങ്ങനെ'],
     asSteps: [['Read and tick the 4 promises', 'Fill the assistant\'s details', 'Check everything and submit'], ['4 ഉറപ്പുകൾ വായിച്ച് ടിക് ചെയ്യുക', 'അസിസ്റ്റന്റിന്റെ വിവരങ്ങൾ നൽകുക', 'എല്ലാം പരിശോധിച്ച് Submit ചെയ്യുക']],
-    asStart: ['Start the request', 'അപേക്ഷ തുടങ്ങാം'], asNext: ['Next', 'അടുത്തത്'], asBack: ['Back', 'പിന്നിലേക്ക്'], asSubmit: ['Submit request', 'അപേക്ഷ സമർപ്പിക്കുക'],
+    asStart: ['Start the request', 'അപേക്ഷ തുടങ്ങാം'], asNext: ['Next', 'അടുത്തത്'], asBack: ['Back', 'പിന്നിലേക്ക്'], asSubmit: ['Submit and approve', 'Submit ചെയ്ത് Approve ചെയ്യുക'],
     asStep: ['Step {n} of 3', 'ഘട്ടം {n} / 3'], asS1: ['Promises', 'ഉറപ്പുകൾ'], asS2: ['Details', 'വിവരങ്ങൾ'], asS3: ['Check', 'പരിശോധന'],
     asAgreeH: ['Please tick all 4 promises', '4 ഉറപ്പുകളും ടിക് ചെയ്യുക'], asAgreeP: ['You are the owner, so these promises are made by you.', 'നിങ്ങൾ ഉടമയാണ്, അതിനാൽ ഈ ഉറപ്പുകൾ നിങ്ങളുടേതാണ്.'],
     asC1: ['The person belongs to the Namboodiri community as per the Kerala Namboodiri Act.', 'ഈ വ്യക്തി Kerala Namboodiri Act പ്രകാരം നമ്പൂതിരി സമുദായത്തിൽ ഉൾപ്പെടുന്നു.'],
@@ -22,11 +22,11 @@
     asPrev: ['This is how the back of the jersey will look', 'Jersey-യുടെ പിൻഭാഗം ഇങ്ങനെയായിരിക്കും'],
     asRevH: ['Please check everything', 'എല്ലാം ഒന്നുകൂടി പരിശോധിക്കുക'], asEdit: ['Change', 'മാറ്റുക'],
     asJC: ['I confirm that the details given are correct. I also agree that if I get a jersey sponsor, I do not need to pay for this jersey. If not, I will pay the extra jersey amount along with my other team jerseys.', 'നൽകിയ വിവരങ്ങൾ ശരിയാണെന്ന് ഞാൻ സ്ഥിരീകരിക്കുന്നു. Jersey Sponsor ലഭിച്ചാൽ ഈ Jersey-ക്ക് ഞാൻ പണം നൽകേണ്ടതില്ല; ഇല്ലെങ്കിൽ, എന്റെ മറ്റ് ടീം Jersey-കളോടൊപ്പം അധിക Jersey തുക ഞാൻ അടയ്ക്കും.'],
-    asDone: ['Request sent to the Core Committee', 'അപേക്ഷ Core Committee-ന് അയച്ചു'], asDoneP: ['You will be informed once it is approved. Keep the Auction Assistant\'s phone reachable.', 'Approve ആയാൽ അറിയിക്കും. Auction Assistant-ന്റെ ഫോൺ ലഭ്യമാക്കി വയ്ക്കുക.'],
+    asDone: ['Your Auction Assistant is approved', 'നിങ്ങളുടെ Auction Assistant Approve ചെയ്തു'], asDoneP: ['The Core Committee has been informed. Keep the Auction Assistant\'s phone reachable and share the Auction Code of Conduct with him.', 'Core Committee-നെ അറിയിച്ചിട്ടുണ്ട്. Auction Assistant-ന്റെ ഫോൺ ലഭ്യമാക്കി വയ്ക്കുകയും Auction Code of Conduct അദ്ദേഹത്തിന് നൽകുകയും ചെയ്യുക.'],
     asStatus: ['Status', 'സ്ഥിതി'], asPending: ['Waiting for approval', 'Approval കാത്തിരിക്കുന്നു'], asApproved: ['Approved', 'Approve ചെയ്തു'], asRejected: ['Not approved', 'Approve ചെയ്തില്ല'],
     asYour: ['Your request', 'നിങ്ങളുടെ അപേക്ഷ'], asNew: ['Send another request', 'മറ്റൊരു അപേക്ഷ അയക്കുക'], asSent: ['Sent on {d}', '{d}-ന് അയച്ചു'],
     asDemo: ['PREVIEW · you can try the form, nothing is saved or sent yet.', 'PREVIEW · ഫോം പരീക്ഷിക്കാം, ഇപ്പോൾ ഒന്നും സേവ് ആകുകയോ അയക്കുകയോ ഇല്ല.'],
-    asDemoDone: ['Preview only: nothing was sent. The real form will be switched on soon.', 'Preview മാത്രം: ഒന്നും അയച്ചിട്ടില്ല. യഥാർത്ഥ ഫോം ഉടൻ തുറക്കും.'],
+    asDemoDone: ['Preview only: nothing was saved. The real form will be switched on soon.', 'Preview മാത്രം: ഒന്നും സേവ് ചെയ്തിട്ടില്ല. യഥാർത്ഥ ഫോം ഉടൻ തുറക്കും.'], asHave: ['You already have an approved Auction Assistant. Only one is allowed per team. To change him, contact the Core Committee.', 'നിങ്ങൾക്ക് ഇതിനകം Approve ചെയ്ത ഒരു Auction Assistant ഉണ്ട്. ഒരു ടീമിന് ഒരാൾ മാത്രം. മാറ്റം വേണമെങ്കിൽ Core Committee-നെ ബന്ധപ്പെടുക.'], asIntroA: ['Your request is approved at once when you tick all promises and submit.', 'എല്ലാ ഉറപ്പുകളും ടിക് ചെയ്ത് Submit ചെയ്താൽ അപേക്ഷ ഉടൻ Approve ആകും.'],
     asPending1: ['You already have a request waiting for approval.', 'നിങ്ങൾക്ക് Approval കാത്തിരിക്കുന്ന ഒരു അപേക്ഷ ഉണ്ട്.'], asLoading: ['Loading…', 'ലോഡ് ചെയ്യുന്നു…'], asSaving: ['Sending…', 'അയയ്ക്കുന്നു…'],
     vC: ['Please tick all 4 promises to continue.', 'തുടരാൻ 4 ഉറപ്പുകളും ടിക് ചെയ്യുക.'], vName: ['Enter the full name.', 'മുഴുവൻ പേര് നൽകുക.'], vPhone: ['Enter a 10-digit mobile number.', '10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.'], vMail: ['Enter a correct email ID.', 'ശരിയായ Email ID നൽകുക.'],
     vSize: ['Choose the jersey size.', 'Jersey Size തിരഞ്ഞെടുക്കുക.'], vNum: ['Enter a number from 0 to 99.', '0 മുതൽ 99 വരെ ഒരു നമ്പർ നൽകുക.'], vNumUsed: ['Number {n} is already used by {p} in your team. Choose another number.', 'നമ്പർ {n} നിങ്ങളുടെ ടീമിലെ {p} ഉപയോഗിക്കുന്നുണ്ട്. മറ്റൊരു നമ്പർ തിരഞ്ഞെടുക്കുക.'], vPName: ['Enter the name to print (capital letters, up to 12).', 'പ്രിന്റ് ചെയ്യേണ്ട പേര് നൽകുക (വലിയ അക്ഷരം, പരമാവധി 12).'], vSleeve: ['Choose half or full sleeve.', 'Half / Full Sleeve തിരഞ്ഞെടുക്കുക.'], vJC: ['Please tick the confirmation to submit.', 'Submit ചെയ്യാൻ സ്ഥിരീകരണം ടിക് ചെയ്യുക.']
@@ -65,12 +65,11 @@
     return '<div class="card"><h3>' + esc(T('asYour')) + '</h3>' + REQS.map(r => '<div class="note"><b>' + esc(r.name) + '</b> · ' + esc(r.size) + ' · ' + esc(r.sleeve) + ' · ' + esc(r.pname) + ' ' + esc(r.num) + '<br><span class="small muted">' + esc(T('asSent', {d: dmy(String(r.ts).slice(0, 10))})) + '</span> · <b>' + esc(T(r.status === 'APPROVED' ? 'asApproved' : r.status === 'REJECTED' ? 'asRejected' : 'asPending')) + '</b></div>').join('') + '</div>';
   }
   function intro() {
-    const pend = REQS.some(r => r.status === 'PENDING');
+    const have = REQS.some(r => r.status === 'APPROVED' || r.status === 'PENDING');
     return '<div class="card"><h2>' + esc(T('asTitle')) + '</h2><p>' + esc(T('asIntro')) + '</p>' +
       '<div class="handy"><b>📝 ' + esc(T('asHandyH')) + '</b><ul>' + TA('asHandy').map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
       '<h3>' + esc(T('asStepsH')) + '</h3><ol class="flow" style="grid-template-columns:1fr">' + TA('asSteps').map((x, i) => '<li><b>' + (i + 1) + '</b><span>' + esc(x) + '</span></li>').join('') + '</ol>' +
-      (pend ? '<div class="note">' + esc(T('asPending1')) + '</div>' : '') +
-      '<div class="nav"><button class="btn or big" id="asStart">' + esc(T('asStart')) + ' →</button></div></div>' + reqCards();
+      '<p class="small muted">' + esc(T('asIntroA')) + '</p>' + (have ? '<div class="note">' + esc(T('asHave')) + '</div>' : '<div class="nav"><button class="btn or big" id="asStart">' + esc(T('asStart')) + ' →</button></div>') + '</div>' + reqCards();
   }
   function agree() {
     const n = F.c.filter(x => !x).length;
@@ -102,7 +101,7 @@
   }
   function done() {
     return '<div class="card"><div class="okbox"><div class="tick">✓</div><h2>' + esc(T('asDone')) + '</h2><p>' + esc(DEMO ? T('asDemoDone') : T('asDoneP')) + '</p></div>' +
-      '<dl class="rv"><dt>' + esc(T('asName')) + '</dt><dd>' + esc(F.name) + '</dd><dt>' + esc(T('asStatus')) + '</dt><dd>' + esc(T('asPending')) + '</dd></dl><div class="nav"><button class="btn ghost" id="asNew">' + esc(T('asNew')) + '</button></div></div>' + reqCards();
+      '<dl class="rv"><dt>' + esc(T('asName')) + '</dt><dd>' + esc(F.name) + '</dd><dt>' + esc(T('asStatus')) + '</dt><dd>' + esc(T('asApproved')) + '</dd></dl></div>' + reqCards();
   }
   const go = s => { ST = s; ERRMSG = ''; paint(); window.scrollTo({top: document.getElementById('pg-asst').offsetTop - 60, behavior: 'smooth'}); };
   const val = id => (document.getElementById(id) || {}).value || '';
