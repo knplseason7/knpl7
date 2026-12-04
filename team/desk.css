@@ -260,7 +260,7 @@ body.ml .pq li.pqh{font:700 13px "Noto Sans Malayalam",var(--body);letter-spacin
 .tabs button[role=tab]::before{display:inline-block;margin-right:6px;font-size:1.05em;line-height:1;text-transform:none}
 #tb-pay::before{content:"💳"}#tb-pts::before{content:"📊"}#tb-pool::before{content:"🏏"}#tb-fix::before{content:"🗓️"}#tb-jer::before{content:"👕"}#tb-rep::before{content:"🔄"}#tb-spo::before{content:"🤝"}#tb-food::before{content:"🍽️"}#tb-help::before{content:"📞"}
 #tb-live::before{content:none}
-.tic::before{font-size:22px}.ic-live::before{content:"🔴"}.ic-pay::before{content:"💳"}.ic-pts::before{content:"📊"}.ic-pool::before{content:"🏏"}.ic-fix::before{content:"🗓️"}.ic-jer::before{content:"👕"}.ic-rep::before{content:"🔄"}.ic-spo::before{content:"🤝"}.ic-food::before{content:"🍽️"}.ic-help::before{content:"📞"}
+.tic::before{font-size:22px}.ic-live::before{content:"🔴"}.ic-pay::before{content:"💳"}.ic-pts::before{content:"📊"}.ic-pool::before{content:"🏏"}.ic-fix::before{content:"🗓️"}.ic-jer::before{content:"👕"}.ic-rep::before{content:"🔄"}.ic-spo::before{content:"🤝"}.ic-food::before{content:"🍽️"}.ic-asst::before{content:"🙋"}.ic-help::before{content:"📞"}
 .tabmore{display:none}
 @media (max-width:700px){
   .tabnav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;background:var(--bg);margin:0 -14px 12px;padding:8px 10px 8px 14px;box-shadow:0 6px 12px -8px rgba(11,26,56,.35)}
