@@ -12,6 +12,7 @@
     spo: ['Your sponsorship target, link and leaderboard', 'Sponsorship ലക്ഷ്യം, link, leaderboard'],
     mock: ['Practice the auction with the real pool, vs 15 computer teams', 'യഥാർത്ഥ pool ഉപയോഗിച്ച് ലേലം പരിശീലിക്കാം (15 computer ടീമുകൾക്കെതിരെ)'],
     food: ['Food arrangement for match days', 'മത്സര ദിവസങ്ങളിലെ ഭക്ഷണം'],
+    asst: ['Request an Auction Assistant for your team', 'ടീമിന് Auction Assistant-നുള്ള അപേക്ഷ'],
     help: ['Who to call for each topic', 'ഓരോ വിഷയത്തിനും ബന്ധപ്പെടേണ്ടവർ']
   };
   const T = {all: ['All tabs', 'എല്ലാ ടാബും'], find: ['Find a tab…', 'ടാബ് തിരയുക…'], close: ['Close', 'അടയ്ക്കുക']};

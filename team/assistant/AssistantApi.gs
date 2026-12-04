@@ -1,0 +1,54 @@
+/* ============================================================================
+   KNPL-7 AUCTION ASSISTANT REQUESTS - backend (Google Apps Script web app)
+   SETUP (once, about 5 minutes):
+   1. Create a new Google Sheet "KNPL-7 Auction Assistants". Extensions > Apps Script. Paste this whole file (replace Code.gs).
+   2. Project Settings > Script properties: add  ADMIN_EMAIL  (where new requests are mailed, e.g. the committee email).
+   3. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone. Copy the /exec URL into team/assistant/config.js (ASST_API_URL).
+   4. The committee works in the sheet: tab "Requests". Change the Status column to APPROVED or REJECTED. The owner sees it in the Team Desk at once.
+   Owners are checked with the Team Desk code, exactly as the Food tab does. One pending request per team at a time.
+   ============================================================================ */
+var TEAMDESK_API = 'https://script.google.com/macros/s/AKfycbxX7MQ9VkfZo7USkdxQzldaOVKIkE8hFiwe-xZsJl_ynAKcGBu8wRX6OmwMBTb22ARg/exec';
+var HEAD = ['ts', 'team', 'status', 'name', 'phone', 'mail', 'size', 'sleeve', 'pname', 'num', 'owner', 'promises', 'jerseyTerms', 'note'];
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function fail_(en, ml) { throw new Error(en + (ml ? '\n' + ml : '')); }
+function doGet() { return out_({ ok: true, service: 'KNPL-7 auction assistants' }); }
+function doPost(e) {
+  try {
+    var b = JSON.parse(e.postData.contents), H = { ownerLogin: ownerLogin_, assistantState: state_, assistantSubmit: submit_ }[b.fn];
+    if (!H) fail_('Unknown request.');
+    return out_({ ok: true, result: H(b.args || {}) });
+  } catch (err) { return out_({ ok: false, error: String((err && err.message) || err) }); }
+}
+function sheet_() { var ss = SpreadsheetApp.getActiveSpreadsheet(), s = ss.getSheetByName('Requests'); if (!s) { s = ss.insertSheet('Requests'); s.appendRow(HEAD); s.setFrozenRows(1); s.getRange('C2:C1000').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['PENDING', 'APPROVED', 'REJECTED'], true).build()); } return s; }
+function ownerLogin_(a) {
+  var code = String(a.code || '').trim(); if (!code) fail_('Enter your Team Desk code.', 'Team Desk കോഡ് നൽകുക.');
+  var r = UrlFetchApp.fetch(TEAMDESK_API, { method: 'post', contentType: 'text/plain', payload: JSON.stringify({ fn: 'teamDeskLogin', args: [code] }), muteHttpExceptions: true, followRedirects: true });
+  var j = JSON.parse(r.getContentText()); if (!j.ok) fail_(j.error || 'Team code not recognised.');
+  var t = Utilities.getUuid(); CacheService.getScriptCache().put('t_' + t, JSON.stringify({ team: j.result.team, owner: (j.result.owner && j.result.owner.name) || '' }), 21600);
+  return { token: t, team: j.result.team };
+}
+function auth_(t) { var v = CacheService.getScriptCache().get('t_' + t); if (!v) fail_('Please log in again.', 'വീണ്ടും Log in ചെയ്യുക.'); return JSON.parse(v); }
+function mine_(team) {
+  var v = sheet_().getDataRange().getValues(), r = [];
+  for (var i = 1; i < v.length; i++) if (String(v[i][1]) === team) r.push({ ts: v[i][0], status: String(v[i][2] || 'PENDING'), name: v[i][3], size: v[i][6], sleeve: v[i][7], pname: v[i][8], num: v[i][9] });
+  return r;
+}
+function state_(a) { return { requests: mine_(auth_(a.token).team) }; }
+function submit_(a) {
+  var u = auth_(a.token), q = a.req || {}, l = LockService.getScriptLock(); l.waitLock(20000);
+  try {
+    if (mine_(u.team).some(function (x) { return x.status === 'PENDING'; })) fail_('You already have a request waiting for approval.', 'നിങ്ങൾക്ക് Approval കാത്തിരിക്കുന്ന ഒരു അപേക്ഷ ഉണ്ട്.');
+    var name = String(q.name || '').trim(), phone = String(q.phone || '').replace(/\D/g, ''), mail = String(q.mail || '').trim(), size = String(q.size || ''), sl = String(q.sleeve || ''), pn = String(q.pname || '').toUpperCase().trim(), num = String(q.num == null ? '' : q.num);
+    if (name.length < 3) fail_('Enter the full name.', 'മുഴുവൻ പേര് നൽകുക.');
+    if (!/^[6-9]\d{9}$/.test(phone)) fail_('Enter a 10-digit mobile number.', '10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) fail_('Enter a correct email ID.', 'ശരിയായ Email ID നൽകുക.');
+    if (['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'].indexOf(size) < 0) fail_('Choose the jersey size.', 'Jersey Size തിരഞ്ഞെടുക്കുക.');
+    if (['Half', 'Full'].indexOf(sl) < 0) fail_('Choose half or full sleeve.', 'Half / Full Sleeve തിരഞ്ഞെടുക്കുക.');
+    if (!/^[A-Z][A-Z .\-']{0,11}$/.test(pn)) fail_('Enter the name to print.', 'പ്രിന്റ് ചെയ്യേണ്ട പേര് നൽകുക.');
+    if (!/^\d{1,2}$/.test(num)) fail_('Enter a number from 0 to 99.', '0 മുതൽ 99 വരെ ഒരു നമ്പർ നൽകുക.');
+    if (!(q.agreed && q.agreed.length === 4 && q.jerseyTerms)) fail_('All promises must be accepted.', 'എല്ലാ ഉറപ്പുകളും അംഗീകരിക്കണം.');
+    sheet_().appendRow([new Date().toISOString(), u.team, 'PENDING', name, "'" + phone, mail, size, sl, pn, num, u.owner, q.agreed.join(' | '), q.jerseyTerms, '']);
+    try { var em = PropertiesService.getScriptProperties().getProperty('ADMIN_EMAIL'); if (em) MailApp.sendEmail(em, 'KNPL-7 Auction Assistant request: ' + u.team, u.team + ' (owner ' + u.owner + ') requests ' + name + ', ' + phone + ', ' + mail + '. Jersey: ' + pn + ' ' + num + ', ' + size + ', ' + sl + ' sleeve. Approve or reject in the sheet.'); } catch (e) {}
+    return { requests: mine_(u.team) };
+  } finally { l.releaseLock(); }
+}
