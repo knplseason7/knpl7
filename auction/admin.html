@@ -83,6 +83,39 @@ input,select{background:var(--p2);border-color:var(--ln)}
 .tabs button{font-size:11px;padding:11px 3px}
 .spr{border:1px solid var(--ln);border-radius:12px;padding:10px;margin-top:10px}.spr h4{font:800 14px Inter}.spr p{color:var(--mu);font-size:11px;margin:2px 0 6px}.spr .pv{height:44px;display:flex;align-items:center;gap:8px}.spr .pv img{height:40px;max-width:160px;object-fit:contain;background:#fff;border-radius:6px;padding:2px 6px}
 .cgal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.cgal button{background:var(--p2);border:2px solid var(--ln);border-radius:10px;padding:5px;font:700 11px Inter;text-align:center}.cgal button.on{border-color:var(--ac)}.cgal .cb2{position:relative;overflow:hidden;width:100%;border-radius:6px;margin-bottom:4px;background:#000}.cgal .cb2>div{position:absolute;left:0;top:0;transform-origin:0 0}
+.mnu,.mnav,.tabs .mo{display:none}
+.mrounds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.mrounds button{padding:10px 4px;border-radius:10px;background:var(--p2);font:800 12px Inter;color:var(--mu)}.mrounds button.on{background:var(--ac);color:#1a1405}.mrounds button b{display:block;font-size:11px;opacity:.8}
+.emg{display:grid;gap:8px;margin-top:6px}.emg button{text-align:left;padding:12px 14px;border-radius:12px;background:var(--p2);border:1px solid var(--ln)}.emg b{display:block;font:800 14px Inter}.emg span{font-size:12px;color:var(--mu)}
+@media(max-width:760px){
+  html,body{overflow:hidden}
+  .bar{height:52px;gap:6px;padding:0 8px}.bar .t,#steps,.bar .seg,.bar .qp,.bar .ib,#vw{display:none}.bar .mnu{display:grid}
+  .modeb{font-size:10px;padding:4px 7px}#conn{font-size:11px;padding:4px 8px}
+  .mainx{display:block;height:calc(100dvh - 52px - 62px);padding:8px;overflow:hidden}
+  body.pract .mainx{height:calc(100dvh - 52px - 62px - 28px)}
+  .pane{height:100%;border-radius:14px;padding:10px}
+  .side{display:none}body.m-teams .side{display:grid}body.m-teams .stage{display:none}
+  .stage{display:flex;flex-direction:column;gap:8px}.stage>.zone{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}.stage>.ctl{flex:none}
+  .pricerow{flex-wrap:nowrap!important}.pricerow .sp,#phase{display:none}#pchip{position:absolute;right:16px;top:64px}
+  .zone .leader{font-size:16px}
+  .pr{grid-template-columns:auto minmax(0,1fr);gap:10px}.pr .ph{width:76px}.nm{font-size:24px;white-space:normal}.sub{white-space:normal}
+  #parts,.fbox,.keys{display:none}
+  .zone{padding:10px;gap:8px}.amt{font-size:46px}.ring{width:62px;height:62px}.ring span{width:50px;height:50px;font-size:22px}.leader{font-size:18px}.leader img{width:34px;height:34px}
+  .pricerow{gap:10px}.pricerow>div:first-child{flex:1}
+  #act .four{grid-template-columns:repeat(2,1fr)}#act .f4>b{font-size:20px}
+  .ctl{grid-template-columns:repeat(4,1fr);gap:6px}.cb{height:58px;font-size:13px;border-radius:12px}.cb small{display:none}
+  #bSell{grid-column:span 2;font-size:16px}.cb{height:62px}
+  .tg{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tl{padding:5px}.tl .h img{width:22px;height:22px}.tl .h b{font-size:13px}.tl .r{font-size:10px}.tl .r b{font-size:12px}.tl .why{display:none}
+  .side .sh span{display:none}
+  .mnav{display:grid;position:fixed;left:0;right:0;bottom:0;height:62px;grid-template-columns:repeat(3,1fr);background:var(--p1);border-top:1px solid var(--ln);z-index:16;padding-bottom:env(safe-area-inset-bottom)}
+  body.pract .mnav{bottom:28px}
+  .mnav button{background:none;color:var(--mu);font:700 11px Inter;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.mnav button i{font-style:normal;font-size:20px}.mnav button.on{color:var(--ac)}
+  #tools{left:0;right:0;top:0;bottom:0;width:auto;border-radius:0;border:0}#tools.show{animation:slin .25s ease-out}@keyframes slin{from{transform:translateX(100%)}to{transform:none}}
+  .tabs{overflow-x:auto;flex:none}.tabs button{flex:none;padding:13px 12px;font-size:12px}.tabs .mo{display:block}
+  .tabs::before{content:'✕';display:grid;place-items:center;padding:0 14px;color:var(--mu);font-size:16px}
+  #teamSh,#ask,#br,#lm{width:94vw!important}
+  .cgal{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:760px) and (min-height:780px){#parts{display:block;margin-top:6px}#parts .pt{grid-template-columns:78px 1fr 24px;font-size:11px}#parts .pt i{height:5px}}
 .off{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#7a1630;padding:6px;text-align:center;font-weight:800;font-size:13px;display:none}.off.show{display:block}
 .login{max-width:380px;margin:12vh auto;text-align:center;background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:24px}
 .kbd{display:inline-block;border:1px solid var(--ln);border-radius:5px;padding:0 5px;font:700 10px Inter;color:var(--mu)}
@@ -97,6 +130,7 @@ body.pract .mainx{height:calc(100vh - 82px)}
   <span id="conn" class="pill"><i></i>…</span><span class="pill" id="vw" title="Screens connected">👁 –</span>
   <button class="ib" data-tab="call" title="Call a player">📋</button><button class="ib" data-tab="give" title="Give player (tie cash bid · Round 4)">✍️</button><button class="qp" id="qLunch" title="Lunch break poster on all screens">🍛 Lunch</button><button class="qp" id="qTea" title="Tea break poster">☕ Tea</button><button class="ib" data-tab="msg" title="Posters for the live screens">🖼</button><button class="ib" data-tab="cards" title="Team posters with grade">🎖</button><button class="ib" data-tab="safe" title="Backup & standby">🛟</button>
   <a class="ib" href="live.html?big=1" target="_blank" title="Open big screen">📺</a>
+  <button class="ib mnu" id="mnu" title="Menu">☰</button>
 </div>
 <div id="loginBox" class="login" style="display:none"><div style="display:flex;align-items:center;justify-content:center;gap:12px"><img src="../bidcast/knpl-logo.png" style="height:72px" alt=""><img src="m/xbid-dark.png" style="height:54px" alt="XBID"></div><h2 class="big" style="font-size:26px;margin:8px 0">Auctioneer</h2><input id="code" placeholder="Admin code" style="width:100%;text-align:center;text-transform:uppercase"><button class="b2 y" style="width:100%;margin-top:10px" id="go">Enter</button><p id="lerr" style="color:#f0a29b;margin-top:8px"></p></div>
 <div class="mainx" id="app" style="display:none">
@@ -131,10 +165,25 @@ body.pract .mainx{height:calc(100vh - 82px)}
     <div class="nx" id="nx"></div>
   </div>
 </div>
+<nav class="mnav" id="mnav"><button class="on" data-m="auc"><i>🔨</i>Auction</button><button data-m="teams"><i>👥</i>Teams</button><button data-m="more"><i>☰</i>More</button></nav>
 <div class="veil" id="veil"></div>
 <div class="sheet" id="teamSh"></div>
 <div class="sheet" id="tools">
-  <div class="tabs"><button data-t="call">📋 Call</button><button data-t="give">✍️ Give</button><button data-t="msg">🖼 Posters</button><button data-t="spon">🤝 Sponsors</button><button data-t="cards">🎖 Cards</button><button data-t="safe">🛟 Safety</button></div>
+  <div class="tabs"><button data-t="ctl" class="mo">⚙️ Control</button><button data-t="call">📋 Call</button><button data-t="give">✍️ Give</button><button data-t="msg">🖼 Posters</button><button data-t="spon">🤝 Sponsors</button><button data-t="cards">🎖 Cards</button><button data-t="safe">🛟 Safety</button></div>
+  <div class="tb" id="t-ctl">
+    <div class="sh">Round</div><div class="mrounds" id="mSteps"></div>
+    <div class="sh" style="margin-top:12px">Calling order</div><div class="row"><button class="b2" id="mmSeq" style="flex:1">⇣ Skill Rating order</button><button class="b2" id="mmRand" style="flex:1">🎲 Random</button></div>
+    <div class="sh" style="margin-top:12px">Breaks</div><div class="row"><button class="b2" style="flex:1" onclick="setPoster(S&&S.poster&&S.poster.k==='lunch'?null:'lunch')">🍛 Lunch</button><button class="b2" style="flex:1" onclick="setPoster(S&&S.poster&&S.poster.k==='tea'?null:'tea')">☕ Tea</button><button class="b2" style="flex:1" onclick="setPoster(S&&S.poster&&S.poster.k==='tech'?null:'tech')">⏸ Short pause</button></div>
+    <div class="sh" style="margin-top:12px">🆘 Emergency</div>
+    <div class="emg">
+      <button onclick="if(S&&S.phase==='bidding')act({t:'pause'});setPoster('tech')"><b>⏸ Hold everything</b><span>Pause the timer and show “Short pause” on all screens</span></button>
+      <button onclick="act({t:'resume'})"><b>▶ Resume bidding</b><span>Timer restarts; the poster clears itself</span></button>
+      <button onclick="openTools('give')"><b>✍️ Give player</b><span>Tie cash bid, Round 4 or a correction</span></button>
+      <button onclick="doUndo()"><b>↶ Undo last result</b><span>Puts the last sold / unsold player back</span></button>
+      <button onclick="pullBackup(true).catch(function(e){KA.toast(e.message,true)})"><b>⬇ Save backup to this phone</b><span>Full copy of the auction right now</span></button>
+      <button onclick="openTools('safe')"><b>🛟 Standby &amp; safety</b><span>If the internet fails: continue on this device</span></button>
+    </div>
+    <p style="color:var(--mu);font-size:12px;margin-top:10px">Laptop off? Open the same link on any phone and enter the admin code – the auction continues from exactly where it stopped.</p></div>
   <div class="tb" id="t-call"><div class="sh">Up next in this round</div><div class="cl" id="pool" style="margin-top:6px"></div></div>
   <div class="tb" id="t-give"><div class="sh">Give a player to a team</div>
     <div style="display:grid;gap:8px;margin-top:10px"><select id="mPid"></select><select id="mTeam"></select><input id="mAmt" type="number" placeholder="Points"></div>
@@ -223,6 +272,17 @@ function renderCards() {
 $('cTeam').onchange = renderCards;
 $('cGo').onclick = function () { var t = Number($('cTeam').value) || 0; $('cMsg').textContent = 'Making ' + KA.team(t).c + ' poster…'; KCards.download(S, t, CD).then(function () { $('cMsg').textContent = 'Downloaded.'; }).catch(function (e) { $('cMsg').textContent = e.message; }); };
 $('cAll').onclick = function () { var i = 0; (function next() { if (i >= 16) { $('cMsg').textContent = 'All 16 downloaded.'; return; } $('cMsg').textContent = 'Making ' + (i + 1) + ' of 16…'; KCards.download(S, i++, CD).then(function () { setTimeout(next, 400); }).catch(function (e) { $('cMsg').textContent = e.message; }); })(); };
+/* ---------- phone layout: bottom tabs + sliding panel */
+function mview(v) { if (v === 'more') return openTools('ctl'); document.body.classList.toggle('m-teams', v === 'teams'); [].forEach.call(document.querySelectorAll('.mnav button'), function (b) { b.className = b.dataset.m === v ? 'on' : ''; }); }
+[].forEach.call(document.querySelectorAll('.mnav button'), function (b) { b.onclick = function () { mview(b.dataset.m); }; });
+$('mnu').onclick = function () { openTools('ctl'); };
+document.querySelector('.tabs').addEventListener('click', function (e) { if (e.target === this && innerWidth <= 760) closeAll(); });
+$('mmSeq').onclick = function () { act({ t: 'mode', k: S.step, m: 'seq' }); }; $('mmRand').onclick = function () { act({ t: 'mode', k: S.step, m: 'rand' }); };
+function renderCtl(s) {
+  $('mSteps').innerHTML = E.STEPS.map(function (x) { return '<button class="' + (x.k === s.step ? 'on' : '') + '" data-k="' + x.k + '">' + SHORT[x.k] + '<b>' + (s.pools[x.k] || 0) + ' left</b></button>'; }).join('');
+  [].forEach.call($('mSteps').children, function (b) { b.onclick = function () { if (b.dataset.k === s.step) return; ask('Move to ' + KA.stepName(b.dataset.k) + '?', '', 'Move').then(function (y) { if (y) act({ t: 'step', k: b.dataset.k }); }); }; });
+  $('mmSeq').className = 'b2' + (s.mode[s.step] === 'seq' ? ' y' : ''); $('mmRand').className = 'b2' + (s.mode[s.step] === 'rand' ? ' y' : '');
+}
 function closeAll() { if (askCb) return askEnd(false); SHEET = null; $('teamSh').className = 'sheet'; $('tools').className = 'sheet'; $('veil').className = 'veil'; }
 $('veil').onclick = closeAll;
 
@@ -421,6 +481,7 @@ function renderTools(s) {
   var cur = s.cur, pl = cur && s.phase !== 'idle' ? P[cur.pid] : null, avail = Object.keys(P).filter(function (id) { return s.status[id] === 'pool' || s.status[id] === 'unsold'; });
   var keep = $('mPid').value; $('mPid').innerHTML = '<option value="">Player…</option>' + avail.map(function (id) { return '<option value="' + id + '"' + ((keep ? keep === id : pl && pl.id === id) ? ' selected' : '') + '>' + KA.esc(P[id].n) + ' · ' + KA.catS(P[id].c) + ' ' + P[id].s + '</option>'; }).join('');
   if (!$('mTeam').options.length) $('mTeam').innerHTML = '<option value="">Team…</option>' + KA.DATA.teams.map(function (t, i) { return '<option value="' + i + '">' + t.n + '</option>'; }).join('');
+  if ($('t-ctl').className.indexOf('on') >= 0) renderCtl(s);
   if ($('t-msg').className.indexOf('on') >= 0) renderPosters(s);
   if ($('t-spon').className.indexOf('on') >= 0 && !document.activeElement.id.startsWith('sn-')) renderSpons();
   if ($('t-cards').className.indexOf('on') >= 0 && !CARDS_DONE) { CARDS_DONE = true; renderCards(); }
