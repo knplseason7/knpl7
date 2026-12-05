@@ -46,12 +46,12 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
 /* overlays */
 .ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:1.5vh;background:rgba(7,13,26,.9);border-radius:22px;z-index:3;text-align:center}
 .ov.show{display:flex;animation:pop .45s ease-out}
-.ov .w{font:800 clamp(60px,16vh,190px) 'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:.06em;line-height:.9}
+.ov .w{max-width:94%;font:800 clamp(44px,min(16vh,15vw),190px) 'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:.06em;line-height:.9}
 .ov img{width:clamp(90px,18vh,200px);height:clamp(90px,18vh,200px);border-radius:50%;background:#fff;object-fit:contain;padding:6px;box-shadow:0 0 0 6px var(--tc),0 0 80px var(--tc)}
-.ov .t{font:800 clamp(22px,4.4vh,48px) 'Saira Condensed','Arial Narrow',sans-serif}
+.ov .t{max-width:92%;overflow-wrap:anywhere;font:800 clamp(18px,min(4.4vh,5.6vw),48px) 'Saira Condensed','Arial Narrow',sans-serif}
 /* teams */
 .tms{display:grid;grid-template-rows:auto minmax(0,1fr) clamp(150px,27vh,270px);gap:1vh;min-height:0}
-.corner .bub div{font-size:clamp(12px,1.6vh,16px)}.corner .bub img{width:clamp(32px,4.6vh,48px);height:clamp(32px,4.6vh,48px)}
+.corner .bub div{font-size:clamp(12px,1.6vh,16px);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.corner .bub img{width:clamp(32px,4.6vh,48px);height:clamp(32px,4.6vh,48px)}
 .tg{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:.7vh .6vw;min-height:0}
 .tm{display:flex;align-items:center;gap:.6vw;padding:0 .6vw;border-radius:12px;background:var(--p1);border:1px solid transparent;min-height:0;overflow:hidden;transition:border-color .3s,background .3s}
 .tm img{width:clamp(24px,3.6vh,40px);height:clamp(24px,3.6vh,40px);border-radius:50%;background:#fff;object-fit:contain;padding:1px;flex:none}
@@ -83,7 +83,9 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
   .tms{grid-template-rows:auto auto}.res,.tms>.fl{display:none}.corner{max-height:112px}.corner .ch{display:none}.talk .bub:nth-child(n+3){display:none}
   .spons{display:none}.ft{grid-template-columns:1fr}
   .ov{border-radius:14px}
+  .hero.f1 .mob .act{display:none}.hero.f2 .mob .ins{display:none}.hero.f3 .pcol{width:22vw}.hero.f3 .mt{display:none}
 }
+@media(orientation:portrait) and (max-width:380px){.hd h1{font-size:13px}.hd .k1{height:28px}.hd{gap:4px}}
 .st{position:relative}
 #bn{position:absolute;left:50%;top:1.2vh;transform:translateX(-50%);z-index:7;display:none;align-items:center;gap:1vw;padding:1.2vh 2vw;border-radius:16px;background:linear-gradient(90deg,#3a2a05,#6b4d0c);border:2px solid var(--ac);font:800 clamp(16px,2.8vh,30px) 'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:.03em;white-space:nowrap;box-shadow:0 20px 60px rgba(0,0,0,.5)}#bn.show{display:flex;animation:pop .45s ease-out}#bn img{width:clamp(36px,6vh,64px);height:clamp(36px,6vh,64px);border-radius:50%;background:#fff;object-fit:contain;padding:2px}
 .pzm{position:absolute;inset:0;z-index:6;display:none;background:radial-gradient(400px 300px at 90% 0%,#17305f 0,transparent 60%),#08101f;padding:12px;overflow:hidden;flex-direction:column;gap:8px}.pzm.show{display:flex;animation:pop .35s ease-out}
@@ -128,7 +130,7 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
       <div class="bid" id="bid"><div><div class="al" id="bk">Opening</div><div style="display:flex;align-items:center;gap:1.2vw"><div class="amt" id="amt">–</div><div class="ring" id="ring"><span id="secs">–</span></div><span id="spClock"></span></div><div class="ld" id="lead"></div></div><div class="act" id="act"></div></div>
     </div>
     <div class="mob" id="mob"></div>
-    <div class="idle"><div style="display:flex;align-items:center;gap:3vw"><img src="../bidcast/knpl-logo.png" alt=""><div class="xbadge" style="--h:clamp(90px,min(26vh,34vw),300px)"></div></div><h2 id="idleT">Mega Auction · 12 December 2026</h2><p id="idleP">Chola Farm Resorts, Karukutty</p></div>
+    <div class="idle"><div style="display:flex;align-items:center;gap:3vw"><img src="../bidcast/knpl-logo.png" alt=""><div class="xbadge" style="--h:clamp(90px,min(26vh,34vw),300px)"></div></div><h2 id="idleT">Mega Auction<br><span style="font-size:.62em;color:var(--ac)">12 December 2026</span></h2><p id="idleP">Chola Farm Resorts, Karukutty</p></div>
     <div class="ov" id="ov"><div class="w" id="ovw">SOLD</div><img id="ovl" src="" alt=""><div class="t" id="ovt"></div><div id="spHammer" style="margin-top:1vh"></div></div>
   </div>
   <div class="tms"><div class="fl">Teams · points left</div><div class="tg" id="teams"></div><div class="corner"><div class="ch">🏏 Thuppan &amp; Shankaran<span class="sp"></span><span id="spCorner"></span></div><div class="talk" id="talk"></div></div><div class="res" id="res" style="display:none"></div></div>
@@ -211,10 +213,24 @@ setInterval(function () { layer(S); }, 1000);
 addEventListener('resize', function () { if (PZH) KA.fit($('pz')); });
 /* Thuppan & Shankaran corner */
 var PREV = null, TALK = [];
+function fitTalk() {              // show only the chat bubbles that fit completely – never a half-cut line
+  var c = $('talk'), box = c && c.closest('.corner'); if (!box) return;
+  var kids = [].slice.call(c.children); kids.forEach(function (b) { b.style.display = ''; });
+  var lim = box.getBoundingClientRect().bottom - 2, cut = false;
+  kids.forEach(function (b) { if (cut || getComputedStyle(b).display === 'none') return; if (b.getBoundingClientRect().bottom > lim) { cut = true; } if (cut) b.style.display = 'none'; });
+}
+addEventListener('resize', function () { setTimeout(function () { fitTalk(); fitHero(); }, 100); });
+function fitHero() {              // phones: if the player box is too tall for the screen, drop the least important parts first
+  var h = document.querySelector('.hero'); if (!h) return; h.classList.remove('f1', 'f2', 'f3');
+  if (!PORT()) return;
+  ['f1', 'f2', 'f3'].some(function (k) { if (h.scrollHeight <= h.clientHeight + 1) return true; h.classList.add(k); return false; });
+}
+var render0 = render; render = function (s) { render0(s); fitHero(); };
 function addTalk(list) {
   if (!list.length) return;
   list.forEach(function (c) { TALK.unshift(c); }); TALK = TALK.slice(0, 4);
   $('talk').innerHTML = TALK.map(function (c, i) { var m = KA.MASCOT[c.who]; return '<div class="bub ' + c.who + (i > 1 ? ' old' : '') + '"' + (i >= list.length ? ' style="animation:none"' : '') + '><img src="' + m.img + '" alt=""><div><b>' + m.n + '</b>' + KA.esc(c.t) + '</div></div>'; }).join('');
+  fitTalk();
 }
 function sponsRender() {
   $('spCorner').innerHTML = KA.spotHTML('corner', 'presented by');

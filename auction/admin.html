@@ -99,8 +99,8 @@ input,select{background:var(--p2);border-color:var(--ln)}
   body.pract .mainx{height:calc(100dvh - 52px - 62px - 28px)}
   .pane{height:100%;border-radius:14px;padding:10px}
   .side{display:none}body.m-teams .side{display:grid}body.m-teams .stage{display:none}
-  .stage{display:flex;flex-direction:column;gap:8px}.stage>.zone{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}.stage>.ctl{flex:none}
-  .pricerow{flex-wrap:nowrap!important}.pricerow .sp,#phase{display:none}#pchip{position:absolute;right:16px;top:64px}
+  .stage{display:flex;flex-direction:column;gap:8px}.stage>.zone{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column}.stage>.ctl{flex:none}
+  .pricerow{flex-wrap:nowrap!important}.pricerow .sp,#phase{display:none}.pricerow{flex-wrap:wrap!important}#pchip,#brChip{order:-1;flex:1 1 100%;justify-content:center;margin-bottom:2px}.pricerow>div:first-child{flex:none}
   .zone .leader{font-size:16px}
   .pr{grid-template-columns:auto minmax(0,1fr);gap:10px}.pr .ph{width:76px}.nm{font-size:24px;white-space:normal}.sub{white-space:normal}
   #parts,.fbox,.keys{display:none}
@@ -120,6 +120,8 @@ input,select{background:var(--p2);border-color:var(--ln)}
   #teamSh,#ask,#br,#lm{width:94vw!important}
   .cgal{grid-template-columns:repeat(3,1fr)}
 }
+@media(max-width:345px){.bar img[alt=XBID]{display:none!important}}
+@media(max-width:400px){.bar{gap:6px!important;padding-left:8px!important;padding-right:8px!important}.bar img[alt=XBID]{height:20px!important}.bar .k{width:30px!important;height:30px!important}}
 @media(max-width:900px) and (min-height:780px){#parts{display:block;margin-top:6px}#parts .pt{grid-template-columns:78px 1fr 24px;font-size:11px}#parts .pt i{height:5px}}
 .off{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#7a1630;padding:6px;text-align:center;font-weight:800;font-size:13px;display:none}.off.show{display:block}
 .login{max-width:380px;margin:12vh auto;text-align:center;background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:24px}
