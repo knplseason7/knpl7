@@ -6,6 +6,9 @@
 html,body{background:var(--bg);color:var(--tx);height:100%;overflow:hidden}
 button{font:inherit;color:inherit}
 .bar{height:54px;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--p1);border-bottom:1px solid var(--ln)}
+.bar>*{flex:none}.bar>.sp{flex:1 1 0}#steps{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}#steps::-webkit-scrollbar{display:none}#steps>*{flex:none}
+@media(max-width:1560px){.bar .t{display:none}.bar .homeb span{display:none}.bar .homeb{padding:7px 9px}}
+@media(max-width:1300px){.bar .seg button{font-size:12px}.bar .qp{padding-left:9px;padding-right:9px}}
 .bar img.k{height:36px}.bar .t{font:800 18px 'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:.06em;color:var(--ac);line-height:1}
 .seg{display:flex;background:var(--p2);border-radius:10px;padding:3px;gap:2px}
 .seg button{background:transparent;border-radius:8px;padding:6px 9px;font:700 12px Inter;color:var(--mu);display:flex;align-items:center;gap:5px;white-space:nowrap}
@@ -84,9 +87,11 @@ input,select{background:var(--p2);border-color:var(--ln)}
 .spr{border:1px solid var(--ln);border-radius:12px;padding:10px;margin-top:10px}.spr h4{font:800 14px Inter}.spr p{color:var(--mu);font-size:11px;margin:2px 0 6px}.spr .pv{height:44px;display:flex;align-items:center;gap:8px}.spr .pv img{height:40px;max-width:160px;object-fit:contain;background:#fff;border-radius:6px;padding:2px 6px}
 .cgal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.cgal button{background:var(--p2);border:2px solid var(--ln);border-radius:10px;padding:5px;font:700 11px Inter;text-align:center}.cgal button.on{border-color:var(--ac)}.cgal .cb2{position:relative;overflow:hidden;width:100%;border-radius:6px;margin-bottom:4px;background:#000}.cgal .cb2>div{position:absolute;left:0;top:0;transform-origin:0 0}
 .mnu,.mnav,.tabs .mo{display:none}
+@media(min-width:901px) and (max-width:1150px){.bar #steps,.bar .seg,.bar .qp,.bar .ib{display:none}.bar .mnu{display:grid}.tabs .mo{display:block}}
+.nx>span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.nx>button,.nx>span:first-child{flex:none}
 .mrounds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.mrounds button{padding:10px 4px;border-radius:10px;background:var(--p2);font:800 12px Inter;color:var(--mu)}.mrounds button.on{background:var(--ac);color:#1a1405}.mrounds button b{display:block;font-size:11px;opacity:.8}
 .emg{display:grid;gap:8px;margin-top:6px}.emg button{text-align:left;padding:12px 14px;border-radius:12px;background:var(--p2);border:1px solid var(--ln)}.emg b{display:block;font:800 14px Inter}.emg span{font-size:12px;color:var(--mu)}
-@media(max-width:760px){
+@media(max-width:900px){
   html,body{overflow:hidden}
   .bar{height:52px;gap:6px;padding:0 8px}.bar .t,#steps,.bar .seg,.bar .qp,.bar .ib,#vw{display:none}.bar .mnu{display:grid}
   .modeb{font-size:10px;padding:4px 7px}#conn{font-size:11px;padding:4px 8px}
@@ -115,7 +120,7 @@ input,select{background:var(--p2);border-color:var(--ln)}
   #teamSh,#ask,#br,#lm{width:94vw!important}
   .cgal{grid-template-columns:repeat(3,1fr)}
 }
-@media(max-width:760px) and (min-height:780px){#parts{display:block;margin-top:6px}#parts .pt{grid-template-columns:78px 1fr 24px;font-size:11px}#parts .pt i{height:5px}}
+@media(max-width:900px) and (min-height:780px){#parts{display:block;margin-top:6px}#parts .pt{grid-template-columns:78px 1fr 24px;font-size:11px}#parts .pt i{height:5px}}
 .off{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#7a1630;padding:6px;text-align:center;font-weight:800;font-size:13px;display:none}.off.show{display:block}
 .login{max-width:380px;margin:12vh auto;text-align:center;background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:24px}
 .kbd{display:inline-block;border:1px solid var(--ln);border-radius:5px;padding:0 5px;font:700 10px Inter;color:var(--mu)}
@@ -276,7 +281,7 @@ $('cAll').onclick = function () { var i = 0; (function next() { if (i >= 16) { $
 function mview(v) { if (v === 'more') return openTools('ctl'); document.body.classList.toggle('m-teams', v === 'teams'); [].forEach.call(document.querySelectorAll('.mnav button'), function (b) { b.className = b.dataset.m === v ? 'on' : ''; }); }
 [].forEach.call(document.querySelectorAll('.mnav button'), function (b) { b.onclick = function () { mview(b.dataset.m); }; });
 $('mnu').onclick = function () { openTools('ctl'); };
-document.querySelector('.tabs').addEventListener('click', function (e) { if (e.target === this && innerWidth <= 760) closeAll(); });
+document.querySelector('.tabs').addEventListener('click', function (e) { if (e.target === this && innerWidth <= 900) closeAll(); });
 $('mmSeq').onclick = function () { act({ t: 'mode', k: S.step, m: 'seq' }); }; $('mmRand').onclick = function () { act({ t: 'mode', k: S.step, m: 'rand' }); };
 function renderCtl(s) {
   $('mSteps').innerHTML = E.STEPS.map(function (x) { return '<button class="' + (x.k === s.step ? 'on' : '') + '" data-k="' + x.k + '">' + SHORT[x.k] + '<b>' + (s.pools[x.k] || 0) + ' left</b></button>'; }).join('');
