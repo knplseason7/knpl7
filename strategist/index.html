@@ -1,10 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The KNPL Strategist Challenge</title>
 <meta property="og:title" content="The KNPL Strategist Challenge"><meta property="og:description" content="40 questions from the KNPL-7 Playbook Series. Open to Owners, Drafted Players and Committee Members. Best score counts.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Public+Sans:wght@400;600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="image" href="m/logo.webp"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@800&family=Public+Sans:wght@600;800&family=Noto+Sans+Malayalam:wght@500;700&display=swap">
 <style>
 :root{--navy:#0b1a38;--card:#fff;--ink:#0b1a38;--mut:#5b6b85;--line:#dfe5ef;--gold:#ffb366;--acc:#f28c28;--ok:#16a34a;--bad:#dc2626;--bg:#eef2f8}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Public Sans','Noto Sans Malayalam',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Public Sans','Noto Sans Malayalam',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 .hero{background:radial-gradient(circle at 50% 0%,#1d3a78,#0b1a38 70%);color:#fff;text-align:center;padding:54px 16px 34px;position:relative}
 .hero img{width:78px;height:78px;border-radius:50%;box-shadow:0 0 0 4px rgba(242,140,40,.45);background:#fff;object-fit:contain}
@@ -50,10 +50,8 @@ h2{font:800 22px 'Saira Condensed';margin:0 0 6px;letter-spacing:.3px}
 .ft{text-align:center;color:var(--mut);font-size:12.5px;margin-top:18px;line-height:1.6}
 body.qz .hero{padding:44px 16px 16px}body.qz .hero img,body.qz .k,body.qz .tag,body.qz .cl{display:none}body.qz h1{font-size:22px;margin:0}
 @media(max-width:480px){h1{font-size:31px}.qt{font-size:17px}.tp span{width:92px;font-size:13px}}
-
-/* ---- Playbook theme ---- */
 :root{--c1:#ff8a1f;--c2:#7c3aed;--c3:#06b6d4;--c4:#ec4899;--c5:#22c55e}
-body{background:linear-gradient(180deg,#eef2f8 0,#f6efff 60%,#fff4e6 100%) fixed}
+body{background:linear-gradient(180deg,#eef2f8 0,#f6efff 60%,#fff4e6 100%)}
 .hero{background:radial-gradient(circle at 20% 0%,#5b21b6 0,transparent 45%),radial-gradient(circle at 85% 10%,#0e7490 0,transparent 45%),linear-gradient(160deg,#0b1a38,#1d2f6b 60%,#3b1a6b);overflow:hidden}
 .hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 22px);pointer-events:none}
 .fl{position:absolute;font-size:30px;opacity:.5;animation:fl 6s ease-in-out infinite;pointer-events:none}
@@ -64,7 +62,7 @@ body{background:linear-gradient(180deg,#eef2f8 0,#f6efff 60%,#fff4e6 100%) fixed
 h1{background:linear-gradient(90deg,#fff,#ffd6a5 45%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;position:relative}
 .pb{display:inline-block;margin-top:10px;background:linear-gradient(90deg,#ff8a1f,#ec4899);color:#fff;font:800 12px 'Public Sans';letter-spacing:1.6px;padding:6px 14px;border-radius:20px;box-shadow:0 4px 14px rgba(236,72,153,.4)}
 .cl{display:inline-block;background:rgba(255,255,255,.14);border-radius:20px;padding:5px 14px}
-.sess{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.sess{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
 .sc{border-radius:14px;padding:12px 8px;text-align:center;color:#fff;font-weight:800;box-shadow:0 4px 12px rgba(11,26,56,.14);transform:translateY(0);transition:transform .2s}
 .sc:hover{transform:translateY(-3px)}.sc b{display:block;font:800 22px 'Saira Condensed';letter-spacing:.5px}.sc span{font-size:12px;font-weight:600;opacity:.95;line-height:1.3;display:block}.sc em{display:block;font-style:normal;font-size:26px;margin-bottom:2px}
 .sc.s1{background:linear-gradient(135deg,#f59e0b,#ef4444)}.sc.s2{background:linear-gradient(135deg,#06b6d4,#2563eb)}.sc.s3{background:linear-gradient(135deg,#8b5cf6,#ec4899)}
@@ -85,8 +83,6 @@ input.l4:focus{outline:none;border-color:var(--c2);box-shadow:0 0 0 4px rgba(124
 .cf{position:fixed;top:-12px;width:10px;height:14px;z-index:50;pointer-events:none;animation:cf 2.6s linear forwards}
 @keyframes cf{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
 @media(max-width:480px){.sc b{font-size:19px}.sc span{font-size:11px}.fl.c,.fl.d{display:none}}
-
-/* ---- mascots ---- */
 .hero img.mh{width:auto;border-radius:0;background:none;box-shadow:none;object-fit:contain;position:absolute;bottom:0;height:150px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));pointer-events:none}
 .mh.t{left:2%;animation:sway 4s ease-in-out infinite;transform-origin:50% 100%}.mh.mk{right:2%;animation:sway 4s ease-in-out infinite reverse;transform-origin:50% 100%}
 @keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
@@ -100,24 +96,44 @@ input.l4:focus{outline:none;border-color:var(--c2);box-shadow:0 0 0 4px rgba(124
 .talk{background:linear-gradient(135deg,#fff7ed,#ecfeff);border-radius:14px;padding:4px 12px;margin:0 0 14px}
 .coach{margin:0 0 10px}
 .duo{display:flex;justify-content:center;gap:6px;margin-top:6px}.duo img{height:120px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
-@media(max-width:560px){.mh{height:96px}.hero{padding-bottom:104px}.say img{width:46px;height:46px}.duo img{height:96px}}
+@media(max-width:560px){.mh{height:84px}.hero{padding-bottom:96px}.cl{margin-bottom:4px}.say img{width:46px;height:46px}.duo img{height:96px}}
+html{-webkit-text-size-adjust:100%}button,.pick{touch-action:manipulation}
+.q,.box,.say{contain:layout paint}
+.opt,.btn,.dots button{-webkit-user-select:none;user-select:none}
+.opt{min-height:52px;align-items:center}
+.opt:active{transform:scale(.99)}
+.dots button{width:34px;height:34px}
+.hero{padding-top:max(54px,env(safe-area-inset-top))}
+.w{padding-bottom:env(safe-area-inset-bottom)}
+body.qz .mh,body.qz .fl,body.qz .pb,body.qz .cl{display:none}
+@media(min-width:760px){.w{max-width:820px}h1{font-size:46px}.hero{padding-bottom:46px}.qt{font-size:21px}.opt{font-size:16.5px;padding:15px 16px}.mh{height:190px}.box,.q{padding:24px}}
+@media(min-width:1040px){
+.w{max-width:1040px}
+#quiz{display:grid;grid-template-columns:minmax(0,1fr) 260px;column-gap:18px;align-items:start}
+#quiz .sticky{grid-column:1/-1}#quiz .coach,#quiz .q,#quiz #hint{grid-column:1}
+#quiz .dots{grid-column:2;grid-row:2/5;position:sticky;top:78px;margin:0;background:#fff;padding:14px;border-radius:16px;box-shadow:0 1px 6px rgba(11,26,56,.08);justify-content:flex-start}
+#quiz #hint{margin-top:0}
+.mh{height:220px}
+}
+@media(max-width:380px){.mh{display:none}.hero{padding-bottom:30px}h1{font-size:28px}.sc span{display:none}.dots button{width:30px;height:30px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="hero"><div class="lang"><button id="bEn" class="on">English</button><button id="bMl">മലയാളം</button></div>
-<img class="mh t" src="../auction/m/thuppan.png" alt="Thuppan"><img class="mh mk" src="../auction/m/shankaran.png" alt="Shankaran"><span class="fl a">🏏</span><span class="fl b">🏆</span><span class="fl c">🎯</span><span class="fl d">⚡</span><img src="../skill-rating/logo.png" alt="KNPL"><div class="k" data-t="kick">KNPL-7 PLAYBOOK SERIES</div><h1>THE KNPL STRATEGIST CHALLENGE</h1>
+<img class="mh t" src="m/t.webp" alt="" width="85" height="150" decoding="async"><img class="mh mk" src="m/k.webp" alt="" width="80" height="150" decoding="async"><span class="fl a">🏏</span><span class="fl b">🏆</span><span class="fl c">🎯</span><span class="fl d">⚡</span><img src="m/logo.webp" alt="KNPL" width="78" height="78" fetchpriority="high"><div class="k" data-t="kick">KNPL-7 PLAYBOOK SERIES</div><h1>THE KNPL STRATEGIST CHALLENGE</h1>
 <div class="tag" data-t="tag"><b>Know the game before the game.</b></div><div class="pb" data-t="pb">📘 THE PLAYBOOK CHALLENGE</div><div><span class="cl" id="cl"></span></div></div>
 <div class="w">
 <div class="box" id="login">
- <div class="sess" id="sess"></div>
- <div class="talk" id="talk"></div>
- <label class="big" for="l4" data-t="l4">Last 4 digits of your registered WhatsApp number</label>
- <div class="row"><input class="l4" id="l4" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"><button class="btn" id="go" data-t="go">Continue ▶</button></div>
- <div class="err" id="lerr"></div><div id="picks"></div>
- <ul class="how" id="how"></ul>
+<label class="big" for="l4" data-t="l4">Last 4 digits of your registered WhatsApp number</label>
+<div class="row"><input class="l4" id="l4" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"><button class="btn" id="go" data-t="go">Continue ▶</button></div>
+<div class="err" id="lerr"></div><div id="picks"></div>
+<div class="sess" id="sess"></div>
+<div class="talk" id="talk"></div>
+<ul class="how" id="how"></ul>
 </div>
 <div id="app" hidden>
- <div class="box" id="home"></div>
- <div id="quiz" hidden></div>
- <div id="res" hidden></div>
+<div class="box" id="home"></div>
+<div id="quiz" hidden></div>
+<div id="res" hidden></div>
 </div>
 <div class="ft" data-t="foot">For Owners, Drafted Players and Committee Members · Queries: Krishnadas M N · TEAM KNPL</div>
 </div>
@@ -130,11 +146,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let LANG='en';try{LANG=localStorage.getItem('st_lang')||'en'}catch(e){}
 const T={
- kick:['KNPL-7 PLAYBOOK SERIES · OWNERS · DRAFTED PLAYERS · COMMITTEE','KNPL-7 പ്ലേബുക്ക് സീരീസ് · ഉടമകൾ · ഡ്രാഫ്റ്റ് കളിക്കാർ · കമ്മിറ്റി'],
- tag:['<b>Know the game before the game.</b>','<b>കളിക്ക് മുമ്പ് കളി അറിയൂ.</b>'],
- l4:['Last 4 digits of your registered WhatsApp number','രജിസ്റ്റർ ചെയ്ത WhatsApp നമ്പറിന്റെ അവസാന 4 അക്കങ്ങൾ'],
- go:['Continue ▶','തുടരുക ▶'],
- foot:['For Owners, Drafted Players and Committee Members · Queries: Krishnadas M N · TEAM KNPL','ഉടമകൾ, ഡ്രാഫ്റ്റ് കളിക്കാർ, കമ്മിറ്റി അംഗങ്ങൾ എന്നിവർക്ക് · സംശയങ്ങൾ: Krishnadas M N · TEAM KNPL']
+kick:['KNPL-7 PLAYBOOK SERIES · OWNERS · DRAFTED PLAYERS · COMMITTEE','KNPL-7 പ്ലേബുക്ക് സീരീസ് · ഉടമകൾ · ഡ്രാഫ്റ്റ് കളിക്കാർ · കമ്മിറ്റി'],
+tag:['<b>Know the game before the game.</b>','<b>കളിക്ക് മുമ്പ് കളി അറിയൂ.</b>'],
+l4:['Last 4 digits of your registered WhatsApp number','രജിസ്റ്റർ ചെയ്ത WhatsApp നമ്പറിന്റെ അവസാന 4 അക്കങ്ങൾ'],
+go:['Continue ▶','തുടരുക ▶'],
+foot:['For Owners, Drafted Players and Committee Members · Queries: Krishnadas M N · TEAM KNPL','ഉടമകൾ, ഡ്രാഫ്റ്റ് കളിക്കാർ, കമ്മിറ്റി അംഗങ്ങൾ എന്നിവർക്ക് · സംശയങ്ങൾ: Krishnadas M N · TEAM KNPL']
 };
 T.pb=['📘 PLAYBOOK SERIES · FINAL CHALLENGE','📘 പ്ലേബുക്ക് സീരീസ് · ഫൈനൽ ചലഞ്ച്'];
 const SESS=[['🔨','Auction','ഓക്ഷൻ','Session 1','സെഷൻ 1','s1'],['🏏','Game','ഗെയിം','Session 2','സെഷൻ 2','s2'],['🧭','Plan','പ്ലാൻ','Session 3','സെഷൻ 3','s3']];
@@ -142,105 +158,103 @@ const TC=['#f59e0b','#06b6d4','#8b5cf6','#ec4899','#22c55e','#ef4444','#2563eb',
 const tcol=t=>{let h=0;for(const c of String(t||''))h=(h*31+c.charCodeAt(0))>>>0;return TC[h%TC.length]};
 const RANKS=[[.9,'👑 Grand Strategist','👑 ഗ്രാൻഡ് സ്ട്രാറ്റജിസ്റ്റ്'],[.75,'🏆 Master Tactician','🏆 മാസ്റ്റർ ടാക്റ്റീഷ്യൻ'],[.55,'⚡ Rising Strategist','⚡ റൈസിംഗ് സ്ട്രാറ്റജിസ്റ്റ്'],[0,'🌱 Rookie Planner','🌱 റൂക്കി പ്ലാനർ']];
 function confetti(){const cs=['#f59e0b','#ec4899','#8b5cf6','#06b6d4','#22c55e'];for(let i=0;i<70;i++){const e=document.createElement('i');e.className='cf';e.style.left=Math.random()*100+'vw';e.style.background=cs[i%5];e.style.animationDelay=Math.random()*.8+'s';e.style.animationDuration=2+Math.random()*1.6+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),4800)}}
-
-const MH={t:'../auction/m/thuppan-head.png',k:'../auction/m/shankaran-head.png'},MN={t:['Thuppan','തുപ്പൻ'],k:['Shankaran','ശങ്കരൻ']};
-const say=(w,en,ml,r)=>`<div class="say ${w==='k'?'mk':w}${r?' r':''}"><img src="${MH[w]}" alt=""><div class="bb"><b>${MN[w][LANG==='ml'?1:0].toUpperCase()}</b>${LANG==='ml'?ml:en}</div></div>`;
+const MH={t:'m/th.webp',k:'m/kh.webp'},MN={t:['Thuppan','തുപ്പൻ'],k:['Shankaran','ശങ്കരൻ']};
+const say=(w,en,ml,r)=>`<div class="say ${w==='k'?'mk':w}${r?' r':''}"><img src="${MH[w]}" alt="" width="54" height="54" loading="lazy" decoding="async"><div class="bb"><b>${MN[w][LANG==='ml'?1:0].toUpperCase()}</b>${LANG==='ml'?ml:en}</div></div>`;
 const talkHtml=()=>say('t','Read the Playbook well, son. The one who knows the rules wins the auction!','പ്ലേബുക്ക് നന്നായി വായിച്ചവൻ ഓക്ഷൻ ജയിക്കും, മോനേ!')+say('k','40 questions, no tension. Let us see who the real strategist is!','40 ചോദ്യം, ടെൻഷൻ വേണ്ട. ആരാ ശരിക്കും സ്ട്രാറ്റജിസ്റ്റ് എന്ന് നോക്കാം!',1);
 const COACH=[[10,'k','Good start! Keep the pace.','നല്ല തുടക്കം! ഇതേ വേഗത്തിൽ പോകൂ.'],[20,'t','Steady, steady. Read each option fully.','പതുക്കെ, പതുക്കെ. ഓരോ ഓപ്ഷനും മുഴുവൻ വായിക്കൂ.'],[30,'k','More than half done! Auction and Ladder rules decide the match.','പകുതിയിലേറെ കഴിഞ്ഞു! ഓക്ഷൻ, ലാഡർ നിയമങ്ങളാണ് കളി തീരുമാനിക്കുന്നത്.'],[40,'t','Almost there. Check the numbered boxes for any skipped question.','ഏതാണ്ട് എത്തി. വിട്ടുപോയ ചോദ്യം ഉണ്ടോ എന്ന് നമ്പർ ബോക്സുകളിൽ നോക്കൂ.'],[99,'k','All answered! Press Submit and show your game.','എല്ലാത്തിനും ഉത്തരം നൽകി! Submit അമർത്തി നിങ്ങളുടെ കളി കാണിക്കൂ.']];
 const RSAY={0:[['t','A true strategist, son! The Playbook is in your blood.','ഇതാണ് ശരിക്കുള്ള സ്ട്രാറ്റജിസ്റ്റ്, മോനേ! പ്ലേബുക്ക് രക്തത്തിലുണ്ട്.'],['k','Superb! That is a Grand Strategist score!','കിടിലൻ! ഇത് ഗ്രാൻഡ് സ്ട്രാറ്റജിസ്റ്റ് score ആണ്!']],1:[['t','Well played! Few more rules and you will top the table.','നന്നായി കളിച്ചു! കുറച്ചു നിയമങ്ങൾ കൂടി പഠിച്ചാൽ ഒന്നാമതെത്താം.'],['k','Strong score! One more try for the top?','മികച്ച score! ഒന്നാം സ്ഥാനത്തിനായി ഒന്നുകൂടി ശ്രമിക്കാമോ?']],2:[['t','Not bad. Go through the Playbook once more and come back.','മോശമില്ല. പ്ലേബുക്ക് ഒന്നുകൂടി നോക്കിയിട്ട് വരൂ.'],['k','Good effort! Check the topic bars to see where to improve.','നല്ല ശ്രമം! എവിടെ മെച്ചപ്പെടുത്തണമെന്ന് topic ബാറുകളിൽ കാണാം.']],3:[['t','Everyone starts somewhere. Read the Playbook and try again.','എല്ലാവരും തുടങ്ങുന്നത് ഇവിടെ നിന്നാണ്. പ്ലേബുക്ക് വായിച്ചിട്ട് വീണ്ടും ശ്രമിക്കൂ.'],['k','No worries! Your best score counts, so try again!','സാരമില്ല! മികച്ച score ആണ് പരിഗണിക്കുന്നത്, വീണ്ടും ശ്രമിക്കൂ!']]};
 const HOW=[['<b>40 questions</b> from all the Playbook sessions: Auction, Game and Plan.','<b>40 ചോദ്യങ്ങൾ</b>: Auction, Game, Plan എന്നീ എല്ലാ Playbook സെഷനുകളിൽ നിന്നും.'],
- ['<b>Open window, best score counts.</b> Try as many times as you like. Questions and options are shuffled each time.','<b>ഏറ്റവും മികച്ച score ആണ് പരിഗണിക്കുന്നത്.</b> എത്ര തവണ വേണമെങ്കിലും ശ്രമിക്കാം. ഓരോ തവണയും ചോദ്യങ്ങളുടെയും ഓപ്ഷനുകളുടെയും ക്രമം മാറും.'],
- ['Equal scores are ranked by the time taken. Prizes will be announced by the Core Committee.','score തുല്യമായാൽ എടുത്ത സമയം നോക്കി റാങ്ക് നിശ്ചയിക്കും. സമ്മാനങ്ങൾ കോർ കമ്മിറ്റി പ്രഖ്യാപിക്കും.']];
+['<b>Open window, best score counts.</b> Try as many times as you like. Questions and options are shuffled each time.','<b>ഏറ്റവും മികച്ച score ആണ് പരിഗണിക്കുന്നത്.</b> എത്ര തവണ വേണമെങ്കിലും ശ്രമിക്കാം. ഓരോ തവണയും ചോദ്യങ്ങളുടെയും ഓപ്ഷനുകളുടെയും ക്രമം മാറും.'],
+['Equal scores are ranked by the time taken. Prizes will be announced by the Core Committee.','score തുല്യമായാൽ എടുത്ത സമയം നോക്കി റാങ്ക് നിശ്ചയിക്കും. സമ്മാനങ്ങൾ കോർ കമ്മിറ്റി പ്രഖ്യാപിക്കും.']];
 const L=(a)=>a[LANG==='ml'?1:0];
 function applyLang(){
- document.documentElement.lang=LANG;$('bEn').classList.toggle('on',LANG==='en');$('bMl').classList.toggle('on',LANG==='ml');
- document.querySelectorAll('[data-t]').forEach(e=>{const k=e.dataset.t;if(T[k])e.innerHTML=L(T[k])});
- $('how').innerHTML=HOW.map(h=>'<li>'+L(h)+'</li>').join('');
- $('l4').placeholder='••••';
- $('talk').innerHTML=talkHtml();
- $('sess').innerHTML=SESS.map(x=>`<div class="sc ${x[5]}"><em>${x[0]}</em><b>${LANG==='ml'?x[2]:x[1]}</b><span>${LANG==='ml'?x[4]:x[3]}</span></div>`).join('');
- $('cl').innerHTML=Date.now()>CLOSE_MS?(LANG==='ml'?'<b>മത്സരം അവസാനിച്ചു</b>':'<b>The contest is closed</b>'):'<b>'+L(CLOSE_TXT)+'</b>';
- if(QS)renderQ();else if(RES)renderRes();else if(S)renderHome();
+document.documentElement.lang=LANG;$('bEn').classList.toggle('on',LANG==='en');$('bMl').classList.toggle('on',LANG==='ml');
+document.querySelectorAll('[data-t]').forEach(e=>{const k=e.dataset.t;if(T[k])e.innerHTML=L(T[k])});
+$('how').innerHTML=HOW.map(h=>'<li>'+L(h)+'</li>').join('');
+$('l4').placeholder='••••';
+$('talk').innerHTML=talkHtml();
+$('sess').innerHTML=SESS.map(x=>`<div class="sc ${x[5]}"><em>${x[0]}</em><b>${LANG==='ml'?x[2]:x[1]}</b><span>${LANG==='ml'?x[4]:x[3]}</span></div>`).join('');
+$('cl').innerHTML=Date.now()>CLOSE_MS?(LANG==='ml'?'<b>മത്സരം അവസാനിച്ചു</b>':'<b>The contest is closed</b>'):'<b>'+L(CLOSE_TXT)+'</b>';
+if(QS)renderQ();else if(RES)renderRes();else if(S)renderHome();
 }
 $('bEn').onclick=()=>{LANG='en';try{localStorage.setItem('st_lang','en')}catch(e){}applyLang()};
 $('bMl').onclick=()=>{LANG='ml';try{localStorage.setItem('st_lang','ml')}catch(e){}applyLang()};
-
 let S=null,ME=null,ST={},QS=null,QSAVE=null,A=null,ANS={},CUR=0,T0=0,TMR=null,RES=null,NOTICE='';
 async function api(action,extra){
- if(!API)throw new Error(LANG==='ml'?'മത്സരം ഉടൻ തുടങ്ങും.':'The contest will open soon.');
- const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,s:S},extra||{}))});
- const j=await r.json();if(!j.ok)throw new Error(j.error||'Something went wrong. Please try again.');return j;
+if(!API)throw new Error(LANG==='ml'?'മത്സരം ഉടൻ തുടങ്ങും.':'The contest will open soon.');
+const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,s:S},extra||{}))});
+const j=await r.json();if(!j.ok)throw new Error(j.error||'Something went wrong. Please try again.');return j;
 }
 async function login(id){
- const l4=$('l4').value.replace(/\D/g,'');$('lerr').textContent='';
- if(Date.now()>CLOSE_MS){$('lerr').textContent=LANG==='ml'?'മത്സരം അവസാനിച്ചു. പങ്കെടുത്തതിന് നന്ദി.':'The contest is closed. Thank you for taking part.';return}
- if(l4.length!==4){$('lerr').textContent=LANG==='ml'?'അവസാന 4 അക്കങ്ങൾ നൽകുക.':'Enter the last 4 digits.';return}
- $('go').disabled=true;
- try{
-  const r=await api('stLogin',{last4:l4,id:id||undefined});
-  if(r.list){$('picks').innerHTML='<div class="mut" style="margin-top:12px">'+(LANG==='ml'?'ഈ അക്കങ്ങളിൽ ഒന്നിലധികം പേരുണ്ട്. നിങ്ങളുടെ പേര് തിരഞ്ഞെടുക്കുക:':'More than one member has these digits. Tap your name:')+'</div>'+r.list.map(c=>`<button class="pick" data-id="${esc(c.id)}"><div><b>${esc(c.name)}</b><span>${esc(c.role)}${c.team?' · '+esc(c.team):''}</span></div></button>`).join('');
-   document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>login(b.dataset.id));return}
-  S=r.s;ME=r.me;ST=r.status||{};$('login').hidden=true;$('picks').innerHTML='';$('app').hidden=false;applyLang();
- }catch(e){$('lerr').textContent=e.message}
- $('go').disabled=false;
+const l4=$('l4').value.replace(/\D/g,'');$('lerr').textContent='';
+if(Date.now()>CLOSE_MS){$('lerr').textContent=LANG==='ml'?'മത്സരം അവസാനിച്ചു. പങ്കെടുത്തതിന് നന്ദി.':'The contest is closed. Thank you for taking part.';return}
+if(l4.length!==4){$('lerr').textContent=LANG==='ml'?'അവസാന 4 അക്കങ്ങൾ നൽകുക.':'Enter the last 4 digits.';return}
+$('go').disabled=true;
+try{
+const r=await api('stLogin',{last4:l4,id:id||undefined});
+if(r.list){$('picks').innerHTML='<div class="mut" style="margin-top:12px">'+(LANG==='ml'?'ഈ അക്കങ്ങളിൽ ഒന്നിലധികം പേരുണ്ട്. നിങ്ങളുടെ പേര് തിരഞ്ഞെടുക്കുക:':'More than one member has these digits. Tap your name:')+'</div>'+r.list.map(c=>`<button class="pick" data-id="${esc(c.id)}"><div><b>${esc(c.name)}</b><span>${esc(c.role)}${c.team?' · '+esc(c.team):''}</span></div></button>`).join('');
+document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>login(b.dataset.id));return}
+S=r.s;ME=r.me;ST=r.status||{};$('login').hidden=true;$('picks').innerHTML='';$('app').hidden=false;applyLang();
+}catch(e){$('lerr').textContent=e.message}
+$('go').disabled=false;
 }
 $('go').onclick=()=>login();$('l4').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 $('l4').addEventListener('input',()=>{$('l4').value=$('l4').value.replace(/\D/g,'')});
 const mmss=s=>Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);
 function renderHome(){
- const b=ME.best||{};const has=b.score!=null;
- document.body.classList.remove('qz');$('quiz').hidden=true;$('res').hidden=true;$('home').hidden=false;
- const open=ST.open!==false;
- $('home').innerHTML=`<div class="me"><div class="av">${esc((ME.name||'?').trim()[0]||'?')}</div><div><div class="mut">${LANG==='ml'?'സ്വാഗതം':'Welcome'}</div><b>${esc(ME.name)}</b><div class="mut">${esc(ME.role)}${ME.team?' · '+esc(ME.team):''}</div></div></div>
- <div class="chips"><span class="chip">${LANG==='ml'?'നിങ്ങളുടെ മികച്ച score':'Your best'}: ${has?b.score+' / '+(b.total||40):'—'}</span><span class="chip">${LANG==='ml'?'ശ്രമങ്ങൾ':'Attempts'}: ${b.attempts||0}</span>${has?`<span class="chip">${LANG==='ml'?'സമയം':'Time'}: ${mmss(b.seconds)}</span>`:''}</div>
- <p class="mut" style="margin:14px 0 0">${LANG==='ml'?'40 ചോദ്യങ്ങൾ. ആരംഭിക്കുമ്പോൾ സമയം കണക്കാക്കി തുടങ്ങും. എല്ലാ ചോദ്യങ്ങൾക്കും ഉത്തരം നൽകിയാലേ submit ചെയ്യാനാകൂ.':'40 questions. The clock starts when you press Start. Answer all 40 to submit.'}</p>
- ${say('t','Welcome, '+esc((ME.name||'').split(' ')[0])+'! Ready to prove your strategy?','സ്വാഗതം, '+esc((ME.name||'').split(' ')[0])+'! നിങ്ങളുടെ സ്ട്രാറ്റജി തെളിയിക്കാൻ തയ്യാറാണോ?')}
- ${NOTICE?`<div class="err">${esc(NOTICE)}</div>`:''}
- <div style="margin-top:14px">${open?`<button class="btn" id="st">${has?(LANG==='ml'?'വീണ്ടും ശ്രമിക്കുക ▶':'Try again ▶'):(LANG==='ml'?'തുടങ്ങാം ▶':'Start ▶')}</button>`:`<div class="err">${LANG==='ml'?'മത്സരം അവസാനിച്ചു. പങ്കെടുത്തതിന് നന്ദി.':'The contest is closed. Thank you for taking part.'}</div>`}</div>`;
- const b2=$('st');if(b2)b2.onclick=start;
+const b=ME.best||{};const has=b.score!=null;
+document.body.classList.remove('qz');$('quiz').hidden=true;$('res').hidden=true;$('home').hidden=false;
+const open=ST.open!==false;
+$('home').innerHTML=`<div class="me"><div class="av">${esc((ME.name||'?').trim()[0]||'?')}</div><div><div class="mut">${LANG==='ml'?'സ്വാഗതം':'Welcome'}</div><b>${esc(ME.name)}</b><div class="mut">${esc(ME.role)}${ME.team?' · '+esc(ME.team):''}</div></div></div>
+<div class="chips"><span class="chip">${LANG==='ml'?'നിങ്ങളുടെ മികച്ച score':'Your best'}: ${has?b.score+' / '+(b.total||40):'—'}</span><span class="chip">${LANG==='ml'?'ശ്രമങ്ങൾ':'Attempts'}: ${b.attempts||0}</span>${has?`<span class="chip">${LANG==='ml'?'സമയം':'Time'}: ${mmss(b.seconds)}</span>`:''}</div>
+<p class="mut" style="margin:14px 0 0">${LANG==='ml'?'40 ചോദ്യങ്ങൾ. ആരംഭിക്കുമ്പോൾ സമയം കണക്കാക്കി തുടങ്ങും. എല്ലാ ചോദ്യങ്ങൾക്കും ഉത്തരം നൽകിയാലേ submit ചെയ്യാനാകൂ.':'40 questions. The clock starts when you press Start. Answer all 40 to submit.'}</p>
+${say('t','Welcome, '+esc((ME.name||'').split(' ')[0])+'! Ready to prove your strategy?','സ്വാഗതം, '+esc((ME.name||'').split(' ')[0])+'! നിങ്ങളുടെ സ്ട്രാറ്റജി തെളിയിക്കാൻ തയ്യാറാണോ?')}
+${NOTICE?`<div class="err">${esc(NOTICE)}</div>`:''}
+<div style="margin-top:14px">${open?`<button class="btn" id="st">${has?(LANG==='ml'?'വീണ്ടും ശ്രമിക്കുക ▶':'Try again ▶'):(LANG==='ml'?'തുടങ്ങാം ▶':'Start ▶')}</button>`:`<div class="err">${LANG==='ml'?'മത്സരം അവസാനിച്ചു. പങ്കെടുത്തതിന് നന്ദി.':'The contest is closed. Thank you for taking part.'}</div>`}</div>`;
+const b2=$('st');if(b2)b2.onclick=start;
 }
 async function start(){
- $('st').disabled=true;NOTICE='';
- try{const r=await api('stStart');QS=r.questions;A=r.a;ANS={};CUR=0;T0=Date.now();RES=null;
-  document.body.classList.add('qz');$('home').hidden=true;$('quiz').hidden=false;$('res').hidden=true;clearInterval(TMR);TMR=setInterval(tick,1000);renderQ();scrollTo({top:0})}
- catch(e){NOTICE=e.message;renderHome()}
+$('st').disabled=true;NOTICE='';
+try{const r=await api('stStart');QS=r.questions;A=r.a;ANS={};CUR=0;T0=Date.now();RES=null;
+document.body.classList.add('qz');$('home').hidden=true;$('quiz').hidden=false;$('res').hidden=true;clearInterval(TMR);TMR=setInterval(tick,1000);renderQ();scrollTo({top:0})}
+catch(e){NOTICE=e.message;renderHome()}
 }
 function tick(){const e=$('tm');if(e)e.textContent=mmss(Math.round((Date.now()-T0)/1000))}
 function renderQ(){
- const q=QS[CUR],n=Object.keys(ANS).length;const ml=LANG==='ml';
- const opts=(ml?q.om:q.o).map((t,i)=>`<button class="opt${ANS[q.n]===i?' sel':''}" data-i="${i}"><i>${'ABCD'[i]}</i><span>${esc(t)}</span></button>`).join('');
- const dots=QS.map((x,i)=>`<button class="${ANS[x.n]!=null?'a':''}${i===CUR?' c':''}" data-j="${i}">${i+1}</button>`).join('');
- const last=CUR===QS.length-1;
- $('quiz').innerHTML=`<div class="sticky"><div class="prog"><b>${n} / ${QS.length}</b><div class="bar"><i style="width:${n/QS.length*100}%"></i></div><span class="tm" id="tm">${mmss(Math.round((Date.now()-T0)/1000))}</span></div></div>
- ${(()=>{const c=COACH.find(x=>n<x[0]);return `<div class="coach">${say(c[1],c[2],c[3],c[1]==='k')}</div>`})()}<div class="q" style="--tc:${tcol(q.t)}"><div class="qn">${ml?'ചോദ്യം':'QUESTION'} ${CUR+1} / ${QS.length}<span>${esc(q.t)}</span></div><div class="qt">${esc(ml?q.ml:q.en)}</div>${opts}
- <div class="nav"><button class="btn ghost" id="pv" ${CUR===0?'disabled':''}>◀ ${ml?'മുമ്പത്തേത്':'Back'}</button>${last?`<button class="btn" id="sb" ${n<QS.length?'disabled':''}>${ml?'Submit ചെയ്യുക':'Submit'}</button>`:`<button class="btn" id="nx">${ml?'അടുത്തത്':'Next'} ▶</button>`}</div></div>
- <div class="dots">${dots}</div>
- <div class="mut" style="text-align:center;margin-top:10px" id="hint">${n<QS.length?(ml?(QS.length-n)+' ചോദ്യങ്ങൾ ബാക്കി':(QS.length-n)+' left to answer'):(ml?'എല്ലാത്തിനും ഉത്തരം നൽകി. Submit ചെയ്യാം.':'All answered. Ready to submit.')}</div>`;
- document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ANS[q.n]=Number(b.dataset.i);if(!last&&Object.keys(ANS).length<QS.length){renderQ();setTimeout(()=>{CUR=Math.min(CUR+1,QS.length-1);renderQ();scrollTo({top:0,behavior:'smooth'})},260)}else renderQ()});
- document.querySelectorAll('.dots button').forEach(b=>b.onclick=()=>{CUR=Number(b.dataset.j);renderQ();scrollTo({top:0,behavior:'smooth'})});
- const pv=$('pv');if(pv)pv.onclick=()=>{CUR--;renderQ();scrollTo({top:0})};const nx=$('nx');if(nx)nx.onclick=()=>{CUR++;renderQ();scrollTo({top:0})};const sb=$('sb');if(sb)sb.onclick=submit;
+const q=QS[CUR],n=Object.keys(ANS).length;const ml=LANG==='ml';
+const opts=(ml?q.om:q.o).map((t,i)=>`<button class="opt${ANS[q.n]===i?' sel':''}" data-i="${i}"><i>${'ABCD'[i]}</i><span>${esc(t)}</span></button>`).join('');
+const dots=QS.map((x,i)=>`<button class="${ANS[x.n]!=null?'a':''}${i===CUR?' c':''}" data-j="${i}">${i+1}</button>`).join('');
+const last=CUR===QS.length-1;
+$('quiz').innerHTML=`<div class="sticky"><div class="prog"><b>${n} / ${QS.length}</b><div class="bar"><i style="width:${n/QS.length*100}%"></i></div><span class="tm" id="tm">${mmss(Math.round((Date.now()-T0)/1000))}</span></div></div>
+${(()=>{const c=COACH.find(x=>n<x[0]);return `<div class="coach">${say(c[1],c[2],c[3],c[1]==='k')}</div>`})()}<div class="q" style="--tc:${tcol(q.t)}"><div class="qn">${ml?'ചോദ്യം':'QUESTION'} ${CUR+1} / ${QS.length}<span>${esc(q.t)}</span></div><div class="qt">${esc(ml?q.ml:q.en)}</div>${opts}
+<div class="nav"><button class="btn ghost" id="pv" ${CUR===0?'disabled':''}>◀ ${ml?'മുമ്പത്തേത്':'Back'}</button>${last?`<button class="btn" id="sb" ${n<QS.length?'disabled':''}>${ml?'Submit ചെയ്യുക':'Submit'}</button>`:`<button class="btn" id="nx">${ml?'അടുത്തത്':'Next'} ▶</button>`}</div></div>
+<div class="dots">${dots}</div>
+<div class="mut" style="text-align:center;margin-top:10px" id="hint">${n<QS.length?(ml?(QS.length-n)+' ചോദ്യങ്ങൾ ബാക്കി':(QS.length-n)+' left to answer'):(ml?'എല്ലാത്തിനും ഉത്തരം നൽകി. Submit ചെയ്യാം.':'All answered. Ready to submit.')}</div>`;
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ANS[q.n]=Number(b.dataset.i);const adv=!last&&Object.keys(ANS).length<QS.length;if(adv){document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===b));setTimeout(()=>{CUR=Math.min(CUR+1,QS.length-1);renderQ();scrollTo(0,0)},200)}else renderQ()});
+document.querySelectorAll('.dots button').forEach(b=>b.onclick=()=>{CUR=Number(b.dataset.j);renderQ();scrollTo(0,0)});
+const pv=$('pv');if(pv)pv.onclick=()=>{CUR--;renderQ();scrollTo({top:0})};const nx=$('nx');if(nx)nx.onclick=()=>{CUR++;renderQ();scrollTo({top:0})};const sb=$('sb');if(sb)sb.onclick=submit;
 }
 async function submit(){
- $('sb').disabled=true;
- try{const r=await api('stSubmit',{a:A,answers:ANS});clearInterval(TMR);RES=r;ME.best=r.best;QSAVE=QS;QS=null;A=null;ST.review=!!r.review;$('quiz').hidden=true;$('res').hidden=false;renderRes();scrollTo({top:0,behavior:'smooth'})}
- catch(e){$('hint').innerHTML='<span class="err">'+esc(e.message)+'</span>';$('sb').disabled=false}
+$('sb').disabled=true;
+try{const r=await api('stSubmit',{a:A,answers:ANS});clearInterval(TMR);RES=r;ME.best=r.best;QSAVE=QS;QS=null;A=null;ST.review=!!r.review;$('quiz').hidden=true;$('res').hidden=false;renderRes();scrollTo(0,0)}
+catch(e){$('hint').innerHTML='<span class="err">'+esc(e.message)+'</span>';$('sb').disabled=false}
 }
 function renderRes(){
- const r=RES,ml=LANG==='ml';
- const tp=r.topics.map(t=>`<div><span>${esc(t.t)}</span><div class="b" style="--tc:${tcol(t.t)}"><i style="width:${t.of?t.got/t.of*100:0}%"></i></div><em>${t.got}/${t.of}</em></div>`).join('');
- const pct=r.total?r.score/r.total:0,rk=RANKS.find(x=>pct>=x[0]);
- const bestLine=`${ml?'നിങ്ങളുടെ മികച്ച score':'Your best'}: <b>${r.best.score} / ${r.total}</b> · ${mmss(r.best.seconds)}`;
- $('res').innerHTML=`<div class="box score"><div class="mut">${ml?'ഈ ശ്രമം':'This attempt'} #${r.attempt}</div><div class="n">${r.score}<small> / ${r.total}</small></div><div class="mut">${ml?'സമയം':'Time'}: ${mmss(r.seconds)}</div><div class="rk">${ml?rk[2]:rk[1]}</div><br>
- ${r.newBest?`<span class="badge">${ml?'🏆 പുതിയ മികച്ച score!':'🏆 New personal best!'}</span>`:`<span class="badge o">${ml?'മികച്ച score മാറ്റമില്ല':'Your best score stands'}</span>`}
- <div class="mut" style="margin-top:10px">${bestLine}</div></div>
- <div class="box" style="padding-top:8px">${RSAY[RANKS.indexOf(rk)].map((x,i)=>say(x[0],x[1],x[2],i)).join('')}</div>
- <div class="box"><h2>${ml?'വിഷയം തിരിച്ചുള്ള score':'Score by topic'}</h2><div class="tp">${tp}</div></div>
- ${r.review&&r.review.length?`<div class="box"><h2>${ml?'തെറ്റിയ ചോദ്യങ്ങൾ':'Questions you missed'}</h2><div id="rv"></div></div>`:''}
- <div class="box" style="text-align:center"><div class="duo"><img src="../auction/m/thuppan.png" alt=""><img src="../auction/m/shankaran.png" alt=""></div><p class="mut">${ml?'സമ്മാനങ്ങൾ കോർ കമ്മിറ്റി പ്രഖ്യാപിക്കും. മത്സരം തുറന്നിരിക്കുന്ന സമയത്ത് വീണ്ടും ശ്രമിച്ച് score മെച്ചപ്പെടുത്താം.':'Prizes will be announced by the Core Committee. You can try again while the contest is open to improve your score.'}</p>
- <button class="btn" id="again">${ml?'വീണ്ടും ശ്രമിക്കുക ▶':'Try again ▶'}</button></div>`;
- if(r.review&&r.review.length&&$('rv'))$('rv').innerHTML=r.review.map(w=>{const q=QSAVE.find(x=>x.n===w.n);if(!q)return '';const co=(ml?q.om:q.o)[w.correct];return `<div class="wq"><div class="qe">${esc(ml?q.ml:q.en)}</div><div class="c">✓ ${ml?'ശരിയുത്തരം':'Correct answer'}: ${esc(co)}</div><div class="ex">${esc(w.x||'')}</div></div>`}).join('');
- if(pct>=.75&&!r._c){r._c=1;confetti()}
- $('again').onclick=()=>{RES=null;NOTICE='';$('res').hidden=true;renderHome()};
+const r=RES,ml=LANG==='ml';
+const tp=r.topics.map(t=>`<div><span>${esc(t.t)}</span><div class="b" style="--tc:${tcol(t.t)}"><i style="width:${t.of?t.got/t.of*100:0}%"></i></div><em>${t.got}/${t.of}</em></div>`).join('');
+const pct=r.total?r.score/r.total:0,rk=RANKS.find(x=>pct>=x[0]);
+const bestLine=`${ml?'നിങ്ങളുടെ മികച്ച score':'Your best'}: <b>${r.best.score} / ${r.total}</b> · ${mmss(r.best.seconds)}`;
+$('res').innerHTML=`<div class="box score"><div class="mut">${ml?'ഈ ശ്രമം':'This attempt'} #${r.attempt}</div><div class="n">${r.score}<small> / ${r.total}</small></div><div class="mut">${ml?'സമയം':'Time'}: ${mmss(r.seconds)}</div><div class="rk">${ml?rk[2]:rk[1]}</div><br>
+${r.newBest?`<span class="badge">${ml?'🏆 പുതിയ മികച്ച score!':'🏆 New personal best!'}</span>`:`<span class="badge o">${ml?'മികച്ച score മാറ്റമില്ല':'Your best score stands'}</span>`}
+<div class="mut" style="margin-top:10px">${bestLine}</div></div>
+<div class="box" style="padding-top:8px">${RSAY[RANKS.indexOf(rk)].map((x,i)=>say(x[0],x[1],x[2],i)).join('')}</div>
+<div class="box"><h2>${ml?'വിഷയം തിരിച്ചുള്ള score':'Score by topic'}</h2><div class="tp">${tp}</div></div>
+${r.review&&r.review.length?`<div class="box"><h2>${ml?'തെറ്റിയ ചോദ്യങ്ങൾ':'Questions you missed'}</h2><div id="rv"></div></div>`:''}
+<div class="box" style="text-align:center"><div class="duo"><img src="m/t.webp" alt="" width="63" height="120" loading="lazy"><img src="m/k.webp" alt="" width="63" height="120" loading="lazy"></div><p class="mut">${ml?'സമ്മാനങ്ങൾ കോർ കമ്മിറ്റി പ്രഖ്യാപിക്കും. മത്സരം തുറന്നിരിക്കുന്ന സമയത്ത് വീണ്ടും ശ്രമിച്ച് score മെച്ചപ്പെടുത്താം.':'Prizes will be announced by the Core Committee. You can try again while the contest is open to improve your score.'}</p>
+<button class="btn" id="again">${ml?'വീണ്ടും ശ്രമിക്കുക ▶':'Try again ▶'}</button></div>`;
+if(r.review&&r.review.length&&$('rv'))$('rv').innerHTML=r.review.map(w=>{const q=QSAVE.find(x=>x.n===w.n);if(!q)return '';const co=(ml?q.om:q.o)[w.correct];return `<div class="wq"><div class="qe">${esc(ml?q.ml:q.en)}</div><div class="c">✓ ${ml?'ശരിയുത്തരം':'Correct answer'}: ${esc(co)}</div><div class="ex">${esc(w.x||'')}</div></div>`}).join('');
+if(pct>=.75&&!r._c){r._c=1;confetti()}
+$('again').onclick=()=>{RES=null;NOTICE='';$('res').hidden=true;renderHome()};
 }
 applyLang();
 </script></body></html>
