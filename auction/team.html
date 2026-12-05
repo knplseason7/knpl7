@@ -75,16 +75,19 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
 .prow .pn small{color:var(--mu);font-size:11px}.prow .pn small em{font-style:normal;color:var(--ac)}
 .prow .amt2{font:800 15px 'Saira Condensed','Arial Narrow',sans-serif;text-align:right}.prow .amt2 small{display:block;font:600 10px Inter;color:var(--mu)}
 .star{width:40px;height:40px;border-radius:12px;background:var(--p2);color:var(--mu);font-size:20px;line-height:1}.star.on{background:rgba(240,192,76,.18);color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.pos{color:var(--tx);font-weight:700}.pos.now{color:var(--gr)}.pos.rnd{color:var(--mu);font-weight:600}.star.off{display:grid;place-items:center;font-size:15px;opacity:.5}
 .prow.pk{background:linear-gradient(90deg,rgba(240,192,76,.10),transparent 70%)}.prow.blk{background:rgba(47,191,122,.12)}
 .flt{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.flt button{padding:6px 10px;border-radius:999px;background:var(--p2);color:var(--mu);font:700 12px Inter}.flt button.on{background:var(--ac);color:#231a00}
 .flt input{flex:1;min-width:120px;padding:7px 10px;border-radius:10px;background:var(--p2);border:1px solid var(--ln);color:var(--tx);font:600 13px Inter}
-.mypk:empty{display:none}.mypk{background:rgba(240,192,76,.08);border:1px solid rgba(240,192,76,.3);border-radius:14px;padding:4px 10px}
+.mypk:empty{display:none}.mypk .pnote{text-align:left}.mypk{background:rgba(240,192,76,.08);border:1px solid rgba(240,192,76,.3);border-radius:14px;padding:4px 10px}
 .pnote{font-size:11px;color:var(--mu);line-height:1.4}
-.pkb{display:none;align-items:center;gap:8px;border-radius:12px;padding:7px 10px;font:700 13px Inter;background:rgba(240,192,76,.12);border:1px solid rgba(240,192,76,.35);color:var(--ac)}.pkb.show{display:flex}
-.pkb.now{background:var(--ac);color:#231a00;animation:pkp 1.2s ease-in-out infinite}.pkb img{width:26px;height:33px;border-radius:6px;object-fit:cover;object-position:50% 22%}
+.pkb{display:none;align-items:center;gap:6px;border-radius:12px;padding:6px 8px;font:700 12px Inter;background:var(--p1);border:1px solid rgba(240,192,76,.35);color:var(--tx);overflow:hidden;white-space:nowrap;cursor:pointer}.pkb.show{display:flex}
+.pkb .pkl{font:800 10px Inter;letter-spacing:.14em;color:var(--ac);flex:none}.pkb .pkc{display:inline-flex;align-items:center;gap:5px;background:var(--p2);border-radius:8px;padding:3px 8px;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.pkb .pkc em{font-style:normal;font:800 12px 'Saira Condensed','Arial Narrow',sans-serif;color:var(--ac);flex:none}.pkb .pkc.on{background:var(--ac);color:#231a00}.pkb .pkc.on em{color:#231a00}.pkb .pkm{margin-left:auto;color:var(--mu);flex:none}
+.pkb.now{border-color:var(--ac);animation:pkp 1.2s ease-in-out infinite}.pkb.now .pkl{color:var(--ac)}
 @keyframes pkp{50%{box-shadow:0 0 0 5px rgba(240,192,76,.25)}}
 .nxs{display:flex;align-items:center;gap:6px;width:100%;background:var(--p1);border-radius:12px;padding:7px 10px;color:var(--mu);font:700 12px Inter;overflow:hidden;white-space:nowrap}
-.nxs span{background:var(--p2);color:var(--tx);border-radius:8px;padding:3px 8px;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.nxs span.pk{background:rgba(240,192,76,.2);color:var(--ac)}.nxs b{margin-left:auto;color:var(--ac);flex:none}
+.nxs span{background:var(--p2);color:var(--tx);border-radius:8px;padding:3px 8px;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.nxs b .t{display:inline}@media(max-width:600px){.nxs b .t{display:none}.nxs b{font-size:16px}}.nxs .nxl{font:800 10px Inter;font-style:normal;letter-spacing:.14em;flex:none}.nxs span.pk{background:rgba(240,192,76,.2);color:var(--ac)}.nxs b{margin-left:auto;color:var(--ac);flex:none}
 /* laptops / tablets: bidding on the left, My team / Teams / Players on the right */
 @media(min-width:900px){
   main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:6px 16px 14px}
@@ -121,7 +124,7 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
 <div id="fair" class="fair"></div>
 <div id="kicked" class="banner">This team is now logged in on another device.</div>
 <main id="app" style="display:none">
-  <div class="rtabs" id="rtabs"><button data-v="team" class="on">👥 My team</button><button data-v="teams">🏟 Teams</button><button data-v="players">⭐ Players</button></div>
+  <div class="rtabs" id="rtabs"><button data-v="team" class="on">👥 My team</button><button data-v="teams">🏟 Teams</button><button data-v="players">★ Players</button></div>
   <section class="tabv on" id="v-bid">
     <div class="pc"><img class="ph" id="ph" src="../bidcast/knpl-logo.png" alt=""><div style="min-width:0"><span class="chip" id="cat"></span><div class="nm" id="pname">Waiting…</div><div class="mt" id="pmeta"></div></div><div class="srx" id="srx" style="visibility:hidden"><div><span id="srv">–</span><small>SR</small></div></div></div>
     <div class="ins" id="tins" style="display:none"></div>
@@ -148,15 +151,15 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
   <section class="tabv" id="v-players">
     <div class="mypk" id="mypk"></div>
     <div class="al">Coming up</div><div class="nx" id="next"></div>
-    <div class="al" style="margin-top:6px">Available players · highest Skill Rating first</div>
-    <div class="flt" id="flt"><button data-f="all" class="on">All</button><button data-f="D">Dominator</button><button data-f="RSE">RS Elite</button><button data-f="RSC">RS Core</button><button data-f="pk">⭐ My picks</button><input id="pq" type="search" placeholder="Search name"></div>
+    <div class="al" style="margin-top:6px">Available players · ranked by Skill Rating</div>
+    <div class="flt" id="flt"><button data-f="all" class="on">All</button><button data-f="D">Dominator</button><button data-f="RSE">RS Elite</button><button data-f="RSC">RS Core</button><button data-f="pk">★ Shortlist</button><input id="pq" type="search" placeholder="Search name"></div>
     <div id="plist"></div>
-    <div class="pnote">⭐ Tap the star to mark a player you want. Only this phone/laptop of your team sees your picks – not other teams, not the auctioneer. Tap again to remove. "When" follows the published calling order; the auctioneer may call a player out of order.</div>
+    <div class="pnote">☆ Tap the star to add a player to your shortlist; tap ★ again to remove him. Shortlisting is for rank-order rounds only (🎲 random-lot rounds cannot be predicted). Your shortlist stays on this device only – other teams and the auctioneer never see it. "In line" follows the published calling order; the auctioneer may call a player out of order.</div>
     <a class="pill" href="net.html" target="_blank" style="align-self:start;margin-top:8px">📶 Network check</a>
     <div class="pwrt"><img src="m/xbid-dark.png?v=2" alt="XBID" class="xbw"><small>POWERED BY</small><img src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div>
   </section>
 </main>
-<nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="teams"><i>🏟</i>Teams</button><button data-v="players"><i>⭐</i>Players</button></nav>
+<nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="teams"><i>🏟</i>Teams</button><button data-v="players"><i>★</i>Players</button></nav>
 <div class="tsh" id="tsh"><div class="tshc" id="tshc"></div></div>
 <div class="cocpop" id="cocpop"><div class="cd" id="cocCard"></div><h3 id="cocT"></h3><p id="cocP"></p></div>
 <script src="engine.js?v=11"></script><script src="common.js?v=13"></script>
@@ -206,7 +209,12 @@ var PK = {};
 function pkKey() { return KA.k('knplPicks_' + (KA.team(ME) || {}).c); }
 function pkLoad() { try { PK = JSON.parse(localStorage.getItem(pkKey()) || '{}') || {}; } catch (e) { PK = {}; } }
 function pkSave() { try { localStorage.setItem(pkKey(), JSON.stringify(PK)); } catch (e) {} }
-function togglePick(id) { if (PK[id]) delete PK[id]; else PK[id] = Date.now(); pkSave(); KA.toast(PK[id] ? '⭐ Marked ' + KA.P[id].n : 'Removed ' + KA.P[id].n); if (S) extras(S, true); }
+function canMark(s, id) { var e = eta(s, id); return !!e && !e.rand; }
+function togglePick(id) {
+  if (!PK[id] && S && !canMark(S, id)) { KA.toast('Shortlisting is only for rank-order rounds – this player comes by random lot', true); return; }
+  if (PK[id]) delete PK[id]; else PK[id] = Date.now(); pkSave();
+  KA.toast(PK[id] ? '★ Added to shortlist · ' + KA.P[id].n : 'Removed from shortlist · ' + KA.P[id].n); if (S) extras(S, true);
+}
 
 /* ---------- when will a player come up (published calling order) ---------- */
 var ORDER = ['DOM1', 'DOM2', 'RSE1', 'RSE2', 'RSC1', 'RSC2', 'R3'];
@@ -222,30 +230,42 @@ function members(s, k) {
   var P = KA.P, out = Object.keys(P).filter(function (id) { return avail(s, id) && stepOf(s, id) === k; });
   return out.sort(function (a, b) { return P[b].s - P[a].s || (a < b ? -1 : 1); });
 }
+function ord(n) { var v = n % 100, x = ['th', 'st', 'nd', 'rd'][(v - 20) % 10] || ['th', 'st', 'nd', 'rd'][v] || 'th'; return n + x; }
 var ETAC = { v: -1, m: {} };
 function eta(s, id) {
   if (!avail(s, id)) return null;
-  if (s.cur && s.cur.pid === id && s.phase !== 'sold' && s.phase !== 'unsold' && s.phase !== 'idle') return { now: true, t: 'On the block now' };
+  if (s.cur && s.cur.pid === id && s.phase !== 'sold' && s.phase !== 'unsold' && s.phase !== 'idle') return { now: true, pos: 0, t: 'On the block' };
   if (ETAC.v !== s.v) ETAC = { v: s.v, m: {} };
   var o = s.order || ORDER, ci = o.indexOf(s.step), k = stepOf(s, id), ki = o.indexOf(k), onBlock = s.cur && avail(s, s.cur.pid) && s.phase !== 'sold' && s.phase !== 'unsold' && s.phase !== 'idle' ? 1 : 0;
   var before = 0;
   if (ki > ci) { before = Math.max((s.pools[s.step] || 0) - onBlock, 0); for (var j = ci + 1; j < ki; j++) before += s.pools[o[j]] || 0; }
   var name = KA.stepName(k).replace(' – ', ' · ');
-  if (s.mode[k] === 'rand') return { rand: true, t: '🎲 Random lot · ' + name + (before ? ' · after ~' + before + ' calls' : ''), n: before + 999 };
+  if (s.mode[k] === 'rand') return { rand: true, t: 'Random lot · ' + name, n: before + 999 };
   var list = ETAC.m[k] || (ETAC.m[k] = members(s, k)); if (k === s.step && onBlock) list = list.filter(function (x) { return x !== s.cur.pid; });
   var n = before + Math.max(list.indexOf(id), 0);
-  return { n: n, t: n === 0 ? 'Next up!' : n === 1 ? 'After 1 player' : 'After ' + n + ' players', sub: name };
+  return { n: n, pos: n + 1, t: n === 0 ? 'Next in line' : ord(n + 1) + ' in line', sub: name };
 }
 
 /* ---------- Bid tab: pick banner + coming-up strip ---------- */
+function sn(n) { var w = String(n).split(' '); return w[0].length <= 3 && w[1] ? w[0] + ' ' + w[1] : w[0]; }
+function shortlist(s) {
+  var P = KA.P;
+  return Object.keys(PK).filter(function (id) { return P[id] && avail(s, id); }).map(function (id) { return { id: id, e: eta(s, id) }; })
+    .sort(function (a, b) { return (a.e.now ? -1 : a.e.rand ? 1e6 + a.e.n : a.e.n) - (b.e.now ? -1 : b.e.rand ? 1e6 + b.e.n : b.e.n); });
+}
 function bidExtras(s) {
-  var P = KA.P, ids = Object.keys(PK).filter(function (id) { return P[id] && avail(s, id); }), best = null;
-  ids.forEach(function (id) { var e = eta(s, id); if (!e) return; if (e.now) best = { id: id, e: e, n: -1 }; else if (!best || (e.n < best.n)) best = { id: id, e: e, n: e.n }; });
-  var b = $('pkb');
-  if (best) { b.className = 'pkb show' + (best.e.now ? ' now' : ''); b.innerHTML = '<img src="' + KA.photo(best.id) + '" alt="">' + (best.e.now ? '⭐ YOUR PICK IS ON THE BLOCK – ' + KA.esc(P[best.id].n) : '⭐ Your pick ' + KA.esc(P[best.id].n) + ' · ' + best.e.t) + (ids.length > 1 ? '<span style="margin-left:auto;opacity:.8">+' + (ids.length - 1) + ' more</span>' : ''); b.onclick = function () { tab('players'); }; }
-  else b.className = 'pkb';
-  var nx = s.mode[s.step] === 'rand' ? '<span>🎲 Random · ' + (s.pools[s.step] || 0) + ' left</span>' : (s.next || []).filter(function (id) { return !(s.cur && s.cur.pid === id); }).slice(0, 4).map(function (id) { return '<span class="' + (PK[id] ? 'pk' : '') + '">' + (PK[id] ? '⭐ ' : '') + KA.esc(P[id].n) + ' · ' + P[id].s + '</span>'; }).join('');
-  $('nxs').innerHTML = 'Next ↓ ' + nx + '<b>All players ›</b>';
+  var P = KA.P, L = shortlist(s), b = $('pkb');
+  if (L.length) {
+    var now = L[0].e.now, top = L.filter(function (x) { return !x.e.rand; }).slice(0, 3);
+    b.className = 'pkb show' + (now ? ' now' : '');
+    b.innerHTML = '<span class="pkl">' + (now ? 'ON THE BLOCK' : 'SHORTLIST') + '</span>' + top.map(function (x) {
+      return '<span class="pkc' + (x.e.now ? ' on' : '') + '"><em>' + (x.e.now ? '▶' : '#' + x.e.pos) + '</em>' + KA.esc(sn(P[x.id].n)) + '</span>';
+    }).join('') + (L.length > top.length ? '<span class="pkm">+' + (L.length - top.length) + '</span>' : '');
+    b.title = now ? 'Your shortlisted player is on the block now' : 'Your next shortlisted player is ' + L[0].e.t;
+    b.onclick = function () { tab('players'); };
+  } else b.className = 'pkb';
+  var nx = s.mode[s.step] === 'rand' ? '<span>🎲 Random lot · ' + (s.pools[s.step] || 0) + ' left</span>' : (s.next || []).filter(function (id) { return !(s.cur && s.cur.pid === id); }).slice(0, innerWidth < 600 ? 3 : 5).map(function (id, n) { return '<span class="' + (PK[id] ? 'pk' : '') + '">' + (n + 1) + '. ' + (PK[id] ? '★ ' : '') + KA.esc(sn(P[id].n)) + '</span>'; }).join('');
+  $('nxs').innerHTML = '<i class="nxl">UP NEXT</i>' + nx + '<b><span class="t">Players </span>›</b>';
 }
 $('nxs').onclick = function () { tab('players'); };
 
@@ -281,13 +301,15 @@ function playersTab(s, force) {
   if (!force && key === PLV) return; PLV = key;
   var all = Object.keys(P).filter(function (id) { return avail(s, id); }).sort(function (a, b) { return P[b].s - P[a].s || (a < b ? -1 : 1); });
   var mine = all.filter(function (id) { return PK[id]; });
-  $('mypk').innerHTML = mine.length ? '<div class="al" style="margin:6px 0 2px">⭐ My picks (' + mine.length + ')</div>' + mine.map(function (id) { return row(s, id, null); }).join('') : '';
+  var SL = shortlist(s);
+  $('mypk').innerHTML = SL.length ? '<div class="al" style="margin:6px 0 2px">★ My shortlist · ' + SL.length + ' · in calling order</div>' + SL.map(function (x) { return row(s, x.id, null); }).join('') : '<div class="pnote" style="padding:6px 0">★ Shortlist players from rank-order rounds (Dominator, Rising Star Elite). Your shortlist shows here in calling order.</div>';
   var list = all.filter(function (id) { var p = P[id], g = E.CAT[p.c].g; return (FLT === 'all' || (FLT === 'D' && g !== 'R') || (FLT === 'RSE' && p.c === 'Rising Star Elite') || (FLT === 'RSC' && p.c === 'Rising Star Core') || (FLT === 'pk' && PK[id])) && (!PQ || p.n.toLowerCase().indexOf(PQ) >= 0); });
   $('plist').innerHTML = list.length ? list.map(function (id) { return row(s, id, all.indexOf(id) + 1); }).join('') : '<div class="pnote" style="padding:10px 0">No players here.</div>';
 }
 function row(s, id, rank) {
   var p = KA.P[id], e = eta(s, id) || {}, un = s.status[id] === 'unsold';
-  return '<div class="prow' + (PK[id] ? ' pk' : '') + (e.now ? ' blk' : '') + '"><span class="rk">' + (rank || '⭐') + '</span><img loading="lazy" src="' + KA.photo(id) + '" alt=""><div class="pn"><b>' + KA.esc(p.n) + '</b><small><span class="chip ' + KA.catS(p.c) + '" style="font-size:9px;padding:1px 5px">' + KA.catS(p.c) + '</span> SR <em>' + p.s + '</em>' + (un ? ' · unsold once' : '') + ' · ' + KA.esc(e.t || '') + '</small></div><button class="star' + (PK[id] ? ' on' : '') + '" onclick="togglePick(\'' + id + '\')" title="' + (PK[id] ? 'Remove from my picks' : 'Mark as my pick') + '">' + (PK[id] ? '★' : '☆') + '</button></div>';
+  var rnd = !!e.rand, lbl = rank || (e.now ? '▶' : rnd ? '🎲' : '#' + e.pos);
+  return '<div class="prow' + (PK[id] ? ' pk' : '') + (e.now ? ' blk' : '') + '"><span class="rk">' + lbl + '</span><img loading="lazy" src="' + KA.photo(id) + '" alt=""><div class="pn"><b>' + KA.esc(p.n) + '</b><small><span class="chip ' + KA.catS(p.c) + '" style="font-size:9px;padding:1px 5px">' + KA.catS(p.c) + '</span> SR <em>' + p.s + '</em>' + (un ? ' · unsold once' : '') + ' · <span class="' + (e.now ? 'pos now' : rnd ? 'pos rnd' : 'pos') + '">' + KA.esc(e.t || '') + '</span></small></div>' + (rnd && !PK[id] ? '<span class="star off" title="Random-lot round – shortlisting not available">🎲</span>' : '<button class="star' + (PK[id] ? ' on' : '') + '" onclick="togglePick(\'' + id + '\')" title="' + (PK[id] ? 'Remove from shortlist' : 'Add to shortlist') + '">' + (PK[id] ? '★' : '☆') + '</button>') + '</div>';
 }
 var EXV = -1;
 function extras(s, force) {
