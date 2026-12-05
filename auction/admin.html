@@ -218,7 +218,7 @@ body.pract .mainx{height:calc(100vh - 82px)}
 <div class="sheet" id="br" style="left:50%;top:40%;transform:translate(-50%,-50%);width:min(500px,92vw);padding:22px;text-align:center;border-color:var(--ac)"></div>
 <div class="sheet" id="ask"><h3 id="askT"></h3><p id="askP"></p><div class="row" style="justify-content:center;margin-top:16px"><button class="b2" id="askN">Cancel</button><button class="b2 y" id="askY">OK</button></div></div>
 <div class="off" id="offBar">STANDBY – running on this laptop. Tap a team for paddle bids. <a href="live.html?local=1&big=1" target="_blank" style="color:#fff">Open standby screen ↗</a></div>
-<script src="cards.js?v=3" defer></script><script src="engine.js?v=11"></script><script src="common.js?v=13"></script>
+<script src="cards.js?v=3" defer></script><script src="engine.js?v=11"></script><script src="common.js?v=14"></script>
 <script>
 var E = KEngine, C = null, S = null, CODE = '', OFF = false, L = null, bc = new BroadcastChannel('knpl-auction'), SHOWN = null, SHEET = null, WHY = '';
 var SHORT = { DOM1: 'DOM 1', DOM2: 'DOM 2', RSE1: 'RSE 1', RSE2: 'RSE 2', RSC1: 'RSC 1', RSC2: 'RSC 2', R3: 'R 3' };
@@ -344,7 +344,9 @@ function doNext() { act({ t: 'next' }); }
 function doPause() { act({ t: S.phase === 'paused' ? 'resume' : 'pause' }); }
 function doUndo() { var r = S.results && S.results[S.results.length - 1]; ask('Undo last result?', r ? KA.P[r.pid].n + (r.r === 'sold' ? ' · ' + KA.team(r.team).c + ' · ' + KA.fmt(r.amt) : ' · unsold') : '', 'Undo', 'r').then(function (y) { if (y) act({ t: 'undo' }); }); }
 $('bNext').onclick = doNext; $('bOpen').onclick = function () { if (needAsk(S)) return lmShow(true); act({ t: 'open' }); }; $('bPause').onclick = doPause; $('bReopen').onclick = function () { act({ t: 'reopen' }); };
-$('bSell').onclick = function () { act({ t: 'sell' }); }; $('bUnsold').onclick = function () { act({ t: 'unsold' }); }; $('bUndo').onclick = doUndo;
+function early() { return S && S.phase === 'bidding' && S.cur && S.cur.deadline && S.cur.deadline - (C && C.now ? C.now() : Date.now()) > 500; }
+$('bSell').onclick = function () { if (!early()) return act({ t: 'sell' }); var l = S.cur; ask('Timer is still running – sell now?', KA.P[l.pid].n + ' → ' + KA.team(l.by).c + ' · ' + KA.fmt(l.bid) + '. Teams can still bid until the timer ends.', 'Sell now', 'r').then(function (y) { if (y) act({ t: 'sell' }); }); };
+$('bUnsold').onclick = function () { if (!early()) return act({ t: 'unsold' }); ask('Timer is still running – mark unsold now?', KA.P[S.cur.pid].n + ' · no bid yet. Teams can still bid until the timer ends.', 'Mark unsold', 'r').then(function (y) { if (y) act({ t: 'unsold' }); }); }; $('bUndo').onclick = doUndo;
 $('mSeq').onclick = function () { act({ t: 'mode', k: S.step, m: 'seq' }); }; $('mRand').onclick = function () { act({ t: 'mode', k: S.step, m: 'rand' }); };
 document.addEventListener('keydown', function (e) {
   if (lmOpen() || $('br').className.indexOf('show') >= 0) return;

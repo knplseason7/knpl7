@@ -65,7 +65,18 @@ var KA = (function () {
         self.rtt = Date.now() - t0; var st = j.state || j; self.offset = st.now - (t0 + self.rtt / 2); self.status('online-http'); self.handle(st);
         if (j.auth && !self.authed) { self.authed = true; if (self.opts.onMsg) self.opts.onMsg({ t: 'auth', ok: true, role: j.auth.role, team: j.auth.team }); }
       }).catch(function () { self.status('reconnecting'); })
-      .then(function () { setTimeout(function () { self.poll(); }, 1000); });
+      .then(function () {
+        // teams poll every 1.5 s, screens every 3 s (and not while hidden); every 30 s try the fast WebSocket link again
+        var team = self.opts.role && self.opts.role !== 'view', gap = team ? 1500 : (document.hidden ? 10000 : 3000);
+        if (Date.now() - (self.wsTry || 0) > 30000) { self.wsTry = Date.now(); self.tryWs(); }
+        setTimeout(function () { self.poll(); }, gap);
+      });
+  };
+  Conn.prototype.tryWs = function () {         // back from HTTP fallback to WebSocket when the network allows it
+    var self = this, ws; try { ws = new WebSocket(WS); } catch (e) { return; }
+    var t = setTimeout(function () { try { ws.close(); } catch (e) {} }, 5000);
+    ws.onopen = function () { clearTimeout(t); try { ws.close(); } catch (e) {} self.mode = 'ws'; self.fails = 0; self.open(); };
+    ws.onerror = function () {};
   };
   Conn.prototype.handle = function (m) {
     this.lastMsg = Date.now();
