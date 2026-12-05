@@ -152,7 +152,7 @@ function render(s) {
     var st = pl.st || {}; $('pm').innerHTML = [pl.sty ? KA.esc(pl.sty) : '', st.m ? '<b>' + st.m + '</b> matches' : '', st.runs ? '<b>' + KA.fmt(st.runs) + '</b> runs' : '', st.wk ? '<b>' + st.wk + '</b> wickets' : '', st.pom ? '<b>' + st.pom + '</b> PoM' : ''].filter(Boolean).join(' · ');
     var insH = '<div><div class="fl">Skill Rating parts</div>' + KA.parts(pl) + '</div><div><div class="fl">Form · MVP / match</div>' + KA.form(pl) + '</div>';
     $('ins').innerHTML = insH; $('keys').innerHTML = KA.keys(pl, 4).replace(/^<div class="keys">|<\/div>$/g, '');
-    $('mob').innerHTML = '<div class="ins">' + insH + '</div>';
+    var mi = $('mob').querySelector(':scope>.ins'); if (!mi) { mi = document.createElement('div'); mi.className = 'ins'; $('mob').insertBefore(mi, $('mob').firstChild); } mi.innerHTML = insH;   /* never wipe #mob: on phones the bid box lives inside it */
     document.documentElement.style.setProperty('--tc', '#f0c04c');
   }
   if (pl) {
