@@ -94,7 +94,28 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
 @media(orientation:landscape) and (max-height:500px){.corner{display:none}.tms{grid-template-rows:auto minmax(0,1fr)}.hd h1 small,.rd,.pwr small,.hd .xb{display:none}.hd h1{font-size:4.4vh}.act,#spClock{display:none}.bid{grid-template-columns:1fr;margin-top:auto}.amt{font-size:13vh}.ring{width:13vh;height:13vh}.ring span{font-size:5vh}.ld{font-size:4.6vh}.ld img{width:7vh;height:7vh}.ph{max-height:58vh}.hero{grid-template-columns:24vw minmax(0,1fr)}.info{gap:1vh}.cat .chip{font-size:3vh}.sr b{font-size:6vh}.st{padding:1vh 1.6vw}.ticker{padding:.6vh 0}.pcol .keys,.info .ins,.mt{display:none}.st{grid-template-columns:minmax(0,1fr) 36vw}.tm .s{display:none}.hd{padding:4px 1.6vw}.nm{font-size:8vh}}
 .mob{display:none;grid-column:1/-1;gap:10px}
 </style><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&display=swap" rel="stylesheet">
+<style>
+#gate{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6vh;text-align:center;padding:20px;
+ background:radial-gradient(900px 600px at 50% 40%,rgba(19,208,128,.16),transparent 70%),linear-gradient(180deg,#071021,#0b1222 60%,#050a16);color:#fff;cursor:pointer}
+#gate.off{opacity:0;pointer-events:none;transition:opacity .5s}
+#gate .gl{display:flex;align-items:center;gap:18px}#gate .gl img{height:clamp(54px,9vh,90px)}#gate .gl .kn{background:#fff;border-radius:50%;padding:4px}
+#gate h1{font:800 clamp(30px,6vh,64px) 'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:.03em;line-height:1}
+#gate .sub{color:#a9b6cf;font:600 clamp(13px,2vh,18px) Inter,sans-serif}
+#gbtn{position:relative;display:flex;align-items:center;gap:18px;padding:16px 34px 16px 18px;border-radius:22px;border:2px solid #13D080;background:linear-gradient(180deg,#0f1b33,#0b1222);
+ box-shadow:0 0 0 6px rgba(19,208,128,.12),0 0 40px rgba(19,208,128,.35);color:#fff;cursor:pointer;animation:gpulse 1.8s ease-in-out infinite;font-family:inherit}
+#gbtn .pl{width:clamp(56px,9vh,84px);height:clamp(56px,9vh,84px);border-radius:50%;background:#13D080;display:flex;align-items:center;justify-content:center;flex:none}
+#gbtn .pl:before{content:"";border-left:clamp(20px,3.2vh,30px) solid #0b1222;border-top:clamp(12px,2vh,18px) solid transparent;border-bottom:clamp(12px,2vh,18px) solid transparent;margin-left:6px}
+#gbtn .tx{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#gbtn .tx b{font:800 clamp(24px,4.4vh,44px) 'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:.04em;line-height:1}
+#gbtn .tx .br{display:flex;align-items:center;gap:8px;font:800 clamp(10px,1.5vh,13px) Inter,sans-serif;letter-spacing:.2em;color:#8e9bb3}
+#gbtn .tx .br img{height:clamp(22px,3.4vh,32px)}
+#gate .hint{font:700 clamp(13px,2vh,17px) Inter,sans-serif;color:#13D080}
+#gate .hint span{display:block;color:#a9b6cf;font-weight:600;margin-top:4px}
+@media(max-width:560px){#gbtn{flex-direction:column;gap:12px;padding:18px 18px 16px;max-width:92vw}#gbtn .tx{align-items:center}#gbtn .tx b{font-size:30px;text-align:center}#gbtn .tx .br{flex-wrap:wrap;justify-content:center;letter-spacing:.14em}#gate .gl img{height:64px}#gate h1{font-size:34px}}
+@keyframes gpulse{50%{box-shadow:0 0 0 14px rgba(19,208,128,.05),0 0 60px rgba(19,208,128,.55);transform:scale(1.03)}}
+</style>
 </head><body>
+<div id="gate" role="button" aria-label="Tap to watch the auction live"><div class="gl"><img class="kn" src="../bidcast/knpl-logo.png" alt="KNPL"><img src="../bidcast/tenvox-logo-white.png" alt="TENVOX Sports"></div><h1>KNPL-7 MEGA AUCTION</h1><div class="sub">Saturday, 12 December 2026 · Chola Farm Resorts, Karukutty</div><button id="gbtn" type="button"><span class="pl"></span><span class="tx"><b>TAP TO WATCH LIVE</b><span class="br">TENVOX <img src="m/xbid-mark-white.png?v=1" alt="XBID"> <span class="xbt"></span></span></span></button><div class="hint">👆 Tap the button to enter the live auction<span>ലൈവ് ഓക്ഷൻ കാണാൻ ബട്ടണിൽ ടാപ്പ് ചെയ്യുക · with background score 🔊</span></div></div>
 <div class="hd"><img class="k1" src="../bidcast/knpl-logo.png" alt="KNPL"><h1>KNPL-7 MEGA AUCTION<small>LIVE ON XBID · <span class="xbt"></span></small></h1><img class="xb" src="m/xbid-dark.png?v=2" alt="XBID"><div class="sp"></div><span class="rd" id="step"></span><span class="live"><i></i>LIVE</span><span class="pill" id="conn" style="display:none"><i></i></span><button class="snd" id="snd" title="Background music">🔈 Music</button><div class="pwr"><small>POWERED<br>BY</small><img class="tv" src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div></div>
 <div class="st">
   <div class="hero off" id="hero">
@@ -237,5 +258,11 @@ KA.load().then(function () {
   C = new KA.Conn({ role: 'view', onStatus: function (s, r) { $('conn').style.display = s === 'online' || s === 'online-http' ? 'none' : ''; KA.connPill($('conn'), s, r); }, onState: function (s) { S = s; render(s); fx(s); } });
 });
 if (BIG) document.addEventListener('click', function () { beep(440, .05, .01); }, { once: true });
-</script><script src="xbid.js?v=1"></script>
+</script><script src="xbid.js?v=1"></script><script>
+(function(){var g=document.getElementById('gate');if(!g)return;
+ function enter(){if(g.classList.contains('off'))return;g.classList.add('off');try{music(true);}catch(e){}
+  try{if(BIG)beep(440,.05,.01);}catch(e){} setTimeout(function(){g.style.display='none';},600);}
+ g.addEventListener('click',enter);document.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')enter();});
+})();
+</script>
 </body></html>
