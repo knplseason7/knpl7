@@ -95,7 +95,7 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
 .mob{display:none;grid-column:1/-1;gap:10px}
 </style><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&display=swap" rel="stylesheet">
 </head><body>
-<div class="hd"><img class="k1" src="../bidcast/knpl-logo.png" alt="KNPL"><h1>KNPL-7 MEGA AUCTION<small>LIVE ON XBID · <span style="font-family:Orbitron,sans-serif;font-weight:800;letter-spacing:.14em;color:#13D080;text-shadow:0 0 8px rgba(19,208,128,.5)">EXHIBIT BIDDING</span></small></h1><img class="xb" src="m/xbid-dark.png?v=2" alt="XBID"><div class="sp"></div><span class="rd" id="step"></span><span class="live"><i></i>LIVE</span><span class="pill" id="conn" style="display:none"><i></i></span><button class="snd" id="snd" title="Background music">🔈 Music</button><div class="pwr"><small>POWERED<br>BY</small><img class="tv" src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div></div>
+<div class="hd"><img class="k1" src="../bidcast/knpl-logo.png" alt="KNPL"><h1>KNPL-7 MEGA AUCTION<small>LIVE ON XBID · <span class="xbt"></span></small></h1><img class="xb" src="m/xbid-dark.png?v=2" alt="XBID"><div class="sp"></div><span class="rd" id="step"></span><span class="live"><i></i>LIVE</span><span class="pill" id="conn" style="display:none"><i></i></span><button class="snd" id="snd" title="Background music">🔈 Music</button><div class="pwr"><small>POWERED<br>BY</small><img class="tv" src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div></div>
 <div class="st">
   <div class="hero off" id="hero">
     <div class="pcol"><img class="ph" id="ph" src="../bidcast/knpl-logo.png" alt=""><div class="keys" id="keys"></div></div>
@@ -106,7 +106,7 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
       <div class="bid" id="bid"><div><div class="al" id="bk">Opening</div><div style="display:flex;align-items:center;gap:1.2vw"><div class="amt" id="amt">–</div><div class="ring" id="ring"><span id="secs">–</span></div><span id="spClock"></span></div><div class="ld" id="lead"></div></div><div class="act" id="act"></div></div>
     </div>
     <div class="mob" id="mob"></div>
-    <div class="idle"><div style="display:flex;align-items:center;gap:3vw"><img src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-badge.png?v=2" alt="XBID" style="height:clamp(110px,22vh,260px)"></div><h2 id="idleT">Mega Auction · 12 December 2026</h2><p id="idleP">Chola Farm Resorts, Karukutty</p></div>
+    <div class="idle"><div style="display:flex;align-items:center;gap:3vw"><img src="../bidcast/knpl-logo.png" alt=""><div class="xbadge" style="--h:clamp(130px,26vh,300px)"></div></div><h2 id="idleT">Mega Auction · 12 December 2026</h2><p id="idleP">Chola Farm Resorts, Karukutty</p></div>
     <div class="ov" id="ov"><div class="w" id="ovw">SOLD</div><img id="ovl" src="" alt=""><div class="t" id="ovt"></div><div id="spHammer" style="margin-top:1vh"></div></div>
   </div>
   <div class="tms"><div class="fl">Teams · points left</div><div class="tg" id="teams"></div><div class="corner"><div class="ch">🏏 Thuppan &amp; Shankaran<span class="sp"></span><span id="spCorner"></span></div><div class="talk" id="talk"></div></div><div class="res" id="res" style="display:none"></div></div>
@@ -237,4 +237,5 @@ KA.load().then(function () {
   C = new KA.Conn({ role: 'view', onStatus: function (s, r) { $('conn').style.display = s === 'online' || s === 'online-http' ? 'none' : ''; KA.connPill($('conn'), s, r); }, onState: function (s) { S = s; render(s); fx(s); } });
 });
 if (BIG) document.addEventListener('click', function () { beep(440, .05, .01); }, { once: true });
-</script></body></html>
+</script><script src="xbid.js?v=1"></script>
+</body></html>
