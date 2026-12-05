@@ -87,7 +87,7 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
 .pkb.now{border-color:var(--ac);animation:pkp 1.2s ease-in-out infinite}.pkb.now .pkl{color:var(--ac)}
 @keyframes pkp{50%{box-shadow:0 0 0 5px rgba(240,192,76,.25)}}
 .nxs{display:flex;align-items:center;gap:6px;width:100%;background:var(--p1);border-radius:12px;padding:7px 10px;color:var(--mu);font:700 12px Inter;overflow:hidden;white-space:nowrap}
-.nxs span{background:var(--p2);color:var(--tx);border-radius:8px;padding:3px 8px;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.nxs b .t{display:inline}@media(max-width:600px){.nxs b .t{display:none}.nxs b{font-size:16px}}.nxs .nxl{font:800 10px Inter;font-style:normal;letter-spacing:.14em;flex:none}.nxs span.pk{background:rgba(240,192,76,.2);color:var(--ac)}.nxs b{margin-left:auto;color:var(--ac);flex:none}
+.nxs span{background:var(--p2);color:var(--tx);border-radius:8px;padding:3px 8px;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.nxs .nxl{font:800 10px Inter;font-style:normal;letter-spacing:.14em;flex:none}.nxs span.pk{background:rgba(240,192,76,.2);color:var(--ac)}.nxs b.go{margin-left:auto;color:var(--ac);flex:none;padding:3px 4px;white-space:nowrap}.nxs:hover b.go{text-decoration:underline}.nxs{cursor:pointer}#v-players.flash{animation:pfl 1s ease-out}@keyframes pfl{0%{box-shadow:inset 0 0 0 2px var(--ac)}100%{box-shadow:inset 0 0 0 2px transparent}}
 /* laptops / tablets: bidding on the left, My team / Teams / Players on the right */
 @media(min-width:900px){
   main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:6px 16px 14px}
@@ -262,12 +262,13 @@ function bidExtras(s) {
       return '<span class="pkc' + (x.e.now ? ' on' : '') + '"><em>' + (x.e.now ? '▶' : '#' + x.e.pos) + '</em>' + KA.esc(sn(P[x.id].n)) + '</span>';
     }).join('') + (L.length > top.length ? '<span class="pkm">+' + (L.length - top.length) + '</span>' : '');
     b.title = now ? 'Your shortlisted player is on the block now' : 'Your next shortlisted player is ' + L[0].e.t;
-    b.onclick = function () { tab('players'); };
+    b.onclick = goPlayers;
   } else b.className = 'pkb';
   var nx = s.mode[s.step] === 'rand' ? '<span>🎲 Random lot · ' + (s.pools[s.step] || 0) + ' left</span>' : (s.next || []).filter(function (id) { return !(s.cur && s.cur.pid === id); }).slice(0, innerWidth < 600 ? 3 : 5).map(function (id, n) { return '<span class="' + (PK[id] ? 'pk' : '') + '">' + (n + 1) + '. ' + (PK[id] ? '★ ' : '') + KA.esc(sn(P[id].n)) + '</span>'; }).join('');
-  $('nxs').innerHTML = '<i class="nxl">UP NEXT</i>' + nx + '<b><span class="t">Players </span>›</b>';
+  $('nxs').innerHTML = '<i class="nxl">UP NEXT</i>' + nx + '<b class="go">' + (innerWidth < 600 ? 'All ›' : 'All players ›') + '</b>';
 }
-$('nxs').onclick = function () { tab('players'); };
+function goPlayers() { tab('players'); var v = $('v-players'); v.scrollTop = 0; v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash'); }
+$('nxs').onclick = goPlayers;
 
 /* ---------- Teams tab ---------- */
 function teamsTab(s) {
