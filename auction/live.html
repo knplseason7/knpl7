@@ -42,6 +42,7 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
 .idle{grid-column:1/-1;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2vh}
 .idle img{height:clamp(120px,26vh,300px)}.idle h2{font:800 clamp(36px,7vh,80px) 'Saira Condensed','Arial Narrow',sans-serif;line-height:1}.idle p{color:var(--mu);font-size:clamp(14px,2.2vh,22px)}
 .hero.off .pcol,.hero.off .info{display:none}.hero.off .idle{display:flex}
+@media(max-width:600px){.idle>div:first-child{flex-wrap:wrap;justify-content:center;gap:12px!important}.idle img{height:clamp(64px,20vw,110px)}.idle .xbadge img{height:calc(var(--h)*.6)}.idle h2{font-size:clamp(28px,9vw,40px)}}
 /* overlays */
 .ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:1.5vh;background:rgba(7,13,26,.9);border-radius:22px;z-index:3;text-align:center}
 .ov.show{display:flex;animation:pop .45s ease-out}
@@ -127,7 +128,7 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
       <div class="bid" id="bid"><div><div class="al" id="bk">Opening</div><div style="display:flex;align-items:center;gap:1.2vw"><div class="amt" id="amt">–</div><div class="ring" id="ring"><span id="secs">–</span></div><span id="spClock"></span></div><div class="ld" id="lead"></div></div><div class="act" id="act"></div></div>
     </div>
     <div class="mob" id="mob"></div>
-    <div class="idle"><div style="display:flex;align-items:center;gap:3vw"><img src="../bidcast/knpl-logo.png" alt=""><div class="xbadge" style="--h:clamp(130px,26vh,300px)"></div></div><h2 id="idleT">Mega Auction · 12 December 2026</h2><p id="idleP">Chola Farm Resorts, Karukutty</p></div>
+    <div class="idle"><div style="display:flex;align-items:center;gap:3vw"><img src="../bidcast/knpl-logo.png" alt=""><div class="xbadge" style="--h:clamp(90px,min(26vh,34vw),300px)"></div></div><h2 id="idleT">Mega Auction · 12 December 2026</h2><p id="idleP">Chola Farm Resorts, Karukutty</p></div>
     <div class="ov" id="ov"><div class="w" id="ovw">SOLD</div><img id="ovl" src="" alt=""><div class="t" id="ovt"></div><div id="spHammer" style="margin-top:1vh"></div></div>
   </div>
   <div class="tms"><div class="fl">Teams · points left</div><div class="tg" id="teams"></div><div class="corner"><div class="ch">🏏 Thuppan &amp; Shankaran<span class="sp"></span><span id="spCorner"></span></div><div class="talk" id="talk"></div></div><div class="res" id="res" style="display:none"></div></div>
@@ -265,4 +266,5 @@ if (BIG) document.addEventListener('click', function () { beep(440, .05, .01); }
  g.addEventListener('click',enter);document.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')enter();});
 })();
 </script>
+<script src="home.js?v=1"></script>
 </body></html>

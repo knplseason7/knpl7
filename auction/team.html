@@ -228,4 +228,5 @@ setInterval(function () {
 }, 200);
 KA.keepAlive({ backMsg: 'Auction stays open – use the tabs below', confirmLeave: function () { return ME != null; } });
 KA.load().then(function () { try { var tv = sessionStorage.getItem('knplTab'); if (tv) tab(tv); } catch (e) {} if (KA.PRACT) $('code').placeholder = 'Practice: team short code, e.g. MAM'; var c = localStorage.getItem(KA.k('knplAucCode')); if (c) { $('code').value = c; start(c); } else showLogin(); });
-</script></body></html>
+</script><script src="home.js?v=1"></script>
+</body></html>

@@ -490,4 +490,5 @@ setInterval(function () { if (!S || !S.cur || S.phase !== 'bidding' || !S.cur.de
 setInterval(function () { if (S && !S.real && $('liveBox')) $('liveBox').style.display = (OFF || !C ? Date.now() : C.now()) >= E.LIVE_FROM ? '' : 'none'; }, 20000);
 KA.keepAlive({ backMsg: 'Console stays open', confirmLeave: function () { return !!S; } });
 KA.load().then(function () { KA.spons(null, function () { if ($('t-spon').className.indexOf('on') >= 0) renderSpons(); }); var c = KA.PRACT ? 'PRACTICE' : localStorage.getItem(KA.k('knplAucAdmin')); if (c) start(c); else $('loginBox').style.display = ''; });
-</script></body></html>
+</script><script src="home.js?v=1"></script>
+</body></html>
