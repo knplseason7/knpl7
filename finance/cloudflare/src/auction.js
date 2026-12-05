@@ -208,6 +208,7 @@ export class AuctionDO extends DurableObject {
           if (live && m.confirm !== 'LIVE') { r = { ok: false, err: 'Type LIVE to confirm.' }; break; }
           if (live && !this.practice && now < E.LIVE_FROM) { r = { ok: false, err: 'RESET FOR LIVE opens at 8:00 AM on 12 Dec 2026.' }; break; }
           const v0 = s.v || 0; this.st = E.init(DATA); this.st.v = v0 + 1;
+          this.sql.exec('DELETE FROM log');                // mock bids and events are not kept: every reset starts a clean record
           if (live && !this.practice) { this.st.real = true; this.st.realAt = now; fx = { live: true }; }
           if (!live) fx = { demo: true };
           break;
