@@ -70,6 +70,8 @@ body.qz .hero{padding:44px 16px 16px}body.qz .hero img,body.qz .k,body.qz .tag,b
 </div>
 <script>
 const API_URL='';
+const CLOSE_MS=new Date('2026-12-07T21:30:00+05:30').getTime();
+const CLOSE_TXT=['Closes Mon, 7 Dec 2026, 9:30 PM IST','അവസാനിക്കുന്നത്: തിങ്കൾ, 2026 ഡിസംബർ 7, രാത്രി 9:30 (IST)'];
 const API=(location.hostname==='localhost'||location.hostname==='127.0.0.1')&&new URLSearchParams(location.search).get('api')||API_URL;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -90,7 +92,7 @@ function applyLang(){
  document.querySelectorAll('[data-t]').forEach(e=>{const k=e.dataset.t;if(T[k])e.innerHTML=L(T[k])});
  $('how').innerHTML=HOW.map(h=>'<li>'+L(h)+'</li>').join('');
  $('l4').placeholder='••••';
- if(ST.closeAt)$('cl').innerHTML=(LANG==='ml'?'അവസാന തീയതി ':'Closes ')+'<b>'+esc(ST.closeAt)+'</b> IST';else $('cl').textContent='';
+ $('cl').innerHTML=Date.now()>CLOSE_MS?(LANG==='ml'?'<b>മത്സരം അവസാനിച്ചു</b>':'<b>The contest is closed</b>'):'<b>'+L(CLOSE_TXT)+'</b>';
  if(QS)renderQ();else if(RES)renderRes();else if(S)renderHome();
 }
 $('bEn').onclick=()=>{LANG='en';try{localStorage.setItem('st_lang','en')}catch(e){}applyLang()};
@@ -104,6 +106,7 @@ async function api(action,extra){
 }
 async function login(id){
  const l4=$('l4').value.replace(/\D/g,'');$('lerr').textContent='';
+ if(Date.now()>CLOSE_MS){$('lerr').textContent=LANG==='ml'?'മത്സരം അവസാനിച്ചു. പങ്കെടുത്തതിന് നന്ദി.':'The contest is closed. Thank you for taking part.';return}
  if(l4.length!==4){$('lerr').textContent=LANG==='ml'?'അവസാന 4 അക്കങ്ങൾ നൽകുക.':'Enter the last 4 digits.';return}
  $('go').disabled=true;
  try{
