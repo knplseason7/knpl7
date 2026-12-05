@@ -264,7 +264,7 @@ function bidExtras(s) {
     b.title = now ? 'Your shortlisted player is on the block now' : 'Your next shortlisted player is ' + L[0].e.t;
     b.onclick = goPlayers;
   } else b.className = 'pkb';
-  var nx = s.mode[s.step] === 'rand' ? '<span>🎲 Random lot · ' + (s.pools[s.step] || 0) + ' left</span>' : (s.next || []).filter(function (id) { return !(s.cur && s.cur.pid === id); }).slice(0, innerWidth < 600 ? 3 : 5).map(function (id, n) { return '<span class="' + (PK[id] ? 'pk' : '') + '">' + (n + 1) + '. ' + (PK[id] ? '★ ' : '') + KA.esc(sn(P[id].n)) + '</span>'; }).join('');
+  var nx = s.mode[s.step] === 'rand' ? '<span>🎲 Random lot · ' + (s.pools[s.step] || 0) + ' left</span>' : (s.next || []).filter(function (id) { return !(s.cur && s.cur.pid === id); }).slice(0, Math.max(2, Math.min(5, Math.floor((($('nxs').clientWidth || 360) - 190) / 105)))).map(function (id, n) { return '<span class="' + (PK[id] ? 'pk' : '') + '">' + (n + 1) + '. ' + (PK[id] ? '★ ' : '') + KA.esc(sn(P[id].n)) + '</span>'; }).join('');
   $('nxs').innerHTML = '<i class="nxl">UP NEXT</i>' + nx + '<b class="go">' + (innerWidth < 600 ? 'All ›' : 'All players ›') + '</b>';
 }
 function goPlayers() { tab('players'); var v = $('v-players'); v.scrollTop = 0; v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash'); }
