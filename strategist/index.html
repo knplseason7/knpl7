@@ -117,7 +117,7 @@ body.qz .mh,body.qz .fl,body.qz .pb,body.qz .cl{display:none}
 }
 @media(max-width:380px){.mh{display:none}.hero{padding-bottom:30px}h1{font-size:28px}.sc span{display:none}.dots button{width:30px;height:30px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
+.pcv{width:100%;max-width:460px;height:auto;display:block;margin:0 auto;border-radius:16px;box-shadow:0 8px 24px rgba(11,26,56,.25)}.imp{background:linear-gradient(135deg,#fff7ed,#ecfeff)}</style></head><body>
 <div class="hero"><div class="lang"><button id="bEn" class="on">English</button><button id="bMl">മലയാളം</button></div>
 <img class="mh t" src="m/t.webp" alt="" width="85" height="150" decoding="async"><img class="mh mk" src="m/k.webp" alt="" width="80" height="150" decoding="async"><span class="fl a">🏏</span><span class="fl b">🏆</span><span class="fl c">🎯</span><span class="fl d">⚡</span><img src="m/logo.webp" alt="KNPL" width="78" height="78" fetchpriority="high"><div class="k" data-t="kick">KNPL-7 PLAYBOOK SERIES</div><h1>THE KNPL STRATEGIST CHALLENGE</h1>
 <div class="tag" data-t="tag"><b>Know the game before the game.</b></div><div class="pb" data-t="pb">📘 THE PLAYBOOK CHALLENGE</div><div><span class="cl" id="cl"></span></div></div>
@@ -156,7 +156,6 @@ T.pb=['📘 PLAYBOOK SERIES · FINAL CHALLENGE','📘 പ്ലേബുക്�
 const SESS=[['🔨','Auction','ഓക്ഷൻ','Session 1','സെഷൻ 1','s1'],['🏏','Game','ഗെയിം','Session 2','സെഷൻ 2','s2'],['🧭','Plan','പ്ലാൻ','Session 3','സെഷൻ 3','s3']];
 const TC=['#f59e0b','#06b6d4','#8b5cf6','#ec4899','#22c55e','#ef4444','#2563eb','#14b8a6'];
 const tcol=t=>{let h=0;for(const c of String(t||''))h=(h*31+c.charCodeAt(0))>>>0;return TC[h%TC.length]};
-const RANKS=[[.9,'👑 Grand Strategist','👑 ഗ്രാൻഡ് സ്ട്രാറ്റജിസ്റ്റ്'],[.75,'🏆 Master Tactician','🏆 മാസ്റ്റർ ടാക്റ്റീഷ്യൻ'],[.55,'⚡ Rising Strategist','⚡ റൈസിംഗ് സ്ട്രാറ്റജിസ്റ്റ്'],[0,'🌱 Rookie Planner','🌱 റൂക്കി പ്ലാനർ']];
 function confetti(){const cs=['#f59e0b','#ec4899','#8b5cf6','#06b6d4','#22c55e'];for(let i=0;i<70;i++){const e=document.createElement('i');e.className='cf';e.style.left=Math.random()*100+'vw';e.style.background=cs[i%5];e.style.animationDelay=Math.random()*.8+'s';e.style.animationDuration=2+Math.random()*1.6+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),4800)}}
 const MH={t:'m/th.webp',k:'m/kh.webp'},MN={t:['Thuppan','തുപ്പൻ'],k:['Shankaran','ശങ്കരൻ']};
 const say=(w,en,ml,r)=>`<div class="say ${w==='k'?'mk':w}${r?' r':''}"><img src="${MH[w]}" alt="" width="54" height="54" loading="lazy" decoding="async"><div class="bb"><b>${MN[w][LANG==='ml'?1:0].toUpperCase()}</b>${LANG==='ml'?ml:en}</div></div>`;
@@ -164,9 +163,76 @@ const talkHtml=()=>say('t','Read the Playbook well, son. The one who knows the r
 const COACH=[[10,'k','Good start! Keep the pace.','നല്ല തുടക്കം! ഇതേ വേഗത്തിൽ പോകൂ.'],[20,'t','Steady, steady. Read each option fully.','പതുക്കെ, പതുക്കെ. ഓരോ ഓപ്ഷനും മുഴുവൻ വായിക്കൂ.'],[30,'k','More than half done! Auction and Ladder rules decide the match.','പകുതിയിലേറെ കഴിഞ്ഞു! ഓക്ഷൻ, ലാഡർ നിയമങ്ങളാണ് കളി തീരുമാനിക്കുന്നത്.'],[40,'t','Almost there. Check the numbered boxes for any skipped question.','ഏതാണ്ട് എത്തി. വിട്ടുപോയ ചോദ്യം ഉണ്ടോ എന്ന് നമ്പർ ബോക്സുകളിൽ നോക്കൂ.'],[99,'k','All answered! Press Submit and show your game.','എല്ലാത്തിനും ഉത്തരം നൽകി! Submit അമർത്തി നിങ്ങളുടെ കളി കാണിക്കൂ.']];
 const RSAY={0:[['t','A true strategist, son! The Playbook is in your blood.','ഇതാണ് ശരിക്കുള്ള സ്ട്രാറ്റജിസ്റ്റ്, മോനേ! പ്ലേബുക്ക് രക്തത്തിലുണ്ട്.'],['k','Superb! That is a Grand Strategist score!','കിടിലൻ! ഇത് ഗ്രാൻഡ് സ്ട്രാറ്റജിസ്റ്റ് score ആണ്!']],1:[['t','Well played! Few more rules and you will top the table.','നന്നായി കളിച്ചു! കുറച്ചു നിയമങ്ങൾ കൂടി പഠിച്ചാൽ ഒന്നാമതെത്താം.'],['k','Strong score! One more try for the top?','മികച്ച score! ഒന്നാം സ്ഥാനത്തിനായി ഒന്നുകൂടി ശ്രമിക്കാമോ?']],2:[['t','Not bad. Go through the Playbook once more and come back.','മോശമില്ല. പ്ലേബുക്ക് ഒന്നുകൂടി നോക്കിയിട്ട് വരൂ.'],['k','Good effort! Check the topic bars to see where to improve.','നല്ല ശ്രമം! എവിടെ മെച്ചപ്പെടുത്തണമെന്ന് topic ബാറുകളിൽ കാണാം.']],3:[['t','Everyone starts somewhere. Read the Playbook and try again.','എല്ലാവരും തുടങ്ങുന്നത് ഇവിടെ നിന്നാണ്. പ്ലേബുക്ക് വായിച്ചിട്ട് വീണ്ടും ശ്രമിക്കൂ.'],['k','No worries! Your best score counts, so try again!','സാരമില്ല! മികച്ച score ആണ് പരിഗണിക്കുന്നത്, വീണ്ടും ശ്രമിക്കൂ!']]};
 const HOW=[['<b>40 questions</b> from all the Playbook sessions: Auction, Game and Plan.','<b>40 ചോദ്യങ്ങൾ</b>: Auction, Game, Plan എന്നീ എല്ലാ Playbook സെഷനുകളിൽ നിന്നും.'],
-['<b>Open window, best score counts.</b> Try as many times as you like. Questions and options are shuffled each time.','<b>ഏറ്റവും മികച്ച score ആണ് പരിഗണിക്കുന്നത്.</b> എത്ര തവണ വേണമെങ്കിലും ശ്രമിക്കാം. ഓരോ തവണയും ചോദ്യങ്ങളുടെയും ഓപ്ഷനുകളുടെയും ക്രമം മാറും.'],
-['Equal scores are ranked by the time taken. Prizes will be announced by the Core Committee.','score തുല്യമായാൽ എടുത്ത സമയം നോക്കി റാങ്ക് നിശ്ചയിക്കും. സമ്മാനങ്ങൾ കോർ കമ്മിറ്റി പ്രഖ്യാപിക്കും.']];
+['<b>2 chances.</b> Your best score decides your badge. After the first try, take your badge right away or use the improvement chance.','<b>2 അവസരങ്ങൾ.</b> മികച്ച score ആണ് ബാഡ്ജ് നിശ്ചയിക്കുന്നത്. ആദ്യ ശ്രമത്തിന് ശേഷം ബാഡ്ജ് ഉടൻ എടുക്കാം, അല്ലെങ്കിൽ improvement chance ഉപയോഗിക്കാം.'],
+['Badges use KNPL names: Conqueror Core, Dominator Apex, Dominator Core, Rising Star Elite, Rising Star Core. Equal scores are ranked by time. Prizes will be announced by the Core Committee.','ബാഡ്ജുകൾക്ക് KNPL പേരുകൾ: Conqueror Core, Dominator Apex, Dominator Core, Rising Star Elite, Rising Star Core. score തുല്യമായാൽ സമയം നോക്കും. സമ്മാനങ്ങൾ കോർ കമ്മിറ്റി പ്രഖ്യാപിക്കും.']];
 const L=(a)=>a[LANG==='ml'?1:0];
+const TIERS=[
+{min:.9,ic:'👑',n:['Conqueror Core','കോൺക്വറർ കോർ'],d:['Knows the Playbook inside out: Auction, Ladder and Rules.','പ്ലേബുക്ക് അടിമുടി അറിയാം: ഓക്ഷൻ, ലാഡർ, നിയമങ്ങൾ.'],a:'#f59e0b',b:'#b45309'},
+{min:.75,ic:'🔥',n:['Dominator Apex','ഡൊമിനേറ്റർ അപെക്സ്'],d:['Commands the auction table and the Dynamic Ladder.','ഓക്ഷൻ ടേബിളും ഡൈനാമിക് ലാഡറും കൈപ്പിടിയിൽ.'],a:'#ef4444',b:'#9f1239'},
+{min:.6,ic:'⚡',n:['Dominator Core','ഡൊമിനേറ്റർ കോർ'],d:['A strong grip on the Playbook. A few rules left to sharpen.','പ്ലേബുക്കിൽ നല്ല പിടി. ചില നിയമങ്ങൾ കൂടി മിനുക്കാം.'],a:'#8b5cf6',b:'#4c1d95'},
+{min:.4,ic:'⭐',n:['Rising Star Elite','റൈസിംഗ് സ്റ്റാർ എലൈറ്റ്'],d:['Learning fast. The Playbook is clicking.','വേഗത്തിൽ പഠിക്കുന്നു. പ്ലേബുക്ക് മനസ്സിലായി തുടങ്ങി.'],a:'#06b6d4',b:'#155e75'},
+{min:0,ic:'🌱',n:['Rising Star Core','റൈസിംഗ് സ്റ്റാർ കോർ'],d:['Every star starts here. The Playbook is next!','എല്ലാ താരങ്ങളും തുടങ്ങുന്നത് ഇവിടെ നിന്നാണ്. ഇനി പ്ലേബുക്ക് വായിക്കാം!'],a:'#22c55e',b:'#166534'}];
+const tierOf=(sc,tot)=>{const p=tot?sc/tot:0;return TIERS.find(t=>p>=t.min)};
+const RIDX=[0,1,2,2,3];
+const IMG={};const loadImg=s=>IMG[s]||(IMG[s]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s}));
+function fit(c,t,max,w,f){let s=max;do{c.font=f(s);if(c.measureText(t).width<=w)break;s-=2}while(s>22);return s}
+function wrapT(c,t,x,y,w,lh,max){const ws=String(t).split(' ');let l='',n=0;for(const k of ws){const tt=l?l+' '+k:k;if(c.measureText(tt).width>w&&l){c.fillText(l,x,y+n*lh);n++;l=k;if(n>=max)return n}else l=tt}if(l){c.fillText(l,x,y+n*lh);n++}return n}
+const PC={};
+async function poster(){
+ const b=ME.best,t=tierOf(b.score,b.total||40),key=[ME.name,b.score,b.seconds].join('|');
+ if(PC[key])return PC[key];
+ try{await document.fonts.ready}catch(e){}
+ const [lg,mt,mk]=await Promise.all([loadImg('m/logo.webp'),loadImg('m/tp.webp'),loadImg('m/kp.webp')]);
+ const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ const F="'Saira Condensed','Arial Narrow',Impact,sans-serif",P="'Public Sans','Noto Sans Malayalam',system-ui,Arial,sans-serif";
+ let g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,t.a);g.addColorStop(.38,'#1d2f6b');g.addColorStop(1,'#0b1a38');c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.save();c.globalAlpha=.07;c.strokeStyle='#fff';c.lineWidth=3;for(let x=-H;x<W;x+=46){c.beginPath();c.moveTo(x,H);c.lineTo(x+H,0);c.stroke()}c.restore();
+ g=c.createRadialGradient(540,520,40,540,520,520);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.textAlign='center';c.textBaseline='alphabetic';
+ if(lg){c.fillStyle='#fff';c.beginPath();c.arc(540,92,58,0,7);c.fill();c.drawImage(lg,484,36,112,112)}
+ c.fillStyle='#ffd6a5';c.font='800 26px '+P;c.letterSpacing='5px';c.fillText('KNPL-7 PLAYBOOK SERIES',540,190);c.letterSpacing='0px';
+ c.fillStyle='#fff';c.font='800 '+fit(c,'THE KNPL STRATEGIST CHALLENGE',64,960,s=>'800 '+s+'px '+F)+'px '+F;c.fillText('THE KNPL STRATEGIST CHALLENGE',540,252);
+ // badge
+ g=c.createLinearGradient(340,320,740,720);g.addColorStop(0,t.a);g.addColorStop(1,t.b);
+ c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=40;c.shadowOffsetY=14;c.fillStyle=g;c.beginPath();c.arc(540,520,200,0,7);c.fill();c.restore();
+ c.lineWidth=16;c.strokeStyle='#fff';c.beginPath();c.arc(540,520,200,0,7);c.stroke();
+ c.lineWidth=4;c.setLineDash([6,14]);c.strokeStyle='rgba(255,255,255,.8)';c.beginPath();c.arc(540,520,170,0,7);c.stroke();c.setLineDash([]);
+ c.font='170px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(t.ic,540,520);c.textBaseline='alphabetic';
+ // score on badge corner
+ c.fillStyle='#fff';c.beginPath();c.arc(720,360,66,0,7);c.fill();c.fillStyle=t.b;c.font='800 42px '+F;c.fillText(b.score+'/'+(b.total||40),720,376);
+ // ribbon
+ c.fillStyle='#fff';c.beginPath();c.roundRect(150,738,780,112,56);c.fill();
+ c.fillStyle=t.b;c.font='800 '+fit(c,t.n[0].toUpperCase(),78,700,s=>'800 '+s+'px '+F)+'px '+F;c.fillText(t.n[0].toUpperCase(),540,816);
+ c.fillStyle='#ffd6a5';c.font='700 24px '+P;c.letterSpacing='4px';c.fillText('STRATEGIST BADGE',540,884);c.letterSpacing='0px';
+ // name
+ const nm=String(ME.name||'');c.fillStyle='#fff';c.font=fit(c,nm,66,900,s=>'800 '+s+'px '+P)+'px '+P;c.font='800 '+fit(c,nm,66,900,s=>'800 '+s+'px '+P)+'px '+P;c.fillText(nm,540,962);
+ c.fillStyle='rgba(255,255,255,.85)';c.font='600 30px '+P;c.fillText([ME.role,ME.team].filter(Boolean).join('  ·  '),540,1008);
+ // score pill
+ c.fillStyle='rgba(255,255,255,.16)';c.beginPath();c.roundRect(330,1030,420,64,32);c.fill();
+ c.fillStyle='#fff';c.font='800 30px '+P;c.fillText('Score '+b.score+' / '+(b.total||40)+'  ·  '+mmss(b.seconds),540,1073);
+ // meaning
+ c.fillStyle='#fff';c.font='600 27px '+P;const n1=wrapT(c,t.d[0],540,1140,600,34,2);
+ c.fillStyle='#ffd6a5';c.font='600 25px '+P;wrapT(c,t.d[1],540,1140+n1*34+8,600,32,2);
+ // mascots
+ if(mt)c.drawImage(mt,8,1350-340,mt.width*340/mt.height,340);if(mk)c.drawImage(mk,1072-mk.width*340/mk.height,1350-340,mk.width*340/mk.height,340);
+ c.fillStyle='#fff';c.font='800 23px '+P;c.fillText('11–14 FEB 2027  ·  FISAT & BOUNDARY GROUNDS, ANGAMALY',540,1296);
+ c.fillStyle='#ffd6a5';c.font='700 24px '+P;c.fillText('Know the game before the game.  ·  TEAM KNPL',540,1328);
+ return PC[key]=cv;
+}
+const BDT={h:['Your Strategist Badge','നിങ്ങളുടെ സ്ട്രാറ്റജിസ്റ്റ് ബാഡ്ജ്'],note:['Your badge follows your best score.','നിങ്ങളുടെ മികച്ച score അനുസരിച്ചാണ് ബാഡ്ജ്.'],dl:['Download badge ⬇','ബാഡ്ജ് ഡൗൺലോഡ് ⬇'],sh:['Share 📤','ഷെയർ 📤'],gen:['Making your badge…','ബാഡ്ജ് തയ്യാറാക്കുന്നു…']};
+async function fillBadge(id){
+ const box=$(id);if(!box)return;const ml=LANG==='ml';
+ box.innerHTML=`<h2>${L(BDT.h)}</h2><div class="mut">${L(BDT.gen)}</div>`;
+ const cv=await poster();if(!$(id))return;
+ const cl=cv.cloneNode();cl.getContext('2d').drawImage(cv,0,0);cl.className='pcv';cl.setAttribute('role','img');cl.setAttribute('aria-label','KNPL Strategist badge');
+ box.innerHTML=`<h2>${L(BDT.h)}</h2><div class="mut" style="margin-bottom:10px">${L(BDT.note)}</div><div id="${id}c"></div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="${id}d">${L(BDT.dl)}</button><button class="btn ghost" id="${id}s" hidden>${L(BDT.sh)}</button></div>`;
+ $(id+'c').appendChild(cl);
+ const fn='KNPL7_Strategist_Badge_'+String(ME.name||'').replace(/[^A-Za-z0-9]+/g,'_')+'.png';
+ const blob=()=>new Promise(r=>cv.toBlob(r,'image/png'));
+ $(id+'d').onclick=async()=>{const bl=await blob(),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
+ try{const f=new File([await blob()],fn,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){const sb=$(id+'s');sb.hidden=false;sb.onclick=()=>navigator.share({files:[f],title:'KNPL Strategist Badge'}).catch(()=>{})}}catch(e){}
+}
+
 function applyLang(){
 document.documentElement.lang=LANG;$('bEn').classList.toggle('on',LANG==='en');$('bMl').classList.toggle('on',LANG==='ml');
 document.querySelectorAll('[data-t]').forEach(e=>{const k=e.dataset.t;if(T[k])e.innerHTML=L(T[k])});
@@ -204,13 +270,15 @@ const mmss=s=>Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);
 function renderHome(){
 const b=ME.best||{};const has=b.score!=null;
 document.body.classList.remove('qz');$('quiz').hidden=true;$('res').hidden=true;$('home').hidden=false;
-const open=ST.open!==false;
+const open=ST.open!==false;const left=(b.max||2)-(b.attempts||0);
 $('home').innerHTML=`<div class="me"><div class="av">${esc((ME.name||'?').trim()[0]||'?')}</div><div><div class="mut">${LANG==='ml'?'സ്വാഗതം':'Welcome'}</div><b>${esc(ME.name)}</b><div class="mut">${esc(ME.role)}${ME.team?' · '+esc(ME.team):''}</div></div></div>
-<div class="chips"><span class="chip">${LANG==='ml'?'നിങ്ങളുടെ മികച്ച score':'Your best'}: ${has?b.score+' / '+(b.total||40):'—'}</span><span class="chip">${LANG==='ml'?'ശ്രമങ്ങൾ':'Attempts'}: ${b.attempts||0}</span>${has?`<span class="chip">${LANG==='ml'?'സമയം':'Time'}: ${mmss(b.seconds)}</span>`:''}</div>
+<div class="chips"><span class="chip">${LANG==='ml'?'നിങ്ങളുടെ മികച്ച score':'Your best'}: ${has?b.score+' / '+(b.total||40):'—'}</span><span class="chip">${LANG==='ml'?'ശ്രമങ്ങൾ':'Attempts'}: ${b.attempts||0} / ${b.max||2}</span>${has?`<span class="chip">${LANG==='ml'?'സമയം':'Time'}: ${mmss(b.seconds)}</span>`:''}</div>
 <p class="mut" style="margin:14px 0 0">${LANG==='ml'?'40 ചോദ്യങ്ങൾ. ആരംഭിക്കുമ്പോൾ സമയം കണക്കാക്കി തുടങ്ങും. എല്ലാ ചോദ്യങ്ങൾക്കും ഉത്തരം നൽകിയാലേ submit ചെയ്യാനാകൂ.':'40 questions. The clock starts when you press Start. Answer all 40 to submit.'}</p>
 ${say('t','Welcome, '+esc((ME.name||'').split(' ')[0])+'! Ready to prove your strategy?','സ്വാഗതം, '+esc((ME.name||'').split(' ')[0])+'! നിങ്ങളുടെ സ്ട്രാറ്റജി തെളിയിക്കാൻ തയ്യാറാണോ?')}
 ${NOTICE?`<div class="err">${esc(NOTICE)}</div>`:''}
-<div style="margin-top:14px">${open?`<button class="btn" id="st">${has?(LANG==='ml'?'വീണ്ടും ശ്രമിക്കുക ▶':'Try again ▶'):(LANG==='ml'?'തുടങ്ങാം ▶':'Start ▶')}</button>`:`<div class="err">${LANG==='ml'?'മത്സരം അവസാനിച്ചു. പങ്കെടുത്തതിന് നന്ദി.':'The contest is closed. Thank you for taking part.'}</div>`}</div>`;
+${has?'<div class="box" id="bd" style="margin:14px 0 0;box-shadow:none;border:1px solid var(--line)"></div>':''}
+<div style="margin-top:14px">${left<=0&&has?`<div class="mut"><b>${LANG==='ml'?'രണ്ട് ചാൻസും ഉപയോഗിച്ചു. ഇതാണ് നിങ്ങളുടെ അന്തിമ ബാഡ്ജ്.':'Both chances used. This is your final badge.'}</b></div>`:open?`${has?`<p class="mut" style="margin:0 0 10px">${LANG==='ml'?'ബാഡ്ജ് ഇപ്പോൾ എടുക്കാം. അല്ലെങ്കിൽ ഒരു improvement chance ഉപയോഗിക്കാം: രണ്ടിൽ മികച്ച score ആണ് ബാഡ്ജ് നിശ്ചയിക്കുന്നത്.':'Take your badge now, or use your 1 improvement chance: the better of your two scores decides the badge.'}</p>`:''}<button class="btn" id="st">${has?(LANG==='ml'?'Improvement chance ഉപയോഗിക്കാം ▶':'Use improvement chance ▶'):(LANG==='ml'?'തുടങ്ങാം ▶':'Start ▶')}</button>`:`<div class="err">${LANG==='ml'?'മത്സരം അവസാനിച്ചു. പങ്കെടുത്തതിന് നന്ദി.':'The contest is closed. Thank you for taking part.'}</div>`}</div>`;
+if(has)fillBadge('bd');
 const b2=$('st');if(b2)b2.onclick=start;
 }
 async function start(){
@@ -242,18 +310,19 @@ catch(e){$('hint').innerHTML='<span class="err">'+esc(e.message)+'</span>';$('sb
 function renderRes(){
 const r=RES,ml=LANG==='ml';
 const tp=r.topics.map(t=>`<div><span>${esc(t.t)}</span><div class="b" style="--tc:${tcol(t.t)}"><i style="width:${t.of?t.got/t.of*100:0}%"></i></div><em>${t.got}/${t.of}</em></div>`).join('');
-const pct=r.total?r.score/r.total:0,rk=RANKS.find(x=>pct>=x[0]);
+const pct=r.total?r.score/r.total:0,rk=tierOf(r.score,r.total);
 const bestLine=`${ml?'നിങ്ങളുടെ മികച്ച score':'Your best'}: <b>${r.best.score} / ${r.total}</b> · ${mmss(r.best.seconds)}`;
-$('res').innerHTML=`<div class="box score"><div class="mut">${ml?'ഈ ശ്രമം':'This attempt'} #${r.attempt}</div><div class="n">${r.score}<small> / ${r.total}</small></div><div class="mut">${ml?'സമയം':'Time'}: ${mmss(r.seconds)}</div><div class="rk">${ml?rk[2]:rk[1]}</div><br>
+$('res').innerHTML=`<div class="box score"><div class="mut">${ml?'ഈ ശ്രമം':'This attempt'} #${r.attempt}</div><div class="n">${r.score}<small> / ${r.total}</small></div><div class="mut">${ml?'സമയം':'Time'}: ${mmss(r.seconds)}</div><div class="rk">${rk.ic} ${ml?rk.n[1]:rk.n[0]}</div><br>
 ${r.newBest?`<span class="badge">${ml?'🏆 പുതിയ മികച്ച score!':'🏆 New personal best!'}</span>`:`<span class="badge o">${ml?'മികച്ച score മാറ്റമില്ല':'Your best score stands'}</span>`}
 <div class="mut" style="margin-top:10px">${bestLine}</div></div>
-<div class="box" style="padding-top:8px">${RSAY[RANKS.indexOf(rk)].map((x,i)=>say(x[0],x[1],x[2],i)).join('')}</div>
+<div class="box" id="bd2"></div>
+<div class="box" style="padding-top:8px">${RSAY[RIDX[TIERS.indexOf(rk)]].map((x,i)=>say(x[0],x[1],x[2],i)).join('')}</div>
 <div class="box"><h2>${ml?'വിഷയം തിരിച്ചുള്ള score':'Score by topic'}</h2><div class="tp">${tp}</div></div>
 ${r.review&&r.review.length?`<div class="box"><h2>${ml?'തെറ്റിയ ചോദ്യങ്ങൾ':'Questions you missed'}</h2><div id="rv"></div></div>`:''}
-<div class="box" style="text-align:center"><div class="duo"><img src="m/t.webp" alt="" width="63" height="120" loading="lazy"><img src="m/k.webp" alt="" width="63" height="120" loading="lazy"></div><p class="mut">${ml?'സമ്മാനങ്ങൾ കോർ കമ്മിറ്റി പ്രഖ്യാപിക്കും. മത്സരം തുറന്നിരിക്കുന്ന സമയത്ത് വീണ്ടും ശ്രമിച്ച് score മെച്ചപ്പെടുത്താം.':'Prizes will be announced by the Core Committee. You can try again while the contest is open to improve your score.'}</p>
-<button class="btn" id="again">${ml?'വീണ്ടും ശ്രമിക്കുക ▶':'Try again ▶'}</button></div>`;
+<div class="box imp" style="text-align:center"><div class="duo"><img src="m/t.webp" alt="" width="63" height="120" loading="lazy"><img src="m/k.webp" alt="" width="63" height="120" loading="lazy"></div>${r.best.attempts<(r.best.max||2)?`<p class="mut">${ml?'ബാഡ്ജ് മുകളിൽ ഡൗൺലോഡ് ചെയ്യാം. അല്ലെങ്കിൽ ഒരു improvement chance കൂടി ഉപയോഗിക്കാം: രണ്ടിൽ മികച്ച score ആണ് ബാഡ്ജ് നിശ്ചയിക്കുന്നത്. ഇത് നിർബന്ധമില്ല.':'Download your badge above. Or use your 1 improvement chance: the better of your two scores decides the badge. It is optional.'}</p><button class="btn" id="again">${ml?'Improvement chance ഉപയോഗിക്കാം ▶':'Use improvement chance ▶'}</button>`:`<p class="mut"><b>${ml?'രണ്ട് ചാൻസും ഉപയോഗിച്ചു. ഇതാണ് നിങ്ങളുടെ അന്തിമ ബാഡ്ജ്. സമ്മാനങ്ങൾ കോർ കമ്മിറ്റി പ്രഖ്യാപിക്കും.':'Both chances used. This is your final badge. Prizes will be announced by the Core Committee.'}</b></p><button class="btn ghost" id="again">${ml?'ഹോം':'Back to home'}</button>`}</div>`;
+fillBadge('bd2');
 if(r.review&&r.review.length&&$('rv'))$('rv').innerHTML=r.review.map(w=>{const q=QSAVE.find(x=>x.n===w.n);if(!q)return '';const co=(ml?q.om:q.o)[w.correct];return `<div class="wq"><div class="qe">${esc(ml?q.ml:q.en)}</div><div class="c">✓ ${ml?'ശരിയുത്തരം':'Correct answer'}: ${esc(co)}</div><div class="ex">${esc(w.x||'')}</div></div>`}).join('');
-if(pct>=.75&&!r._c){r._c=1;confetti()}
+if(TIERS.indexOf(rk)<=1&&!r._c){r._c=1;confetti()}
 $('again').onclick=()=>{RES=null;NOTICE='';$('res').hidden=true;renderHome()};
 }
 applyLang();
