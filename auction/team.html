@@ -122,6 +122,7 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
 .sq .es{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px;text-align:center;line-height:1.1}
 .sq .es b{font-size:12px;color:var(--mu)}.sq .es span{font-size:9.5px;font-weight:800}.sq .es small{font-size:8px;opacity:.8}
 .sq .es.top{border-color:#ffd21f;color:#ffd21f;background:rgba(255,210,31,.06)}.sq .es.top2{border-color:#c9a227;color:#c9a227}.sq .es.rs{border-color:#3ddc84;color:#3ddc84;background:rgba(61,220,132,.05)}
+.prow.op{opacity:.9}.prow.op.top small b{color:#ffd21f}.prow.op.top2 small b{color:#c9a227}.prow.op.rs small b{color:#3ddc84}.prow.op small{color:var(--mu)}
 </style></head><body>
 <div id="loginBox" class="login" style="display:none">
   <div style="display:flex;align-items:center;justify-content:center;gap:14px"><img src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:60px"></div><h2 class="big" style="font-size:28px;margin:8px 0">Team login</h2>
@@ -303,6 +304,16 @@ function teamsTab(s) {
       '<div class="r"><span>👥</span><b>' + tm.squad.length + '/14</b></div><div class="r"><span>💰</span><b>' + KA.fmt(Math.max(k.maxBid, 0)) + '</b></div><div class="r"><span>⭐</span><b>' + Math.max(k.srRoom, 0) + '</b></div></button>';
   }).join('');
 }
+/* which categories each empty squad place can still take – same rule for every team */
+function slotPlan(s, t) {
+  var cc = E.counts(s, KA.P, t), top = cc.C + cc.D, flex = Math.max(0, 6 - top), rsNeed = Math.max(0, 8 - cc.R), r1 = s.step === 'DOM1';
+  var r1Room = r1 ? Math.max(0, Math.min(4 - top, (cc.C === 0 ? 4 : 3) - cc.D)) : flex; r1Room = Math.min(r1Room, flex);
+  var apex = cc.DA === 0 ? 'Apex / Core' : 'Core', slots = [];
+  for (var a = 0; a < r1Room; a++) slots.push(['top', 'Dominator ' + apex, 'or Rising Star']);
+  for (var b = r1Room; b < flex; b++) slots.push(['top2', 'Dominator', '2nd round · or RS']);
+  for (var c = 0; c < rsNeed; c++) slots.push(['rs', 'Rising Star', 'Elite / Core']);
+  return { slots: slots, c: cc, top: top, r1: r1 };
+}
 var SHEET = null;
 function teamSheet(i) { SHEET = i; drawSheet(); $('tsh').className = 'tsh show'; }
 function drawSheet() {
@@ -311,7 +322,9 @@ function drawSheet() {
   var rows = tm.squad.slice().sort(function (a, b) { var o = function (id) { var st = (s.sold[id] || {}).step; return st === 'OWNER' ? 0 : st === 'DRAFT' ? 1 : 2; }; return o(a) - o(b) || P[b].s - P[a].s; }).map(function (id, n) {
     var p = P[id]; return '<div class="prow"><span class="rk">' + (n + 1) + '</span><img loading="lazy" src="' + KA.photo(id) + '" alt=""><div class="pn"><b>' + KA.esc(p.n) + '</b><small><span class="chip ' + KA.catS(p.c) + '" style="font-size:9px;padding:1px 5px">' + KA.catS(p.c) + '</span> SR <em>' + p.s + '</em>' + (p.sty ? ' · ' + KA.esc(p.sty) : '') + '</small></div><div class="amt2">' + role(id) + '</div></div>';
   }).join('');
-  for (var e = tm.squad.length; e < 14; e++) rows += '<div class="prow" style="opacity:.45"><span class="rk">' + (e + 1) + '</span><span></span><div class="pn"><small>Open place</small></div><span></span></div>';
+  var spl = slotPlan(s, SHEET);
+  for (var e = tm.squad.length, q = 0; e < 14; e++, q++) { var sl = spl.slots[q] || ['rs', 'Rising Star', '']; rows += '<div class="prow op ' + sl[0] + '"><span class="rk">' + (e + 1) + '</span><span></span><div class="pn"><small><b>' + sl[1] + '</b> · ' + sl[2] + '</small></div><span></span></div>'; }
+  rows = '<div class="pnote" style="padding:4px 0 6px">Con + Dom <b>' + spl.top + '/6</b>' + (spl.r1 ? ' (Round 1: ' + spl.top + '/4)' : '') + ' · Rising Stars <b>' + spl.c.R + '</b> (min 8) · RS Elite ' + spl.c.RSE + '/7 · RS Core ' + spl.c.RSC + '/4</div>' + rows;
   $('tshc').innerHTML = '<div class="th"><img src="' + t.logo + '" alt=""><div><b>' + KA.esc(t.n) + '</b><div class="pnote">' + tm.squad.length + '/14 players · points left ' + KA.fmt(E.PURSE - tm.pts) + ' · max bid ' + KA.fmt(Math.max(k.maxBid, 0)) + ' · SR ' + tm.sr + ' (room ' + Math.max(k.srRoom, 0) + ')' + (tm.bonus ? ' · ⭐ +25 used' : '') + '</div></div><button class="x" onclick="closeSheet()">✕</button></div>' + rows;
 }
 function closeSheet() { SHEET = null; $('tsh').className = 'tsh'; }
@@ -399,13 +412,7 @@ function render(s) {
   $('wallet').style.display = live ? 'none' : ''; $('wallet').innerHTML = '<div><span>Points left</span><b>' + KA.fmt(chk.ptsLeft) + '</b></div><div><span>Max bid</span><b>' + KA.fmt(Math.max(chk.maxBid, 0)) + '</b></div><div><span>SR left</span><b>' + chk.srLeft + '</b></div>';
   var h = tm.squad.map(function (id) { var p = P[id], so = s.sold[id] || {}; return '<div><img src="' + KA.photo(id) + '" alt=""><div class="nm2">' + KA.esc(p.n.split(' ')[0]) + '</div><span class="chip ' + KA.catS(p.c) + '" style="font-size:9px;padding:1px 5px">' + KA.catS(p.c) + ' ' + p.s + '</span><div style="color:var(--mu)">' + KA.fmt(so.amt) + '</div></div>'; }).join('');
   // empty places: which categories each can still take (Rule Book: max 6 Conqueror + Dominator, min 8 Rising Stars; Round 1 caps)
-  var cc = E.counts(s, P, ME), top = cc.C + cc.D, flex = Math.max(0, 6 - top), rsNeed = Math.max(0, 8 - cc.R), r1 = s.step === 'DOM1';
-  var r1Room = r1 ? Math.max(0, Math.min(4 - top, (cc.C === 0 ? 4 : 3) - cc.D)) : flex; r1Room = Math.min(r1Room, flex);
-  var apex = cc.DA === 0 ? 'Apex / Core' : 'Core';
-  var slots = [];
-  for (var a = 0; a < r1Room; a++) slots.push(['top', 'Dominator ' + apex, 'or Rising Star']);
-  for (var b2 = r1Room; b2 < flex; b2++) slots.push(['top2', 'Dominator', '2nd round · or RS']);
-  for (var c2 = 0; c2 < rsNeed; c2++) slots.push(['rs', 'Rising Star', 'Elite / Core']);
+  var sp = slotPlan(s, ME), slots = sp.slots, cc = sp.c, top = sp.top, r1 = sp.r1;
   var hh = '<div class="sqr">Con + Dom <b>' + top + '/6</b>' + (r1 ? ' (Round 1: ' + top + '/4)' : '') + ' · Rising Stars <b>' + cc.R + '</b> (min 8) · RS Elite ' + cc.RSE + '/7 · RS Core ' + cc.RSC + '/4</div>';
   for (var i = tm.squad.length, j = 0; i < 14; i++, j++) { var sl = slots[j] || ['rs', 'Rising Star', '']; h += '<div><div class="e es ' + sl[0] + '"><b>' + (i + 1) + '</b><span>' + sl[1] + '</span><small>' + sl[2] + '</small></div></div>'; }
   $('sq').innerHTML = hh + h;
