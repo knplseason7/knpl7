@@ -354,6 +354,22 @@ var KA = (function () {
   function avail(id) { return AV ? AV[avKey(id)] || '' : ''; }
   function partial(id) { var a = avail(id); return !!a && !/all\s*days/i.test(a); }
   function availHTML(id) { var a = avail(id); return a ? '<span class="avl' + (partial(id) ? ' part' : '') + '">' + (partial(id) ? '⚠️ ' : '📅 ') + esc(a) + '</span>' : ''; }
+
+  /* 11–14 Feb 2027: which of the four days the player marked in Phase 2 (null if the text cannot be read as days) */
+  var DAYS = [[11, 'Thu'], [12, 'Fri'], [13, 'Sat'], [14, 'Sun']];
+  function availDays(id) {
+    var a = avail(id); if (!a) return null;
+    if (/all\s*days/i.test(a)) return [1, 1, 1, 1];
+    var t = a.replace(/2027|20\d\d/g, ''), neg = /not|except|unavail|absent|leave/i.test(t), on = [0, 0, 0, 0], hit = false;
+    t.replace(/(\d{1,2})\s*(?:-|–|to)\s*(\d{1,2})/g, function (m, x, y) { for (var d = +x; d <= +y; d++) if (d >= 11 && d <= 14) { on[d - 11] = 1; hit = true; } return ' '; })
+     .replace(/\d{1,2}/g, function (m) { var d = +m; if (d >= 11 && d <= 14) { on[d - 11] = 1; hit = true; } return m; });
+    if (!hit) return null;
+    return neg ? on.map(function (x) { return x ? 0 : 1; }) : on;
+  }
+  function daysHTML(id, big) {
+    var d = availDays(id); if (!d) return '';
+    return '<div class="kdays' + (big ? ' big' : '') + '">' + DAYS.map(function (x, i) { return '<div class="' + (d[i] ? 'y' : 'n') + '"><b>' + x[0] + '</b><span>Feb · ' + x[1] + '</span><em>' + (d[i] ? '✔ Available' : '✖ Not available') + '</em></div>'; }).join('') + '</div>';
+  }
   /* a player who is NOT available on all days: a clear alert when he is called (once per player), on every page */
   function partialAlert(s) {
     var cur = s && s.cur, ph = s && s.phase, id = cur && cur.pid;
@@ -366,19 +382,22 @@ var KA = (function () {
         '#kaPart img{width:clamp(110px,24vh,230px);height:clamp(110px,24vh,230px);border-radius:50%;object-fit:cover;object-position:50% 20%;box-shadow:0 0 0 6px #ff9f1a,0 0 80px #ff9f1a}' +
         '#kaPart b{display:block;max-width:92%;font:800 clamp(22px,min(5vh,6.5vw),54px)/1.05 "Saira Condensed","Arial Narrow",sans-serif}' +
         '#kaPart p{margin:0;max-width:92%;font:800 clamp(18px,min(3.8vh,5vw),40px)/1.15 "Saira Condensed","Arial Narrow",sans-serif;color:#ffd9a8}' +
+        '.kdays{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.2vw,14px);width:min(760px,94vw)}.kdays div{border-radius:14px;padding:clamp(6px,1.4vh,14px) 4px;display:flex;flex-direction:column;align-items:center;gap:2px}' +
+        '.kdays b{font:800 clamp(30px,min(8vh,9vw),80px)/1 "Saira Condensed","Arial Narrow",sans-serif}.kdays span{font-size:clamp(11px,1.8vh,16px);font-weight:700}.kdays em{font-style:normal;font-weight:800;font-size:clamp(10px,1.7vh,15px)}' +
+        '.kdays .y{background:#1f9d55;color:#fff;box-shadow:0 0 0 3px #3ddc84}.kdays .n{background:#3a3f4a;color:#9aa1ad;opacity:.75}.kdays .n b{text-decoration:line-through;text-decoration-thickness:3px}' +
         '#kaPart small{font-size:clamp(12px,1.8vh,16px);color:#ffcf8f;opacity:.85}' +
         '#kaPart button{position:absolute;top:12px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px;cursor:pointer}';
       document.head.appendChild(css);
       el = document.createElement('div'); el.id = 'kaPart'; el.setAttribute('role', 'alert');
-      el.innerHTML = '<button aria-label="Close">✕</button><h4>⚠️ PARTIAL AVAILABILITY</h4><img alt=""><b></b><p></p><small>Not all four days – check before you bid · tap to close</small>';
+      el.innerHTML = '<button aria-label="Close">✕</button><h4>⚠️ PARTIAL AVAILABILITY</h4><img alt=""><b></b><div class="kdw"></div><p></p><small>Marked by the player in Phase 2 registration · check before you bid · tap to close</small>';
       el.onclick = function () { el.className = ''; };
       document.body.appendChild(el);
     }
     if (!id || (ph !== 'presented' && ph !== 'bidding' && ph !== 'paused' && ph !== 'going') || !partial(id)) { if (partialAlert.k !== id) el.className = ''; return; }
     if (partialAlert.k === id) return; partialAlert.k = id;
     var p = KA.P[id]; el.querySelector('img').src = photo(id); el.querySelector('b').textContent = p.n + ' · ' + p.c;
-    el.querySelector('p').textContent = '📅 Available: ' + avail(id);
-    el.className = 'show'; clearTimeout(partialAlert.t); partialAlert.t = setTimeout(function () { el.className = ''; }, 7000);
+    var dh = daysHTML(id, true); el.querySelector('.kdw').innerHTML = dh; el.querySelector('p').textContent = dh ? 'KNPL-7 · 11–14 Feb 2027' : '📅 Available: ' + avail(id);
+    el.className = 'show'; clearTimeout(partialAlert.t); partialAlert.t = setTimeout(function () { el.className = ''; }, 10000);
   }
 
   /* ---------- the SOLD / UNSOLD moment – the same look on every page (live, auctioneer, team) */
@@ -418,5 +437,5 @@ var KA = (function () {
       while (f > min && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > lh() * lines + 2)) { f -= .5; el.style.fontSize = f + 'px'; }
     });
   }
-  return { fitNames: fitNames, availLoad: availLoad, avail: avail, availHTML: availHTML, partial: partial, partialAlert: partialAlert, soldFx: soldFx, keepAlive: keepAlive, spons: spons, sspot: sspot, spotHTML: spotHTML, MASCOT: MASCOT, talk: talk, grade: grade, auctionBuys: auctionBuys, modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
+  return { daysHTML: daysHTML, availDays: availDays, fitNames: fitNames, availLoad: availLoad, avail: avail, availHTML: availHTML, partial: partial, partialAlert: partialAlert, soldFx: soldFx, keepAlive: keepAlive, spons: spons, sspot: sspot, spotHTML: spotHTML, MASCOT: MASCOT, talk: talk, grade: grade, auctionBuys: auctionBuys, modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
 })();
