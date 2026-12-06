@@ -328,7 +328,7 @@ function popRender(s) {
   } else if (pl && ph === 'going') {
     k = 'going|' + cur.pid + '|' + cur.bid;
     if (cur.by != null) h = '<div class="ph1">⏱ Time up – last bid</div><div class="psub">' + KA.esc(pl.n) + ' · ' + KA.esc(pl.c) + ' · SR ' + pl.s + KA.availHTML(pl.id).replace('class="avl"', 'class="avl" style="margin-left:8px"') + '</div>' +
-      '<div class="pbig"><img src="' + KA.team(cur.by).logo + '"><div><div class="tn">' + KA.esc(KA.team(cur.by).n) + '</div><div class="pt">' + KA.fmt(cur.bid) + ' <span style="font-size:18px;color:var(--mu)">points</span></div></div></div>' +
+      '<div class="pbig"><img src="' + KA.team(cur.by).logo + '"><div><div class="tn">' + KA.esc(KA.team(cur.by).n) + '</div><div class="pt">' + KA.fmt(cur.bid) + '</div><div class="psub" style="margin:2px 0 0">points</div></div></div>' +
       '<div class="psay">Say: “' + KA.fmt(cur.bid) + ' to ' + KA.esc(KA.team(cur.by).n) + ' – going once, going twice… SOLD!”</div>' +
       '<div class="pbtn"><button class="b2" onclick="act({t:\'reopen\'})">↻ +10 s more time</button><button class="b2 g" onclick="act({t:\'sell\'})">🔨 SOLD to ' + KA.esc(KA.team(cur.by).c) + '</button></div>';
     else h = '<div class="ph1">⏱ Time up – no bid</div><div class="pbig"><div><div class="tn">' + KA.esc(pl.n) + '</div><div class="psub" style="margin:0">' + KA.esc(pl.c) + ' · opening ' + KA.fmt(cur.open) + '</div></div></div>' +
