@@ -306,12 +306,23 @@ function teamsTab(s) {
 }
 /* which categories each empty squad place can still take – same rule for every team */
 function slotPlan(s, t) {
-  var cc = E.counts(s, KA.P, t), top = cc.C + cc.D, flex = Math.max(0, 6 - top), rsNeed = Math.max(0, 8 - cc.R), r1 = s.step === 'DOM1';
-  var r1Room = r1 ? Math.max(0, Math.min(4 - top, (cc.C === 0 ? 4 : 3) - cc.D)) : flex; r1Room = Math.min(r1Room, flex);
-  var apex = cc.DA === 0 ? 'Apex / Core' : 'Core', slots = [];
-  for (var a = 0; a < r1Room; a++) slots.push(['top', 'Dominator ' + apex, 'or Rising Star']);
-  for (var b = r1Room; b < flex; b++) slots.push(['top2', 'Dominator', '2nd round · or RS']);
-  for (var c = 0; c < rsNeed; c++) slots.push(['rs', 'Rising Star', 'Elite / Core']);
+  var P = KA.P, cc = E.counts(s, P, t), top = cc.C + cc.D, flex = Math.max(0, 6 - top), rsNeed = Math.max(0, 8 - cc.R), st = s.step;
+  var left = { C: 0, DA: 0, DC: 0, RSE: 0, RSC: 0 };   // players still to be called (pool or unsold)
+  Object.keys(P).forEach(function (id) { if (!avail(s, id)) return; var k = E.CAT[P[id].c]; if (k.g === 'C') left.C++; else if (left[k.s] != null) left[k.s]++; });
+  var domLeft = left.C + left.DA + left.DC, r1 = st === 'DOM1', slots = [];
+  // Rising Star places: Round 1 caps (Elite 7, Core 4) only while that 1st round is on; only sub-categories still left in the pool
+  var rsSub = [];
+  if (left.RSE && !(st === 'RSE1' && cc.RSE >= 7)) rsSub.push('Elite');
+  if (left.RSC && !(st === 'RSC1' && cc.RSC >= 4)) rsSub.push('Core');
+  var rsLbl = rsSub.length ? rsSub.join(' / ') : (left.RSE + left.RSC ? 'next round' : 'none left');
+  if (!domLeft) flex = 0;                              // no Dominator left to buy: every open place is a Rising Star place
+  var r1Room = r1 ? Math.max(0, Math.min(4 - top, (cc.C === 0 ? 4 : 3) - cc.D, flex)) : 0;
+  var apexOk = left.DA > 0 && (r1 ? cc.DA === 0 : true), coreOk = left.DC > 0;
+  var dl = 'Dominator ' + (apexOk && coreOk ? 'Apex / Core' : apexOk ? 'Apex' : coreOk ? 'Core' : '');
+  for (var a = 0; a < r1Room; a++) slots.push(['top', dl, 'or Rising Star']);
+  for (var b = r1Room; b < flex; b++) slots.push(r1 ? ['top2', 'Dominator', '2nd round · or RS'] : st === 'DOM2' ? ['top', dl, '2nd round · or RS'] : ['top2', 'Dominator (unsold)', 'later round · or RS']);
+  var nRs = (14 - s.teams[t].squad.length) - slots.length;
+  for (var c = 0; c < nRs; c++) slots.push(['rs', 'Rising Star', rsLbl]);
   return { slots: slots, c: cc, top: top, r1: r1 };
 }
 var SHEET = null;
