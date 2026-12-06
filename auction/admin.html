@@ -152,6 +152,9 @@ body.pract .mainx{height:calc(100vh - 82px)}
 .wnm{font:700 14px/1.4 Inter,sans-serif;padding:10px 12px;border-radius:12px;margin:6px 0 8px}.wnm.n{background:rgba(229,72,77,.14);color:#ffb4b0}.wnm.y{background:rgba(61,220,132,.12);color:#9ff0c4}.wng{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.wng div{background:rgba(255,255,255,.05);border-radius:10px;padding:6px 9px;font:600 11px Inter,sans-serif;color:var(--mu)}.wng b{display:block;font:800 15px 'Saira Condensed','Arial Narrow',sans-serif;color:var(--tx)}
 @media(max-width:700px){.wng{grid-template-columns:1fr 1fr}}
 .tl .why{cursor:pointer}
+img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;object-fit:contain!important;object-position:center!important;border-radius:50%!important;background:#fff!important;padding:7%;box-sizing:border-box;align-self:center;border:0!important;box-shadow:0 0 0 3px #0b1222,0 0 0 6px #f0c04c,0 0 0 8px #13a3a0,0 0 26px rgba(240,192,76,.55)!important;margin:8px;animation:kaLogoGlow 3s ease-in-out infinite}
+@keyframes kaLogoGlow{0%,100%{box-shadow:0 0 0 3px #0b1222,0 0 0 6px #f0c04c,0 0 0 8px #13a3a0,0 0 18px rgba(240,192,76,.4)}50%{box-shadow:0 0 0 3px #0b1222,0 0 0 6px #f0c04c,0 0 0 8px #13a3a0,0 0 34px rgba(240,192,76,.75)}}
+.chip:empty{display:none!important}
 </style></head><body>
 <div class="bar">
   <img class="k" src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:26px"><div class="t" style="font-size:15px">AUCTIONEER</div><span class="modeb" id="modeB">DEMO</span>
@@ -168,7 +171,7 @@ body.pract .mainx{height:calc(100vh - 82px)}
   <div class="pane stage">
     <div class="pr">
       <img class="ph" id="ph" src="../bidcast/knpl-logo.png" alt="">
-      <div style="min-width:0"><span class="chip" id="cat"></span><span class="srb" id="srb">SR <b id="sr">–</b></span><span id="avc"></span>
+      <div style="min-width:0"><span class="chip" id="cat"></span><span class="srb" id="srb" style="visibility:hidden">SR <b id="sr">–</b></span><span id="avc"></span>
         <div class="nm" id="pn">Ready</div><div class="sub" id="pm">Press ▶ Next to call the first player</div><div id="parts"></div></div>
       <div class="fbox"><div class="k">Form · MVP pts / match</div><div id="form"></div></div>
     </div>
