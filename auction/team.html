@@ -180,7 +180,7 @@ function start(code) {
     onState: function (s) { S = s; if (ME != null) render(s); } });
 }
 function showLogin() { $('loginBox').style.display = ''; ['app', 'hd', 'nav'].forEach(function (i) { $(i).style.display = 'none'; }); }
-$('go').onclick = function () { var c = $('code').value.trim().toUpperCase(); if (!c) return; $('lerr').textContent = ''; if (C && C.ws) try { C.ws.close(); } catch (e) {} start(c); };
+$('go').onclick = function () { var c = $('code').value.toUpperCase().replace(/[^A-Z0-9-]/g, ''); if (!c) return; $('lerr').textContent = ''; if (C && C.ws) try { C.ws.close(); } catch (e) {} start(c); };
 $('code').onkeydown = function (e) { if (e.key === 'Enter') $('go').click(); };
 $('bidBtn').onclick = function () { if (busy || !S) return; var amt = E.nextBid(S.cur); busy = true; $('bidBtn').disabled = true; C.send({ t: 'bid', amt: amt }); setTimeout(function () { busy = false; if (S) render(S); }, 1500); };
 $('tieBtn').onclick = function () { C.send({ t: 'tie' }); KA.toast('Tie request sent'); };
