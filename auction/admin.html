@@ -141,7 +141,7 @@ body.pract .mainx{height:calc(100vh - 82px)}
 .pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.pgrid div{background:rgba(255,255,255,.05);border-radius:10px;padding:6px 8px;font-size:12px;line-height:1.25}
 .pgrid div b{display:block;font-size:14px}.pgrid .y{outline:2px solid #3ddc84}.pgrid .n{opacity:.55}
 .avl{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:99px;background:rgba(61,220,132,.14);color:#7ff0b0;font-size:12px;font-weight:700}
-@media(max-width:700px){.pgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.pbx{padding:12px 12px 10px}.pgrid{grid-template-columns:repeat(3,1fr);gap:4px}.pgrid div{font-size:10px;padding:4px 6px}.pgrid div b{font-size:12px}.pgrid small{display:none}.pbig{gap:10px;margin:6px 0 4px}.pbig img{width:50px;height:50px}.pbig .tn{font-size:21px}.pbig .pt{font-size:44px}.psay{font-size:12px;padding:6px 10px;margin:6px 0}.pbtn{gap:6px;margin-top:8px}.pbtn button{flex-basis:130px;padding:10px 8px;font-size:13px}.ph1{font-size:13px}}
 </style></head><body>
 <div class="bar">
   <img class="k" src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:26px"><div class="t" style="font-size:15px">AUCTIONEER</div><span class="modeb" id="modeB">DEMO</span>
@@ -323,7 +323,7 @@ function popRender(s) {
       '<div class="pbig"><img src="' + KA.team(cur.by).logo + '"><div><div class="tn">' + KA.esc(KA.team(cur.by).n) + '</div><div class="psub" style="margin:0">Highest bid ' + KA.fmt(cur.bid) + ' · max ' + KA.fmt(Math.max(E.check(s, P, cur.by, cur.pid, null).maxBid, 0)) + '</div></div></div>' +
       s.ties.map(function (t) { return '<div class="pbig" style="margin:4px 0"><img src="' + KA.team(t).logo + '" style="width:56px;height:56px"><div><div class="tn" style="font-size:24px">🤝 ' + KA.esc(KA.team(t).n) + '</div><div class="psub" style="margin:0">Matched ' + KA.fmt(cur.bid) + ' – cannot go to ' + KA.fmt(nb) + '</div></div></div>'; }).join('') +
       '<div class="psay">' + (can.length ? '<b>' + can.length + ' other team' + (can.length > 1 ? 's' : '') + ' can still bid ' + KA.fmt(nb) + '.</b> ' : '<b>No other team can bid ' + KA.fmt(nb) + '.</b> ') + 'Say: “We are going to a closed cash bid. Before that – is any team interested to bid higher?”</div>' +
-      '<div class="pgrid">' + others.map(function (i) { var c = E.check(s, P, i, cur.pid, nb), ok = c.ok; return '<div class="' + (ok ? 'y' : 'n') + '"><b>' + KA.team(i).c + '</b>' + (ok ? '✅ can bid · max ' + KA.fmt(Math.max(c.maxBid, 0)) : '⛔ ' + KA.esc(c.why)) + '</div>'; }).join('') + '</div>' +
+      '<div class="pgrid">' + others.map(function (i) { var c = E.check(s, P, i, cur.pid, nb), ok = c.ok; return '<div class="' + (ok ? 'y' : 'n') + '"><b>' + KA.team(i).c + '</b>' + (ok ? '✅ <small>can bid · </small>max ' + KA.fmt(Math.max(c.maxBid, 0)) : '⛔ <small>' + KA.esc(c.why) + '</small>') + '</div>'; }).join('') + '</div>' +
       '<div class="pbtn"><button class="b2" onclick="act({t:\'reopen\'})">🔓 Re-open bidding – all eligible teams</button><button class="b2 y" onclick="cashGo()">💰 Open closed cash bid · 3 min</button></div>';
   } else if (pl && ph === 'going') {
     k = 'going|' + cur.pid + '|' + cur.bid;
