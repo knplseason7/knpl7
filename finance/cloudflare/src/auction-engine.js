@@ -54,6 +54,12 @@ var KEngine = (function () {
 
   /* ---------- reserves */
   function available(st) { return Object.keys(st.status).filter(function (id) { var s = st.status[id]; return s === 'pool' || s === 'unsold'; }); }
+  /* Rule 6.3: points reserve per empty place = Base Point of the lowest category still available (2,000 while Rising Star Core players remain) */
+  function ptsReserve(st, P) {
+    var av = available(st), m = Infinity;
+    for (var i = 0; i < av.length; i++) { var b = CAT[P[av[i]].c].bp; if (b < m) m = b; if (m <= 2000) break; }
+    return m === Infinity ? PTS_RES : m;
+  }
   function srReserve(st, P) {
     var av = available(st), order = ['Rising Star Core', 'Rising Star Elite', 'Dominator Core', 'Dominator Apex', 'Conqueror Core', 'Conqueror Vanguard'];
     for (var k = 0; k < order.length; k++) {
@@ -88,7 +94,7 @@ var KEngine = (function () {
     var ptsLeft = PURSE - tm.pts;
     var srr = srReserve(st, P);
     var cap = SR_CAP + (tm.bonus ? BONUS : 0);
-    var r = { ok: true, why: '', places: places, ptsLeft: ptsLeft, maxBid: ptsLeft - PTS_RES * Math.max(places - 1, 0), srLeft: cap - tm.sr, srRoom: cap - tm.sr - srr * Math.max(places - 1, 0), srRes: srr };
+    var r = { ok: true, why: '', places: places, ptsLeft: ptsLeft, maxBid: ptsLeft - ptsReserve(st, P) * Math.max(places - 1, 0), srLeft: cap - tm.sr, srRoom: cap - tm.sr - srr * Math.max(places - 1, 0), srRes: srr };
     function no(w) { r.ok = false; r.why = r.why || w; }
     if (places <= 0 && !opt.extra) no('Squad full (14)');
     if (amt != null && amt > r.maxBid && !opt.extra) no('Points reserve – max bid ' + r.maxBid.toLocaleString('en-IN'));
@@ -335,7 +341,7 @@ var KEngine = (function () {
   return {
     LIVE_FROM: LIVE_FROM, MAX_TOP: MAX_TOP, PURSE: PURSE, SQUAD: SQUAD, SR_CAP: SR_CAP, BONUS: BONUS, PTS_RES: PTS_RES, FIRST_MS: FIRST_MS, NEXT_MS: NEXT_MS,
     CAT: CAT, STEPS: STEPS, STEP: STEP, inc: inc, nextBid: nextBid, init: init, idx: idx, check: check, counts: counts,
-    srReserve: srReserve, openingBid: openingBid, pickNext: pickNext, present: present, openBidding: openBidding, bid: bid,
+    srReserve: srReserve, ptsReserve: ptsReserve, openingBid: openingBid, pickNext: pickNext, present: present, openBidding: openBidding, bid: bid,
     cashOpen: cashOpen, cashOffer: cashOffer, cashClose: cashClose, cashCancel: cashCancel, cashPublic: cashPublic, CASH_MS: CASH_MS,
     claimTie: claimTie, timeUp: timeUp, pause: pause, resume: resume, reopen: reopen, sell: sell, unsold: unsold, manual: manual,
     frozenOk: frozenOk, setPoster: setPoster, POSTERS: POSTERS, coc: coc, cocDel: cocDel, cocCount: cocCount, undo: undo, setStep: setStep, setMode: setMode, setBonus: setBonus, setMsg: setMsg, autoStep: autoStep, curPool: curPool, limitsApply: limitsApply

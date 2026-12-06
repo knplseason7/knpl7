@@ -144,7 +144,7 @@ var KA = (function () {
   /* the 4 details of a team for a player: players, max bid / reserve, Skill Rating room, category slots */
   function four(s, t, pid, amt) {
     var E = KEngine, P = KA.P, tm = s.teams[t], pl = P[pid], c = E.check(s, P, t, pid, amt), n = E.counts(s, P, t), k = E.CAT[pl.c];
-    var places = E.SQUAD - tm.squad.length, res = E.PTS_RES * Math.max(places - 1, 0);
+    var places = E.SQUAD - tm.squad.length, res = E.ptsReserve(s, P) * Math.max(places - 1, 0);
     var lim = [], on = E.limitsApply(s, P, pid);
     if (k.g === 'C' || k.g === 'D') lim.push(['Con+Dom', n.C + n.D, E.MAX_TOP]);
     if (on) {
@@ -430,12 +430,21 @@ var KA = (function () {
   }
 
   /* full team names in small tiles: shrink each name just enough to fit in two lines – nothing is cut */
-  function fitNames(sel, max, min, lines) { lines = lines || 2;
+  var FITC = {};
+  function fitNames(sel, max, min, lines) {
+    lines = lines || 2;
     [].forEach.call(document.querySelectorAll(sel), function (el) {
-      if (!el.offsetParent) return; var f = max; el.style.fontSize = f + 'px'; el.style.webkitLineClamp = 'unset'; el.style.display = 'block'; el.style.whiteSpace = 'normal'; el.style.wordBreak = 'normal';
-      var lh = function () { return parseFloat(getComputedStyle(el).lineHeight) || f * 1.1; };
-      while (f > min && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > lh() * lines + 2)) { f -= .5; el.style.fontSize = f + 'px'; }
+      el.style.whiteSpace = 'normal'; el.style.wordBreak = 'normal';
+      var k = sel + '|' + el.textContent + '|' + innerWidth + 'x' + innerHeight + '|' + max;   // measured once per name and screen size – later renders only reuse it (no layout work)
+      if (FITC[k]) { el.style.fontSize = FITC[k] + 'px'; return; }
+      if (!el.offsetParent) return;
+      var w = el.clientWidth;
+      var f = max; el.style.fontSize = f + 'px';
+      var lh = parseFloat(getComputedStyle(el).lineHeight) / f || 1.1;
+      while (f > min && (el.scrollWidth > w + 1 || el.scrollHeight > lh * f * lines + 2)) { f -= .5; el.style.fontSize = f + 'px'; }
+      FITC[k] = f;
     });
   }
+
   return { daysHTML: daysHTML, availDays: availDays, fitNames: fitNames, availLoad: availLoad, avail: avail, availHTML: availHTML, partial: partial, partialAlert: partialAlert, soldFx: soldFx, keepAlive: keepAlive, spons: spons, sspot: sspot, spotHTML: spotHTML, MASCOT: MASCOT, talk: talk, grade: grade, auctionBuys: auctionBuys, modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
 })();

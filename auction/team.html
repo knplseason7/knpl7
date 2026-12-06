@@ -128,6 +128,11 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
 .tt .tw{font-size:9.5px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mu)}.tt button.tcan .tw{color:var(--gr)}
 .tt .h b.tfn{flex:1;font:800 11px/1.05 'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
 @media(max-width:500px){.tt .h{flex-wrap:wrap;gap:2px}.tt .h b.tfn{flex-basis:100%}}
+.tgt{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11px;color:var(--ac)}.tgt label{display:flex;align-items:center;gap:4px;font-weight:700}
+.tgt input{width:78px;padding:3px 6px;border-radius:7px;border:1px solid rgba(240,192,76,.45);background:var(--p2);color:var(--tx);font:700 12px Inter}
+.tgt .rv{font-weight:800;font-size:11px}.up{color:var(--gr)}.dn{color:#ff8a80}
+.pplan{background:rgba(61,220,132,.06);border:1px solid rgba(61,220,132,.25);border-radius:12px;padding:6px 10px;margin:6px 0}.pgr{font-size:12px;padding:2px 0}
+.pkt{margin-left:auto;font-weight:800;font-size:12px;color:var(--gr);white-space:nowrap}.pkt s{color:var(--mu);font-weight:600;margin-left:3px}
 </style></head><body>
 <div id="loginBox" class="login" style="display:none">
   <div style="display:flex;align-items:center;justify-content:center;gap:14px"><img src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:60px"></div><h2 class="big" style="font-size:28px;margin:8px 0">Team login</h2>
@@ -176,7 +181,7 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
 <nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="teams"><i>🏟</i>Teams</button><button data-v="players"><i>★</i>Players</button></nav>
 <div class="tsh" id="tsh"><div class="tshc" id="tshc"></div></div>
 <div class="cocpop" id="cocpop"><div class="cd" id="cocCard"></div><h3 id="cocT"></h3><p id="cocP"></p></div>
-<script src="engine.js?v=12"></script><script src="common.js?v=20"></script>
+<script src="engine.js?v=13"></script><script src="common.js?v=24"></script>
 <script>
 var SHOWN = null, spotPid = null, spotI = 0, E = KEngine, C = null, ME = null, S = null, busy = false, attn = false;
 function $(i) { return document.getElementById(i); }
@@ -232,6 +237,44 @@ var PK = {};
 function pkKey() { return KA.k('knplPicks_' + (KA.team(ME) || {}).c); }
 function pkLoad() { try { PK = JSON.parse(localStorage.getItem(pkKey()) || '{}') || {}; } catch (e) { PK = {}; } }
 function pkSave() { try { localStorage.setItem(pkKey(), JSON.stringify(PK)); } catch (e) {} }
+/* team plan: optional max points per shortlisted player (kept only in this browser, like the shortlist) */
+var PT = {};
+function ptKey() { return KA.k('knplPlan_' + (KA.team(ME) || {}).c); }
+function ptLoad() { try { PT = JSON.parse(localStorage.getItem(ptKey()) || '{}') || {}; } catch (e) { PT = {}; } }
+function ptSave() { try { localStorage.setItem(ptKey(), JSON.stringify(PT)); } catch (e) {} }
+function setTgt(id, v) {
+  v = Math.round(Number(String(v).replace(/[^0-9]/g, '')) / 100) * 100;
+  if (v > 0) PT[id] = { m: v, t: (PT[id] && PT[id].t) || '' }; else if (PT[id]) delete PT[id];
+  ptSave(); if (S) extras(S, true);
+}
+/* private plan link: team.html#mplan=... (read once in this browser, never sent anywhere, then removed from the address) */
+function planImport() {
+  var h = location.hash.match(/mplan=([^&]+)/); if (!h) { try { h = [0, sessionStorage.getItem('knplPlanPending')]; if (!h[1]) return; } catch (e) { return; } }
+  if (ME == null) { try { sessionStorage.setItem('knplPlanPending', h[1]); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); return; }
+  try { sessionStorage.removeItem('knplPlanPending'); } catch (e) {}
+  history.replaceState(null, '', location.pathname + location.search);
+  var d; try { d = JSON.parse(decodeURIComponent(escape(atob(h[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return KA.toast('Plan link could not be read', true); }
+  if (!d || d.team !== (KA.team(ME) || {}).c) return KA.toast('This plan is for another team – not loaded', true);
+  var n = 0; (d.p || []).forEach(function (x) { var id = 'KNPL7-' + String(x[0]).padStart(4, '0'); if (!KA.P[id]) return; PK[id] = PK[id] || Date.now(); PT[id] = { m: x[1], t: x[2] || '' }; n++; });
+  pkSave(); ptSave(); KA.toast('★ ' + n + ' target players loaded with their max points');
+}
+/* re-plan: points set aside for targets that went to other teams (or saved on targets won below their max) are shared
+   among the remaining targets of the same group; every limit is capped by today's max bid */
+function planCalc(s) {
+  var P = KA.P, out = { rev: {}, groups: {} };
+  Object.keys(PT).forEach(function (id) {
+    if (!P[id] || !PK[id]) return; var g = PT[id].t || 'Plan', G = out.groups[g] = out.groups[g] || { free: 0, lost: [], won: [], left: [] }, so = s.sold[id];
+    if (avail(s, id)) G.left.push(id);
+    else if (so && so.team === ME) { G.won.push(id); G.free += PT[id].m - so.amt; }
+    else if (so) { G.lost.push(id); G.free += PT[id].m; }
+  });
+  var mx = Object.keys(P).find(function (id) { return avail(s, id); }), maxBid = mx ? Math.max(E.check(s, P, ME, mx, null).maxBid, 0) : 0;
+  Object.keys(out.groups).forEach(function (g) {
+    var G = out.groups[g], n = G.left.length; G.share = n ? Math.floor(G.free / n / 100) * 100 : 0;
+    G.left.forEach(function (id) { out.rev[id] = Math.max(0, Math.min(PT[id].m + G.share, maxBid)); });
+  });
+  out.maxBid = maxBid; return out;
+}
 function canMark(s, id) { var e = eta(s, id); return !!e && !e.rand; }
 function togglePick(id) {
   if (!PK[id] && S && !canMark(S, id)) { KA.toast('Shortlisting is only for rank-order rounds – this player comes by random lot', true); return; }
@@ -284,6 +327,7 @@ function bidExtras(s) {
     b.innerHTML = '<span class="pkl">' + (now ? 'ON THE BLOCK' : 'SHORTLIST') + '</span>' + top.map(function (x) {
       return '<span class="pkc' + (x.e.now ? ' on' : '') + '"><em>' + (x.e.now ? '▶' : '#' + x.e.pos) + '</em>' + KA.esc(sn(P[x.id].n)) + '</span>';
     }).join('') + (L.length > top.length ? '<span class="pkm">+' + (L.length - top.length) + '</span>' : '');
+    if (now && PT[L[0].id]) { var pc = planCalc(s), lim = pc.rev[L[0].id] != null ? pc.rev[L[0].id] : PT[L[0].id].m; b.innerHTML = '<span class="pkl">ON THE BLOCK</span><span class="pkc on"><em>▶</em>' + KA.esc(sn(P[L[0].id].n)) + '</span><span class="pkt">🎯 Your max ' + KA.fmt(lim) + (lim !== PT[L[0].id].m ? ' <s>' + KA.fmt(PT[L[0].id].m) + '</s>' : '') + '</span>'; }
     b.title = now ? 'Your shortlisted player is on the block now' : 'Your next shortlisted player is ' + L[0].e.t;
     b.onclick = goPlayers;
   } else b.className = 'pkb';
@@ -354,19 +398,28 @@ var FLT = 'all', PQ = '', PLV = '';
 [].forEach.call(document.querySelectorAll('#flt button'), function (b) { b.onclick = function () { FLT = b.dataset.f; [].forEach.call(document.querySelectorAll('#flt button'), function (x) { x.className = x === b ? 'on' : ''; }); if (S) extras(S, true); }; });
 $('pq').oninput = function () { PQ = this.value.trim().toLowerCase(); if (S) extras(S, true); };
 function playersTab(s, force) {
-  var P = KA.P, key = s.step + (s.mode[s.step] || '') + (s.cur ? s.cur.pid + (s.phase === 'sold' || s.phase === 'unsold' ? 'x' : '') : '') + JSON.stringify(s.pools) + Object.keys(s.sold).length + '|' + FLT + '|' + PQ + '|' + Object.keys(PK).join(',');
+  var P = KA.P, key = s.step + (s.mode[s.step] || '') + (s.cur ? s.cur.pid + (s.phase === 'sold' || s.phase === 'unsold' ? 'x' : '') : '') + JSON.stringify(s.pools) + Object.keys(s.sold).length + '|' + FLT + '|' + PQ + '|' + Object.keys(PK).join(',') + '|' + JSON.stringify(PT);
   if (!force && key === PLV) return; PLV = key;
   var all = Object.keys(P).filter(function (id) { return avail(s, id); }).sort(function (a, b) { return P[b].s - P[a].s || (a < b ? -1 : 1); });
   var mine = all.filter(function (id) { return PK[id]; });
   var SL = shortlist(s);
-  $('mypk').innerHTML = SL.length ? '<div class="al" style="margin:6px 0 2px">★ My shortlist · ' + SL.length + ' · in calling order</div>' + SL.map(function (x) { return row(s, x.id, null); }).join('') : '<div class="pnote" style="padding:6px 0">★ Shortlist players from rank-order rounds (Dominator, Rising Star Elite). Your shortlist shows here in calling order.</div>';
+  PCALC = planCalc(s);
+  var gs = Object.keys(PCALC.groups).map(function (g) { var G = PCALC.groups[g]; return '<div class="pgr"><b>' + KA.esc(g) + '</b> · ' + G.left.length + ' left' + (G.won.length ? ' · ' + G.won.length + ' won' : '') + (G.lost.length ? ' · <span style="color:#ff8a80">' + G.lost.length + ' lost</span>' : '') + (G.share ? ' · <span class="' + (G.share > 0 ? 'up' : 'dn') + '">' + (G.share > 0 ? '+' : '') + KA.fmt(G.share) + ' each</span>' : '') + '</div>'; }).join('');
+  $('mypk').innerHTML = SL.length ? (gs ? '<div class="pplan"><div class="al" style="margin:0 0 2px">🎯 My plan · max bid now ' + KA.fmt(PCALC.maxBid) + '</div>' + gs + '<div class="pnote" style="text-align:left">Targets lost to other teams (or won below plan) free their points for the remaining targets of the same group.</div></div>' : '') + '<div class="al" style="margin:6px 0 2px">★ My shortlist · ' + SL.length + ' · in calling order</div>' + SL.map(function (x) { return row(s, x.id, null); }).join('') : '<div class="pnote" style="padding:6px 0">★ Shortlist players from rank-order rounds (Dominator, Rising Star Elite). Your shortlist shows here in calling order.</div>';
   var list = all.filter(function (id) { var p = P[id], g = E.CAT[p.c].g; return (FLT === 'all' || (FLT === 'D' && g !== 'R') || (FLT === 'RSE' && p.c === 'Rising Star Elite') || (FLT === 'RSC' && p.c === 'Rising Star Core') || (FLT === 'pk' && PK[id])) && (!PQ || p.n.toLowerCase().indexOf(PQ) >= 0); });
   $('plist').innerHTML = list.length ? list.map(function (id) { return row(s, id, all.indexOf(id) + 1); }).join('') : '<div class="pnote" style="padding:10px 0">No players here.</div>';
+}
+var PCALC = { rev: {} };
+function tgtHTML(id) {
+  if (!PK[id]) return '';
+  var t = PT[id], r = PCALC.rev[id];
+  return '<div class="tgt"><label>🎯 Max <input type="number" inputmode="numeric" step="100" min="0" placeholder="optional" value="' + (t ? t.m : '') + '" onchange="setTgt(\'' + id + '\', this.value)" onclick="event.stopPropagation()"></label>' +
+    (t && r != null && r !== t.m ? '<span class="rv' + (r > t.m ? ' up' : ' dn') + '">→ now ' + KA.fmt(r) + '</span>' : '') + '</div>';
 }
 function row(s, id, rank) {
   var p = KA.P[id], e = eta(s, id) || {}, un = s.status[id] === 'unsold';
   var rnd = !!e.rand, lbl = rank || (e.now ? '▶' : rnd ? '🎲' : '#' + e.pos);
-  return '<div class="prow' + (PK[id] ? ' pk' : '') + (e.now ? ' blk' : '') + '"><span class="rk">' + lbl + '</span><img loading="lazy" src="' + KA.photo(id) + '" alt=""><div class="pn"><b>' + KA.esc(p.n) + '</b><small><span class="chip ' + KA.catS(p.c) + '" style="font-size:9px;padding:1px 5px">' + KA.catS(p.c) + '</span> SR <em>' + p.s + '</em>' + (un ? ' · unsold once' : '') + ' · <span class="' + (e.now ? 'pos now' : rnd ? 'pos rnd' : 'pos') + '">' + KA.esc(e.t || '') + '</span></small></div>' + (rnd && !PK[id] ? '<span class="star off" title="Random-lot round – shortlisting not available">🎲</span>' : '<button class="star' + (PK[id] ? ' on' : '') + '" onclick="togglePick(\'' + id + '\')" title="' + (PK[id] ? 'Remove from shortlist' : 'Add to shortlist') + '">' + (PK[id] ? '★' : '☆') + '</button>') + '</div>';
+  return '<div class="prow' + (PK[id] ? ' pk' : '') + (e.now ? ' blk' : '') + '"><span class="rk">' + lbl + '</span><img loading="lazy" src="' + KA.photo(id) + '" alt=""><div class="pn"><b>' + KA.esc(p.n) + '</b><small><span class="chip ' + KA.catS(p.c) + '" style="font-size:9px;padding:1px 5px">' + KA.catS(p.c) + '</span> SR <em>' + p.s + '</em>' + (un ? ' · unsold once' : '') + ' · <span class="' + (e.now ? 'pos now' : rnd ? 'pos rnd' : 'pos') + '">' + KA.esc(e.t || '') + '</span></small>' + tgtHTML(id) + '</div>' + (rnd && !PK[id] ? '<span class="star off" title="Random-lot round – shortlisting not available">🎲</span>' : '<button class="star' + (PK[id] ? ' on' : '') + '" onclick="togglePick(\'' + id + '\')" title="' + (PK[id] ? 'Remove from shortlist' : 'Add to shortlist') + '">' + (PK[id] ? '★' : '☆') + '</button>') + '</div>';
 }
 var EXV = -1;
 function extras(s, force) {
@@ -458,7 +511,7 @@ function render(s) {
   document.body.className = (KA.PRACT || !s.real ? 'pract ' : '') + (cc.m ? 'cm' : cc.w ? 'cw' : ''); KA.modeTag(s);
   if (s.fx && s.fx.coc && s.fx.coc.team === ME) cocPop(s.fx.coc);
   if (s.fx && s.fx.sold && s.fx.sold.team === ME) KA.toast('🎉 ' + P[s.fx.sold.pid].n + ' is yours · ' + KA.fmt(s.fx.sold.amt));
-  if (pkKey() !== PKK) { PKK = pkKey(); pkLoad(); }
+  if (pkKey() !== PKK) { PKK = pkKey(); pkLoad(); ptLoad(); planImport(); }
   extras(s);
 }
 var PKK = '';
