@@ -32,7 +32,7 @@ button{font:inherit;color:inherit}
 .pricerow{display:flex;align-items:center;gap:16px}
 .amtl{font:700 11px Inter;color:var(--mu);letter-spacing:.1em;text-transform:uppercase}
 .amt{font:800 clamp(44px,8vh,72px) 'Saira Condensed','Arial Narrow',sans-serif;line-height:.95}
-.leader{display:flex;align-items:center;gap:10px;font:800 22px 'Saira Condensed','Arial Narrow',sans-serif}.leader img{width:44px;height:44px;border-radius:50%;background:#fff;padding:2px}
+.leader{display:flex;align-items:center;gap:10px;min-width:0;font:800 26px 'Saira Condensed','Arial Narrow',sans-serif}.leader img{width:44px;height:44px;border-radius:50%;background:#fff;padding:2px}
 .ring{--p:1;width:76px;height:76px;background:conic-gradient(var(--gr) calc(var(--p)*360deg),var(--p3) 0)}.ring span{width:62px;height:62px;background:var(--p2);font-size:26px}.ring.hot{background:conic-gradient(var(--rd) calc(var(--p)*360deg),var(--p3) 0)}
 .phase{font:800 12px Inter;letter-spacing:.12em;padding:5px 10px;border-radius:8px;background:var(--p3);color:var(--mu)}
 .phase.bidding{color:#7fe0b0}.phase.going{color:var(--ac)}.phase.paused{color:var(--am)}.phase.sold{color:#7fe0b0}.phase.unsold{color:var(--rd)}
@@ -142,6 +142,7 @@ body.pract .mainx{height:calc(100vh - 82px)}
 .pgrid div b{display:block;font-size:14px}.pgrid .y{outline:2px solid #3ddc84}.pgrid .n{opacity:.55}
 .avl{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:99px;background:rgba(61,220,132,.14);color:#7ff0b0;font-size:12px;font-weight:700}
 @media(max-width:700px){.pbx{padding:12px 12px 10px}.pgrid{grid-template-columns:repeat(3,1fr);gap:4px}.pgrid div{font-size:10px;padding:4px 6px}.pgrid div b{font-size:12px}.pgrid small{display:none}.pbig{gap:10px;margin:6px 0 4px}.pbig img{width:50px;height:50px}.pbig .tn{font-size:21px}.pbig .pt{font-size:44px}.psay{font-size:12px;padding:6px 10px;margin:6px 0}.pbtn{gap:6px;margin-top:8px}.pbtn button{flex-basis:130px;padding:10px 8px;font-size:13px}.ph1{font-size:13px}}
+.leader .lnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style></head><body>
 <div class="bar">
   <img class="k" src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:26px"><div class="t" style="font-size:15px">AUCTIONEER</div><span class="modeb" id="modeB">DEMO</span>
@@ -502,7 +503,7 @@ function render(s) {
   $('mSeq').className = s.mode[s.step] === 'seq' ? 'on' : ''; $('mRand').className = s.mode[s.step] === 'rand' ? 'on' : '';
   renderPlayer(s, pl);
   $('phase').textContent = { idle: 'READY', presented: 'ON STAGE', bidding: 'BIDDING', going: 'GOING…', paused: 'PAUSED', sold: 'SOLD', unsold: 'UNSOLD' }[ph] || ph.toUpperCase(); $('phase').className = 'phase ' + ph;
-  if (pl) { $('amtl').textContent = cur.bid == null ? 'Opening' : 'Current bid'; $('amt').textContent = KA.fmt(cur.bid == null ? cur.open : cur.bid); $('lead').innerHTML = cur.by == null ? '' : '<img src="' + KA.team(cur.by).logo + '">' + KA.esc(KA.team(cur.by).c) + ' ' + KA.cards(s, cur.by); }
+  if (pl) { $('amtl').textContent = cur.bid == null ? 'Opening' : 'Current bid'; $('amt').textContent = KA.fmt(cur.bid == null ? cur.open : cur.bid); $('lead').innerHTML = cur.by == null ? '' : '<img src="' + KA.team(cur.by).logo + '"><span class="lnm">' + KA.esc(KA.team(cur.by).n) + '</span> ' + KA.cards(s, cur.by); }
   else { $('amtl').textContent = ''; $('amt').textContent = '–'; $('lead').innerHTML = ''; }
   // action zone: tie > leader's 4 details > highlights
   var z = '';
