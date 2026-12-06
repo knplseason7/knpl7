@@ -140,7 +140,7 @@ body.pract .mainx{height:calc(100vh - 82px)}
 .pbtn{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.pbtn button{flex:1 1 180px;padding:14px 12px;font-size:16px}
 .pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.pgrid div{background:rgba(255,255,255,.05);border-radius:10px;padding:6px 8px;font-size:12px;line-height:1.25}
 .pgrid div b{display:block;font-size:14px}.pgrid .y{outline:2px solid #3ddc84}.pgrid .n{opacity:.55}
-.avl{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:99px;background:rgba(61,220,132,.14);color:#7ff0b0;font-size:12px;font-weight:700}
+#avc .avl{display:inline-block;margin-left:10px;padding:3px 12px;border-radius:99px;background:rgba(61,220,132,.16);color:#7ff0b0;font-size:14px;font-weight:800;vertical-align:2px}#avc .avl.part{background:#ff9f1a;color:#1a0f00}
 @media(max-width:700px){.pbx{padding:12px 12px 10px}.pgrid{grid-template-columns:repeat(3,1fr);gap:4px}.pgrid div{font-size:10px;padding:4px 6px}.pgrid div b{font-size:12px}.pgrid small{display:none}.pbig{gap:10px;margin:6px 0 4px}.pbig img{width:50px;height:50px}.pbig .tn{font-size:21px}.pbig .pt{font-size:44px}.psay{font-size:12px;padding:6px 10px;margin:6px 0}.pbtn{gap:6px;margin-top:8px}.pbtn button{flex-basis:130px;padding:10px 8px;font-size:13px}.ph1{font-size:13px}}
 .leader .lnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .amtl{position:relative}.avb{position:absolute;left:100%;top:-4px;white-space:nowrap;z-index:1;display:inline-block;margin-left:10px;padding:3px 10px;border-radius:99px;background:rgba(61,220,132,.16);color:#7ff0b0;font-size:13px;font-weight:800;letter-spacing:0;text-transform:none;vertical-align:1px}.avb.part{background:rgba(255,140,0,.2);color:#ffb35c}@media(max-width:900px){.avb{display:none}}
@@ -160,7 +160,7 @@ body.pract .mainx{height:calc(100vh - 82px)}
   <div class="pane stage">
     <div class="pr">
       <img class="ph" id="ph" src="../bidcast/knpl-logo.png" alt="">
-      <div style="min-width:0"><span class="chip" id="cat"></span><span class="srb" id="srb">SR <b id="sr">–</b></span>
+      <div style="min-width:0"><span class="chip" id="cat"></span><span class="srb" id="srb">SR <b id="sr">–</b></span><span id="avc"></span>
         <div class="nm" id="pn">Ready</div><div class="sub" id="pm">Press ▶ Next to call the first player</div><div id="parts"></div></div>
       <div class="fbox"><div class="k">Form · MVP pts / match</div><div id="form"></div></div>
     </div>
@@ -236,7 +236,7 @@ body.pract .mainx{height:calc(100vh - 82px)}
 <div class="sheet" id="br" style="left:50%;top:40%;transform:translate(-50%,-50%);width:min(500px,92vw);padding:22px;text-align:center;border-color:var(--ac)"></div>
 <div class="sheet" id="ask"><h3 id="askT"></h3><p id="askP"></p><div class="row" style="justify-content:center;margin-top:16px"><button class="b2" id="askN">Cancel</button><button class="b2 y" id="askY">OK</button></div></div>
 <div class="off" id="offBar">STANDBY – running on this laptop. Tap a team for paddle bids. <a href="live.html?local=1&big=1" target="_blank" style="color:#fff">Open standby screen ↗</a></div>
-<script src="cards.js?v=3" defer></script><script src="engine.js?v=12"></script><script src="common.js?v=15"></script>
+<script src="cards.js?v=3" defer></script><script src="engine.js?v=12"></script><script src="common.js?v=16"></script>
 <script>
 var E = KEngine, C = null, S = null, CODE = '', OFF = false, L = null, bc = new BroadcastChannel('knpl-auction'), SHOWN = null, SHEET = null, WHY = '';
 var SHORT = { DOM1: 'DOM 1', DOM2: 'DOM 2', RSE1: 'RSE 1', RSE2: 'RSE 2', RSC1: 'RSC 1', RSC2: 'RSC 2', R3: 'R 3' };
@@ -491,9 +491,9 @@ var spotI = 0, spotPid = null;
 function renderPlayer(s, pl) {
   if (SHOWN === (pl ? pl.id : null)) return; SHOWN = pl ? pl.id : null; spotI = 0;
   document.querySelector('.fbox').style.visibility = pl ? '' : 'hidden'; $('cat').style.display = pl ? '' : 'none';
-  if (!pl) { $('ph').src = '../bidcast/knpl-logo.png'; $('cat').textContent = ''; $('cat').className = 'chip'; $('srb').style.visibility = 'hidden'; $('pn').textContent = 'Ready'; $('pm').textContent = 'Press ▶ Next to call a player'; $('parts').innerHTML = ''; $('form').innerHTML = ''; $('keys').innerHTML = ''; return; }
-  $('ph').src = KA.photo(pl.id); $('cat').textContent = pl.c; $('cat').className = 'chip ' + KA.catS(pl.c); $('srb').style.visibility = ''; $('sr').textContent = pl.s;
-  $('pn').textContent = pl.n; var st = pl.st || {}; $('pm').innerHTML = KA.esc([pl.sty, st.m ? st.m + ' matches' : '', st.runs ? KA.fmt(st.runs) + ' runs' : '', st.wk ? st.wk + ' wkts' : ''].filter(Boolean).join(' · ')) + (KA.avail(pl.id) ? ' ' + KA.availHTML(pl.id) : '');
+  if (!pl) { $('ph').src = '../bidcast/knpl-logo.png'; $('cat').textContent = ''; $('cat').className = 'chip'; $('srb').style.visibility = 'hidden'; $('avc').innerHTML = ''; $('pn').textContent = 'Ready'; $('pm').textContent = 'Press ▶ Next to call a player'; $('parts').innerHTML = ''; $('form').innerHTML = ''; $('keys').innerHTML = ''; return; }
+  $('ph').src = KA.photo(pl.id); $('cat').textContent = pl.c; $('cat').className = 'chip ' + KA.catS(pl.c); $('srb').style.visibility = ''; $('sr').textContent = pl.s; $('avc').innerHTML = KA.availHTML(pl.id);
+  $('pn').textContent = pl.n; var st = pl.st || {}; $('pm').innerHTML = KA.esc([pl.sty, st.m ? st.m + ' matches' : '', st.runs ? KA.fmt(st.runs) + ' runs' : '', st.wk ? st.wk + ' wkts' : ''].filter(Boolean).join(' · '));
   $('parts').innerHTML = KA.parts(pl); $('form').innerHTML = KA.form(pl); $('keys').innerHTML = KA.keys(pl, 5);
 }
 function render(s) {
@@ -504,7 +504,7 @@ function render(s) {
   $('mSeq').className = s.mode[s.step] === 'seq' ? 'on' : ''; $('mRand').className = s.mode[s.step] === 'rand' ? 'on' : '';
   renderPlayer(s, pl);
   $('phase').textContent = { idle: 'READY', presented: 'ON STAGE', bidding: 'BIDDING', going: 'GOING…', paused: 'PAUSED', sold: 'SOLD', unsold: 'UNSOLD' }[ph] || ph.toUpperCase(); $('phase').className = 'phase ' + ph;
-  if (pl) { var av = KA.avail(pl.id), full = /all/i.test(av); $('amtl').innerHTML = (cur.bid == null ? 'Opening' : 'Current bid') + (av ? '<span class="avb' + (full ? '' : ' part') + '">📅 ' + KA.esc(av) + '</span>' : ''); $('amt').textContent = KA.fmt(cur.bid == null ? cur.open : cur.bid); $('lead').innerHTML = cur.by == null ? '' : '<img src="' + KA.team(cur.by).logo + '"><span class="lnm">' + KA.esc(KA.team(cur.by).n) + '</span> ' + KA.cards(s, cur.by); }
+  if (pl) { $('amtl').textContent = cur.bid == null ? 'Opening' : 'Current bid'; $('amt').textContent = KA.fmt(cur.bid == null ? cur.open : cur.bid); $('lead').innerHTML = cur.by == null ? '' : '<img src="' + KA.team(cur.by).logo + '"><span class="lnm">' + KA.esc(KA.team(cur.by).n) + '</span> ' + KA.cards(s, cur.by); }
   else { $('amtl').textContent = ''; $('amt').textContent = '–'; $('lead').innerHTML = ''; }
   // action zone: tie > leader's 4 details > highlights
   var z = '';
@@ -548,7 +548,7 @@ function render(s) {
   var pk = s.poster ? s.poster.k : null; $('qLunch').className = 'qp' + (pk === 'lunch' ? ' on' : ''); $('qTea').className = 'qp' + (pk === 'tea' ? ' on' : '');
   $('pchip').className = 'pchip' + (pk ? ' on' : ''); $('pchipT').textContent = pk ? KA.PINFO[pk].t + ' on screens' : '';
   renderTeam(s); if (SHEET === 'tools') renderTools(s);
-  popRender(s); KA.soldFx(s, { ms: 3000 });
+  popRender(s); KA.soldFx(s, { ms: 3000 }); KA.partialAlert(s);
 }
 function showSpot() {
   if (!spotPid || !S || !S.cur || S.cur.by != null) return; var a = KA.spot(KA.P[spotPid]); spotI = spotI % a.length;
@@ -570,7 +570,7 @@ function renderTools(s) {
 setInterval(function () { if (!S || !S.cur || S.phase !== 'bidding' || !S.cur.deadline) { $('secs').textContent = S && S.phase === 'going' ? '🔨' : S && S.phase === 'paused' ? '❚❚' : '–'; $('ring').style.setProperty('--p', 0); return; } var now = OFF ? Date.now() : C.now(), left = Math.max(0, S.cur.deadline - now), tot = S.cur.bid == null ? E.FIRST_MS : E.NEXT_MS; $('secs').textContent = Math.ceil(left / 1000); $('ring').style.setProperty('--p', left / tot); $('ring').className = 'ring' + (left < 4000 ? ' hot' : ''); }, 200);
 setInterval(function () { if (S && !S.real && $('liveBox')) $('liveBox').style.display = (OFF || !C ? Date.now() : C.now()) >= E.LIVE_FROM ? '' : 'none'; }, 20000);
 KA.keepAlive({ backMsg: 'Console stays open', confirmLeave: function () { return !!S; } });
-KA.load().then(function () { KA.availLoad(function () { try { if (S) render(S); } catch (e) {} }); KA.spons(null, function () { if ($('t-spon').className.indexOf('on') >= 0) renderSpons(); }); var c = KA.PRACT ? 'PRACTICE' : localStorage.getItem(KA.k('knplAucAdmin')); if (c) start(c); else $('loginBox').style.display = ''; });
+KA.load().then(function () { KA.availLoad(function () { try { SHOWN = null; if (S) render(S); } catch (e) {} }); KA.spons(null, function () { if ($('t-spon').className.indexOf('on') >= 0) renderSpons(); }); var c = KA.PRACT ? 'PRACTICE' : localStorage.getItem(KA.k('knplAucAdmin')); if (c) start(c); else $('loginBox').style.display = ''; });
 </script><script src="home.js?v=1"></script>
 <div id="pop" class="pop"><div class="pbx"><button class="px" onclick="popClose()" aria-label="Close">✕</button><div id="popB"></div></div></div>
 </body></html>

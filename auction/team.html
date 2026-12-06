@@ -117,7 +117,7 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
 .cocpop h3{font:800 34px 'Saira Condensed','Arial Narrow',sans-serif}.cocpop p{color:var(--mu);max-width:300px}
 .banner{flex:none}
 #cashBox{width:100%;max-width:100%;min-width:0}.cashb{box-sizing:border-box;width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px dashed #ffd21f;background:rgba(255,210,31,.08);font-weight:600;line-height:1.35}
-.avl{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:99px;background:rgba(61,220,132,.14);color:#7ff0b0;font-size:11px;font-weight:700}
+.avl.part{background:#ff9f1a!important;color:#1a0f00!important}.avl{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:99px;background:rgba(61,220,132,.14);color:#7ff0b0;font-size:11px;font-weight:700}
 .sqr{grid-column:1/-1;text-align:left!important;font-size:11px!important;color:var(--mu);line-height:1.4}.sqr b{color:var(--tx,#fff)}
 .sq .es{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px;text-align:center;line-height:1.1}
 .sq .es b{font-size:12px;color:var(--mu)}.sq .es span{font-size:9.5px;font-weight:800}.sq .es small{font-size:8px;opacity:.8}
@@ -171,7 +171,7 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
 <nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="teams"><i>🏟</i>Teams</button><button data-v="players"><i>★</i>Players</button></nav>
 <div class="tsh" id="tsh"><div class="tshc" id="tshc"></div></div>
 <div class="cocpop" id="cocpop"><div class="cd" id="cocCard"></div><h3 id="cocT"></h3><p id="cocP"></p></div>
-<script src="engine.js?v=12"></script><script src="common.js?v=15"></script>
+<script src="engine.js?v=12"></script><script src="common.js?v=16"></script>
 <script>
 var SHOWN = null, spotPid = null, spotI = 0, E = KEngine, C = null, ME = null, S = null, busy = false, attn = false;
 function $(i) { return document.getElementById(i); }
@@ -414,7 +414,7 @@ function render(s) {
       '<div style="display:flex;gap:8px;margin-top:8px"><input id="cashAmt" type="number" inputmode="numeric" min="' + c.min + '" step="100" placeholder="₹ ' + c.min + '" style="flex:1;width:0;min-width:0;font-size:18px;padding:10px;border-radius:10px;border:0"><button onclick="cashSend()" style="padding:10px 16px;border-radius:10px;border:0;font-weight:800;background:#ffd21f;color:#111">Send</button></div></div>';
   } else { cb.style.display = 'none'; cb.innerHTML = ''; cb.dataset.k = ''; }
   // highlights while nobody has bid
-  showTalk(KA.talk(PREV, s)); PREV = s; KA.soldFx(s, { mine: ME, ms: 3500 });
+  showTalk(KA.talk(PREV, s)); PREV = s; KA.soldFx(s, { mine: ME, ms: 3500 }); KA.partialAlert(s);
   if (pl && cur.by == null && (ph === 'presented' || ph === 'bidding')) { if (spotPid !== pl.id) { spotPid = pl.id; showSpot(); } } else { spotPid = null; if (Date.now() >= talkUntil) $('tspot').textContent = ''; }
   // my team: 4 details, wallet, squad
   var probe = live ? pl.id : (Object.keys(P).find(function (id) { return s.status[id] === 'pool' || s.status[id] === 'unsold'; }) || Object.keys(P)[0]);
@@ -474,6 +474,6 @@ setInterval(function () {
   $('secs').textContent = Math.ceil(left / 1000); $('ring').style.setProperty('--p', left / tot); $('ring').className = 'ring' + (left < 4000 ? ' hot' : '');
 }, 200);
 KA.keepAlive({ backMsg: 'Auction stays open – use the tabs below', confirmLeave: function () { return ME != null; } });
-KA.load().then(function () { KA.availLoad(function () { try { if (S) render(S); } catch (e) {} }); var tv = 'bid'; try { tv = sessionStorage.getItem('knplTab') || 'bid'; } catch (e) {} tab(tv); if (KA.PRACT) $('code').placeholder = 'Practice: team short code, e.g. MAM'; var c = localStorage.getItem(KA.k('knplAucCode')); if (c) { $('code').value = c; start(c); } else showLogin(); });
+KA.load().then(function () { KA.availLoad(function () { try { SHOWN = null; if (S) render(S); } catch (e) {} }); var tv = 'bid'; try { tv = sessionStorage.getItem('knplTab') || 'bid'; } catch (e) {} tab(tv); if (KA.PRACT) $('code').placeholder = 'Practice: team short code, e.g. MAM'; var c = localStorage.getItem(KA.k('knplAucCode')); if (c) { $('code').value = c; start(c); } else showLogin(); });
 </script><script src="home.js?v=1"></script>
 </body></html>

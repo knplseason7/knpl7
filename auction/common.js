@@ -352,7 +352,31 @@ var KA = (function () {
     }).catch(function () { availLoad.busy = false; });
   }
   function avail(id) { return AV ? AV[avKey(id)] || '' : ''; }
-  function availHTML(id) { var a = avail(id); return a ? '<span class="avl">📅 ' + esc(a) + '</span>' : ''; }
+  function partial(id) { var a = avail(id); return !!a && !/all\s*days/i.test(a); }
+  function availHTML(id) { var a = avail(id); return a ? '<span class="avl' + (partial(id) ? ' part' : '') + '">' + (partial(id) ? '⚠️ ' : '📅 ') + esc(a) + '</span>' : ''; }
+  /* a player who is NOT available on all days: a clear alert when he is called (once per player), on every page */
+  function partialAlert(s) {
+    var cur = s && s.cur, ph = s && s.phase, id = cur && cur.pid;
+    var el = document.getElementById('kaPart');
+    if (!el) {
+      var css = document.createElement('style');
+      css.textContent = '#kaPart{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:95;width:min(560px,94vw);display:none;background:#2a1a05;border:2px solid #ff9f1a;border-radius:16px;padding:12px 44px 12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.55);color:#fff;font-family:inherit}' +
+        '#kaPart.show{display:flex;gap:12px;align-items:center;animation:kaPop .35s ease-out}#kaPart img{width:56px;height:56px;border-radius:12px;object-fit:cover;object-position:50% 20%;flex:none}' +
+        '#kaPart h4{margin:0;font-size:12px;letter-spacing:.12em;color:#ffb35c}#kaPart b{display:block;font-size:18px;line-height:1.2}#kaPart p{margin:2px 0 0;font-size:14px;color:#ffd9a8}' +
+        '#kaPart button{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:15px;cursor:pointer}' +
+        '@keyframes kaPop{0%{transform:translateX(-50%) scale(.9);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}';
+      document.head.appendChild(css);
+      el = document.createElement('div'); el.id = 'kaPart'; el.setAttribute('role', 'alert');
+      el.innerHTML = '<img alt=""><div><h4>⚠️ PARTIAL AVAILABILITY</h4><b></b><p></p></div><button aria-label="Close">✕</button>';
+      el.querySelector('button').onclick = function () { el.className = ''; };
+      document.body.appendChild(el);
+    }
+    if (!id || (ph !== 'presented' && ph !== 'bidding' && ph !== 'paused' && ph !== 'going') || !partial(id)) { if (partialAlert.k !== id) el.className = ''; return; }
+    if (partialAlert.k === id) return; partialAlert.k = id;
+    var p = KA.P[id]; el.querySelector('img').src = photo(id); el.querySelector('b').textContent = p.n + ' · ' + p.c;
+    el.querySelector('p').textContent = 'Available: ' + avail(id) + ' – not all four days. Check before you bid.';
+    el.className = 'show'; clearTimeout(partialAlert.t); partialAlert.t = setTimeout(function () { el.className = ''; }, 12000);
+  }
 
   /* ---------- the SOLD / UNSOLD moment – the same look on every page (live, auctioneer, team) */
   function soldFx(s, opt) {
@@ -382,5 +406,5 @@ var KA = (function () {
     } else { w.textContent = 'UNSOLD'; w.style.color = '#9aa6bf'; im.style.display = 'none'; t.textContent = P[s.last.pid].n + ' · comes back later'; }
     ov.className = 'show'; clearTimeout(soldFx.tm); soldFx.tm = setTimeout(function () { ov.className = ''; }, opt.ms || 4000);
   }
-  return { availLoad: availLoad, avail: avail, availHTML: availHTML, soldFx: soldFx, keepAlive: keepAlive, spons: spons, sspot: sspot, spotHTML: spotHTML, MASCOT: MASCOT, talk: talk, grade: grade, auctionBuys: auctionBuys, modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
+  return { availLoad: availLoad, avail: avail, availHTML: availHTML, partial: partial, partialAlert: partialAlert, soldFx: soldFx, keepAlive: keepAlive, spons: spons, sspot: sspot, spotHTML: spotHTML, MASCOT: MASCOT, talk: talk, grade: grade, auctionBuys: auctionBuys, modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
 })();
