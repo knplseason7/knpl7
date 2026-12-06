@@ -116,6 +116,7 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
 @keyframes flip{from{transform:rotateY(90deg) scale(.6)}to{transform:none}}
 .cocpop h3{font:800 34px 'Saira Condensed','Arial Narrow',sans-serif}.cocpop p{color:var(--mu);max-width:300px}
 .banner{flex:none}
+#cashBox{width:100%;max-width:100%;min-width:0}.cashb{box-sizing:border-box;width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px dashed #ffd21f;background:rgba(255,210,31,.08);font-weight:600;line-height:1.35}
 </style></head><body>
 <div id="loginBox" class="login" style="display:none">
   <div style="display:flex;align-items:center;justify-content:center;gap:14px"><img src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:60px"></div><h2 class="big" style="font-size:28px;margin:8px 0">Team login</h2>
@@ -133,7 +134,7 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
     <div class="spot" id="tspot"></div>
     <div class="bz">
       <div class="pr"><div><div class="al" id="al">Current bid</div><div class="amt" id="price">–</div><div class="ld" id="hb"></div></div><div class="ring" id="ring"><span id="secs">–</span></div></div>
-      <button id="bidBtn" disabled>BID</button><button id="tieBtn">🤝 Want at same amount (tie)</button><div class="why" id="why"></div><div class="bopt" id="bopt"></div>
+      <button id="bidBtn" disabled>BID</button><button id="tieBtn">🤝 Match this amount (tie)</button><div id="cashBox" style="display:none"></div><div class="why" id="why"></div><div class="bopt" id="bopt"></div>
     </div>
     <div class="pkb" id="pkb"></div>
     <div class="nxs" id="nxs"><i class="nxl">UP NEXT</i><button class="nxa" id="nxL" type="button" aria-label="Scroll left">‹</button><div class="nxr" id="nxr"></div><button class="nxa" id="nxR" type="button" aria-label="Scroll right">›</button></div>
@@ -164,7 +165,7 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
 <nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="teams"><i>🏟</i>Teams</button><button data-v="players"><i>★</i>Players</button></nav>
 <div class="tsh" id="tsh"><div class="tshc" id="tshc"></div></div>
 <div class="cocpop" id="cocpop"><div class="cd" id="cocCard"></div><h3 id="cocT"></h3><p id="cocP"></p></div>
-<script src="engine.js?v=11"></script><script src="common.js?v=14"></script>
+<script src="engine.js?v=12"></script><script src="common.js?v=14"></script>
 <script>
 var SHOWN = null, spotPid = null, spotI = 0, E = KEngine, C = null, ME = null, S = null, busy = false, attn = false;
 function $(i) { return document.getElementById(i); }
@@ -174,7 +175,7 @@ function start(code) {
     onMsg: function (m) {
       if (m.t === 'auth') { if (!m.ok) { $('lerr').textContent = m.error; localStorage.removeItem(KA.k('knplAucCode')); showLogin(); return; } ME = m.team; localStorage.setItem(KA.k('knplAucCode'), code); $('loginBox').style.display = 'none'; ['app', 'hd', 'nav'].forEach(function (i) { $(i).style.display = ''; }); if (S) render(S); }
       if (m.t === 'ack' && m.k === 'bid') { busy = false; }
-      if (m.t === 'nack') { busy = false; if (m.moved) KA.toast('⚡ Another team bid first · ' + String(m.error || '').replace('Price moved to', 'next bid') + ' – tap BID again'); else KA.toast(m.error, true); if (S) render(S); }
+      if (m.t === 'nack') { busy = false; if (m.k === 'cash') CASHSENT = {}; if (m.moved) KA.toast('⚡ Another team bid first · ' + String(m.error || '').replace('Price moved to', 'next bid') + ' – tap BID again'); else KA.toast(m.error, true); if (S) render(S); }
       if (m.t === 'kicked') $('kicked').className = 'banner show';
     },
     onState: function (s) { S = s; if (ME != null) render(s); } });
@@ -183,7 +184,16 @@ function showLogin() { $('loginBox').style.display = ''; ['app', 'hd', 'nav'].fo
 $('go').onclick = function () { var raw = $('code').value.toUpperCase(), m = raw.match(/\b[A-Z]{3}-[A-Z0-9]{4}-[A-Z0-9]{4}\b/), c = m ? m[0] : raw.replace(/[^A-Z0-9-]/g, '');   /* works even if the whole WhatsApp message is pasted */ if (!c) return; $('lerr').textContent = ''; if (C && C.ws) try { C.ws.close(); } catch (e) {} start(c); };
 $('code').onkeydown = function (e) { if (e.key === 'Enter') $('go').click(); };
 $('bidBtn').onclick = function () { if (busy || !S) return; var amt = E.nextBid(S.cur); busy = true; $('bidBtn').disabled = true; C.send({ t: 'bid', amt: amt }); setTimeout(function () { busy = false; if (S) render(S); }, 1500); };
-$('tieBtn').onclick = function () { C.send({ t: 'tie' }); KA.toast('Tie request sent'); };
+$('tieBtn').onclick = function () { if (confirm('Match this amount? Bidding stops and the auctioneer decides: re-open, or a closed cash bid between the tied teams.')) { C.send({ t: 'tie' }); KA.toast('🤝 Tie sent to the auctioneer'); } };
+var CASHSENT = {};
+function cashSend() {
+  var c = S && S.cash; if (!c) return; var v = Number(String($('cashAmt').value).replace(/[^0-9]/g, ''));
+  if (!(v >= c.min)) return KA.toast('Minimum offer is ₹' + c.min.toLocaleString('en-IN'), true);
+  if (!confirm('Send a cash offer of ₹' + v.toLocaleString('en-IN') + '? It cannot be changed.')) return;
+  CASHSENT[S.cur.pid + (c.round2 ? '#2' : '')] = v; C.send({ t: 'cash', amt: v }); KA.toast('✅ Cash offer sent');
+  if (S) render(S);
+}
+setInterval(function () { var el = document.getElementById('cashT'); if (!el || !S || !S.cash) return; var l = Math.max(0, Math.ceil((S.cash.deadline - (C && C.now ? C.now() : Date.now())) / 1000)); el.textContent = l ? Math.floor(l / 60) + ':' + ('0' + l % 60).slice(-2) : 'Time over'; }, 1000);
 $('bonB').onclick = function () {
   if (!S || S.teams[ME].bonus || (S.breq && S.breq[ME])) return;
   if (!confirmBon) { confirmBon = true; $('bonB').textContent = 'Tap again'; setTimeout(function () { confirmBon = false; if (S) render(S); }, 3000); return; }
@@ -354,13 +364,26 @@ function render(s) {
   } else { $('al').textContent = ''; $('price').textContent = '–'; $('hb').innerHTML = ''; }
   // bid button
   var btn = $('bidBtn'), why = '', can = false, amt = cur ? E.nextBid(cur) : null;
-  if (ph === 'bidding' && pl) { if (cur.by === ME) why = ''; else { var k = E.check(s, P, ME, pl.id, amt); can = k.ok; why = k.ok ? '' : k.why; } }
+  if (ph === 'bidding' && pl) { if (cur.by === ME && !cur.openAll) why = ''; else { var k = E.check(s, P, ME, pl.id, amt); can = k.ok; why = k.ok ? '' : k.why; } }
   else why = { idle: 'Waiting for the auctioneer', presented: 'Bidding opens soon', going: 'Going… waiting for the hammer', paused: 'Paused', sold: s.last && s.last.team === ME ? '🎉 Yours!' : 'Sold', unsold: 'Unsold' }[ph] || '';
   btn.disabled = !can || busy; btn.textContent = can ? 'BID ' + KA.fmt(amt) : (ph === 'bidding' && cur && cur.by === ME ? '✓ YOU LEAD ' + KA.fmt(cur.bid) : 'BID');
+  if (cur && s.ties && s.ties.length && !s.cash) why = s.ties.indexOf(ME) >= 0 ? '🤝 You matched ' + KA.fmt(cur.bid) + ' – waiting for the auctioneer' : '🤝 Tie at ' + KA.fmt(cur.bid) + ' – waiting for the auctioneer';
   if (s.poster && !can) { var pi = KA.PINFO[s.poster.k] || {}; why = (pi.ico || '') + ' ' + (pi.t || '') + (s.poster.note ? ' · ' + s.poster.note : '') + ' – bidding resumes soon'; }
   $('why').textContent = can ? '' : why;
   var tie = false; if ((ph === 'bidding' || ph === 'going') && cur && cur.bid != null && cur.by !== ME) { tie = E.check(s, P, ME, pl.id, cur.bid).ok && !E.check(s, P, ME, pl.id, amt).ok && s.ties.indexOf(ME) < 0; }
-  $('tieBtn').style.display = tie ? 'block' : 'none';
+  $('tieBtn').style.display = tie && !s.cash ? 'block' : 'none';
+  // closed cash bid (Rule 9.3) – only the tied teams see the box; amounts stay hidden
+  var cb = $('cashBox'), c = s.cash;
+  if (c && cur) {
+    var inIt = c.teams.indexOf(ME) >= 0, sent = c.done.indexOf(ME) >= 0, mineAmt = CASHSENT[cur.pid + (c.round2 ? '#2' : '')];
+    $('why').textContent = '💰 Cash bid: ' + c.teams.map(function (t) { return KA.team(t).c; }).join(' · ');
+    cb.style.display = 'block';
+    var ck = cur.pid + '|' + !!c.round2 + '|' + inIt + '|' + sent + '|' + (mineAmt || '');
+    if (cb.dataset.k !== ck) cb.dataset.k = ck, cb.innerHTML = !inIt ? '<div class="cashb">💰 Closed cash bid between the tied teams · <span id="cashT"></span></div>' :
+      sent ? '<div class="cashb">✅ Your cash offer' + (mineAmt ? ' of <b>₹' + mineAmt.toLocaleString('en-IN') + '</b>' : '') + ' is in. Waiting for the auctioneer… <span id="cashT"></span></div>' :
+      '<div class="cashb"><b>💰 ' + (c.round2 ? 'Round 2 – offers were equal. New offer (₹)' : 'Your closed cash offer (₹)') + '</b><div style="font-size:12px;opacity:.8">Minimum ₹' + c.min.toLocaleString('en-IN') + ' · player at ' + KA.fmt(c.at) + ' points · highest offer wins · time <span id="cashT"></span></div>' +
+      '<div style="display:flex;gap:8px;margin-top:8px"><input id="cashAmt" type="number" inputmode="numeric" min="' + c.min + '" step="100" placeholder="₹ ' + c.min + '" style="flex:1;width:0;min-width:0;font-size:18px;padding:10px;border-radius:10px;border:0"><button onclick="cashSend()" style="padding:10px 16px;border-radius:10px;border:0;font-weight:800;background:#ffd21f;color:#111">Send</button></div></div>';
+  } else { cb.style.display = 'none'; cb.innerHTML = ''; cb.dataset.k = ''; }
   // highlights while nobody has bid
   showTalk(KA.talk(PREV, s)); PREV = s;
   if (pl && cur.by == null && (ph === 'presented' || ph === 'bidding')) { if (spotPid !== pl.id) { spotPid = pl.id; showSpot(); } } else { spotPid = null; if (Date.now() >= talkUntil) $('tspot').textContent = ''; }

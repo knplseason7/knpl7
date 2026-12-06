@@ -133,7 +133,7 @@ var KEngine = (function () {
     var pool = curPool(st);
     if (pool.indexOf(pid) < 0) return { ok: false, err: 'Player is not in the current pool.' };
     st.cur = { pid: pid, step: st.step, open: openingBid(st, P, pid), bid: null, by: null, hist: [], deadline: null, remain: null, at: now };
-    st.ties = []; st.phase = 'presented'; st.poster = null; st.v++;
+    st.ties = []; st.cash = null; st.phase = 'presented'; st.poster = null; st.v++;
     return { ok: true };
   }
 
@@ -146,12 +146,13 @@ var KEngine = (function () {
   function bid(st, P, t, amt, now) {
     if (st.phase !== 'bidding') return { ok: false, err: st.phase === 'paused' ? 'Bidding is paused.' : 'Bidding is closed.' };
     var cur = st.cur;
-    if (cur.by === t) return { ok: false, err: 'You are already the highest bidder.' };
+    if (st.ties.length) return { ok: false, err: 'Tie claimed – waiting for the auctioneer.' };
+    if (cur.by === t && !cur.openAll) return { ok: false, err: 'You are already the highest bidder.' };
     var want = nextBid(cur);
     if (amt !== want) return { ok: false, err: 'Price moved to ' + want.toLocaleString('en-IN') + '.', moved: true };
     var c = check(st, P, t, cur.pid, amt);
     if (!c.ok) return { ok: false, err: c.why };
-    cur.bid = amt; cur.by = t; cur.hist.push({ t: t, a: amt, at: now }); cur.deadline = now + NEXT_MS; st.ties = []; st.v++;
+    cur.bid = amt; cur.by = t; cur.hist.push({ t: t, a: amt, at: now }); cur.deadline = now + NEXT_MS; st.ties = []; cur.openAll = false; st.v++;
     return { ok: true };
   }
 
@@ -161,7 +162,10 @@ var KEngine = (function () {
     if (st.cur.by === t) return { ok: false, err: 'You are the highest bidder.' };
     var c = check(st, P, t, st.cur.pid, st.cur.bid);
     if (!c.ok) return { ok: false, err: c.why };
+    if (check(st, P, t, st.cur.pid, nextBid(st.cur)).ok) return { ok: false, err: 'You can still bid higher – please bid instead.' };   // Rule 9.3: a tie only when a team cannot raise
+    if (st.cash) return { ok: false, err: 'Cash bid already open.' };
     if (st.ties.indexOf(t) < 0) st.ties.push(t);
+    if (st.phase === 'bidding') { st.phase = 'going'; st.cur.deadline = null; }   // bidding stops – the auctioneer decides
     st.v++; return { ok: true };
   }
 
@@ -181,6 +185,8 @@ var KEngine = (function () {
   /* auctioneer may reopen bidding after the timer ended (e.g. a team raised the ATTENTION baton) */
   function reopen(st, now) {
     if (st.phase !== 'going') return { ok: false, err: 'Not closed.' };
+    if (st.cash) return { ok: false, err: 'Cash bid is open – cancel it first.' };
+    if (st.ties.length) { st.ties = []; st.cur.openAll = true; }   // re-open after a tie: every eligible team, the leader included, may raise
     st.phase = 'bidding'; st.cur.deadline = now + NEXT_MS; st.v++; return { ok: true };
   }
 
@@ -223,9 +229,51 @@ var KEngine = (function () {
     if (!opt.force) { var c = check(st, P, t, pid, amt, opt); if (!c.ok) return { ok: false, err: c.why + ' (tick "override" to force)' }; }
     assign(st, P, pid, t, amt, opt.extra ? 'round4' : (opt.cash ? 'tie-cash' : 'manual'), now);
     if (st.cur && st.cur.pid === pid) { st.phase = 'sold'; st.last = { pid: pid, team: t, amt: amt }; }
-    st.ties = []; st.v++;
+    st.ties = []; st.cash = null; st.v++;
     return { ok: true };
   }
+
+  /* ---------- Tie-breaker cash bid (Rule Book 9.3): closed rupee offers from the tied teams only, minimum = category Base Price,
+     highest offer wins the player at the tied points, equal offers by draw of lots. */
+  var CASH_MS = 180000;
+  function cashOpen(st, P, now, ms) {
+    if (st.phase !== 'going' || !st.cur || st.cur.by == null || !st.ties.length) return { ok: false, err: 'Cash bid needs a tie.' };
+    if (st.cash) return { ok: false, err: 'Cash bid already open.' };
+    st.cash = { teams: [st.cur.by].concat(st.ties), min: CAT[P[st.cur.pid].c].price, at: st.cur.bid, deadline: now + (ms || CASH_MS), offers: {} };
+    st.v++; return { ok: true };
+  }
+  function cashOffer(st, t, amt, now, byAdmin) {
+    var c = st.cash; if (!c) return { ok: false, err: 'No cash bid is open.' };
+    if (c.teams.indexOf(t) < 0) return { ok: false, err: 'Only the tied teams can make a cash offer.' };
+    amt = Math.round(Number(amt));
+    if (!(amt >= c.min)) return { ok: false, err: 'Minimum offer is ₹' + c.min.toLocaleString('en-IN') + '.' };
+    if (amt > 1000000) return { ok: false, err: 'Please check the amount.' };
+    if (!byAdmin) {
+      if (c.offers[t] != null) return { ok: false, err: 'Your offer is already in – it cannot be changed.' };
+      if (now > c.deadline + 3000) return { ok: false, err: 'Time is over.' };
+    }
+    c.offers[t] = amt; st.v++; return { ok: true };
+  }
+  function cashCancel(st) { if (!st.cash) return { ok: false, err: 'No cash bid is open.' }; st.cash = null; st.v++; return { ok: true }; }
+  function cashClose(st, P, now, rnd) {
+    var c = st.cash; if (!c) return { ok: false, err: 'No cash bid is open.' };
+    var ts = Object.keys(c.offers).map(Number); if (!ts.length) return { ok: false, err: 'No offers yet.' };
+    var top = Math.max.apply(null, ts.map(function (t) { return c.offers[t]; }));
+    var best = ts.filter(function (t) { return c.offers[t] === top; }), win = best[0], draw = null;
+    if (best.length > 1 && !c.round2) {   // equal offers: one more closed offer from those teams only; equal again → draw of lots
+      st.cash = { teams: best, min: top, at: c.at, deadline: now + CASH_MS, offers: {}, round2: true, first: c.offers };
+      st.v++; return { ok: true, round2: true };
+    }
+    if (best.length > 1) { win = best[Math.floor((rnd == null ? Math.random() : rnd) * best.length) % best.length]; draw = best; }
+    var pid = st.cur.pid;
+    assign(st, P, pid, win, c.at, 'tie-cash', now);
+    st.sold[pid].cash = top; st.sold[pid].open = st.cur.open; st.results[st.results.length - 1].cash = top;
+    st.phase = 'sold'; st.last = { pid: pid, team: win, amt: c.at, cash: top, offers: c.offers, draw: draw };
+    st.ties = []; st.cash = null; st.v++;
+    return { ok: true };
+  }
+  /* what everyone but the auctioneer may see: who has sent an offer, never the amounts (closed bid) */
+  function cashPublic(c) { return c ? { teams: c.teams, min: c.min, at: c.at, deadline: c.deadline, round2: !!c.round2, done: Object.keys(c.offers).map(Number) } : null; }
 
   function undo(st, P) {
     var r = st.results.pop(); if (!r) return { ok: false, err: 'Nothing to undo.' };
@@ -240,7 +288,7 @@ var KEngine = (function () {
     st.status[r.pid] = 'pool';
     if (st.pools[r.step].indexOf(r.pid) < 0) st.pools[r.step].unshift(r.pid);
     st.step = r.step;
-    st.cur = null; st.phase = 'idle'; st.last = null; st.ties = []; st.v++;
+    st.cur = null; st.phase = 'idle'; st.last = null; st.ties = []; st.cash = null; st.v++;
     return { ok: true, pid: r.pid };
   }
 
@@ -288,6 +336,7 @@ var KEngine = (function () {
     LIVE_FROM: LIVE_FROM, MAX_TOP: MAX_TOP, PURSE: PURSE, SQUAD: SQUAD, SR_CAP: SR_CAP, BONUS: BONUS, PTS_RES: PTS_RES, FIRST_MS: FIRST_MS, NEXT_MS: NEXT_MS,
     CAT: CAT, STEPS: STEPS, STEP: STEP, inc: inc, nextBid: nextBid, init: init, idx: idx, check: check, counts: counts,
     srReserve: srReserve, openingBid: openingBid, pickNext: pickNext, present: present, openBidding: openBidding, bid: bid,
+    cashOpen: cashOpen, cashOffer: cashOffer, cashClose: cashClose, cashCancel: cashCancel, cashPublic: cashPublic, CASH_MS: CASH_MS,
     claimTie: claimTie, timeUp: timeUp, pause: pause, resume: resume, reopen: reopen, sell: sell, unsold: unsold, manual: manual,
     frozenOk: frozenOk, setPoster: setPoster, POSTERS: POSTERS, coc: coc, cocDel: cocDel, cocCount: cocCount, undo: undo, setStep: setStep, setMode: setMode, setBonus: setBonus, setMsg: setMsg, autoStep: autoStep, curPool: curPool, limitsApply: limitsApply
   };

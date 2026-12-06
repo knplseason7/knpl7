@@ -36,9 +36,9 @@ export class AuctionDO extends DurableObject {
   save() { this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('state', ?)", JSON.stringify(this.st)); }
   log(who, ev) { this.sql.exec('INSERT INTO log (at, who, ev) VALUES (?, ?, ?)', Date.now(), who, JSON.stringify(ev)); }
 
-  pub() {
+  pub(admin) {
     const s = this.st;
-    return { t: 'state', practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, breq: s.breq || {}, sv: this.spons ? this.spons.v : 0,
+    return { t: 'state', cash: s.cash ? (admin ? s.cash : E.cashPublic(s.cash)) : null, practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, breq: s.breq || {}, sv: this.spons ? this.spons.v : 0,
       last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(([k, a]) => [k, a.length])), next: E.curPool(s).slice(0, 8), moved: s.moved || {},
       results: s.results.slice(-12), online: this.onlineMap(), viewers: this.viewers() };
   }
@@ -63,7 +63,8 @@ export class AuctionDO extends DurableObject {
   }
   broadcast(extra) {
     const msg = JSON.stringify(Object.assign(this.pub(), extra || {}));
-    for (const w of this.ctx.getWebSockets()) { try { w.send(msg); } catch (e) {} }
+    const adm = this.st.cash ? JSON.stringify(Object.assign(this.pub(true), extra || {})) : msg;   // closed cash offers: amounts only to the auctioneer
+    for (const w of this.ctx.getWebSockets()) { try { const a = w.deserializeAttachment() || {}; w.send(a.role === 'admin' ? adm : msg); } catch (e) {} }
   }
   async armTimer() {
     const c = this.st.cur;
@@ -101,9 +102,9 @@ export class AuctionDO extends DurableObject {
       if (b.role === 'admin' && (h === HASH.admin || this.practice)) a = { role: 'admin' };
       if (b.role === 'team') { const t = this.teamOf(b.code, h); if (t >= 0) a = { role: 'team', team: t }; }
       if (!a) return new Response(JSON.stringify({ ok: false, error: 'Wrong code.' }), { status: 403, headers: hdr(req) });
-      if (!b.m) return new Response(JSON.stringify({ ok: true, auth: a, state: this.pub() }), { headers: hdr(req) });
+      if (!b.m) return new Response(JSON.stringify({ ok: true, auth: a, state: this.pub(a.role === 'admin') }), { headers: hdr(req) });
       const out = await this.act(a, b.m, Date.now());
-      return new Response(JSON.stringify({ ok: true, auth: a, out, state: this.pub() }), { headers: hdr(req) });
+      return new Response(JSON.stringify({ ok: true, auth: a, out, state: this.pub(a.role === 'admin') }), { headers: hdr(req) });
     }
     return new Response(JSON.stringify({ ok: true, service: 'KNPL-7 Mega Auction room', v: this.st.v }), { headers: hdr(req) });
   }
@@ -123,7 +124,7 @@ export class AuctionDO extends DurableObject {
       const h = await sha(m.code);
       if (m.role === 'admin') {
         if (h !== HASH.admin && !this.practice) return say({ t: 'auth', ok: false, error: 'Wrong admin code.' });
-        ws.serializeAttachment({ role: 'admin' }); say({ t: 'auth', ok: true, role: 'admin' }); return say(this.pub());
+        ws.serializeAttachment({ role: 'admin' }); say({ t: 'auth', ok: true, role: 'admin' }); return say(this.pub(true));
       }
       if (m.role === 'team') {
         const t = this.teamOf(m.code, h);
@@ -150,6 +151,7 @@ export class AuctionDO extends DurableObject {
       if (m.t === 'bid' && this.askGuard(now)) { say({ t: 'nack', k: 'bid', error: 'Please wait – the auctioneer is confirming LIVE or mock.' }); return out; }
       if (m.t === 'bid') r = E.bid(this.st, P, a.team, Number(m.amt), now);
       else if (m.t === 'tie') r = E.claimTie(this.st, P, a.team);
+      else if (m.t === 'cash') r = E.cashOffer(this.st, a.team, m.amt, now, false);
       else if (m.t === 'bonusreq') {                    // team asks for the one-time +25 bonus – the auctioneer decides
         const tm = this.st.teams[a.team];
         if (tm.bonus) { say({ t: 'nack', k: 'bonusreq', error: 'Your +25 bonus is already used.' }); return out; }
@@ -174,6 +176,10 @@ export class AuctionDO extends DurableObject {
         case 'pause': r = E.pause(s, now); break;
         case 'resume': r = E.resume(s, now); break;
         case 'reopen': r = E.reopen(s, now); break;
+        case 'cashopen': r = E.cashOpen(s, P, now, Number(m.ms) || E.CASH_MS); break;
+        case 'cashfor': r = E.cashOffer(s, Number(m.team), m.amt, now, true); break;   // slip entered by the auctioneer
+        case 'cashcancel': r = E.cashCancel(s); break;
+        case 'cashclose': r = E.cashClose(s, P, now); if (r.ok && !r.round2) fx = { sold: s.last }; break;
         case 'sell': r = E.sell(s, P, now); if (r.ok) fx = { sold: s.last }; break;
         case 'unsold': r = E.unsold(s, P, now); if (r.ok) { fx = { unsold: s.last }; E.autoStep(s); } break;
         case 'manual': r = E.manual(s, P, m.pid, Number(m.team), Number(m.amt), { force: !!m.force, extra: !!m.extra, cash: !!m.cash }, now); if (r.ok) fx = { sold: { pid: m.pid, team: Number(m.team), amt: Number(m.amt) } }; break;
