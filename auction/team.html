@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1222">
-<title>XBID · KNPL-7 Mega Auction · Team</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=11">
+<title>XBID · KNPL-7 Mega Auction · Team</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=11x">
 <style>
 :root{--bg:#0b1222;--p1:#121b2f;--p2:#18233b;--ln:rgba(255,255,255,.08);--tx:#eef2f8;--mu:#8e9bb3;--ac:#f0c04c;--gr:#2fbf7a;--rd:#e5544f}
 html,body{background:var(--bg);color:var(--tx);height:100%;overflow:hidden}
@@ -126,6 +126,8 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
 .tt .tsum{grid-column:1/-1;font-size:12px;color:var(--mu);padding:2px 2px 4px}.tt .tsum b{color:var(--gr)}
 .tt button.tcan{border-color:var(--gr);background:rgba(61,220,132,.08)}.tt button.tno{opacity:.42}
 .tt .tw{font-size:9.5px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mu)}.tt button.tcan .tw{color:var(--gr)}
+.tt .h b.tfn{flex:1;font:800 11px/1.05 'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
+@media(max-width:500px){.tt .h{flex-wrap:wrap;gap:2px}.tt .h b.tfn{flex-basis:100%}}
 </style></head><body>
 <div id="loginBox" class="login" style="display:none">
   <div style="display:flex;align-items:center;justify-content:center;gap:14px"><img src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:60px"></div><h2 class="big" style="font-size:28px;margin:8px 0">Team login</h2>
@@ -174,7 +176,7 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
 <nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="teams"><i>🏟</i>Teams</button><button data-v="players"><i>★</i>Players</button></nav>
 <div class="tsh" id="tsh"><div class="tshc" id="tshc"></div></div>
 <div class="cocpop" id="cocpop"><div class="cd" id="cocCard"></div><h3 id="cocT"></h3><p id="cocP"></p></div>
-<script src="engine.js?v=12"></script><script src="common.js?v=16"></script>
+<script src="engine.js?v=12"></script><script src="common.js?v=19"></script>
 <script>
 var SHOWN = null, spotPid = null, spotI = 0, E = KEngine, C = null, ME = null, S = null, busy = false, attn = false;
 function $(i) { return document.getElementById(i); }
@@ -305,10 +307,10 @@ function teamsTab(s) {
   var html = s.teams.map(function (tm, i) {
     var t = KA.team(i), k = E.check(s, P, i, probe, null), lead = cur && cur.by === i && (s.phase === 'bidding' || s.phase === 'going' || s.phase === 'paused');
     var e = onB && !lead ? E.check(s, P, i, cur.pid, amt) : null; if (e && e.ok) nCan++;   // can this team bid for the player on the block?
-    return '<button class="' + (i === ME ? 'me' : '') + (lead ? ' tlead' : '') + (e ? (e.ok ? ' tcan' : ' tno') : '') + '" onclick="teamSheet(' + i + ')"' + (e && !e.ok ? ' title="' + KA.esc(e.why) + '"' : '') + '><div class="h"><img src="' + t.logo + '" alt=""><b>' + t.c + '</b>' + (tm.bonus ? '<span style="color:var(--ac);font-size:11px">⭐</span>' : '') + '</div>' +
+    return '<button class="' + (i === ME ? 'me' : '') + (lead ? ' tlead' : '') + (e ? (e.ok ? ' tcan' : ' tno') : '') + '" onclick="teamSheet(' + i + ')"' + (e && !e.ok ? ' title="' + KA.esc(e.why) + '"' : '') + '><div class="h"><img src="' + t.logo + '" alt=""><b class="tfn">' + KA.esc(t.n) + '</b>' + (tm.bonus ? '<span style="color:var(--ac);font-size:11px">⭐</span>' : '') + '</div>' +
       '<div class="r"><span>👥</span><b>' + tm.squad.length + '/14</b></div><div class="r"><span>💰</span><b>' + KA.fmt(Math.max(k.maxBid, 0)) + '</b></div><div class="r"><span>⭐</span><b>' + Math.max(k.srRoom, 0) + '</b></div>' + (e ? '<div class="tw">' + (e.ok ? '✅ can bid' : '⛔ ' + KA.esc(e.why)) + '</div>' : lead ? '<div class="tw" style="color:var(--gr)">🏏 leading</div>' : '') + '</button>';
   }).join('');
-  $('tt').innerHTML = (onB ? '<div class="tsum">' + KA.esc(P[cur.pid].n) + ' · <b>' + nCan + '</b> team' + (nCan === 1 ? '' : 's') + ' can bid ' + KA.fmt(amt) + (cur.by != null ? ' · ' + KA.esc(KA.team(cur.by).c) + ' leading' : '') + '</div>' : '') + html;
+  $('tt').innerHTML = (onB ? '<div class="tsum">' + KA.esc(P[cur.pid].n) + ' · <b>' + nCan + '</b> team' + (nCan === 1 ? '' : 's') + ' can bid ' + KA.fmt(amt) + (cur.by != null ? ' · ' + KA.esc(KA.team(cur.by).n) + ' leading' : '') + '</div>' : '') + html; KA.fitNames('.tt .tfn', 12, 8);
 }
 /* which categories each empty squad place can still take – same rule for every team */
 function slotPlan(s, t) {
@@ -411,7 +413,7 @@ function render(s) {
   var cb = $('cashBox'), c = s.cash;
   if (c && cur) {
     var inIt = c.teams.indexOf(ME) >= 0, sent = c.done.indexOf(ME) >= 0, mineAmt = CASHSENT[cur.pid + (c.round2 ? '#2' : '')];
-    $('why').textContent = '💰 Cash bid: ' + c.teams.map(function (t) { return KA.team(t).c; }).join(' · ');
+    $('why').textContent = '💰 Cash bid: ' + c.teams.map(function (t) { return KA.team(t).n; }).join(' · ');
     cb.style.display = 'block';
     var ck = cur.pid + '|' + !!c.round2 + '|' + inIt + '|' + sent + '|' + (mineAmt || '');
     if (cb.dataset.k !== ck) cb.dataset.k = ck, cb.innerHTML = !inIt ? '<div class="cashb">💰 Closed cash bid between the tied teams · <span id="cashT"></span></div>' :

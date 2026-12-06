@@ -183,7 +183,7 @@ var KA = (function () {
   };
   function nextRound(s) { var o = s.order || ['DOM1', 'DOM2', 'RSE1', 'RSE2', 'RSC1', 'RSC2', 'R3'], i = o.indexOf(s.step); for (var j = i + 1; j < o.length; j++) if ((s.pools[o[j]] || 0) > 0) return stepName(o[j]); return ''; }
   function teamStrip(s) {
-    return '<div class="pstrip">' + s.teams.map(function (tm, i) { var t = team(i); return '<div><img src="' + t.logo + '" alt=""><b>' + t.c + '</b><span>' + tm.squad.length + '/14 · ' + fmt(KEngine.PURSE - tm.pts) + '</span></div>'; }).join('') + '</div>';
+    return '<div class="pstrip">' + s.teams.map(function (tm, i) { var t = team(i); return '<div><img src="' + t.logo + '" alt=""><b>' + esc(t.n) + '</b><span>' + tm.squad.length + '/14 · ' + fmt(KEngine.PURSE - tm.pts) + '</span></div>'; }).join('') + '</div>';
   }
   function board(s, cap, sub2) {
     var E = KEngine, P = KA.P, sold = 0, uns = 0, spent = 0;
@@ -273,7 +273,7 @@ var KA = (function () {
       else say('T', ['Steady player. Every team needs one, mone.', 'Solid, no drama. That is how matches are won.'], 'g' + pid);
     }
     if (s.fx && s.fx.bid != null && pl && cur.bid != null) {
-      var team = KA.team(s.fx.bid).c, h = cur.hist || [], n = h.length, teams = {}, x2 = cur.bid / cur.open;
+      var team = KA.team(s.fx.bid).n, h = cur.hist || [], n = h.length, teams = {}, x2 = cur.bid / cur.open;
       h.forEach(function (b) { teams[b.t] = 1; }); var nt = Object.keys(teams).length;
       var mb = E.check(s, P, s.fx.bid, pid, null).maxBid;
       if (n === 1) say('S', ['{t} open the bidding at {a}!', 'First paddle up – {t}!', '{t} want him! {a} on the board.'], 'b1' + pid, { t: team, a: fmt(cur.bid) });
@@ -289,7 +289,7 @@ var KA = (function () {
       var maxOther = 0; buys.forEach(function (id) { if (id !== s.last.pid) maxOther = Math.max(maxOther, s.sold[id].amt); });
       var tb = buys.filter(function (id) { return s.sold[id].team === s.last.team; }).length, tm = s.teams[s.last.team];
       if (amt > maxOther && buys.length > 3) say('T', ['Highest buy of the day so far! Adipoli!', 'New record, mone! Nobody has paid more today.'], 'rec' + s.last.pid);
-      else if (op && amt === op) say('T', ['Sold at the opening price – that is a steal, mone.', 'Nobody else moved! Bargain for {t}.'], 'bg' + s.last.pid, { t: KA.team(s.last.team).c });
+      else if (op && amt === op) say('T', ['Sold at the opening price – that is a steal, mone.', 'Nobody else moved! Bargain for {t}.'], 'bg' + s.last.pid, { t: KA.team(s.last.team).n });
       else if (tm.squad.length === 14) say('T', ['{t} squad complete – 14 of 14! Sit back and enjoy, mone.'], 'full' + s.last.team, { t: tn });
       else if (tb === 1) say('T', ['{t} open their account!', 'First buy for {t}. Good start, mone.'], 'f1' + s.last.team, { t: tn });
     }
@@ -360,22 +360,25 @@ var KA = (function () {
     var el = document.getElementById('kaPart');
     if (!el) {
       var css = document.createElement('style');
-      css.textContent = '#kaPart{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:95;width:min(560px,94vw);display:none;background:#2a1a05;border:2px solid #ff9f1a;border-radius:16px;padding:12px 44px 12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.55);color:#fff;font-family:inherit}' +
-        '#kaPart.show{display:flex;gap:12px;align-items:center;animation:kaPop .35s ease-out}#kaPart img{width:56px;height:56px;border-radius:12px;object-fit:cover;object-position:50% 20%;flex:none}' +
-        '#kaPart h4{margin:0;font-size:12px;letter-spacing:.12em;color:#ffb35c}#kaPart b{display:block;font-size:18px;line-height:1.2}#kaPart p{margin:2px 0 0;font-size:14px;color:#ffd9a8}' +
-        '#kaPart button{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:15px;cursor:pointer}' +
-        '@keyframes kaPop{0%{transform:translateX(-50%) scale(.9);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}';
+      css.textContent = '#kaPart{position:fixed;inset:0;z-index:92;display:none;align-items:center;justify-content:center;flex-direction:column;gap:1.6vh;background:rgba(26,14,2,.93);text-align:center;padding:16px;cursor:pointer;color:#fff}' +
+        '#kaPart.show{display:flex;animation:kaPopP .45s ease-out}@keyframes kaPopP{0%{transform:scale(.88);opacity:0}100%{transform:scale(1);opacity:1}}' +
+        '#kaPart h4{margin:0;max-width:94%;font:800 clamp(30px,min(9vh,9vw),110px)/.95 "Saira Condensed","Arial Narrow",sans-serif;letter-spacing:.04em;color:#ff9f1a}' +
+        '#kaPart img{width:clamp(110px,24vh,230px);height:clamp(110px,24vh,230px);border-radius:50%;object-fit:cover;object-position:50% 20%;box-shadow:0 0 0 6px #ff9f1a,0 0 80px #ff9f1a}' +
+        '#kaPart b{display:block;max-width:92%;font:800 clamp(22px,min(5vh,6.5vw),54px)/1.05 "Saira Condensed","Arial Narrow",sans-serif}' +
+        '#kaPart p{margin:0;max-width:92%;font:800 clamp(18px,min(3.8vh,5vw),40px)/1.15 "Saira Condensed","Arial Narrow",sans-serif;color:#ffd9a8}' +
+        '#kaPart small{font-size:clamp(12px,1.8vh,16px);color:#ffcf8f;opacity:.85}' +
+        '#kaPart button{position:absolute;top:12px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px;cursor:pointer}';
       document.head.appendChild(css);
       el = document.createElement('div'); el.id = 'kaPart'; el.setAttribute('role', 'alert');
-      el.innerHTML = '<img alt=""><div><h4>⚠️ PARTIAL AVAILABILITY</h4><b></b><p></p></div><button aria-label="Close">✕</button>';
-      el.querySelector('button').onclick = function () { el.className = ''; };
+      el.innerHTML = '<button aria-label="Close">✕</button><h4>⚠️ PARTIAL AVAILABILITY</h4><img alt=""><b></b><p></p><small>Not all four days – check before you bid · tap to close</small>';
+      el.onclick = function () { el.className = ''; };
       document.body.appendChild(el);
     }
     if (!id || (ph !== 'presented' && ph !== 'bidding' && ph !== 'paused' && ph !== 'going') || !partial(id)) { if (partialAlert.k !== id) el.className = ''; return; }
     if (partialAlert.k === id) return; partialAlert.k = id;
     var p = KA.P[id]; el.querySelector('img').src = photo(id); el.querySelector('b').textContent = p.n + ' · ' + p.c;
-    el.querySelector('p').textContent = 'Available: ' + avail(id) + ' – not all four days. Check before you bid.';
-    el.className = 'show'; clearTimeout(partialAlert.t); partialAlert.t = setTimeout(function () { el.className = ''; }, 12000);
+    el.querySelector('p').textContent = '📅 Available: ' + avail(id);
+    el.className = 'show'; clearTimeout(partialAlert.t); partialAlert.t = setTimeout(function () { el.className = ''; }, 7000);
   }
 
   /* ---------- the SOLD / UNSOLD moment – the same look on every page (live, auctioneer, team) */
@@ -406,5 +409,14 @@ var KA = (function () {
     } else { w.textContent = 'UNSOLD'; w.style.color = '#9aa6bf'; im.style.display = 'none'; t.textContent = P[s.last.pid].n + ' · comes back later'; }
     ov.className = 'show'; clearTimeout(soldFx.tm); soldFx.tm = setTimeout(function () { ov.className = ''; }, opt.ms || 4000);
   }
-  return { availLoad: availLoad, avail: avail, availHTML: availHTML, partial: partial, partialAlert: partialAlert, soldFx: soldFx, keepAlive: keepAlive, spons: spons, sspot: sspot, spotHTML: spotHTML, MASCOT: MASCOT, talk: talk, grade: grade, auctionBuys: auctionBuys, modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
+
+  /* full team names in small tiles: shrink each name just enough to fit in two lines – nothing is cut */
+  function fitNames(sel, max, min, lines) { lines = lines || 2;
+    [].forEach.call(document.querySelectorAll(sel), function (el) {
+      if (!el.offsetParent) return; var f = max; el.style.fontSize = f + 'px'; el.style.webkitLineClamp = 'unset'; el.style.display = 'block'; el.style.whiteSpace = 'normal'; el.style.wordBreak = 'normal';
+      var lh = function () { return parseFloat(getComputedStyle(el).lineHeight) || f * 1.1; };
+      while (f > min && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > lh() * lines + 2)) { f -= .5; el.style.fontSize = f + 'px'; }
+    });
+  }
+  return { fitNames: fitNames, availLoad: availLoad, avail: avail, availHTML: availHTML, partial: partial, partialAlert: partialAlert, soldFx: soldFx, keepAlive: keepAlive, spons: spons, sspot: sspot, spotHTML: spotHTML, MASCOT: MASCOT, talk: talk, grade: grade, auctionBuys: auctionBuys, modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
 })();
