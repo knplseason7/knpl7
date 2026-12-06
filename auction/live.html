@@ -96,6 +96,7 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
 #pz{position:absolute;inset:0;z-index:6;display:none;background:var(--bg)}#pz.show{display:block;animation:pop .4s ease-out}
 @media(orientation:landscape) and (max-height:500px){.corner{display:none}.tms{grid-template-rows:auto minmax(0,1fr)}.hd h1 small,.rd,.pwr small,.hd .xb{display:none}.hd h1{font-size:4.4vh}.act,#spClock{display:none}.bid{grid-template-columns:1fr;margin-top:auto}.amt{font-size:13vh}.ring{width:13vh;height:13vh}.ring span{font-size:5vh}.ld{font-size:4.6vh}.ld img{width:7vh;height:7vh}.ph{max-height:58vh}.hero{grid-template-columns:24vw minmax(0,1fr)}.info{gap:1vh}.cat .chip{font-size:3vh}.sr b{font-size:6vh}.st{padding:1vh 1.6vw}.ticker{padding:.6vh 0}.pcol .keys,.info .ins,.mt{display:none}.st{grid-template-columns:minmax(0,1fr) 36vw}.tm .s{display:none}.hd{padding:4px 1.6vw}.nm{font-size:8vh}}
 .mob{display:none;grid-column:1/-1;gap:10px}
+.avl{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:99px;background:rgba(61,220,132,.16);color:#7ff0b0;font-size:.8em;font-weight:700;white-space:nowrap}
 </style><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&display=swap" rel="stylesheet">
 <style>
 #gate{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6vh;text-align:center;padding:20px;
@@ -137,7 +138,7 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
 </div>
 <div id="pz" class="pbox"></div><div id="bn"></div>
 <div class="ft"><div class="ticker"><div class="run" id="tick"></div></div><div class="spons"><img src="../bidcast/lp-vaidyaratnam.jpg" alt=""><img src="../bidcast/lp-kpnamboodiris.png" alt=""></div></div>
-<script src="engine.js?v=12"></script><script src="common.js?v=14"></script>
+<script src="engine.js?v=12"></script><script src="common.js?v=15"></script>
 <script>
 var SHOWN = null, spotPid = null, spotI = 0, S = null, C = null, BIG = /big=1/.test(location.search), LOCAL = /local=1/.test(location.search), PORT = function () { return matchMedia("(orientation:portrait)").matches; };
 function $(i) { return document.getElementById(i); }
@@ -151,7 +152,7 @@ function render(s) {
   if (pl && SHOWN !== pl.id) {                          // drawn once per player, not on every bid
     SHOWN = pl.id; spotI = 0; spotPid = null;
     $('ph').src = KA.photo(pl.id); $('pn').textContent = pl.n; $('cat').textContent = pl.c; $('cat').className = 'chip ' + KA.catS(pl.c); $('sr').textContent = pl.s;
-    var st = pl.st || {}; $('pm').innerHTML = [pl.sty ? KA.esc(pl.sty) : '', st.m ? '<b>' + st.m + '</b> matches' : '', st.runs ? '<b>' + KA.fmt(st.runs) + '</b> runs' : '', st.wk ? '<b>' + st.wk + '</b> wickets' : '', st.pom ? '<b>' + st.pom + '</b> PoM' : ''].filter(Boolean).join(' · ');
+    var st = pl.st || {}; $('pm').innerHTML = [pl.sty ? KA.esc(pl.sty) : '', st.m ? '<b>' + st.m + '</b> matches' : '', st.runs ? '<b>' + KA.fmt(st.runs) + '</b> runs' : '', st.wk ? '<b>' + st.wk + '</b> wickets' : '', st.pom ? '<b>' + st.pom + '</b> PoM' : ''].filter(Boolean).join(' · ') + (KA.avail(pl.id) ? ' ' + KA.availHTML(pl.id) : '');
     var insH = '<div><div class="fl">Skill Rating parts</div>' + KA.parts(pl) + '</div><div><div class="fl">Form · MVP / match</div>' + KA.form(pl) + '</div>';
     $('ins').innerHTML = insH; $('keys').innerHTML = KA.keys(pl, 4).replace(/^<div class="keys">|<\/div>$/g, '');
     var mi = $('mob').querySelector(':scope>.ins'); if (!mi) { mi = document.createElement('div'); mi.className = 'ins'; $('mob').insertBefore(mi, $('mob').firstChild); } mi.innerHTML = insH;   /* never wipe #mob: on phones the bid box lives inside it */
@@ -269,7 +270,7 @@ setInterval(function () {
 addEventListener('resize', function () { if (S) { SHOWN = null; render(S); } });
 document.querySelector('.st').appendChild($('pz')); document.querySelector('.st').appendChild($('bn'));
 KA.keepAlive({ backMsg: 'Live view stays open' });
-KA.load().then(function () {
+KA.load().then(function () { KA.availLoad(function () { try { if (S) render(S); } catch (e) {} });
   KA.spons(null, sponsRender);
   addTalk([{ who: 'S', t: 'Welcome to XBID – exhibit bidding! 248 players, 16 teams, one trophy.' }, { who: 'T', t: 'Welcome to the KNPL-7 Mega Auction! Paddles ready, mone.' }]);
   if (LOCAL) { var bc = new BroadcastChannel('knpl-auction'); bc.onmessage = function (e) { S = e.data; render(S); fx(S); }; return; }

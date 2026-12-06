@@ -335,5 +335,52 @@ var KA = (function () {
     var sl = val >= 1.1 ? ['Value for money – {v}% more rating per point than the league!', 'Every point well spent. Shrewd buying!'] : m.strength >= .95 ? ['{sr} Skill Rating – packed with talent!', 'They used almost all of their {cap} cap. Full power!'] : ['{sr} Skill Rating from {n} players. Let the games begin!', 'Ready for 11 February? I am!'];
     return { score: score, g: g, m: m, badges: badges, buys: buys.length, spent: spent, sr: tm.sr, cap: cap, left: E.PURSE - tm.pts, T: pick(tl, seed + 'T'), S: fill(pick(sl, seed + 'S'), { v: Math.round((val - 1) * 100), sr: tm.sr, cap: cap, n: tm.squad.length }) };
   }
-  return { keepAlive: keepAlive, spons: spons, sspot: sspot, spotHTML: spotHTML, MASCOT: MASCOT, talk: talk, grade: grade, auctionBuys: auctionBuys, modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
+
+  /* ---------- Phase 2 availability (locked at registration) – read once from the Skill Rating server, kept for the day */
+  var AV = null, AVURL = 'https://script.google.com/macros/s/AKfycbxX7MQ9VkfZo7USkdxQzldaOVKIkE8hFiwe-xZsJl_ynAKcGBu8wRX6OmwMBTb22ARg/exec', avCb = [];
+  function avKey(id) { return String(id).replace(/\D/g, '').replace(/^7?0*/, ''); }
+  function availLoad(cb) {
+    if (cb) avCb.push(cb);
+    if (AV) return avCb.splice(0).forEach(function (f) { f(); });
+    try { var c = JSON.parse(localStorage.getItem('knplAvail_v1') || 'null'); if (c && Date.now() - c.at < 6 * 3600e3) { AV = c.m; return avCb.splice(0).forEach(function (f) { f(); }); } } catch (e) {}
+    if (availLoad.busy) return; availLoad.busy = true;
+    fetch(AVURL, { method: 'POST', body: JSON.stringify({ fn: 'phase2Status', args: [] }), redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (j) {
+      var m = {}, ch = (j && j.result && j.result.choices) || {};
+      Object.keys(ch).forEach(function (id) { var a = ch[id] && ch[id][0]; if (a) m[avKey(id)] = String(a).slice(0, 60); });   // availability only – nothing else is kept
+      AV = m; try { localStorage.setItem('knplAvail_v1', JSON.stringify({ at: Date.now(), m: m })); } catch (e) {}
+      avCb.splice(0).forEach(function (f) { f(); });
+    }).catch(function () { availLoad.busy = false; });
+  }
+  function avail(id) { return AV ? AV[avKey(id)] || '' : ''; }
+  function availHTML(id) { var a = avail(id); return a ? '<span class="avl">📅 ' + esc(a) + '</span>' : ''; }
+
+  /* ---------- the SOLD / UNSOLD moment – the same look on every page (live, auctioneer, team) */
+  function soldFx(s, opt) {
+    opt = opt || {};
+    var ov = document.getElementById('kaOv');
+    if (!ov) {
+      var css = document.createElement('style');
+      css.textContent = '#kaOv{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;flex-direction:column;gap:1.5vh;background:rgba(7,13,26,.9);text-align:center;cursor:pointer;padding:16px}' +
+        '#kaOv.show{display:flex;animation:kaPop .45s ease-out}@keyframes kaPop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}' +
+        '#kaOv .w{max-width:94%;font:800 clamp(44px,min(16vh,15vw),190px) "Saira Condensed","Arial Narrow",sans-serif;letter-spacing:.06em;line-height:.9}' +
+        '#kaOv img{width:clamp(90px,18vh,200px);height:clamp(90px,18vh,200px);border-radius:50%;background:#fff;object-fit:contain;padding:6px;box-shadow:0 0 0 6px var(--kc,#ffd21f),0 0 80px var(--kc,#ffd21f)}' +
+        '#kaOv .t{max-width:92%;overflow-wrap:anywhere;font:800 clamp(18px,min(4.4vh,5.6vw),48px) "Saira Condensed","Arial Narrow",sans-serif;color:#fff}' +
+        '#kaOv .x{position:absolute;top:12px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px}';
+      document.head.appendChild(css);
+      ov = document.createElement('div'); ov.id = 'kaOv'; ov.innerHTML = '<button class="x" aria-label="Close">✕</button><div class="w"></div><img alt=""><div class="t"></div>';
+      ov.onclick = function () { ov.className = ''; };
+      document.body.appendChild(ov);
+    }
+    var key = s && s.last ? s.phase + '|' + s.last.pid + '|' + (s.last.team != null ? s.last.team : '') : '';
+    if (!s || (s.phase !== 'sold' && s.phase !== 'unsold') || !s.last) { ov.className = ''; soldFx.k = key; return; }
+    if (soldFx.k === key) return; soldFx.k = key;
+    var w = ov.querySelector('.w'), im = ov.querySelector('img'), t = ov.querySelector('.t'), P = KA.P;
+    if (s.phase === 'sold') {
+      var tm = team(s.last.team); ov.style.setProperty('--kc', (tm.col && tm.col[1]) || '#ffd21f');
+      w.textContent = opt.mine != null && s.last.team === opt.mine ? 'YOURS!' : 'SOLD!'; w.style.color = '#ffd21f'; im.src = tm.logo; im.style.display = '';
+      t.textContent = P[s.last.pid].n + ' → ' + tm.n + ' · ' + fmt(s.last.amt) + (s.last.cash ? ' · cash bid ₹' + s.last.cash.toLocaleString('en-IN') + (s.last.draw ? ' (draw of lots)' : '') : '');
+    } else { w.textContent = 'UNSOLD'; w.style.color = '#9aa6bf'; im.style.display = 'none'; t.textContent = P[s.last.pid].n + ' · comes back later'; }
+    ov.className = 'show'; clearTimeout(soldFx.tm); soldFx.tm = setTimeout(function () { ov.className = ''; }, opt.ms || 4000);
+  }
+  return { availLoad: availLoad, avail: avail, availHTML: availHTML, soldFx: soldFx, keepAlive: keepAlive, spons: spons, sspot: sspot, spotHTML: spotHTML, MASCOT: MASCOT, talk: talk, grade: grade, auctionBuys: auctionBuys, modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
 })();

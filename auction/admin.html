@@ -128,6 +128,20 @@ input,select{background:var(--p2);border-color:var(--ln)}
 .kbd{display:inline-block;border:1px solid var(--ln);border-radius:5px;padding:0 5px;font:700 10px Inter;color:var(--mu)}
 body.pract .mainx{height:calc(100vh - 82px)}
 @media(max-height:640px){.fbox .k{display:none}.keys{display:none}}
+:root{--fh:'Saira Condensed','Arial Narrow',sans-serif}
+.pop{position:fixed;inset:0;z-index:18;display:none;align-items:center;justify-content:center;background:rgba(4,8,18,.72);padding:14px}
+.pop.show{display:flex}
+.pbx{position:relative;width:min(760px,96vw);max-height:94vh;overflow:auto;background:#121a2e;border:2px solid var(--ac);border-radius:20px;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.px{position:absolute;top:10px;right:12px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer}
+.ph1{font:800 15px var(--fh);letter-spacing:.12em;color:var(--ac);text-transform:uppercase}
+.pbig{display:flex;align-items:center;gap:16px;margin:10px 0 6px}.pbig img{width:84px;height:84px;border-radius:50%;background:#fff;object-fit:contain;padding:4px}
+.pbig .tn{font:800 clamp(26px,4vw,40px)/1.05 var(--fh)}.pbig .pt{font:800 clamp(44px,7vw,72px)/1 var(--fh);color:var(--ac)}
+.psub{color:var(--mu);font-size:14px;margin-bottom:8px}.psay{background:rgba(255,210,31,.08);border:1px dashed var(--ac);border-radius:12px;padding:8px 12px;font-size:14px;margin:8px 0}
+.pbtn{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.pbtn button{flex:1 1 180px;padding:14px 12px;font-size:16px}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.pgrid div{background:rgba(255,255,255,.05);border-radius:10px;padding:6px 8px;font-size:12px;line-height:1.25}
+.pgrid div b{display:block;font-size:14px}.pgrid .y{outline:2px solid #3ddc84}.pgrid .n{opacity:.55}
+.avl{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:99px;background:rgba(61,220,132,.14);color:#7ff0b0;font-size:12px;font-weight:700}
+@media(max-width:700px){.pgrid{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <div class="bar">
   <img class="k" src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:26px"><div class="t" style="font-size:15px">AUCTIONEER</div><span class="modeb" id="modeB">DEMO</span>
@@ -220,7 +234,7 @@ body.pract .mainx{height:calc(100vh - 82px)}
 <div class="sheet" id="br" style="left:50%;top:40%;transform:translate(-50%,-50%);width:min(500px,92vw);padding:22px;text-align:center;border-color:var(--ac)"></div>
 <div class="sheet" id="ask"><h3 id="askT"></h3><p id="askP"></p><div class="row" style="justify-content:center;margin-top:16px"><button class="b2" id="askN">Cancel</button><button class="b2 y" id="askY">OK</button></div></div>
 <div class="off" id="offBar">STANDBY – running on this laptop. Tap a team for paddle bids. <a href="live.html?local=1&big=1" target="_blank" style="color:#fff">Open standby screen ↗</a></div>
-<script src="cards.js?v=3" defer></script><script src="engine.js?v=12"></script><script src="common.js?v=14"></script>
+<script src="cards.js?v=3" defer></script><script src="engine.js?v=12"></script><script src="common.js?v=15"></script>
 <script>
 var E = KEngine, C = null, S = null, CODE = '', OFF = false, L = null, bc = new BroadcastChannel('knpl-auction'), SHOWN = null, SHEET = null, WHY = '';
 var SHORT = { DOM1: 'DOM 1', DOM2: 'DOM 2', RSE1: 'RSE 1', RSE2: 'RSE 2', RSC1: 'RSC 1', RSC2: 'RSC 2', R3: 'R 3' };
@@ -292,6 +306,39 @@ function renderCtl(s) {
 }
 function closeAll() { if (askCb) return askEnd(false); SHEET = null; $('teamSh').className = 'sheet'; $('tools').className = 'sheet'; $('veil').className = 'veil'; }
 $('veil').onclick = closeAll;
+
+/* ---------- pop-ups for the moments the auctioneer must announce: time up, bid matched, cash bid */
+var POPK = '', POPHIDE = '';
+function popClose() { POPHIDE = POPK; $('pop').className = 'pop'; }
+function popRender(s) {
+  var P = KA.P, cur = s.cur, ph = s.phase, k = '', h = '', pl = cur && P[cur.pid];
+  if (pl && s.cash) {
+    k = 'cash|' + cur.pid + '|' + !!s.cash.round2;
+    h = '<div class="ph1">💰 Closed cash bid' + (s.cash.round2 ? ' · round 2' : '') + '</div><div class="psub">' + KA.esc(pl.n) + ' · player goes at <b>' + KA.fmt(s.cash.at) + '</b> points to the highest rupee offer</div>' + cashPanel(s, cur);
+  } else if (pl && s.ties && s.ties.length && cur.by != null && (ph === 'going' || ph === 'bidding')) {
+    k = 'tie|' + cur.pid + '|' + s.ties.join(',');
+    var nb = E.nextBid(cur), tied = [cur.by].concat(s.ties), others = s.teams.map(function (tm, i) { return i; }).filter(function (i) { return tied.indexOf(i) < 0; });
+    var can = others.filter(function (i) { return E.check(s, P, i, cur.pid, nb).ok; });
+    h = '<div class="ph1">🤝 Bid matched at ' + KA.fmt(cur.bid) + '</div><div class="psub">' + KA.esc(pl.n) + ' · ' + KA.esc(pl.c) + '</div>' +
+      '<div class="pbig"><img src="' + KA.team(cur.by).logo + '"><div><div class="tn">' + KA.esc(KA.team(cur.by).n) + '</div><div class="psub" style="margin:0">Highest bid ' + KA.fmt(cur.bid) + ' · max ' + KA.fmt(Math.max(E.check(s, P, cur.by, cur.pid, null).maxBid, 0)) + '</div></div></div>' +
+      s.ties.map(function (t) { return '<div class="pbig" style="margin:4px 0"><img src="' + KA.team(t).logo + '" style="width:56px;height:56px"><div><div class="tn" style="font-size:24px">🤝 ' + KA.esc(KA.team(t).n) + '</div><div class="psub" style="margin:0">Matched ' + KA.fmt(cur.bid) + ' – cannot go to ' + KA.fmt(nb) + '</div></div></div>'; }).join('') +
+      '<div class="psay">' + (can.length ? '<b>' + can.length + ' other team' + (can.length > 1 ? 's' : '') + ' can still bid ' + KA.fmt(nb) + '.</b> ' : '<b>No other team can bid ' + KA.fmt(nb) + '.</b> ') + 'Say: “We are going to a closed cash bid. Before that – is any team interested to bid higher?”</div>' +
+      '<div class="pgrid">' + others.map(function (i) { var c = E.check(s, P, i, cur.pid, nb), ok = c.ok; return '<div class="' + (ok ? 'y' : 'n') + '"><b>' + KA.team(i).c + '</b>' + (ok ? '✅ can bid · max ' + KA.fmt(Math.max(c.maxBid, 0)) : '⛔ ' + KA.esc(c.why)) + '</div>'; }).join('') + '</div>' +
+      '<div class="pbtn"><button class="b2" onclick="act({t:\'reopen\'})">🔓 Re-open bidding – all eligible teams</button><button class="b2 y" onclick="cashGo()">💰 Open closed cash bid · 3 min</button></div>';
+  } else if (pl && ph === 'going') {
+    k = 'going|' + cur.pid + '|' + cur.bid;
+    if (cur.by != null) h = '<div class="ph1">⏱ Time up – last bid</div><div class="psub">' + KA.esc(pl.n) + ' · ' + KA.esc(pl.c) + ' · SR ' + pl.s + KA.availHTML(pl.id).replace('class="avl"', 'class="avl" style="margin-left:8px"') + '</div>' +
+      '<div class="pbig"><img src="' + KA.team(cur.by).logo + '"><div><div class="tn">' + KA.esc(KA.team(cur.by).n) + '</div><div class="pt">' + KA.fmt(cur.bid) + ' <span style="font-size:18px;color:var(--mu)">points</span></div></div></div>' +
+      '<div class="psay">Say: “' + KA.fmt(cur.bid) + ' to ' + KA.esc(KA.team(cur.by).n) + ' – going once, going twice… SOLD!”</div>' +
+      '<div class="pbtn"><button class="b2" onclick="act({t:\'reopen\'})">↻ +10 s more time</button><button class="b2 g" onclick="act({t:\'sell\'})">🔨 SOLD to ' + KA.esc(KA.team(cur.by).c) + '</button></div>';
+    else h = '<div class="ph1">⏱ Time up – no bid</div><div class="pbig"><div><div class="tn">' + KA.esc(pl.n) + '</div><div class="psub" style="margin:0">' + KA.esc(pl.c) + ' · opening ' + KA.fmt(cur.open) + '</div></div></div>' +
+      '<div class="pbtn"><button class="b2" onclick="act({t:\'reopen\'})">↻ +10 s more time</button><button class="b2 r" onclick="act({t:\'unsold\'})">✕ Unsold</button></div>';
+  }
+  POPK = k;
+  if (!k || POPHIDE === k) { if (!k) POPHIDE = ''; $('pop').className = 'pop'; return; }
+  if ($('popB').dataset.h !== h) { $('popB').dataset.h = h; $('popB').innerHTML = h; }
+  $('pop').className = 'pop show';
+}
 
 /* ---------- tie-breaker cash bid (Rule 9.3) */
 function cashGo() { ask('Open the cash bid?', 'Closed rupee offers from the tied teams only · minimum = category Base Price · 3 minutes. The player goes at the tied points.', 'Open cash bid').then(function (y) { if (y) act({ t: 'cashopen' }); }); }
@@ -444,7 +491,7 @@ function renderPlayer(s, pl) {
   document.querySelector('.fbox').style.visibility = pl ? '' : 'hidden'; $('cat').style.display = pl ? '' : 'none';
   if (!pl) { $('ph').src = '../bidcast/knpl-logo.png'; $('cat').textContent = ''; $('cat').className = 'chip'; $('srb').style.visibility = 'hidden'; $('pn').textContent = 'Ready'; $('pm').textContent = 'Press ▶ Next to call a player'; $('parts').innerHTML = ''; $('form').innerHTML = ''; $('keys').innerHTML = ''; return; }
   $('ph').src = KA.photo(pl.id); $('cat').textContent = pl.c; $('cat').className = 'chip ' + KA.catS(pl.c); $('srb').style.visibility = ''; $('sr').textContent = pl.s;
-  $('pn').textContent = pl.n; var st = pl.st || {}; $('pm').textContent = [pl.sty, st.m ? st.m + ' matches' : '', st.runs ? KA.fmt(st.runs) + ' runs' : '', st.wk ? st.wk + ' wkts' : ''].filter(Boolean).join(' · ');
+  $('pn').textContent = pl.n; var st = pl.st || {}; $('pm').innerHTML = KA.esc([pl.sty, st.m ? st.m + ' matches' : '', st.runs ? KA.fmt(st.runs) + ' runs' : '', st.wk ? st.wk + ' wkts' : ''].filter(Boolean).join(' · ')) + (KA.avail(pl.id) ? ' ' + KA.availHTML(pl.id) : '');
   $('parts').innerHTML = KA.parts(pl); $('form').innerHTML = KA.form(pl); $('keys').innerHTML = KA.keys(pl, 5);
 }
 function render(s) {
@@ -499,6 +546,7 @@ function render(s) {
   var pk = s.poster ? s.poster.k : null; $('qLunch').className = 'qp' + (pk === 'lunch' ? ' on' : ''); $('qTea').className = 'qp' + (pk === 'tea' ? ' on' : '');
   $('pchip').className = 'pchip' + (pk ? ' on' : ''); $('pchipT').textContent = pk ? KA.PINFO[pk].t + ' on screens' : '';
   renderTeam(s); if (SHEET === 'tools') renderTools(s);
+  popRender(s); KA.soldFx(s, { ms: 3000 });
 }
 function showSpot() {
   if (!spotPid || !S || !S.cur || S.cur.by != null) return; var a = KA.spot(KA.P[spotPid]); spotI = spotI % a.length;
@@ -520,6 +568,7 @@ function renderTools(s) {
 setInterval(function () { if (!S || !S.cur || S.phase !== 'bidding' || !S.cur.deadline) { $('secs').textContent = S && S.phase === 'going' ? '🔨' : S && S.phase === 'paused' ? '❚❚' : '–'; $('ring').style.setProperty('--p', 0); return; } var now = OFF ? Date.now() : C.now(), left = Math.max(0, S.cur.deadline - now), tot = S.cur.bid == null ? E.FIRST_MS : E.NEXT_MS; $('secs').textContent = Math.ceil(left / 1000); $('ring').style.setProperty('--p', left / tot); $('ring').className = 'ring' + (left < 4000 ? ' hot' : ''); }, 200);
 setInterval(function () { if (S && !S.real && $('liveBox')) $('liveBox').style.display = (OFF || !C ? Date.now() : C.now()) >= E.LIVE_FROM ? '' : 'none'; }, 20000);
 KA.keepAlive({ backMsg: 'Console stays open', confirmLeave: function () { return !!S; } });
-KA.load().then(function () { KA.spons(null, function () { if ($('t-spon').className.indexOf('on') >= 0) renderSpons(); }); var c = KA.PRACT ? 'PRACTICE' : localStorage.getItem(KA.k('knplAucAdmin')); if (c) start(c); else $('loginBox').style.display = ''; });
+KA.load().then(function () { KA.availLoad(function () { try { if (S) render(S); } catch (e) {} }); KA.spons(null, function () { if ($('t-spon').className.indexOf('on') >= 0) renderSpons(); }); var c = KA.PRACT ? 'PRACTICE' : localStorage.getItem(KA.k('knplAucAdmin')); if (c) start(c); else $('loginBox').style.display = ''; });
 </script><script src="home.js?v=1"></script>
+<div id="pop" class="pop"><div class="pbx"><button class="px" onclick="popClose()" aria-label="Close">✕</button><div id="popB"></div></div></div>
 </body></html>
