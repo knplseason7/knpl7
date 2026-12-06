@@ -446,5 +446,46 @@ var KA = (function () {
     });
   }
 
-  return { daysHTML: daysHTML, availDays: availDays, fitNames: fitNames, availLoad: availLoad, avail: avail, availHTML: availHTML, partial: partial, partialAlert: partialAlert, soldFx: soldFx, keepAlive: keepAlive, spons: spons, sspot: sspot, spotHTML: spotHTML, MASCOT: MASCOT, talk: talk, grade: grade, auctionBuys: auctionBuys, modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
+
+  /* why a team cannot bid for the player on the block – plain words + the numbers behind it (same rules as the engine) */
+  function whyNot(s, t, pid, amt) {
+    var E = KEngine, P = KA.P, c = E.check(s, P, t, pid, amt), tm = s.teams[t], pl = P[pid], n = E.counts(s, P, t), cur = s.cur;
+    var places = E.SQUAD - tm.squad.length, resP = E.ptsReserve(s, P), cap = E.SR_CAP + (tm.bonus ? E.BONUS : 0);
+    var w = c.why || '', msg = '';
+    if (cur && cur.by === t) msg = 'You are the highest bidder now – wait for another team to bid.';
+    else if (c.ok) msg = 'This team can bid ' + fmt(amt) + '.';
+    else if (/Squad full/.test(w)) msg = 'The squad already has 14 players.';
+    else if (/Points reserve/.test(w)) msg = 'Not enough points. The team must keep ' + fmt(resP) + ' points for each of its other ' + Math.max(places - 1, 0) + ' empty places, so the highest it can bid now is ' + fmt(Math.max(c.maxBid, 0)) + ' – the next bid is ' + fmt(amt) + '.';
+    else if (/Skill Rating cap/.test(w)) msg = 'Skill Rating cap. ' + esc(pl.n) + ' has Skill Rating ' + pl.s + ', but the team can take at most ' + Math.max(c.srRoom, 0) + ' and still fill its other places within ' + cap + '.';
+    else if (/Max 6/.test(w)) msg = 'The team already has ' + (n.C + n.D) + ' Conqueror + Dominator players – 6 is the most allowed in a squad.';
+    else if (/Top-tier/.test(w)) msg = 'Round 1 limit: the team already has 4 top-tier players (Conqueror + Dominator). It can buy more only in a 2nd round.';
+    else if (/Apex/.test(w) && /limit/.test(w)) msg = 'Round 1 limit: only 1 Dominator Apex per team, and this team already has one.';
+    else if (/Extra place/.test(w)) msg = 'Round 1: the extra place for a team without a Conqueror can only be a Dominator Core, not an Apex.';
+    else if (/Dominator limit/.test(w)) msg = 'Round 1 limit: the team already has its full number of Dominators (' + n.D + ').';
+    else if (/Conqueror limit/.test(w)) msg = 'Round 1 limit: only 1 Conqueror per team.';
+    else if (/Elite limit/.test(w)) msg = 'Round 1 limit: the team already has 7 Rising Star Elite players.';
+    else if (/Core limit/.test(w)) msg = 'Round 1 limit: the team already has 4 Rising Star Core players.';
+    else if (/Rising Star limit/.test(w)) msg = 'The team already has 10 Rising Stars.';
+    else msg = esc(w);
+    var rows = [['Next bid', fmt(amt)], ['Points left', fmt(c.ptsLeft)], ['Empty places', places], ['Kept aside', fmt(resP) + ' × ' + Math.max(places - 1, 0) + ' = ' + fmt(resP * Math.max(places - 1, 0))], ['Highest bid allowed', fmt(Math.max(c.maxBid, 0))],
+      ['Player Skill Rating', pl.s], ['Skill Rating room', Math.max(c.srRoom, 0) + ' (cap ' + cap + ')'], ['Con + Dom', (n.C + n.D) + ' / 6'], ['RS Elite / RS Core', n.RSE + ' / ' + n.RSC]];
+    return { ok: c.ok, short: w, html: '<div class="wn"><div class="wnm ' + (c.ok ? 'y' : 'n') + '">' + (c.ok ? '✅ ' : '⛔ ') + msg + '</div><div class="wng">' + rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('') + '</div></div>' };
+  }
+  function infoPop(title, html) {
+    var el = document.getElementById('kaInfo');
+    if (!el) {
+      var css = document.createElement('style');
+      css.textContent = '#kaInfo{position:fixed;inset:0;z-index:94;display:none;align-items:center;justify-content:center;background:rgba(4,8,18,.72);padding:14px}#kaInfo.show{display:flex}' +
+        '#kaInfo .bx{position:relative;width:min(520px,96vw);max-height:92vh;overflow:auto;background:#121a2e;border:2px solid #f0c04c;border-radius:18px;padding:16px 16px 14px;color:#eef2f8}' +
+        '#kaInfo h3{margin:0 40px 10px 0;font:800 20px "Saira Condensed","Arial Narrow",sans-serif;letter-spacing:.02em}#kaInfo .x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:17px}' +
+        '.wnm{font:700 14px/1.4 Inter,sans-serif;padding:10px 12px;border-radius:12px;margin-bottom:10px}.wnm.n{background:rgba(229,72,77,.14);color:#ffb4b0}.wnm.y{background:rgba(61,220,132,.12);color:#9ff0c4}' +
+        '.wng{display:grid;grid-template-columns:1fr 1fr;gap:6px}.wng div{background:rgba(255,255,255,.05);border-radius:10px;padding:6px 9px;font:600 11px Inter,sans-serif;color:#8e9bb3}.wng b{display:block;font:800 15px "Saira Condensed","Arial Narrow",sans-serif;color:#eef2f8}';
+      document.head.appendChild(css);
+      el = document.createElement('div'); el.id = 'kaInfo'; el.innerHTML = '<div class="bx"><button class="x" aria-label="Close">✕</button><h3></h3><div class="bd"></div></div>';
+      el.onclick = function (e) { if (e.target === el || e.target.className === 'x') el.className = ''; };
+      document.body.appendChild(el);
+    }
+    el.querySelector('h3').textContent = title; el.querySelector('.bd').innerHTML = html; el.className = 'show';
+  }
+  return { whyNot: whyNot, infoPop: infoPop, daysHTML: daysHTML, availDays: availDays, fitNames: fitNames, availLoad: availLoad, avail: avail, availHTML: availHTML, partial: partial, partialAlert: partialAlert, soldFx: soldFx, keepAlive: keepAlive, spons: spons, sspot: sspot, spotHTML: spotHTML, MASCOT: MASCOT, talk: talk, grade: grade, auctionBuys: auctionBuys, modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
 })();
