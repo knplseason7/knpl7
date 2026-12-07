@@ -707,7 +707,14 @@ function fixShow(ic, title, how, btns, ms) {
     [].forEach.call(pf.querySelectorAll('button[data-i]'), function (b) { b.onclick = function () { var f = btns[+b.dataset.i][1]; fixHide(); f(); }; });
     pf.querySelector('.x').onclick = fixHide; pf.className = 'pfx show'; clearTimeout(FIXT); FIXT = setTimeout(fixHide, ms || 12000); return;
   }
-  el.className = 'fix show'; clearTimeout(FIXT); FIXT = setTimeout(fixHide, ms || 12000);
+  fixPlace(el); el.className = 'fix show'; clearTimeout(FIXT); FIXT = setTimeout(fixHide, ms || 12000);
+}
+/* the card never covers the player: laptop → over the Teams panel; phone → just above the control buttons */
+function fixPlace(el) {
+  var side = document.querySelector('.pane.side'), r = side && side.getBoundingClientRect();
+  if (r && r.width > 260 && r.height > 150) { el.style.left = (r.left + 8) + 'px'; el.style.top = (r.top + 30) + 'px'; el.style.bottom = 'auto'; el.style.width = Math.min(r.width - 16, 520) + 'px'; return; }
+  var c = document.querySelector('.ctl'), q = c && c.getBoundingClientRect();
+  el.style.left = '12px'; el.style.width = 'calc(100vw - 24px)'; el.style.top = 'auto'; el.style.bottom = (q && q.height ? Math.max(8, innerHeight - q.top + 8) : 90) + 'px';
 }
 function fixHide() { clearTimeout(FIXT); var el = $('fix'); if (el) el.className = 'fix'; var pf = $('padFix'); if (pf) pf.className = 'pfx'; }
 function fixFor(m, s) {
