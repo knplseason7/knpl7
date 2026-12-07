@@ -397,7 +397,8 @@ var KA = (function () {
     return '<div class="kdays' + (big ? ' big' : '') + '">' + DAYS.map(function (x, i) { return '<div class="' + (d[i] ? 'y' : 'n') + '"><b>' + x[0] + '</b><span>Feb · ' + x[1] + '</span><em>' + (d[i] ? '✔ Available' : '✖ Not available') + '</em></div>'; }).join('') + '</div>';
   }
   /* a player who is NOT available on all days: a clear alert when he is called (once per player), on every page */
-  function partialAlert(s) {
+  function partialAlert(s, opt) {
+    opt = opt || {};   // live: closes by itself after 10 s · auctioneer {stay:true}: stays until tapped · team {ack:true}: stays until 'I understand'
     var cur = s && s.cur, ph = s && s.phase, id = cur && cur.pid;
     var el = document.getElementById('kaPart');
     if (!el) {
@@ -412,19 +413,28 @@ var KA = (function () {
         '.kdays b{font:800 clamp(30px,min(8vh,9vw),80px)/1 "Saira Condensed","Arial Narrow",sans-serif}.kdays span{font-size:clamp(11px,1.8vh,16px);font-weight:700}.kdays em{font-style:normal;font-weight:800;font-size:clamp(10px,1.7vh,15px)}' +
         '.kdays .y{background:#1f9d55;color:#fff;box-shadow:0 0 0 3px #3ddc84}.kdays .n{background:#3a3f4a;color:#9aa1ad;opacity:.75}.kdays .n b{text-decoration:line-through;text-decoration-thickness:3px}' +
         '#kaPart .kmsg{max-width:min(860px,94vw);background:#ffcf33;color:#2a1600;border-radius:12px;padding:clamp(6px,1.2vh,12px) clamp(10px,2vw,18px);font:800 clamp(15px,min(3vh,3.6vw),30px)/1.2 "Saira Condensed","Arial Narrow",sans-serif;letter-spacing:.02em;text-align:center}' +
+        '#kaPart .kack{position:static;width:auto;height:auto;top:auto;right:auto;border:0;border-radius:14px;background:#1f9d55;color:#fff;font:800 clamp(16px,2.4vh,22px) Inter,sans-serif;padding:12px 26px;cursor:pointer;box-shadow:0 0 0 3px #3ddc84}' +
         '#kaPart small{font-size:clamp(12px,1.8vh,16px);color:#ffcf8f;opacity:.85}' +
         '#kaPart button{position:absolute;top:12px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px;cursor:pointer}';
       document.head.appendChild(css);
       el = document.createElement('div'); el.id = 'kaPart'; el.setAttribute('role', 'alert');
       el.innerHTML = '<button aria-label="Close">✕</button><h4>⚠️ PARTIAL AVAILABILITY</h4><img alt=""><b></b><div class="kdw"></div><p></p><div class="kmsg">HE WILL BE ABLE TO PLAY ONLY ON THE DATES MENTIONED AS AVAILABLE IN REGISTRATION FORM</div><small>tap to close</small>';
-      el.onclick = function () { el.className = ''; };
+      el.onclick = function () { if (!el.dataset.ack) el.className = ''; };
+      el.querySelector('button').onclick = function (e) { e.stopPropagation(); el.className = ''; };
       document.body.appendChild(el);
     }
-    if (!id || (ph !== 'presented' && ph !== 'bidding' && ph !== 'paused' && ph !== 'going') || !partial(id)) { if (partialAlert.k !== id) el.className = ''; return; }
+    if (!id || (ph !== 'presented' && ph !== 'bidding' && ph !== 'paused' && ph !== 'going') || !partial(id)) { if (partialAlert.k !== id && !opt.ack && !opt.stay) el.className = ''; return; }
     if (partialAlert.k === id) return; partialAlert.k = id;
     var p = KA.P[id]; el.querySelector('img').src = photo(id); el.querySelector('b').textContent = p.n + ' · ' + p.c;
     var dh = daysHTML(id, true); el.querySelector('.kdw').innerHTML = dh; el.querySelector('p').textContent = dh ? 'KNPL-7 · 11–14 Feb 2027' : '📅 Available: ' + avail(id);
-    el.className = 'show'; clearTimeout(partialAlert.t); partialAlert.t = setTimeout(function () { el.className = ''; }, 10000);
+    var sm = el.querySelector('small'), x = el.querySelector('button'), old = el.querySelector('.kack'); if (old) old.remove();
+    if (opt.ack) {           // team page: the owner must acknowledge – no tap-anywhere, no ✕, no timer
+      el.dataset.ack = '1'; x.style.display = 'none'; sm.style.display = 'none';
+      var ok = document.createElement('button'); ok.className = 'kack'; ok.textContent = '✔ I understand – close';
+      ok.onclick = function (e) { e.stopPropagation(); el.className = ''; }; sm.parentNode.insertBefore(ok, sm);
+    } else { delete el.dataset.ack; x.style.display = ''; sm.style.display = ''; sm.textContent = 'tap to close'; }
+    el.className = 'show'; clearTimeout(partialAlert.t);
+    if (!opt.ack && !opt.stay) partialAlert.t = setTimeout(function () { el.className = ''; }, 10000);
   }
 
   /* ---------- the SOLD / UNSOLD moment – the same look on every page (live, auctioneer, team) */
