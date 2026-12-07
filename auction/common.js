@@ -397,8 +397,102 @@ var KA = (function () {
     return '<div class="kdays' + (big ? ' big' : '') + '">' + DAYS.map(function (x, i) { return '<div class="' + (d[i] ? 'y' : 'n') + '"><b>' + x[0] + '</b><span>Feb · ' + x[1] + '</span><em>' + (d[i] ? '✔ Available' : '✖ Not available') + '</em></div>'; }).join('') + '</div>';
   }
   /* a player who is NOT available on all days: a clear alert when he is called (once per player), on every page */
+
+  /* ---------- category / round board: a 10-second full-screen card when a category (seq rounds) or a round (random rounds) starts and ends – same on every page */
+  var CP = { prev: null, shown: {}, t: null, wait: null, q: [], pt: null };
+  function cpUnit(s, step, pid) { var st = KEngine.STEP[step]; if (!st || !KA.P[pid]) return null; var seq = (s.mode && s.mode[step] || st.mode) === 'seq', c = KA.P[pid].c; return { k: step + (seq ? '|' + c : ''), step: step, cat: seq ? c : null, round: st.name }; }
+  // the players of a category / round (the server sends pool sizes only, so they are worked out from each player's status)
+  function cpIds(s, u) {
+    var mv = s.moved || {}, st = s.status || {}, P = KA.P;
+    return Object.keys(P).filter(function (id) {
+      var x = st[id], c = P[id].c, g = KEngine.CAT[c] && KEngine.CAT[c].g;
+      if (u.cat && c !== u.cat) return false;
+      if (u.step === 'DOM1') return x === 'pool' && g === 'D';
+      if (u.step === 'RSE1') return x === 'pool' && c === 'Rising Star Elite';
+      if (u.step === 'DOM2') return x === 'unsold' && !mv[id] && g === 'D';
+      if (u.step === 'RSE2') return x === 'unsold' && !mv[id] && c === 'Rising Star Elite';
+      if (u.step === 'RSC1') return (x === 'pool' && c === 'Rising Star Core') || (x === 'unsold' && mv[id]);
+      return false;
+    });
+  }
+  function cpRules(s, u, pid) {
+    var E = KEngine, st = E.STEP[u.step], k = E.CAT[KA.P[pid].c], a = [];
+    if (st.limits === 'all') {
+      if (k.g === 'D') { if (k.s === 'DA') a.push('Only <b>1 Dominator Apex</b> per team'); a.push('Max <b>4 Dominators</b> per team in this round (<b>3</b> if the team has a Conqueror)'); a.push('Max <b>4 Conqueror + Dominator</b> per team in the 1st rounds'); if (k.s === 'DA') a.push('A team with 3 Dominators and no Conqueror can take its 4th only as a <b>Dominator Core</b>'); }
+      if (k.s === 'RSE') a.push('Max <b>7 Rising Star Elite</b> per team');
+      if (k.g === 'R') a.push('Max <b>10 Rising Stars</b> per team');
+    } else if (st.limits === 'rsc') { a.push('Rising Star Core: max <b>4</b> per team (players coming from earlier rounds are outside this limit)'); a.push('Max <b>10 Rising Stars</b> per team'); }
+    else a.push('<b>No round limits</b> in this round');
+    a.push('Squad: <b>14 players</b> · max <b>6 Conqueror + Dominator</b>'); a.push('Points reserve (Rule 6.3) and the <b>Skill Rating cap</b> apply to every bid');
+    return a;
+  }
+  function cpQueue(html, cls, delay) { CP.q.push({ h: html, c: cls, at: Date.now() + (delay || 0) }); cpPump(); }   // cards show one after another, in order
+  function cpPump() { clearTimeout(CP.pt); if (cpVis() || !CP.q.length) return; var it = CP.q[0], w = it.at - Date.now(); if (w > 0) { CP.pt = setTimeout(cpPump, w); return; } CP.q.shift(); cpShow(it.h, it.c); }
+  function cpShow(html, cls) {
+    var el = document.getElementById('kaCat');
+    if (!el) {
+      var css = document.createElement('style');
+      css.textContent = '#kaCat{position:fixed;inset:0;z-index:9989;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.3vh,14px);padding:16px;text-align:center;color:#fff;background:radial-gradient(ellipse at 50% 22%,rgba(19,163,160,.45),transparent 62%),#060a14;font-family:Inter,system-ui,sans-serif;cursor:pointer;overflow:hidden}#kaCat.show{display:flex;animation:kaCatIn .35s ease-out}#kaCat.end{background:radial-gradient(ellipse at 50% 22%,rgba(240,192,76,.38),transparent 62%),#060a14}@keyframes kaCatIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}' +
+        '#kaCat .kk{font:800 clamp(13px,2vh,18px) Inter,sans-serif;letter-spacing:.24em;color:#7ff0d8}#kaCat.end .kk{color:#ffd36b}#kaCat h2{margin:0;font:800 clamp(30px,min(8vh,8.5vw),86px)/1 "Saira Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}#kaCat .rn{font:700 clamp(14px,2.3vh,22px) Inter,sans-serif;color:#c6d0e4}' +
+        '#kaCat .nums{display:flex;gap:clamp(10px,3vw,40px);justify-content:center;flex-wrap:wrap}#kaCat .nums div{display:flex;flex-direction:column;align-items:center}#kaCat .nums b{font:800 clamp(28px,min(7vh,8vw),72px)/1 "Saira Condensed","Arial Narrow",sans-serif;color:#ffd21f}#kaCat .nums span{font:700 clamp(10px,1.6vh,14px) Inter;letter-spacing:.14em;text-transform:uppercase;color:#aab6cc}' +
+        '#kaCat ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-width:min(900px,96vw);text-align:left}#kaCat li{font:600 clamp(12px,1.9vh,17px)/1.3 Inter;color:#e7ecf6;background:rgba(255,255,255,.07);border-radius:10px;padding:5px 12px}#kaCat li b{color:#ffd21f}' +
+        '#kaCat .chs{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;max-width:min(1000px,96vw);max-height:clamp(54px,14vh,150px);overflow:hidden}#kaCat .chs span{font:700 clamp(11px,1.7vh,15px) Inter;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 10px;white-space:nowrap}#kaCat .chs span.no{background:rgba(214,69,69,.25);color:#ffc2c2}#kaCat .chs span.ok{background:rgba(31,157,85,.3);color:#c9ffe0}' +
+        '#kaCat .lbl{font:800 clamp(10px,1.6vh,14px) Inter;letter-spacing:.16em;color:#8a98b3;text-transform:uppercase;margin-top:2px}#kaCat .nx{font:800 clamp(14px,2.3vh,22px) Inter;color:#7ff0d8}#kaCat small{font-size:clamp(11px,1.6vh,14px);color:#8a98b3}#kaCat .bar{width:min(420px,70vw);height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}#kaCat .bar i{display:block;height:100%;background:#7ff0d8;animation:kaCatBar 10s linear forwards}@keyframes kaCatBar{from{width:100%}to{width:0}}';
+      document.head.appendChild(css);
+      el = document.createElement('div'); el.id = 'kaCat'; el.setAttribute('role', 'status'); el.onclick = cpHide; document.body.appendChild(el);
+    }
+    el.innerHTML = html + '<div class="bar"><i></i></div><small>closes in 10 seconds · tap to close</small>'; el.className = 'show' + (cls ? ' ' + cls : '');
+    clearTimeout(CP.t); CP.t = setTimeout(cpHide, 10000);
+  }
+  function cpHide() { clearTimeout(CP.t); var el = document.getElementById('kaCat'); if (el) el.className = ''; if (CP.q.length) return setTimeout(cpPump, 250); var w = CP.wait; CP.wait = null; if (w) partialAlert(w[0], w[1]); }
+  function cpVis() { var el = document.getElementById('kaCat'); return !!(el && el.className.indexOf('show') >= 0); }
+  function cpOpen() { return cpVis() || CP.q.length > 0; }
+  function catPop(s) {
+    if (!s || !KA.P || !s.pools) return; var E = KEngine, prev = CP.prev, res = s.results || [];
+    CP.prev = { pid: s.cur ? s.cur.pid : null, phase: s.phase, n: res.length };
+    if (!prev) return;                               // never on page load – only on what happens while the page is open
+    // a category / round ended: its last player was just sold or went unsold
+    if (res.length > prev.n) {
+      var r = res[res.length - 1], u = cpUnit(s, r.step, r.pid);
+      var over = u && (u.cat ? !((s.pools[u.step] || 0) && s.step === u.step && (s.next || []).some(function (id) { return KA.P[id] && KA.P[id].c === u.cat; })) : !(s.pools[u.step] || 0));
+      if (u && over && !CP.shown['E' + u.k]) {
+        CP.shown['E' + u.k] = 1;
+        var inU = function (id) { return KA.P[id] && (!u.cat || KA.P[id].c === u.cat); };
+        var sold = Object.keys(s.sold || {}).filter(function (id) { return s.sold[id].step === u.step && inU(id); }).map(function (id) { var o = s.sold[id]; return { pid: id, team: o.team, amt: o.amt, at: o.at || 0 }; }).sort(function (a, b) { return a.at - b.at; });
+        var mv = s.moved || {}, uns = (u.step === 'DOM1' || u.step === 'RSE1') ? Object.keys(KA.P).filter(function (id) { return s.status[id] === 'unsold' && !mv[id] && inU(id); }).length : (u.step === 'DOM2' || u.step === 'RSE2') ? Object.keys(KA.P).filter(function (id) { return s.status[id] === 'unsold' && mv[id] && inU(id); }).length : null;
+        var pts = sold.reduce(function (a, x) { return a + x.amt; }, 0), top = sold.slice().sort(function (a, b) { return b.amt - a.amt; })[0];
+        var nx = null, n0 = (s.next || [])[0];
+        if (u.cat && (s.pools[u.step] || 0) && n0 && KA.P[n0]) { var c2 = KA.P[n0].c, n2 = cpIds(s, { step: u.step, cat: c2 }).length; nx = c2 + (n2 ? ' · ' + n2 + ' player' + (n2 > 1 ? 's' : '') : ''); }
+        else { var i = E.STEPS.findIndex(function (x) { return x.k === u.step; }); for (var j = i + 1; j < E.STEPS.length; j++) { var kk = E.STEPS[j].k; if (s.pools[kk]) { nx = E.STEPS[j].name + ' · ' + s.pools[kk] + ' players'; break; } } }
+        var h = '<div class="kk">✔ COMPLETE</div><h2>' + esc(u.cat || u.round) + '</h2>' + (u.cat ? '<div class="rn">' + esc(u.round) + '</div>' : '') +
+          '<div class="nums"><div><b>' + sold.length + '</b><span>sold</span></div>' + (uns != null ? '<div><b>' + uns + '</b><span>unsold</span></div>' : '') + '<div><b>' + fmt(pts) + '</b><span>points</span></div></div>' +
+          (top ? '<div class="lbl">Top buy</div><div class="nx" style="color:#ffd21f">' + esc(KA.P[top.pid].n) + ' → ' + esc(team(top.team).n) + ' · ' + fmt(top.amt) + '</div>' : '') +
+          (sold.length ? '<div class="chs">' + sold.map(function (x) { return '<span>' + esc(KA.P[x.pid].n) + ' → ' + esc(team(x.team).n) + '</span>'; }).join('') + '</div>' : '') +
+          (uns ? '<small>Unsold players move to the next round</small>' : '') +
+          '<div class="lbl">Up next</div><div class="nx">' + esc(nx || 'Auction complete') + '</div>';
+        cpQueue(h, 'end', s.phase === 'sold' || s.phase === 'unsold' ? 3300 : 0);   // after the SOLD / UNSOLD moment
+      }
+    }
+    // a category / round starts: its first player is called
+    if (s.phase === 'presented' && s.cur && s.cur.pid !== prev.pid) {
+      var u2 = cpUnit(s, s.step, s.cur.pid);
+      var lr = res[res.length - 1], lu = lr && cpUnit(s, lr.step, lr.pid);
+      if (u2 && !CP.shown['S' + u2.k] && (!lu || lu.k !== u2.k)) {
+        CP.shown['S' + u2.k] = 1;
+        var ids = cpIds(s, u2), cnt = ids.length || (u2.cat ? 0 : s.pools[u2.step] || 0), pid = s.cur.pid, cant = [];
+        s.teams.forEach(function (tm, t) { var c = E.check(s, KA.P, t, pid, s.cur.open); if (!c.ok) cant.push('<span class="no">' + esc(team(t).n) + ' – ' + esc(c.why.slice(0, 44)) + '</span>'); });
+        var h2 = '<div class="kk">▶ STARTING NOW</div><h2>' + esc(u2.cat || u2.round) + '</h2>' + (u2.cat ? '<div class="rn">' + esc(u2.round) + '</div>' : '') +
+          '<div class="nums"><div><b>' + cnt + '</b><span>players</span></div><div><b>' + fmt(s.cur.open) + '</b><span>opening bid</span></div><div><b>' + (16 - cant.length) + '</b><span>teams can bid</span></div></div>' +
+          '<ul>' + cpRules(s, u2, pid).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+          (cant.length ? '<div class="lbl">Cannot bid now</div><div class="chs">' + cant.join('') + '</div>' : '<div class="nx">✔ All 16 teams can bid</div>') +
+          (ids.length ? '<div class="lbl">Players in this ' + (u2.cat ? 'category' : 'round') + '</div><div class="chs">' + ids.slice().sort(function (a, b) { return KA.P[b].s - KA.P[a].s; }).slice(0, 30).map(function (id) { return '<span>' + esc(KA.P[id].n) + '</span>'; }).join('') + (ids.length > 30 ? '<span>+' + (ids.length - 30) + ' more</span>' : '') + '</div>' : '');
+        cpQueue(h2, '', 0);
+      }
+    }
+  }
   function partialAlert(s, opt) {
-    opt = opt || {};   // live: closes by itself after 10 s · auctioneer {stay:true}: stays until tapped · team {ack:true}: stays until 'I understand'
+    opt = opt || {}; if (cpOpen()) { CP.wait = [s, opt]; return; }   // the category card goes first
+    // live: closes by itself after 10 s · auctioneer {stay:true}: stays until tapped · team {ack:true}: stays until 'I understand'
     var cur = s && s.cur, ph = s && s.phase, id = cur && cur.pid;
     var el = document.getElementById('kaPart');
     if (!el) {
@@ -546,5 +640,5 @@ var KA = (function () {
     }).catch(function () {});
   }
 
-  return { roundSum: roundSum, lastRound: lastRound, warm: warm, whyNot: whyNot, infoPop: infoPop, daysHTML: daysHTML, availDays: availDays, fitNames: fitNames, availLoad: availLoad, avail: avail, availHTML: availHTML, partial: partial, partialAlert: partialAlert, soldFx: soldFx, keepAlive: keepAlive, spons: spons, sspot: sspot, spotHTML: spotHTML, MASCOT: MASCOT, talk: talk, grade: grade, auctionBuys: auctionBuys, modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
+  return { catPop: catPop, roundSum: roundSum, lastRound: lastRound, warm: warm, whyNot: whyNot, infoPop: infoPop, daysHTML: daysHTML, availDays: availDays, fitNames: fitNames, availLoad: availLoad, avail: avail, availHTML: availHTML, partial: partial, partialAlert: partialAlert, soldFx: soldFx, keepAlive: keepAlive, spons: spons, sspot: sspot, spotHTML: spotHTML, MASCOT: MASCOT, talk: talk, grade: grade, auctionBuys: auctionBuys, modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
 })();

@@ -144,7 +144,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 </div>
 <div id="pz" class="pbox"></div><div id="bn"></div>
 <div class="ft"><div class="ticker"><div class="run" id="tick"></div></div><div class="spons"><img src="../bidcast/lp-vaidyaratnam.jpg" alt=""><img src="../bidcast/lp-kpnamboodiris.png" alt=""></div></div>
-<script src="engine.js?v=14"></script><script src="common.js?v=28"></script>
+<script src="engine.js?v=14"></script><script src="common.js?v=29"></script>
 <script>
 var SHOWN = null, spotPid = null, spotI = 0, S = null, C = null, BIG = /big=1/.test(location.search), LOCAL = /local=1/.test(location.search), PORT = function () { return matchMedia("(orientation:portrait)").matches; };
 function $(i) { return document.getElementById(i); }
@@ -179,7 +179,7 @@ function render(s) {
   else if (cur && ph === 'going' && (s.cash || (s.ties && s.ties.length))) { var tt = s.cash ? s.cash.teams : [cur.by].concat(s.ties); $('ovw').textContent = s.cash ? 'CASH BID' : 'TIE'; $('ovw').style.color = 'var(--ac)'; $('ovl').style.display = 'none'; $('ovt').textContent = tt.map(function (t) { return KA.team(t).n; }).join(' · ') + ' at ' + KA.fmt(cur.bid) + (s.cash ? (s.cash.round2 ? ' · round 2' : ' · closed offers') : ' · auctioneer deciding'); ov.className = 'ov show'; }
   else if (ph === 'unsold' && s.last) { $('ovw').textContent = 'UNSOLD'; $('ovw').style.color = 'var(--mu)'; $('ovl').style.display = 'none'; $('ovt').textContent = P[s.last.pid].n + ' · comes back later'; ov.className = 'ov show'; }
   else ov.className = 'ov';
-  layer(s); KA.modeTag(s); KA.spons(s); KA.partialAlert(s);
+  layer(s); KA.modeTag(s); KA.spons(s); KA.catPop(s); KA.partialAlert(s);
   addTalk(KA.talk(PREV, s)); PREV = s;
   // teams
   var lead = cur && (ph === 'bidding' || ph === 'going') ? cur.by : null;
