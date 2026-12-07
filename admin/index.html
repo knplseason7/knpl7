@@ -55,11 +55,11 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
   function start() { loadMeta().then(draw); clearInterval(TMR); TMR = setInterval(function () { if (VIEW === 'contests') refresh().then(function () { loadMeta().then(function () { if (!SEL && !document.activeElement || document.activeElement.tagName !== 'INPUT') draw(); }); }); }, 15000); }
   /* ---------- shell */
   function draw() {
-    var navs = [['home', '🏠 Home'], ['contests', '🏆 Contests'], ['launch', '🚀 Launch'], ['auction', '🔨 Mega Auction'], ['links', '🧰 All Tools']];
+    var navs = [['home', '🏠 Home'], ['contests', '🏆 Contests'], ['launch', '🚀 Launch'], ['sponsors', '🤝 Sponsors'], ['auction', '🔨 Mega Auction'], ['links', '🧰 All Tools']];
     $('root').innerHTML = '<div class="hd"><img class="l" src="../bidcast/knpl-logo.png" alt=""><b>KNPL ADMIN DESK<small>KERALA NAMBOODIRIS PREMIER LEAGUE</small></b><span class="sp"></span><span class="pill ' + (PRACT ? 'pr' : 'on') + '">' + (PRACT ? 'PRACTICE ROOM' : 'REAL ROOM') + '</span><button class="btn sm" id="lo">Lock</button></div><div class="nav">' + navs.map(function (n) { return '<button data-v="' + n[0] + '" class="' + (VIEW === n[0] ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div><main id="mn"></main>';
-    [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { VIEW = b.getAttribute('data-v'); SEL = null; if (VIEW === 'contests') refresh().then(function () { loadMeta().then(draw); }); else if (VIEW === 'launch') loadLaunch().then(draw); else draw(); }; });
+    [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { VIEW = b.getAttribute('data-v'); SEL = null; if (VIEW === 'contests') refresh().then(function () { loadMeta().then(draw); }); else if (VIEW === 'launch') loadLaunch().then(draw); else if (VIEW === 'sponsors') loadSp().then(draw); else draw(); }; });
     $('lo').onclick = function () { try { sessionStorage.removeItem(SK); } catch (e) {} CODE = ''; clearInterval(TMR); gate(); };
-    var m = $('mn'); ({ home: home, contests: contests, launch: launchView, auction: auction, links: links })[VIEW](m);
+    var m = $('mn'); ({ home: home, contests: contests, launch: launchView, sponsors: sponsorsView, auction: auction, links: links })[VIEW](m);
   }
   function tile(i, t, d, href, chips, soon) { return '<a class="tile' + (soon ? ' soon' : '') + '" ' + (href ? 'href="' + href + '" target="_blank" rel="noopener"' : '') + '><div class="ic">' + i + '</div><b>' + t + '</b><span class="d">' + d + '</span><div class="row">' + (chips || []).map(function (c) { return '<span class="chip ' + (c[1] || '') + '">' + c[0] + '</span>'; }).join('') + '</div></a>'; }
   var pr = PRACT ? '?room=practice' : '';
@@ -75,11 +75,13 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
       tile('👕', 'Jersey Admin', 'Jersey designs and approvals.', '../jersey/admin/', [['LIVE', 'g']]) +
       tile('📘', 'Playbook responses', 'Consolidated presenter reviews.', '../playbook/admin.html', [['LIVE', 'g']]) +
       '</div><h2>Tournament launch</h2><div class="grid"><a class="tile" id="tl"><div class="ic">🚀</div><b>Launch Control</b><span class="d">Set the CricHeroes tournament link and TENVOX Relay, test the feed, and take Fixture Centre, Dream XI and FlexCards from demo to live.</span><div class="row"><span class="chip y">BEFORE 11 FEB</span></div></a>' +
+      '<a class="tile" id="tsp"><div class="ic">🤝</div><b>Sponsor demo links</b><span class="d">Add a sponsor name and logo and get a branded demo link to share. Change the look any time by telling me in the chat.</span><div class="row"><span class="chip g">NEW</span></div></a>' +
       tile('🪜', 'Fixture Centre', 'Dynamic Ladder engine: draw, rounds, fixtures, thumbnails, results.', 'https://knplseason7.github.io/knpl7-fixture/#/admin', [['DEMO', 'y']]) +
       tile('🎯', 'KNPL Dream XI', 'Free Dream XI contest for each match.', '../paw-picks/', [['PRACTICE', 'y']]) +
       tile('🪪', 'KNPL FlexCards', 'Award poster cards from CricHeroes stats.', '../awards/', [['PREVIEW', 'y']]) + '</div>';
     $('tc').onclick = function () { VIEW = 'contests'; refresh().then(function () { loadMeta().then(draw); }); };
     $('tl').onclick = function () { VIEW = 'launch'; loadLaunch().then(draw); };
+    $('tsp').onclick = function () { VIEW = 'sponsors'; loadSp().then(draw); };
   }
   function auction(m) {
     m.innerHTML = '<h2>Mega Auction</h2><div class="grid">' +
@@ -121,6 +123,89 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
         '<div class="note" style="border-color:' + (same ? '#1c6b47' : '#6b5a1c') + '">' + (LC.tournament.id ? (same ? '✅ The relay is on the saved tournament.' : '⚠️ The relay is publishing a different tournament (' + esc(t.name) + ') than the saved link. Open the KNPL-7 tournament on CricHeroes and start the relay there.') : 'Save the tournament link first.') + (fresh ? '' : ' ⚠️ The relay has not published for over 2 minutes – it may not be running (normal before the tournament).') + '</div>';
       out.innerHTML = RT;
     }).catch(function (e) { RT = '<div class="note" style="border-color:#6b2c2c">❌ Could not read the relay feed: ' + esc(e.message) + '. Check the feed address.</div>'; out.innerHTML = RT; });
+  }
+  /* ---------- sponsors: demo links with the sponsor's name and logo */
+  var SP = null, FD = null, NEWID = '', SPE = '';
+  function blankFD() { return { id: '', name: '', tagline: '', note: '', logo: '', color: '#f0c04c', theme: 'dark', pages: ['dreamxi', 'flexcard', 'legion'] }; }
+  function loadSp() { return post('/sp/list').then(function (r) { if (r.ok) SP = r.list; else SPE = r.error || ''; }); }
+  function spLink(id) { return new URL('../sponsor/', location.href).href + '?s=' + id + (PRACT ? '&r=p' : ''); }
+  function spMsg(s) {
+    return 'Hello! Here is the KNPL-7 demo with your branding.\nനമസ്കാരം! നിങ്ങളുടെ ബ്രാൻഡിങ്ങോടെയുള്ള KNPL-7 ഡെമോ ഇതാ.\nPlease open it on your phone and tell us what you would like changed.\nഫോണിൽ തുറന്ന് നോക്കി, മാറ്റം വേണ്ട കാര്യങ്ങൾ ഞങ്ങളെ അറിയിക്കൂ.\n' + spLink(s.id);
+  }
+  /* shrink the picked logo to 400 px, keep transparency, and pick the brand colour from it */
+  function prepLogo(file, done, fail) {
+    var fr = new FileReader();
+    fr.onerror = function () { fail('Could not read that file.'); };
+    fr.onload = function () {
+      var im = new Image();
+      im.onerror = function () { fail('That file is not a usable image. Use PNG, JPG, WebP or SVG.'); };
+      im.onload = function () {
+        var w = im.naturalWidth || 400, h = im.naturalHeight || 400, k = Math.min(1, 400 / Math.max(w, h, 1)); if (!im.naturalWidth) k = 1;
+        var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+        var x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height);
+        var url = c.toDataURL('image/png'); if (url.length > 380000) url = c.toDataURL('image/webp', 0.85);
+        if (url.length > 400000) return fail('Logo is too large. Try a smaller image.');
+        var col = '#f0c04c';
+        try {
+          var d = x.getImageData(0, 0, c.width, c.height).data, B = {}, best = null;
+          for (var i = 0; i < d.length; i += 16) {
+            var r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3]; if (a < 200) continue;
+            var mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0; if (sat < 0.35 || mx < 70) continue;
+            var key = (r >> 5) + ',' + (g >> 5) + ',' + (b >> 5), o = B[key] || (B[key] = { w: 0, r: 0, g: 0, b: 0 }), wt = 1 + sat * 2;
+            o.w += wt; o.r += r * wt; o.g += g * wt; o.b += b * wt;
+          }
+          Object.keys(B).forEach(function (k2) { if (!best || B[k2].w > best.w) best = B[k2]; });
+          if (best) col = '#' + [best.r, best.g, best.b].map(function (v) { var h = Math.round(v / best.w).toString(16); return h.length < 2 ? '0' + h : h; }).join('');
+        } catch (e) { col = '#f0c04c'; }
+        done(url, col);
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+  function sponsorsView(m) {
+    if (!SP) { m.innerHTML = '<p class="mu">Loading…</p>'; return; }
+    if (!FD) FD = blankFD();
+    var pg = [['dreamxi', '🏏 Dream XI'], ['flexcard', '⚡ FlexCards'], ['legion', '🛡️ Legion 14']];
+    var nw = NEWID && SP.filter(function (s) { return s.id === NEWID; })[0];
+    m.innerHTML = '<h2>Sponsor demo links</h2><div class="note">Add the sponsor\'s name and logo to get a demo link. When they open it they see the KNPL pages (Dream XI, FlexCards, Legion 14) with <b>Presented by their brand</b>. The demos are practice only, so nothing they try is saved or counted. To change the look of the page, just tell me in the chat.</div>' +
+      (nw ? '<div class="win" style="flex-wrap:wrap"><img src="' + nw.logo + '" style="height:46px;max-width:120px;object-fit:contain;background:#fff;border-radius:8px;padding:4px"><div style="flex:1;min-width:200px"><b>Demo link ready for ' + esc(nw.name) + '</b><div class="mu" style="word-break:break-all">' + esc(spLink(nw.id)) + '</div></div><button class="btn pri" data-cp="' + nw.id + '">Copy link</button><button class="btn" data-wa="' + nw.id + '">WhatsApp</button><a class="btn" href="' + spLink(nw.id) + '" target="_blank" rel="noopener">Open demo</a></div>' : '') +
+      '<div class="card"><b>' + (FD.id ? 'Edit sponsor' : 'New sponsor') + '</b><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px">' +
+      '<div><label class="mu">Sponsor name *</label><input type="text" id="sn" style="width:100%;margin-top:4px" maxlength="60" placeholder="e.g. ROMS N RAKS" value="' + esc(FD.name) + '"></div>' +
+      '<div><label class="mu">Tagline (optional)</label><input type="text" id="st" style="width:100%;margin-top:4px" maxlength="100" placeholder="e.g. Taste the Tradition" value="' + esc(FD.tagline) + '"></div>' +
+      '<div style="grid-column:1/-1"><label class="mu">Message on the demo page (optional)</label><input type="text" id="so" style="width:100%;margin-top:4px" maxlength="240" placeholder="e.g. A preview of how your brand appears to 5,000 KNPL fans" value="' + esc(FD.note) + '"></div>' +
+      '<div><label class="mu">Logo *</label><div style="margin-top:4px"><input type="file" id="sf" accept="image/*" style="display:none"><button class="btn" id="sfb">' + (FD.logo ? 'Change logo' : '📁 Choose logo') + '</button> <span class="mu" id="sfm" style="font-size:12px">PNG, JPG, WebP or SVG</span></div>' +
+      (FD.logo ? '<div style="display:flex;gap:10px;margin-top:8px"><span style="background:#fff;border-radius:10px;padding:8px;display:inline-flex"><img src="' + FD.logo + '" style="height:56px;max-width:140px;object-fit:contain"></span><span style="background:#10152b;border-radius:10px;padding:8px;display:inline-flex"><img src="' + FD.logo + '" style="height:56px;max-width:140px;object-fit:contain"></span></div>' : '') + '</div>' +
+      '<div><label class="mu">Brand colour</label><div style="margin-top:4px;display:flex;gap:8px;align-items:center"><input type="color" id="sc" value="' + esc(FD.color) + '" style="width:54px;height:38px;border:1px solid var(--ln);border-radius:8px;background:none;padding:2px"><span class="mu" style="font-size:12px">Picked from the logo. Change if you like.</span></div>' +
+      '<label class="mu" style="display:block;margin-top:10px">Page style</label><div class="sub" style="margin:4px 0 0"><button data-th="dark" class="' + (FD.theme === 'dark' ? 'on' : '') + '">🌙 Dark</button><button data-th="light" class="' + (FD.theme === 'light' ? 'on' : '') + '">☀️ Light</button></div></div>' +
+      '<div style="grid-column:1/-1"><label class="mu">Demo pages to show</label><div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px">' + pg.map(function (p) { return '<label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-pg="' + p[0] + '"' + (FD.pages.indexOf(p[0]) >= 0 ? ' checked' : '') + '> ' + p[1] + '</label>'; }).join('') + '</div></div></div>' +
+      '<div style="margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn pri" id="ss">' + (FD.id ? 'Save changes' : 'Create demo link') + '</button>' + (FD.id ? '<button class="btn" id="sx">Cancel</button>' : '') + '<span class="err" id="se">' + esc(SPE) + '</span></div></div>' +
+      '<h2>Your sponsors (' + SP.length + ')</h2>' + (SP.length ? SP.map(function (s) {
+        return '<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="background:' + (s.theme === 'light' ? '#fff' : '#10152b') + ';border-left:5px solid ' + esc(s.color) + ';border-radius:10px;padding:8px;display:inline-flex"><img src="' + s.logo + '" style="height:44px;max-width:110px;object-fit:contain"></span><div style="flex:1;min-width:180px"><b>' + esc(s.name) + '</b><div class="mu" style="font-size:12px">' + esc(s.tagline || '') + ' · ' + s.pages.length + ' page' + (s.pages.length > 1 ? 's' : '') + ' · ' + ist(s.updated) + '</div><div class="mu" style="font-size:11px;word-break:break-all">' + esc(spLink(s.id)) + '</div></div>' +
+          '<button class="btn pri" data-cp="' + s.id + '">Copy link</button><button class="btn" data-wa="' + s.id + '">WhatsApp</button><a class="btn" href="' + spLink(s.id) + '" target="_blank" rel="noopener">Open</a><button class="btn" data-ed="' + s.id + '">Edit</button><button class="btn" data-dl="' + s.id + '" style="color:var(--rd)">Delete</button></div>';
+      }).join('') : '<p class="mu">No sponsor yet. Add the first one above.</p>');
+    var rd = function () { FD.name = $('sn').value; FD.tagline = $('st').value; FD.note = $('so').value; FD.color = $('sc').value; };
+    var by = function (id) { return SP.filter(function (s) { return s.id === id; })[0]; };
+    $('sfb').onclick = function () { $('sf').click(); };
+    $('sf').onchange = function () {
+      var f = this.files[0]; if (!f) return; rd(); $('sfm').textContent = 'Preparing the logo…';
+      prepLogo(f, function (url, col) { FD.logo = url; FD.color = col; FD.logoNew = true; SPE = ''; draw(); }, function (e) { $('sfm').textContent = ''; $('se').textContent = e; });
+    };
+    [].forEach.call(m.querySelectorAll('[data-th]'), function (b) { b.onclick = function () { rd(); FD.theme = b.getAttribute('data-th'); draw(); }; });
+    $('ss').onclick = function () {
+      rd(); FD.pages = [].map.call(m.querySelectorAll('[data-pg]:checked'), function (c) { return c.getAttribute('data-pg'); });
+      if (!FD.name.trim()) { $('se').textContent = 'Enter the sponsor name.'; return; }
+      if (!FD.logo) { $('se').textContent = 'Choose the sponsor logo.'; return; }
+      if (!FD.pages.length) { $('se').textContent = 'Choose at least one demo page.'; return; }
+      $('ss').disabled = true;
+      var b = { id: FD.id || undefined, name: FD.name, tagline: FD.tagline, note: FD.note, color: FD.color, theme: FD.theme, pages: FD.pages }; if (FD.logoNew || !FD.id) b.logo = FD.logo;
+      post('/sp/set', b).then(function (r) { if (!r.ok) { $('ss').disabled = false; $('se').textContent = r.error; return; } SP = r.list; NEWID = r.sp.id; SPE = ''; FD = blankFD(); draw(); window.scrollTo(0, 0); });
+    };
+    if ($('sx')) $('sx').onclick = function () { FD = blankFD(); SPE = ''; draw(); };
+    [].forEach.call(m.querySelectorAll('[data-cp]'), function (b) { b.onclick = function () { var t = spLink(b.getAttribute('data-cp')); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = '✅ Copied'; }).catch(function () { prompt('Copy this link:', t); }); }; });
+    [].forEach.call(m.querySelectorAll('[data-wa]'), function (b) { b.onclick = function () { window.open('https://wa.me/?text=' + encodeURIComponent(spMsg(by(b.getAttribute('data-wa')))), '_blank'); }; });
+    [].forEach.call(m.querySelectorAll('[data-ed]'), function (b) { b.onclick = function () { var s = by(b.getAttribute('data-ed')); FD = { id: s.id, name: s.name, tagline: s.tagline, note: s.note || '', logo: s.logo, color: s.color, theme: s.theme, pages: s.pages.slice(), logoNew: false }; NEWID = ''; draw(); window.scrollTo(0, 0); }; });
+    [].forEach.call(m.querySelectorAll('[data-dl]'), function (b) { b.onclick = function () { var s = by(b.getAttribute('data-dl')); if (!confirm('Delete the demo link for ' + s.name + '? The link will stop working.')) return; post('/sp/del', { id: s.id }).then(function (r) { if (r.ok) { SP = r.list; NEWID = ''; draw(); } }); }; });
   }
   /* ---------- contests */
   function csv(name, rows) { var t = rows.map(function (r) { return r.map(function (c) { return '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n'), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + t], { type: 'text/csv' })); a.download = name; a.click(); }

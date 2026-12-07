@@ -7,6 +7,7 @@ import { DurableObject } from 'cloudflare:workers';
 import E from './auction-engine.js';
 import DATA from './auction-data.js';
 import HASH from './auction-hash.js';
+import { sponsorRoute } from './sponsors.js';
 import { contestInit, contestRoute } from './auction-contest.js';
 
 const P = E.idx(DATA);
@@ -90,6 +91,7 @@ export class AuctionDO extends DurableObject {
       return new Response(null, { status: 101, webSocket: pair[0] });
     }
     if (path.startsWith('/c/')) return contestRoute(this, path, req, (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: hdr(req) }), sha, HASH.admin);
+    if (path.startsWith('/sp/')) return sponsorRoute(this, path, req, (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: Object.assign(hdr(req), path === '/sp/get' ? { 'Cache-Control': 'public, max-age=30' } : {}) }), sha, HASH.admin);
     if (path === '/ping') return new Response(JSON.stringify({ ok: true, now: Date.now() }), { headers: hdr(req) });
     if (path === '/launch' || path === '/launch/set') {          // KNPL launch control: tournament link + TENVOX relay + live/demo switch per app
       const DEF = { tournament: { url: '', id: '', slug: '' }, relay: { feed: 'https://raw.githubusercontent.com/sobhapremierleague2020-prog/tenvox-live/data/data/', page: 'https://sobhapremierleague2020-prog.github.io/tenvox-live/' }, apps: { fixture: { live: false, at: 0 }, dreamxi: { live: false, at: 0 }, flexcard: { live: false, at: 0 } }, v: 0, updated: 0 };
