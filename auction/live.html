@@ -102,6 +102,19 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-colum
 img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;object-fit:contain!important;object-position:center!important;border-radius:50%!important;background:#fff!important;padding:7%;box-sizing:border-box;align-self:center;border:0!important;box-shadow:0 0 0 3px #0b1222,0 0 0 6px #f0c04c,0 0 0 8px #13a3a0,0 0 26px rgba(240,192,76,.55)!important;margin:8px;animation:kaLogoGlow 3s ease-in-out infinite}
 @keyframes kaLogoGlow{0%,100%{box-shadow:0 0 0 3px #0b1222,0 0 0 6px #f0c04c,0 0 0 8px #13a3a0,0 0 18px rgba(240,192,76,.4)}50%{box-shadow:0 0 0 3px #0b1222,0 0 0 6px #f0c04c,0 0 0 8px #13a3a0,0 0 34px rgba(240,192,76,.75)}}
 .chip:empty{display:none!important}
+#tpop{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(4,8,18,.74);padding:2vh 2vw}#tpop.show{display:flex}
+#tpop .bx{position:relative;width:min(900px,96vw);max-height:92vh;display:flex;flex-direction:column;background:#121a2e;border:2px solid #f0c04c;border-radius:18px;padding:14px 16px 12px;color:#eef2f8;overflow:hidden}
+#tpop .x{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer}
+#tpop .th{display:flex;align-items:center;gap:12px;margin:0 46px 10px 0}#tpop .th img{width:54px;height:54px;border-radius:50%;background:#fff;object-fit:contain;padding:2px;flex:none}
+#tpop .th h3{margin:0;font:800 clamp(20px,3vh,28px)/1.05 'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:.02em}#tpop .th small{display:block;font:700 12px Inter;color:#9fb0cf;letter-spacing:.08em}
+#tpop .ks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}#tpop .ks div{background:rgba(255,255,255,.06);border-radius:10px;padding:6px 9px;font:600 11px Inter;color:#8e9bb3}#tpop .ks b{display:block;font:800 clamp(16px,2.4vh,22px) 'Saira Condensed','Arial Narrow',sans-serif;color:#eef2f8}
+#tpop .pl{overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;min-height:0}#tpop .pr{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.04);border-radius:10px;padding:5px 8px;min-width:0}
+#tpop .pr img{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#26314d;flex:none}#tpop .pr .nm3{flex:1;min-width:0;font:700 14px/1.2 Inter}#tpop .pr .nm3 span{display:block;font:600 11px Inter;color:#9fb0cf}
+#tpop .pr .am{text-align:right;font:800 17px 'Saira Condensed','Arial Narrow',sans-serif;white-space:nowrap}#tpop .pr .am span{display:block;font:700 10px Inter;color:#f0c04c;letter-spacing:.06em}
+#tpop .pr.nw{outline:2px solid #3ddc84}#tpop .emp{grid-column:1/-1;text-align:center;color:#8e9bb3;font:600 13px Inter;padding:8px;border:1px dashed #33405f;border-radius:10px}
+#tpop .tft{margin-top:8px;text-align:center;font:600 11px Inter;color:#8e9bb3}
+.tm{cursor:pointer}.tm:hover{border-color:rgba(240,192,76,.55)}
+@media(max-width:640px){#tpop .ks{grid-template-columns:1fr 1fr}#tpop .pl{grid-template-columns:1fr}#tpop .th img{width:44px;height:44px}}
 </style><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&display=swap" rel="stylesheet">
 <style>
 #gate{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6vh;text-align:center;padding:20px;
@@ -184,6 +197,7 @@ function render(s) {
   try { speakState(PREV, s); } catch (e) {}
   addTalk(KA.talk(PREV, s)); PREV = s;
   // teams
+  LASTS = s; if (TP != null) { var tpe = document.getElementById('tpop'); if (tpe) tpe.firstChild.innerHTML = teamPopHtml(s, TP); }
   var lead = cur && (ph === 'bidding' || ph === 'going') ? cur.by : null;
   $('teams').innerHTML = s.teams.map(function (tm, i) { var t = KA.team(i); return '<div class="tm' + (lead === i ? ' lead' : '') + '" id="tm' + i + '"><img src="' + t.logo + '" alt=""><div><div class="n"><span class="nf">' + KA.esc(t.n) + '</span><span class="nc">' + t.c + '</span></div><div class="s">' + tm.squad.length + '/14</div></div><div class="c">' + KA.fmt(KEngine.PURSE - tm.pts) + '</div></div>'; }).join(''); KA.fitNames('.tm .nf', Math.max(11, Math.min(17, innerHeight / 55)), 8);
   var last = (s.results || []).slice(-3).reverse();
@@ -324,6 +338,29 @@ KA.load().then(function () { KA.availLoad(function () { try { SHOWN = null; if (
   C = new KA.Conn({ role: 'view', onStatus: function (s, r) { $('conn').style.display = s === 'online' || s === 'online-http' ? 'none' : ''; KA.connPill($('conn'), s, r); }, onState: function (s) { S = s; render(s); fx(s); } });
 });
 if (BIG) document.addEventListener('click', function () { beep(440, .05, .01); }, { once: true });
+
+/* ---------- tap a team in the bottom strip -> its players so far (updates live, closes itself after 25 s) */
+var TP = null, TPT = 0, LASTS = null;
+function teamPopHtml(s, i) {
+  var P = KA.P, tm = s.teams[i], t = KA.team(i), E = KEngine, probe = Object.keys(P).find(function (id) { return !s.status[id] || s.status[id] === 'pool'; }) || Object.keys(P)[0], k = E.check(s, P, i, probe, null) || {};
+  var last = (s.results || []).filter(function (r) { return r.r === 'sold' && r.team === i; }).slice(-1)[0];
+  var rows = tm.squad.map(function (id) { var p = P[id], so = s.sold[id] || {}, fix = so.step === 'OWNER' || so.step === 'DRAFT';
+    var tag = so.step === 'OWNER' ? 'OWNER' : so.step === 'DRAFT' ? 'DRAFTED' : (E.STEP[so.step] ? E.STEP[so.step].name : '');
+    return '<div class="pr' + (last && last.pid === id ? ' nw' : '') + '"><img src="' + KA.photo(id) + '" alt="" loading="lazy"><div class="nm3">' + KA.esc(p.n) + '<span>' + KA.esc(p.c) + ' · SR ' + p.s + '</span></div><div class="am">' + (fix ? (so.amt ? KA.fmt(so.amt) : '–') : KA.fmt(so.amt)) + '<span>' + KA.esc(tag) + '</span></div></div>'; }).join('');
+  var empty = 14 - tm.squad.length;
+  return '<button class="x" aria-label="Close">✕</button><div class="th"><img src="' + t.logo + '" alt=""><div><h3>' + KA.esc(t.n) + '</h3><small>PLAYERS SO FAR · ' + tm.squad.length + ' / 14</small></div></div>' +
+    '<div class="ks"><div>Points left<b>' + KA.fmt(E.PURSE - tm.pts) + '</b></div><div>Points spent<b>' + KA.fmt(tm.pts) + '</b></div><div>Max bid now<b>' + (k.maxBid != null ? KA.fmt(Math.max(0, k.maxBid)) : '–') + '</b></div><div>Skill Rating<b>' + tm.sr + (k.srLeft != null ? ' <small style="font-size:12px;color:#8e9bb3">· ' + k.srLeft + ' left</small>' : '') + '</b></div></div>' +
+    '<div class="pl">' + rows + (empty > 0 ? '<div class="emp">' + empty + ' place' + (empty > 1 ? 's' : '') + ' still to fill</div>' : '') + '</div><div class="tft">Updates live · tap outside or ✕ to close</div>';
+}
+function teamPop(i) {
+  var el = document.getElementById('tpop');
+  if (!el) { el = document.createElement('div'); el.id = 'tpop'; el.innerHTML = '<div class="bx"></div>'; el.onclick = function (e) { if (e.target === el || e.target.className === 'x') teamPopClose(); else TPT = Date.now(); }; document.body.appendChild(el); }
+  TP = i; TPT = Date.now(); if (LASTS) el.firstChild.innerHTML = teamPopHtml(LASTS, i); el.className = 'show';
+}
+function teamPopClose() { TP = null; var el = document.getElementById('tpop'); if (el) el.className = ''; }
+setInterval(function () { if (TP != null && Date.now() - TPT > 25000) teamPopClose(); }, 1000);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') teamPopClose(); });
+document.getElementById('teams').addEventListener('click', function (e) { var d = e.target.closest('.tm'); if (d) teamPop(+d.id.slice(2)); });
 </script><script src="xbid.js?v=1"></script><script>
 (function(){var g=document.getElementById('gate');if(!g)return;
  function enter(){if(g.classList.contains('off'))return;g.classList.add('off');try{music(true);}catch(e){}try{if(VOICE)say('Voice on.','info');}catch(e){}
