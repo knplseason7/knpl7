@@ -34,6 +34,7 @@ export class AuctionDO extends DurableObject {
     this.live = {};   // team index -> {rtt, at, attn}
     const sp = this.sql.exec("SELECT v FROM kv WHERE k = 'spons'").toArray()[0]; this.spons = sp ? JSON.parse(sp.v) : { v: 0, spots: {} };
     this.practice = (this.sql.exec("SELECT v FROM kv WHERE k = 'room'").toArray()[0] || {}).v === 'practice';
+    const nh = this.sql.exec("SELECT v FROM kv WHERE k = 'net'").toArray()[0]; this.net = nh ? JSON.parse(nh.v) : { last: {}, hist: [] };   // saved network checks of team devices
     this.views = Number((this.sql.exec("SELECT v FROM kv WHERE k = 'views'").toArray()[0] || {}).v || 0);   // total page opens since the last reset
   }
 
@@ -157,7 +158,7 @@ export class AuctionDO extends DurableObject {
       const h = await sha(m.code);
       if (m.role === 'admin') {
         if (h !== HASH.admin && !this.practice) return say({ t: 'auth', ok: false, error: 'Wrong admin code.' });
-        ws.serializeAttachment({ role: 'admin' }); say({ t: 'auth', ok: true, role: 'admin' }); return say(this.pub(true));
+        ws.serializeAttachment({ role: 'admin' }); say({ t: 'auth', ok: true, role: 'admin' }); say({ t: 'netsaved', net: this.net }); return say(this.pub(true));
       }
       if (m.role === 'team') {
         const t = this.teamOf(m.code, h);
@@ -192,7 +193,7 @@ export class AuctionDO extends DurableObject {
         say({ t: 'ack', k: 'bonusreq' }); return out;
       }
       else if (m.t === 'attn') { const l = this.live[a.team] = this.live[a.team] || {}; l.attn = !!m.on; l.why = m.on ? String(m.why || '').slice(0, 160) : ''; l.at = m.on ? now : 0; this.log('team' + a.team, { attn: !!m.on, why: l.why }); this.broadcast(); return out; }
-      else if (m.t === 'netreport') { const r = m.r && typeof m.r === 'object' ? m.r : {}; const clean = {}; for (const k of ['avg', 'max', 'fails', 'ws', 'eff', 'down', 'online', 'vis', 'batt', 'chg', 'id']) if (r[k] != null) clean[k] = typeof r[k] === 'string' ? String(r[k]).slice(0, 20) : r[k]; const msg = JSON.stringify({ t: 'netreport', team: a.team, r: clean }); for (const w of this.sockets('admin')) { try { w.send(msg); } catch (e) {} } return out; }
+      else if (m.t === 'netreport') { const r = m.r && typeof m.r === 'object' ? m.r : {}; const clean = {}; for (const k of ['avg', 'max', 'fails', 'ws', 'eff', 'down', 'online', 'vis', 'batt', 'chg', 'id']) if (r[k] != null) clean[k] = typeof r[k] === 'string' ? String(r[k]).slice(0, 20) : r[k]; clean.at = now; this.net.last[a.team] = clean; this.net.hist.push(Object.assign({ team: a.team }, clean)); if (this.net.hist.length > 400) this.net.hist = this.net.hist.slice(-400); this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('net', ?)", JSON.stringify(this.net)); const msg = JSON.stringify({ t: 'netreport', team: a.team, r: clean }); for (const w of this.sockets('admin')) { try { w.send(msg); } catch (e) {} } return out; }
       else if (m.t === 'cocack') { const s = this.st; s.cocAck = s.cocAck || {}; s.cocAck[a.team] = Math.max(0, Math.min(Number(m.n) || 0, ((s.coc || {})[a.team] || []).length)); s.v++; this.save(); this.log('team' + a.team, { cocack: s.cocAck[a.team] }); this.broadcast(); return out; }
       else return out;
       if (!r.ok) { say({ t: 'nack', k: m.t, error: r.err, moved: !!r.moved }); return out; }
@@ -241,7 +242,7 @@ export class AuctionDO extends DurableObject {
         case 'logout': { const all = !!m.all, set = new Set((m.teams || []).map(Number)); let n = 0;
           for (const w of this.sockets('team')) { const at = w.deserializeAttachment() || {}; if (all || set.has(at.team)) { try { w.send(JSON.stringify({ t: 'kicked', by: 'admin', error: 'Logged out by the auctioneer.' })); w.close(4001, 'logged out'); n++; } catch (e) {} } }
           this.log('admin', { logout: all ? 'all' : [...set], devices: n }); r = { ok: true, n }; break; }
-        case 'netcheck': { const all = !!m.all, set = new Set((m.teams || []).map(Number)), id = now; let n = 0; for (const w of this.sockets('team')) { const at = w.deserializeAttachment() || {}; if (all || set.has(at.team)) { try { w.send(JSON.stringify({ t: 'netcheck', id })); n++; } catch (e) {} } } r = { ok: true, n }; break; }
+        case 'netcheck': { const all = !!m.all, set = new Set((m.teams || []).map(Number)), id = now; let n = 0; this.log('admin', { netcheck: all ? 'all' : [...set] }); for (const w of this.sockets('team')) { const at = w.deserializeAttachment() || {}; if (all || set.has(at.team)) { try { w.send(JSON.stringify({ t: 'netcheck', id })); n++; } catch (e) {} } } r = { ok: true, n }; break; }
         case 'attnclear': { const l = this.live[Number(m.team)]; if (l) l.attn = false; break; }
         case 'attnreply': { const ti = Number(m.team), l = this.live[ti]; if (l) { l.attn = false; l.why = ''; } const txt = String(m.text || '').slice(0, 200); for (const w of this.sockets('team')) { const at = w.deserializeAttachment() || {}; if (at.team === ti) { try { w.send(JSON.stringify({ t: 'attnreply', text: txt })); } catch (e) {} } } this.log('admin', { attnreply: ti, text: txt }); break; }
         case 'import': {                                  // restore from standby / backup – owners and drafted players must stay with their teams

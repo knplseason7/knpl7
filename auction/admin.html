@@ -219,7 +219,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 .devt img{width:28px;height:28px;border-radius:50%;background:#fff;flex:none}.devt span{min-width:0}.devt b{display:block;font:800 14px Inter}.devt small{font:700 10px Inter;color:#7fe0b0}.devt.dvoff{opacity:.45}.devt.dvoff small{color:var(--mu)}.devt.dvon{border-color:#e5484d;background:rgba(229,72,77,.15)}
 @media(max-width:600px){.devg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ng{font:800 13px Inter}.ng.g{color:#7fe0b0}.ng.a{color:#f5a623}.ng.r{color:#ff8a8f}.nd{color:var(--mu);font-size:12px}.nl{font-size:13px}
-.netl{display:grid;gap:4px}.nr:has(> span > span:only-child){opacity:.55}.nr{display:grid;grid-template-columns:26px 44px minmax(0,1fr);align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:var(--p2)}.nr img{width:24px;height:24px;border-radius:50%;background:#fff}.nr b{font:800 13px Inter}
+.netl{display:grid;gap:4px}.nr.nro{opacity:.55;cursor:default}.nr.nrh{grid-template-columns:26px 44px minmax(0,1fr);cursor:default}.nr input{width:18px;height:18px;accent-color:#2fbf71}.nr{display:grid;grid-template-columns:auto 26px 44px minmax(0,1fr);cursor:pointer;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:var(--p2)}.nr img{width:24px;height:24px;border-radius:50%;background:#fff}.nr b{font:800 13px Inter}
 </style></head><body>
 <div class="bar">
   <img class="k" src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:26px"><div class="t" style="font-size:15px">AUCTIONEER</div><span class="modeb" id="modeB">DEMO</span>
@@ -521,7 +521,8 @@ function start(code) {
     onMsg: function (m) {
       if (m.t === 'auth') { if (!m.ok) { $('lerr').textContent = m.error; localStorage.removeItem(KA.k('knplAucAdmin')); $('loginBox').style.display = ''; return; } localStorage.setItem(KA.k('knplAucAdmin'), code); $('loginBox').style.display = 'none'; $('app').style.display = ''; pullBackup().catch(function () {}); }
       if (m.t === 'nack') { KA.toast(m.error, true); fixHide(); NEXTFIX = false; }
-      if (m.t === 'netreport') { NETR[m.team] = Object.assign({ at: Date.now() }, m.r); if (SHEET === m.team) renderTeam(S); if ($('netSh').className.indexOf('show') >= 0) netRender(); }
+      if (m.t === 'netsaved' && m.net) { NETH = m.net.hist || []; Object.keys(m.net.last || {}).forEach(function (t) { NETR[t] = m.net.last[t]; }); }
+      if (m.t === 'netreport') { NETR[m.team] = Object.assign({ at: Date.now() }, m.r); NETH.push(Object.assign({ team: m.team }, NETR[m.team])); if (NETH.length > 400) NETH = NETH.slice(-400); if (SHEET === m.team) renderTeam(S); if ($('netSh').className.indexOf('show') >= 0) netRender(); }
     },
     onState: function (s) { if (OFF) return; S = s; render(s); if (s.fx && (s.fx.sold || s.fx.unsold)) pullBackup().catch(function () {}); } });
   setInterval(function () { if (!OFF && C.authed) pullBackup().catch(function () {}); }, 15000);
@@ -641,23 +642,29 @@ function devOut(list) {
   });
 }
 /* ---------- network check of team devices */
-var NETR = {}, NETASK = {};
+var NETR = {}, NETASK = {}, NETH = [], NETSEL = {}, NETHIST = false;
 function netGrade(r) { if (!r) return null; if (!r.online || r.fails >= 3 || r.avg == null) return ['r', '🔴 Down']; if (r.fails || r.avg > 900 || r.max > 2500 || r.eff === '2g' || r.eff === 'slow-2g') return ['r', '🔴 Weak']; if (r.avg > 400 || r.max > 1200 || r.eff === '3g') return ['a', '🟠 Fair']; return ['g', '🟢 Good']; }
 function netLine(i) {
   var r = NETR[i], a = NETASK[i];
   if (!r || (a && r.at < a)) return a && Date.now() - a < 12000 ? '<span style="color:var(--mu)">⏳ testing…</span>' : (a ? '<span style="color:#ff8a8f">🔴 No answer – the device is not reachable</span>' : '<span style="color:var(--mu)">not checked yet</span>');
   var g = netGrade(r);
-  return '<b class="ng ' + g[0] + '">' + g[1] + '</b> <span class="nd">' + (r.avg != null ? 'avg ' + r.avg + ' ms · worst ' + r.max + ' ms' : 'no reply') + (r.fails ? ' · ' + r.fails + '/5 failed' : '') + (r.eff ? ' · ' + r.eff.toUpperCase() : '') + (r.down != null ? ' · ' + r.down + ' Mbps' : '') + (r.batt != null ? ' · 🔋 ' + r.batt + '%' + (r.chg ? ' ⚡' : '') : '') + (r.vis === 'hidden' ? ' · ⚠ page in background' : '') + '</span>';
+  return '<b class="ng ' + g[0] + '">' + g[1] + '</b> <span class="nd">' + new Date(r.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' · ' + (r.avg != null ? 'avg ' + r.avg + ' ms · worst ' + r.max + ' ms' : 'no reply') + (r.fails ? ' · ' + r.fails + '/5 failed' : '') + (r.eff ? ' · ' + r.eff.toUpperCase() : '') + (r.down != null ? ' · ' + r.down + ' Mbps' : '') + (r.batt != null ? ' · 🔋 ' + r.batt + '%' + (r.chg ? ' ⚡' : '') : '') + (r.vis === 'hidden' ? ' · ⚠ page in background' : '') + '</span>';
 }
 function netBox(i) { return '<div class="row" style="margin-top:10px;align-items:center;gap:8px"><button class="b2" onclick="netAsk([' + i + '])">📶 Check network</button><span class="nl">' + netLine(i) + '</span></div>'; }
 function netAsk(list) { var t = Date.now(); (list || Object.keys((S && S.online) || {}).map(Number)).forEach(function (i) { NETASK[i] = t; }); act(list ? { t: 'netcheck', teams: list } : { t: 'netcheck', all: true }); setTimeout(function () { if (SHEET != null) renderTeam(S); if ($('netSh').className.indexOf('show') >= 0) netRender(); }, 12500); if (SHEET != null) renderTeam(S); if ($('netSh').className.indexOf('show') >= 0) netRender(); }
-function netOpen() { closeAll(); $('veil').className = 'veil show'; $('netSh').className = 'sheet show'; netAsk(null); }
+function netOpen() { closeAll(); NETSEL = {}; NETHIST = false; $('veil').className = 'veil show'; $('netSh').className = 'sheet show'; netRender(); }
 function netRender() {
-  var s = S || {}, on = s.online || {};
-  $('netSh').innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between"><h3 class="big" style="margin:0;font-size:24px">📶 Network check – team devices</h3><button class="b2" onclick="closeAll()">✕</button></div>' +
-    '<p style="color:var(--mu);font-size:13px;margin:6px 0 10px">Each team phone / laptop makes 5 quick round trips to the auction server and reports what it sees. 🟢 Good · 🟠 Fair (bids may feel slow) · 🔴 Weak / Down (ask them to move closer to the Wi-Fi, switch to mobile data, or plug in).</p>' +
-    '<div class="netl">' + (s.teams || []).map(function (tm, i) { return i; }).sort(function (a, b) { return (on[a] ? 0 : 1) - (on[b] ? 0 : 1) || a - b; }).map(function (i) { var t = KA.team(i); return '<div class="nr"><img src="' + t.logo + '" alt=""><b>' + KA.esc(t.c) + '</b><span>' + (on[i] ? netLine(i) : '<span style="color:var(--mu)">offline</span>') + '</span></div>'; }).join('') + '</div>' +
-    '<div class="row" style="margin-top:12px"><button class="b2 g" onclick="netAsk(null)">↻ Check again</button></div>';
+  var s = S || {}, on = s.online || {}, sel = Object.keys(NETSEL).filter(function (k) { return NETSEL[k]; }).map(Number);
+  var head = '<div style="display:flex;align-items:center;justify-content:space-between"><h3 class="big" style="margin:0;font-size:24px">📶 Network check – team devices</h3><button class="b2" onclick="closeAll()">✕</button></div>' +
+    '<p style="color:var(--mu);font-size:13px;margin:6px 0 10px">Tick one or more teams (or check all). Each device makes 5 quick round trips to the auction server. Every result is saved on the server. 🟢 Good · 🟠 Fair (bids may feel slow) · 🔴 Weak / Down (closer to the Wi-Fi, mobile data, or plug in).</p>' +
+    '<div class="row" style="gap:8px;margin-bottom:10px"><button class="b2 g" ' + (sel.length ? '' : 'disabled') + ' onclick="netAsk(Object.keys(NETSEL).filter(function(k){return NETSEL[k];}).map(Number))">📶 Check selected (' + sel.length + ')</button><button class="b2" onclick="netAsk(null)">📶 Check all teams</button><button class="b2" onclick="NETHIST=!NETHIST;netRender()">' + (NETHIST ? '◀ Latest' : '🕘 Saved history') + '</button></div>';
+  if (NETHIST) {
+    var h = NETH.slice(-120).reverse();
+    $('netSh').innerHTML = head + '<div class="netl">' + (h.length ? h.map(function (r) { var t = KA.team(r.team), g = netGrade(r); return '<div class="nr nrh"><img src="' + t.logo + '" alt=""><b>' + KA.esc(t.c) + '</b><span><b class="ng ' + g[0] + '">' + g[1] + '</b> <span class="nd">' + new Date(r.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' · ' + (r.avg != null ? 'avg ' + r.avg + ' ms · worst ' + r.max + ' ms' : 'no reply') + (r.fails ? ' · ' + r.fails + '/5 failed' : '') + (r.eff ? ' · ' + String(r.eff).toUpperCase() : '') + (r.batt != null ? ' · 🔋 ' + r.batt + '%' : '') + '</span></span></div>'; }).join('') : '<p style="color:var(--mu)">No checks saved yet.</p>') + '</div>';
+    return;
+  }
+  $('netSh').innerHTML = head + '<div class="netl">' + (s.teams || []).map(function (tm, i) { return i; }).sort(function (a, b) { return (on[a] ? 0 : 1) - (on[b] ? 0 : 1) || a - b; }).map(function (i) { var t = KA.team(i);
+    return '<label class="nr' + (on[i] ? '' : ' nro') + '"><input type="checkbox" ' + (on[i] ? '' : 'disabled') + (NETSEL[i] ? ' checked' : '') + ' onchange="NETSEL[' + i + ']=this.checked;netRender()"><img src="' + t.logo + '" alt=""><b>' + KA.esc(t.c) + '</b><span>' + (on[i] ? netLine(i) : '<span style="color:var(--mu)">offline' + (NETR[i] ? ' · last saved: ' + netLine(i) : '') + '</span>') + '</span></label>'; }).join('') + '</div>';
 }
 function bonusGive(i) { ask('Give the +25 bonus?', KA.team(i).n + ' · one time in the KNPL-7 – 9 cycle · cap 560 → 585', 'Give & announce').then(function (y) { if (y) act({ t: 'bonus', team: i, on: true }); }); }
 function bonusOff(i) { ask('Take back the +25 bonus?', KA.team(i).n + ' · only for a mistake', 'Take back', 'r').then(function (y) { if (y) act({ t: 'bonus', team: i, on: false }); }); }
