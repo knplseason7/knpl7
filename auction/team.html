@@ -200,7 +200,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 <nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="teams"><i>🏟</i>Teams</button><button data-v="players"><i>★</i>Players</button><button data-v="insights"><i>💡</i>Insights</button><button data-v="rules"><i>📘</i>Rules</button></nav>
 <div class="tsh" id="tsh"><div class="tshc" id="tshc"></div></div>
 <div class="cocpop" id="cocpop"><div class="cd" id="cocCard"></div><h3 id="cocT"></h3><p id="cocP"></p></div>
-<script src="engine.js?v=14"></script><script src="common.js?v=30"></script>
+<script src="engine.js?v=14"></script><script src="common.js?v=31"></script><script src="xl.js?v=1"></script>
 <script>
 var NET = 'online', SHOWN = null, spotPid = null, spotI = 0, E = KEngine, C = null, ME = null, S = null, busy = false, attn = false;
 function $(i) { return document.getElementById(i); }
@@ -524,6 +524,12 @@ setInterval(function () {
 KA.keepAlive({ backMsg: 'Auction stays open – use the tabs below', confirmLeave: function () { return ME != null; } });
 
 
+
+function myXl() {
+  if (!S || ME == null) return; KA.toast('Preparing your Excel…');
+  KXL.fill(S, { team: ME }).then(function (o) { KXL.save(o.blob, 'KNPL7-' + KA.team(ME).c + '-auction-backup.xlsx'); KA.toast('Excel ready'); }).catch(function (e) { KA.toast('Excel not ready: ' + e.message, true); });
+}
+
 /* ---------- 💡 Insights: worked out on this phone from the live auction state and the rules – nothing is sent anywhere */
 function insightsTab(s) {
   if (ME == null) return; var P = KA.P, f = KA.fmt, esc = KA.esc, tm = s.teams[ME], c = E.counts(s, P, ME), cap = E.SR_CAP + (tm.bonus ? E.BONUS : 0);
@@ -532,6 +538,7 @@ function insightsTab(s) {
   var probe = av[0], k0 = probe ? E.check(s, P, ME, probe, null) : null;
   var lim1 = ['DOM1', 'RSE1', 'RSC1'].indexOf(s.step) >= 0 && (E.STEP[s.step] || {}).limits !== 'none';
   var h = '<div class="insx">';
+  h += '<div class="ixb" style="display:flex;align-items:center;gap:10px"><span style="flex:1;font-size:12.5px;color:var(--mu)">📗 Backup Excel – your squad and every sale so far; it checks bids by the rules if XBID or the Wi-Fi stops.</span><button class="b2" onclick="myXl()" style="flex:none;border:0;border-radius:10px;padding:9px 12px;background:#1f9d55;color:#fff;font:800 13px Inter">⬇ My Excel</button></div>';
   // 1. position
   h += '<div class="ixb"><h4>📊 Your position<small>' + esc(KA.stepName(s.step)) + '</small></h4><div class="g4">' +
     '<div><span>Places left</span><b>' + places + '</b><em>' + tm.squad.length + ' of 14 filled</em></div>' +

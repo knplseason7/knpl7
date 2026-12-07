@@ -8,9 +8,9 @@ self.addEventListener('activate', function (e) {
     return Promise.all(ks.filter(function (k) { return k.indexOf('knpl-img-') === 0 && k !== C; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
-function isPic(u) { return u.origin === location.origin && /\/(spa\/p|spa\/t|bidcast|auction\/m)\/[^/]+\.(jpe?g|png|webp|svg)$/i.test(u.pathname); }
+function isPic(u) { return u.origin === location.origin && (/\/(spa\/p|spa\/t|bidcast|auction\/m)\/[^/]+\.(jpe?g|png|webp|svg)$/i.test(u.pathname) || /\/auction\/xl\/[^/]+\.xlsx$/i.test(u.pathname)); }
 function key(u) { return u.origin + u.pathname + u.search; }
-function keep(c, k, r) { var t = r.headers.get('content-type') || ''; if (r.ok && t.indexOf('image/') === 0) return c.put(k, r.clone()); }
+function keep(c, k, r) { var t = r.headers.get('content-type') || ''; if (r.ok && (t.indexOf('image/') === 0 || t.indexOf('spreadsheet') >= 0 || t.indexOf('octet-stream') >= 0)) return c.put(k, r.clone()); }
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   var u = new URL(e.request.url); if (!isPic(u)) return;

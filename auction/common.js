@@ -625,7 +625,7 @@ var KA = (function () {
     navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
       var seen = {}, list = [], i = 0; function add(u) { if (u && !seen[u]) { seen[u] = 1; list.push(u); } }
       DATA.teams.forEach(function (t) { add(t.logo); });
-      ['../bidcast/knpl-logo.png', '../bidcast/tenvox-logo.png', '../bidcast/tenvox-logo-white.png', 'm/thuppan-head.png', 'm/shankaran-head.png', 'm/xbid-dark.png?v=2'].forEach(add);
+      ['xl/KNPL7-auction-backup.xlsx?v=1', '../bidcast/knpl-logo.png', '../bidcast/tenvox-logo.png', '../bidcast/tenvox-logo-white.png', 'm/thuppan-head.png', 'm/shankaran-head.png', 'm/xbid-dark.png?v=2'].forEach(add);
       var s0 = getS && getS(); ((s0 && s0.next) || []).forEach(function (id) { add(photo(id)); });
       Object.keys(P).forEach(function (id) { add(photo(id)); });
       function step() {

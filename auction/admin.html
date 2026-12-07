@@ -274,7 +274,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
     <div class="row"><select id="cTeam" style="flex:1"></select></div>
     <div class="cgal" id="cgal"></div>
     <div class="row"><button class="b2 y" id="cGo">⬇ Download PNG</button><button class="b2" id="cAll">⬇ All 16 teams</button></div><div id="cMsg" style="color:var(--mu);font-size:12px;margin-top:6px"></div></div>
-  <div class="tb" id="t-safe"><div class="sh">Backup</div><div class="row"><button class="b2" id="bExp">⬇ Backup file</button><button class="b2" id="bCsv">⬇ Results (Excel)</button><button class="b2 y" id="bAud">📋 Rule audit</button></div><div id="bakInfo" style="color:var(--mu);font-size:12px;margin-top:6px"></div>
+  <div class="tb" id="t-safe"><div class="sh">Backup</div><div class="row"><button class="b2" id="bExp">⬇ Backup file</button><button class="b2" id="bCsv">⬇ Results (Excel)</button><button class="b2 y" id="bAud">📋 Rule audit</button></div><div class="sh" style="margin-top:14px">Excel backup sheet · if Wi-Fi or XBID fails</div><div class="row"><button class="b2 g" id="bXl">⬇ Backup Excel</button><label class="b2" style="cursor:pointer">⬆ Load Excel into XBID<input type="file" id="fXl" accept=".xlsx" style="display:none"></label></div><div style="color:var(--mu);font-size:12px;margin-top:4px">The sheet checks every result by Rule Book 4A (green = accepted, red = not). Continue on it with paddles; when XBID is back, load it here.</div><div id="bakInfo" style="color:var(--mu);font-size:12px;margin-top:6px"></div>
     <div class="sh" style="margin-top:18px">Standby</div><div class="row"><button class="b2 r" id="bOff">Switch to STANDBY</button><button class="b2" id="bUp" style="display:none">⬆ Send to server</button><label class="b2" style="cursor:pointer">⬆ Load file<input type="file" id="fBak" accept=".json" style="display:none"></label></div>
     <div class="sh" style="margin-top:18px">Reset</div><div id="rstArea">
       <div class="rbox"><h4>🔁 Reset for DEMO</h4><p>Clears all bids for another mock run. Owners and drafted players stay with their teams.</p><div class="row"><input id="rstD" placeholder="Type DEMO" style="width:130px"><button class="b2 y" id="bRstD">RESET FOR DEMO</button></div></div>
@@ -290,7 +290,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 <div class="sheet" id="br" style="left:50%;top:40%;transform:translate(-50%,-50%);width:min(500px,92vw);padding:22px;text-align:center;border-color:var(--ac)"></div>
 <div class="sheet" id="ask"><h3 id="askT"></h3><p id="askP"></p><div class="row" style="justify-content:center;margin-top:16px"><button class="b2" id="askN">Cancel</button><button class="b2 y" id="askY">OK</button></div></div>
 <div class="off" id="offBar">STANDBY – running on this laptop. Tap a team for paddle bids. <a href="live.html?local=1&big=1" target="_blank" style="color:#fff">Open standby screen ↗</a></div>
-<script src="cards.js?v=3" defer></script><script src="engine.js?v=14"></script><script src="common.js?v=30"></script>
+<script src="cards.js?v=3" defer></script><script src="engine.js?v=14"></script><script src="common.js?v=31"></script><script src="xl.js?v=1"></script>
 <script>
 var E = KEngine, C = null, S = null, CODE = '', OFF = false, L = null, bc = new BroadcastChannel('knpl-auction'), SHOWN = null, SHEET = null, WHY = '';
 var SHORT = { DOM1: 'DOM 1', DOM2: 'DOM 2', RSE1: 'RSE 1', RSE2: 'RSE 2', RSC1: 'RSC 1', RSC2: 'RSC 2', R3: 'R 3' };
@@ -693,6 +693,33 @@ function auditDoc(s) {
     '<p style="color:#888">Rules checked by the XBID engine during bidding: points reserve (Rule 6.3), Skill Rating cap, category and round limits, tie and cash bid (Rule 9.3).</p></body></html>';
 }
 $('bAud').onclick = function () { var s = OFF ? L : S; if (!s) return; var w = window.open('', '_blank'); if (!w) return KA.toast('Allow pop-ups to open the audit', true); w.document.open(); w.document.write(auditDoc(s)); w.document.close(); };
+
+
+/* ---------- Excel backup sheet: download the live auction as the rule-checking Excel; load it back after an outage */
+function xlSource() {
+  if (OFF) return Promise.resolve(L);
+  return pullBackup().then(function (j) { return j.state; }).catch(function () { var b = JSON.parse(localStorage.getItem(KA.k('knplAucBackup')) || 'null'); return b ? b.state : S; });
+}
+$('bXl').onclick = function () {
+  KA.toast('Preparing the Excel…');
+  xlSource().then(function (st) { return KXL.fill(st); }).then(function (o) {
+    KXL.save(o.blob, 'KNPL7-auction-backup-' + new Date().toTimeString().slice(0, 5).replace(':', '') + '.xlsx');
+    KA.toast('Excel ready · ' + o.rows + ' results' + (o.full ? '' : ' (sales only – unsold rows not in this copy)'));
+  }).catch(function (e) { KA.toast('Excel not ready: ' + e.message, true); });
+};
+$('fXl').onchange = function (e) {
+  var f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  f.arrayBuffer().then(KXL.read).then(function (x) {
+    var r = KXL.replay(x, OFF ? L : S), st = r.state;
+    var sum = x.rows.length + ' rows read · ✔ ' + r.sold + ' sold · ○ ' + r.unsold + ' unsold' + (r.bad.length ? ' · ✖ ' + r.bad.length + ' not accepted (left out): ' + r.bad.slice(0, 4).join(' | ') + (r.bad.length > 4 ? ' …' : '') : '') + ' · round now: ' + KA.stepName(st.step) + '.';
+    return ask('Load this Excel into XBID?', sum + ' This replaces the auction state' + (OFF ? ' on this laptop.' : ' on the server for every screen.'), 'Load Excel', 'r').then(function (y) {
+      if (!y) return;
+      if (OFF) { L = st; localStorage.setItem(KA.k('knplAucBackup'), JSON.stringify({ at: Date.now(), state: L })); local({ t: 'msg', text: L.msg || '' }); KA.toast('Loaded into this laptop – send to server when XBID is back'); }
+      else { C.send({ t: 'import', state: st }); KA.toast('Sent to XBID'); }
+    });
+  }).catch(function (err) { KA.toast(err.message || 'Could not read the Excel', true); });
+};
+setTimeout(function () { try { KXL.load(); } catch (e) {} }, 6000);   // keep the template ready in memory, in case the internet goes
 
 /* ---------- correction card: after every auctioneer action, a short note and one tap to put it right */
 var FIXT = null, NEXTFIX = false;
