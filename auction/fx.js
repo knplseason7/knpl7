@@ -34,12 +34,12 @@
     '.kfx-shake{animation:kfxShake .36s cubic-bezier(.36,.07,.19,.97) .6s both}@keyframes kfxShake{20%{transform:translate(-4px,4px)}45%{transform:translate(4px,-3px)}70%{transform:translate(-2px,2px)}100%{transform:none}}' +
     '.tm.flash{animation:kfxFlashIn .7s ease-out}@keyframes kfxFlashIn{0%{box-shadow:inset 0 0 0 3px rgba(255,210,63,.9),inset 0 0 22px rgba(255,210,63,.45)}100%{box-shadow:inset 0 0 0 0 rgba(255,210,63,0),inset 0 0 0 rgba(255,210,63,0)}}' +
     /* XBID logo pulse + shockwave inside the timer ring when no countdown is running */
-    '.ring span.kx{position:relative;overflow:hidden;font-size:0!important}.kxr{position:absolute;inset:0;display:grid;place-items:center}' +
-    '.kxr img{width:66%;height:auto;display:block;filter:drop-shadow(0 0 6px rgba(25,223,130,.45));animation:kxPulse 2.4s cubic-bezier(.22,1,.36,1) infinite}' +
-    '.kxr i{position:absolute;left:50%;top:50%;width:70%;height:70%;border-radius:50%;border:2px solid #19DF82;opacity:0;animation:kxWave 2.4s cubic-bezier(.16,1,.3,1) infinite}.kxr i+i{border-color:rgba(255,255,255,.5);animation-delay:.25s}' +
+    '.ring span.kx{position:relative;overflow:hidden;font-size:0!important}.ring span.kx>span.kxr{position:absolute;inset:0;width:auto!important;height:auto!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:50%;display:grid;place-items:center}' +
+    '.kxr img{width:76%;height:auto;display:block;filter:drop-shadow(0 0 6px rgba(25,223,130,.45));animation:kxPulse 2.4s cubic-bezier(.22,1,.36,1) infinite}' +
+    '.kxr i{position:absolute;left:50%;top:50%;width:78%;height:78%;border-radius:50%;border:2px solid #19DF82;opacity:0;animation:kxWave 2.4s cubic-bezier(.16,1,.3,1) infinite}.kxr i+i{border-color:rgba(255,255,255,.5);animation-delay:.25s}' +
     '@keyframes kxPulse{0%,100%{transform:scale(1)}22%{transform:scale(1.08)}42%{transform:scale(.98)}60%{transform:scale(1.02)}}' +
     '@keyframes kxWave{0%{transform:translate(-50%,-50%) scale(.55);opacity:.85}60%,100%{transform:translate(-50%,-50%) scale(1.45);opacity:0}}' +
-    '.kxr.still img{animation:none;opacity:.5;filter:none;width:56%;transform:translateY(-30%)}.kxr.still i{display:none}.kxr b{position:absolute;top:56%;left:0;right:0;text-align:center;font:800 clamp(7px,1.1vh,10px) Inter,sans-serif;letter-spacing:.08em;color:#ffd21f;line-height:1}' +
+    '.kxr.still img{animation:none;opacity:.5;filter:none;width:62%;transform:translateY(-28%)}.kxr.still i{display:none}.kxr b{position:absolute;top:56%;left:0;right:0;text-align:center;font:800 clamp(7px,1.1vh,10px) Inter,sans-serif;letter-spacing:.08em;color:#ffd21f;line-height:1}' +
     '@media (prefers-reduced-motion:reduce){.kxr img,.kxr i{animation:none!important}.kxr i{display:none}}' +
     '@media (prefers-reduced-motion:reduce){.kfx{display:none!important}.kfx-gv .hm{animation:none!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
