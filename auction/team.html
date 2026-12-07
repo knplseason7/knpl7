@@ -298,6 +298,7 @@ function start(code) {
       if (m.t === 'kicked' && m.by === 'admin') { try { localStorage.removeItem(KA.k('knplAucCode')); sessionStorage.setItem('knplOut', '1'); } catch (e) {} location.replace(location.pathname + location.search); return; }
       if (m.t === 'kicked') $('kicked').className = 'banner show';
       if (m.t === 'attnreply') helpReply(m.text);
+      if (m.t === 'netcheck') netCheck(m.id);
     },
     onState: function (s) { S = s; if (ME != null) render(s); } });
 }
@@ -786,6 +787,21 @@ function helpSend() {
 }
 function helpWithdraw() { KA.infoPop(LANG === 'ml' ? '✋ സഹായ അഭ്യർത്ഥന' : '✋ Help request sent', '<p style="font:600 14px/1.5 Inter;margin:0 0 12px">' + (LANG === 'ml' ? 'ലേലക്കാരൻ മറുപടി നൽകും. പ്രശ്നം തീർന്നോ?' : 'The auctioneer will reply here. Is the problem solved already?') + '</p><button onclick="attn=false;C.send({t:\'attn\',on:false});$(\'attn\').className=\'ib\';document.getElementById(\'kaInfo\').className=\'\'" style="width:100%;border:0;border-radius:12px;padding:12px;background:#26314d;color:#fff;font:800 15px Inter">' + (LANG === 'ml' ? 'പരിഹരിച്ചു – പിൻവലിക്കുക' : 'Solved – withdraw my request') + '</button>'); }
 function helpReply(text) { attn = false; $('attn').className = 'ib'; KA.infoPop(LANG === 'ml' ? '💬 ലേലക്കാരന്റെ മറുപടി' : '💬 Reply from the auctioneer', '<p style="font:700 17px/1.45 Inter;margin:0 0 14px">' + KA.esc(text || 'Seen') + '</p><button onclick="document.getElementById(\'kaInfo\').className=\'\'" style="width:100%;border:0;border-radius:12px;padding:12px;background:#2fbf71;color:#04140b;font:800 15px Inter">OK</button>'); }
+/* ---------- network check asked by the auctioneer: 5 quick round trips + what the phone knows about its connection */
+function netCheck(id) {
+  KA.toast(LANG === 'ml' ? '📶 ലേലക്കാരൻ നിങ്ങളുടെ കണക്ഷൻ പരിശോധിക്കുന്നു…' : '📶 The auctioneer is checking your connection…');
+  var times = [], fails = 0, n = 0, url = KA.API + '/ping';
+  (function one() {
+    if (n++ >= 5) return done();
+    var t0 = performance.now(), ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { ctl && ctl.abort(); }, 4000);
+    fetch(url + '?n=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) { return r.text(); }).then(function () { clearTimeout(to); times.push(Math.round(performance.now() - t0)); one(); }).catch(function () { clearTimeout(to); fails++; one(); });
+  })();
+  function done() {
+    var cn = navigator.connection || {}, r = { id: id, avg: times.length ? Math.round(times.reduce(function (a, b) { return a + b; }, 0) / times.length) : null, max: times.length ? Math.max.apply(null, times) : null, fails: fails, ws: C && C.rtt, eff: cn.effectiveType || '', down: cn.downlink != null ? cn.downlink : null, online: navigator.onLine, vis: document.visibilityState };
+    var send = function () { try { C.send({ t: 'netreport', r: r }); } catch (e) {} };
+    if (navigator.getBattery) navigator.getBattery().then(function (b) { r.batt = Math.round(b.level * 100); r.chg = b.charging; send(); }).catch(send); else send();
+  }
+}
 function starPop(t, sub) {
   var el = document.getElementById('starPop'); if (!el) return;
   var tabs = document.getElementById('rtabs'), wide = innerWidth >= 900 && tabs && tabs.offsetParent, hd = document.getElementById('hd');
