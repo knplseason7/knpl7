@@ -99,7 +99,7 @@ var KA = (function () {
   Conn.prototype.ping = function () { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify({ t: 'ping', c: Date.now(), rtt: this.rtt })); };
   Conn.prototype.send = function (m) {
     var self = this;
-    if (this.closedByKick) { toast('Not sent – this team is now logged in on another phone.', true); return; }   // a pushed-out phone never bids
+    if (this.closedByKick) { toast('Not sent – this team is now logged in on another device.', true); return; }   // a pushed-out phone never bids
     if (this.ws && this.ws.readyState === 1 && Date.now() - (this.lastMsg || 0) < 5000) { this.ws.send(JSON.stringify(m)); return; }   // a silent link gets the backup route instead
     fetch(API + '/act', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: this.opts.role, code: this.opts.code, m: m }) })
       .then(function (r) { return r.json(); }).then(function (j) { (j.out || []).forEach(function (o) { self.handle(o); }); if (j.state) self.handle(j.state); })
