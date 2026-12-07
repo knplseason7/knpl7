@@ -149,7 +149,7 @@
     '<ellipse cx="38" cy="80" rx="27" ry="7" fill="#0A2240" stroke="#19DF82" stroke-width="2.5"/><ellipse class="kxgf" cx="38" cy="78" rx="20" ry="4.5" fill="#19DF82" opacity="0"/>' +
     '<g class="kxgh"><rect x="40" y="44.5" width="50" height="10" rx="5" fill="#1E3A5F" stroke="#0A2240" stroke-width="1"/><rect x="68" y="46.5" width="18" height="6" rx="3" fill="#12B86A"/>' +
     '<rect x="22" y="26" width="26" height="46" rx="6" fill="#0A2240" stroke="#19DF82" stroke-width="2.5"/><rect x="19" y="22" width="32" height="7" rx="3" fill="#E2E8F0"/><rect x="19" y="69" width="32" height="7" rx="3" fill="#E2E8F0"/>' +
-    '<rect x="24" y="40" width="22" height="16" fill="#F8FAFC"/><text x="35" y="52" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="11" fill="#0A2240">X<tspan fill="#12B86A">B</tspan></text></g></svg>';
+    '<rect x="24" y="40" width="22" height="16" fill="#F8FAFC"/><text x="35" y="51.5" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="9" letter-spacing="-.2" fill="#0A2240">X<tspan fill="#12B86A">BID</tspan></text></g></svg>';
   /* timer ring when no countdown runs: XBID mark pulses (still + PAUSED when paused, hammer while going) */
   function ring(el, phase) {
     if (!el) return;
