@@ -193,7 +193,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 <nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="teams"><i>🏟</i>Teams</button><button data-v="players"><i>★</i>Players</button><button data-v="rules"><i>📘</i>Rules</button></nav>
 <div class="tsh" id="tsh"><div class="tshc" id="tshc"></div></div>
 <div class="cocpop" id="cocpop"><div class="cd" id="cocCard"></div><h3 id="cocT"></h3><p id="cocP"></p></div>
-<script src="engine.js?v=14"></script><script src="common.js?v=26"></script>
+<script src="engine.js?v=14"></script><script src="common.js?v=27"></script>
 <script>
 var NET = 'online', SHOWN = null, spotPid = null, spotI = 0, E = KEngine, C = null, ME = null, S = null, busy = false, attn = false;
 function $(i) { return document.getElementById(i); }
@@ -528,7 +528,7 @@ var RL = {
       timer: ['Timer', '15 seconds for the first bid, 10 seconds after every bid. When time is up, the auctioneer sells to the highest bidder.'],
       steps: ['Bid steps', 'Each bid adds +100 below 4,000 · +200 up to 6,000 · +250 up to 8,000 · +400 up to 10,000 · +500 above. The BID button always shows the next amount.'],
       tie: ['Tie · cash bid (Rule 9.3)', 'If you can only match the bid, tap 🤝. The auctioneer re-opens bidding for all eligible teams, or opens a 3-minute closed cash bid for the tied teams (minimum = category base price in ₹). Highest offer wins the player at the tied points. Equal offers → one more round → draw of lots. A team that sends no offer is treated as not wanting the player.'],
-      avail: ['Partial availability', 'A player who is not available on all 4 match days (11–14 Feb) comes with a full-screen alert showing the dates. Check the dates before you bid.'] } },
+      avail: ['Partial availability', 'A player who is not available on all 4 match days (11–14 Feb) comes with a full-screen alert showing the dates. He will be able to play only on the dates marked as available in his registration form.'] } },
   ml: { h: 'നിയമങ്ങളും നിർദ്ദേശങ്ങളും', dh: '✅ ചെയ്യേണ്ടവ', nh: '⛔ ചെയ്യരുതാത്തവ', kh: 'പ്രധാന നിയമങ്ങൾ · തൊട്ട് വായിക്കുക', ok: '✔ മനസ്സിലായി – തുടങ്ങാം',
     do: [['📱', 'ഈ പേജ് തുറന്നുവെക്കുക, ഫോണിൽ ചാർജ് ഉറപ്പാക്കുക. സ്ക്രീൻ തനിയെ ഓഫാകില്ല.'], ['🏏', 'BID ഒരു തവണ തൊട്ടാൽ = ബട്ടണിൽ കാണിച്ച തുകയ്ക്ക് ഒരു ബിഡ്.'], ['☆', 'ലേലത്തിന് മുമ്പ് Players ടാബിൽ നിങ്ങൾക്ക് വേണ്ട കളിക്കാരെ സ്റ്റാർ ചെയ്യുക.'], ['ⓘ', 'BID ചാരനിറമാണോ? “ⓘ Why can\'t I bid?” തൊട്ട് കാരണം നോക്കുക.'], ['✋', 'എന്തെങ്കിലും പ്രശ്നമുണ്ടോ? ✋ തൊടുക അല്ലെങ്കിൽ ബാറ്റൺ ഉയർത്തുക – ലേലക്കാരൻ സഹായിക്കും.'], ['🏓', 'ലേലക്കാരൻ MANUAL എന്ന് പറഞ്ഞാൽ, ബിഡ് ചെയ്യാൻ ബാറ്റൺ ഉയർത്തുക.'], ['📶', 'Wi-Fi ദുർബലമാണെങ്കിൽ മൊബൈൽ ഡാറ്റയിലേക്ക് മാറുക.']],
     no: [['🔑', 'ടീം കോഡ് ആരുമായും പങ്കിടരുത്. ഒരു സമയം ഒരു ഫോണിൽ മാത്രം – മറ്റൊരു ഫോണിൽ ലോഗിൻ ചെയ്താൽ ആദ്യത്തേത് പുറത്താകും.'], ['🔄', 'ബിഡ്ഡിംഗ് നടക്കുമ്പോൾ പേജ് റിഫ്രഷ് ചെയ്യുകയോ അടയ്ക്കുകയോ ചെയ്യരുത്.'], ['👆', 'BID വീണ്ടും വീണ്ടും തൊടരുത് – ഒരു തവണ മതി.'], ['🎬', 'ലേലസമയത്ത് വീഡിയോ കാണുകയോ ഡൗൺലോഡ് ചെയ്യുകയോ ചെയ്യരുത് – ബിഡ് വൈകും.'], ['🤔', 'തൊടുന്നതിന് മുമ്പ് ആലോചിക്കുക – ഓരോ ബിഡും കണക്കിൽ വരും.']],
@@ -539,7 +539,7 @@ var RL = {
       timer: ['ടൈമർ', 'ആദ്യ ബിഡിന് 15 സെക്കൻഡ്, ഓരോ ബിഡിന് ശേഷവും 10 സെക്കൻഡ്. സമയം തീർന്നാൽ ഏറ്റവും ഉയർന്ന ബിഡ് ചെയ്ത ടീമിന് ലേലക്കാരൻ വിൽക്കും.'],
       steps: ['ബിഡ് വർധന', 'ഓരോ ബിഡിലും: 4,000 വരെ +100 · 6,000 വരെ +200 · 8,000 വരെ +250 · 10,000 വരെ +400 · അതിനു മുകളിൽ +500. അടുത്ത തുക എപ്പോഴും BID ബട്ടണിൽ കാണാം.'],
       tie: ['ടൈ · ക്യാഷ് ബിഡ് (റൂൾ 9.3)', 'ബിഡിന് തുല്യം മാത്രം പോകാൻ കഴിയുമെങ്കിൽ 🤝 തൊടുക. ലേലക്കാരൻ യോഗ്യരായ എല്ലാ ടീമുകൾക്കുമായി ബിഡ്ഡിംഗ് വീണ്ടും തുറക്കും, അല്ലെങ്കിൽ ടൈ ആയ ടീമുകൾക്ക് 3 മിനിറ്റ് രഹസ്യ ക്യാഷ് ബിഡ് (കുറഞ്ഞ തുക = വിഭാഗത്തിന്റെ ബേസ് പ്രൈസ് ₹). ഏറ്റവും ഉയർന്ന ഓഫർ നൽകിയ ടീമിന് ടൈ പോയിന്റിൽ കളിക്കാരനെ ലഭിക്കും. തുല്യമായാൽ ഒരു റൗണ്ട് കൂടി, പിന്നെ നറുക്കെടുപ്പ്. ഓഫർ നൽകാത്ത ടീമിന് കളിക്കാരനെ വേണ്ട എന്ന് കണക്കാക്കും.'],
-      avail: ['ഭാഗിക ലഭ്യത', '4 മത്സരദിവസവും (ഫെബ്രുവരി 11–14) ലഭ്യമല്ലാത്ത കളിക്കാരൻ വരുമ്പോൾ തീയതികളോടെ മുഴുവൻ സ്ക്രീൻ അറിയിപ്പ് വരും. ബിഡ് ചെയ്യുന്നതിന് മുമ്പ് തീയതികൾ നോക്കുക.'] } }
+      avail: ['ഭാഗിക ലഭ്യത', '4 മത്സരദിവസവും (ഫെബ്രുവരി 11–14) ലഭ്യമല്ലാത്ത കളിക്കാരൻ വരുമ്പോൾ തീയതികളോടെ മുഴുവൻ സ്ക്രീൻ അറിയിപ്പ് വരും. രജിസ്ട്രേഷൻ ഫോമിൽ ലഭ്യമെന്ന് രേഖപ്പെടുത്തിയ തീയതികളിൽ മാത്രമേ അദ്ദേഹത്തിന് കളിക്കാൻ കഴിയൂ.'] } }
 };
 function rulesHTML(first) {
   var L = RL[LANG] || RL.en, li = function (a) { return '<li><i>' + a[0] + '</i><span>' + a[1] + '</span></li>'; };
