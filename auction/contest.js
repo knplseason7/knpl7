@@ -30,16 +30,36 @@
     '#kc table{width:100%;border-collapse:collapse;font-size:13px}#kc td,#kc th{padding:6px 4px;border-bottom:1px solid #1b2538;text-align:left}#kc th{color:#8a97ad;font-size:11px;text-transform:uppercase}#kc .me td{background:#16301f}' +
     '#kc .big{font:800 30px "Barlow Condensed",Inter,sans-serif;color:#f0c04c}#kc .mu{color:#8a97ad;font-size:12px}#kc .err{color:#ff7a7a;font-weight:700;margin-top:6px}' +
     '#kc .step{display:flex;gap:6px;margin:6px 0}#kc .step button{flex:1;background:#1c2433;color:#fff;border:1px solid #33425f;border-radius:8px;padding:9px 4px;font-weight:700;cursor:pointer}';
+  css += '@keyframes kcp{0%,100%{box-shadow:0 0 0 0 rgba(240,192,76,.55)}50%{box-shadow:0 0 0 12px rgba(240,192,76,0)}}@keyframes kcl{0%,100%{opacity:1}50%{opacity:.45}}' +
+    '#kcb{animation:kcp 1.8s infinite}' +
+    '#kc{background:radial-gradient(120% 60% at 50% 0,#1c1450 0,#0a0f24 45%,#05080e 100%)}' +
+    '#kc .kz-hero{border-radius:16px;padding:18px 16px;margin:0 0 12px;background:linear-gradient(135deg,#6a2cf0,#e8467c 55%,#f0a43a);color:#fff;text-align:center;position:relative;overflow:hidden}' +
+    '#kc .kz-hero:after{content:"🏏";position:absolute;right:-6px;bottom:-14px;font-size:70px;opacity:.18;transform:rotate(-20deg)}' +
+    '#kc .kz-t{font:800 24px/1.1 "Barlow Condensed",Inter,sans-serif;letter-spacing:.06em}#kc .kz-s{font-weight:700;font-size:14px;margin-top:6px}#kc .kz-ml{font-size:12.5px;opacity:.92;margin-top:5px}' +
+    '#kc .kz-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}#kc .kz-steps div{background:#141b2e;border:1px solid #2a3550;border-radius:12px;padding:10px 6px;text-align:center;font-size:12px;font-weight:700}#kc .kz-steps b{display:block;font-size:22px;margin-bottom:2px}' +
+    '#kc .kz-card{border-radius:14px;padding:13px;margin:10px 0;color:#fff}#kc .kz-card h4{margin:0 0 3px;font:800 20px "Barlow Condensed",Inter,sans-serif;letter-spacing:.05em}#kc .kz-card p{margin:0 0 8px;font-size:13px;opacity:.95}' +
+    '#kc .kz-bp{background:linear-gradient(135deg,#4a2bd1,#8a3df0)}#kc .kz-pp{background:linear-gradient(135deg,#0c8a74,#17c28a)}' +
+    '#kc .kz-ch{display:flex;gap:6px;flex-wrap:wrap}#kc .kz-ch span{background:rgba(255,255,255,.18);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}' +
+    '#kc .kz-live{border-radius:12px;padding:10px 12px;margin:0 0 10px;font-weight:800;line-height:1.4}#kc .kz-live.on{background:linear-gradient(90deg,#c2185b,#f0583a);color:#fff}#kc .kz-live.on i{animation:kcl 1s infinite;font-style:normal}#kc .kz-live.off{background:#16203a;border:1px dashed #3b4a73;color:#c8d2e8}' +
+    '#kc .kz-sc{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;margin:10px 0}#kc .kz-sc div{border-radius:12px;padding:10px;text-align:center;color:#fff}#kc .kz-sc small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;opacity:.9}#kc .kz-sc b{font:800 26px "Barlow Condensed",Inter,sans-serif}' +
+    '#kc .kz-sc .a{background:linear-gradient(135deg,#e8923a,#f0c04c);color:#1a1200}#kc .kz-sc .b{background:linear-gradient(135deg,#4a2bd1,#8a3df0)}#kc .kz-sc .c{background:linear-gradient(135deg,#0c8a74,#17c28a)}' +
+    '#kc .kz-bid{font:800 44px "Barlow Condensed",Inter,sans-serif;color:#f0c04c;text-align:center;line-height:1;margin:4px 0}' +
+    '#kc .step button{background:#2a1f66;border-color:#5a49b8;font-size:15px;padding:12px 2px}#kc .tt{border-width:2px;padding:10px 6px}#kc .tt.on{background:#0f3a2c;border-color:#13d080;box-shadow:0 0 0 2px #13d08066}' +
+    '#kc .btn.go{background:linear-gradient(135deg,#13d080,#9be34d);font-size:17px;padding:15px;box-shadow:0 6px 18px #13d08044}' +
+    '#kc .kt button.on{background:linear-gradient(135deg,#f0c04c,#e8923a);color:#1a1200;border-color:#f0c04c}' +
+    '#kcpr{position:fixed;left:0;right:0;top:0;z-index:59;background:linear-gradient(90deg,#6a2cf0,#e8467c,#f0a43a);color:#fff;display:none;align-items:center;gap:10px;padding:8px 12px;font:700 13px Inter,system-ui,sans-serif}#kcpr b{flex:1}#kcpr button{border:0;border-radius:999px;padding:7px 14px;font-weight:800;cursor:pointer}#kcpr .g{background:#fff;color:#5b21d6}#kcpr .x{background:transparent;color:#fff;padding:7px 8px}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-  var btn = document.createElement('button'); btn.id = 'kcb'; btn.innerHTML = '🏆 PLAY &amp; WIN<small>Bid Prophet · Pavilion Pick</small>'; btn.onclick = open; document.body.appendChild(btn);
+  var btn = document.createElement('button'); btn.id = 'kcb'; btn.innerHTML = '🏆 PLAY &amp; WIN · FREE<small>Bid Prophet · Pavilion Pick</small>'; btn.onclick = open; document.body.appendChild(btn);
   /* auto-publish: the two auction-day contests appear on the live page at 8:00 AM IST, 12 Dec 2026 (practice room: always, for testing) */
   var LIVE_AT = Date.UTC(2026, 11, 12, 2, 30);
-  function pubCheck() { btn.style.display = (MODE === 'legion' || PRACT || Date.now() >= LIVE_AT) ? '' : 'none'; }
+  var pr = document.createElement('div'); pr.id = 'kcpr'; pr.innerHTML = '<b>🎯 Predict each player\'s final bid &amp; the team he joins. Free to play, top scorers win!</b><button class="g" id="kcpg">Play now</button><button class="x" id="kcpx" aria-label="Hide">✕</button>'; if (MODE === 'live') document.body.appendChild(pr);
+  var PRHID = false; pr.addEventListener('click', function (e) { if (e.target.id === 'kcpg') open(); if (e.target.id === 'kcpx') { PRHID = true; pr.style.display = 'none'; } });
+  function pubCheck() { var on = MODE === 'legion' || PRACT || Date.now() >= LIVE_AT; btn.style.display = on ? '' : 'none'; pr.style.display = (on && !PRHID && MODE === 'live' && !OPEN) ? 'flex' : 'none'; }
   if (MODE === 'live') { pubCheck(); setInterval(pubCheck, 15000); } else btn.style.display = 'none';
   var box = document.createElement('div'); box.id = 'kc'; box.innerHTML = '<div class="kh"><b>KNPL-7 · PLAY &amp; WIN</b><button class="kx" id="kcx">Close ✕</button></div><div class="kt" id="kct"></div><div class="kb" id="kcbd"></div>'; document.body.appendChild(box);
   $('kcx').onclick = close; if (MODE === 'legion') { $('kcx').style.display = 'none'; document.querySelector('#kc .kh').style.display = 'none'; var hh = document.querySelector('.hd'); if (hh) box.style.top = hh.offsetHeight + 'px'; setTimeout(open, 50); setInterval(function () { fetch(API + '/state?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (x) { S = x.state || x; if (OPEN && U && TAB === 'legion' && ME && ME.legion) draw(); }).catch(function () {}); }, 15000); }
-  function open() { OPEN = true; box.className = 'on'; refresh(); clearInterval(TMR); TMR = setInterval(function () { if (OPEN && U && TAB !== 'legion') refresh(true); }, 6000); }
-  function close() { OPEN = false; box.className = ''; clearInterval(TMR); }
+  function open() { OPEN = true; box.className = 'on'; pr.style.display = 'none'; refresh(); clearInterval(TMR); TMR = setInterval(function () { if (OPEN && U && TAB !== 'legion') refresh(true); }, 6000); }
+  function close() { OPEN = false; box.className = ''; clearInterval(TMR); pubCheck(); }
   function refresh(soft) {
     if (!U) return draw();
     Promise.all([api('/c/me'), INFO ? Promise.resolve(INFO) : api('/c/info'), TAB === 'board' ? api('/c/board') : Promise.resolve(BOARD)]).then(function (r) {
@@ -48,7 +68,7 @@
     });
   }
   function tabs() {
-    var t = MODE === 'legion' ? [['legion', '🛡 KNPL Legion 14'], ['board', '🏅 Leaderboard']] : [['predict', '🎯 Bid Prophet & Pavilion Pick'], ['board', '🏅 Leaderboard']];
+    var t = MODE === 'legion' ? [['legion', '🛡 KNPL Legion 14'], ['board', '🏅 Leaderboard']] : [['predict', '🎯 Predict'], ['how', '📖 How to play'], ['board', '🏅 Leaderboard']];
     $('kct').innerHTML = U ? t.map(function (x) { return '<button data-t="' + x[0] + '" class="' + (TAB === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') : '';
     [].forEach.call($('kct').querySelectorAll('button'), function (b) { b.onclick = function () { TAB = b.getAttribute('data-t'); refresh(); }; });
   }
@@ -56,12 +76,22 @@
     tabs(); var bd = $('kcbd');
     if (!U) return drawJoin(bd);
     if (!ME || !INFO) { bd.innerHTML = '<p class="mu">Loading…</p>'; return; }
-    if (TAB === 'legion') drawLegion(bd); else if (TAB === 'predict') drawPredict(bd); else drawBoard(bd);
+    if (TAB === 'legion') drawLegion(bd); else if (TAB === 'how') drawHow(bd); else if (TAB === 'predict') drawPredict(bd); else drawBoard(bd);
+  }
+  function HOWHTML() {
+    return '<div class="kz-hero"><div class="kz-t">PREDICT THE AUCTION.<br>WIN BRAGGING RIGHTS!</div><div class="kz-s">Guess the final bid. Pick the team. Climb the leaderboard.</div><div class="kz-ml">ലേലം പ്രവചിക്കൂ: അവസാന ബിഡും ടീമും ഊഹിച്ച് ലീഡർബോർഡിൽ മുന്നിലെത്തൂ!</div></div>' +
+      '<div class="kz-steps"><div><b>1️⃣</b>Join with name &amp; mobile<br><span class="mu">പേരും മൊബൈലും</span></div><div><b>2️⃣</b>Predict when a player is called<br><span class="mu">കളിക്കാരൻ വരുമ്പോൾ പ്രവചിക്കൂ</span></div><div><b>3️⃣</b>Watch your points grow<br><span class="mu">പോയിന്റ് കൂടുന്നത് കാണൂ</span></div></div>' +
+      '<div class="kz-card kz-bp"><h4>🎯 BID PROPHET</h4><p>Guess the final bid of each player.<br><span style="opacity:.85">ഓരോ കളിക്കാരന്റെയും അവസാന ബിഡ് ഊഹിക്കൂ.</span></p><div class="kz-ch"><span>Exact = 10 pts</span><span>Within 5% = 6</span><span>Within 10% = 3</span></div></div>' +
+      '<div class="kz-card kz-pp"><h4>🏏 PAVILION PICK</h4><p>Pick the team that gets the player.<br><span style="opacity:.85">കളിക്കാരൻ ഏത് ടീമിലേക്ക് പോകും?</span></p><div class="kz-ch"><span>Right team = 5 pts</span></div></div>';
+  }
+  function drawHow(bd) {
+    bd.innerHTML = HOWHTML() + '<div class="card"><b>When can I predict?</b><div class="mu">A prediction window opens as soon as the auctioneer calls a player. It closes at the first bid. You can change your pick until then.</div></div><div class="card"><b>Who wins?</b><div class="mu">The fans with the most points at the end of the auction. Tie: most exact bids, then the earlier entry. Winners are confirmed by phone. One entry per mobile number.</div></div><button class="btn go" id="khp">🎯 Start predicting</button>';
+    $('khp').onclick = function () { TAB = 'predict'; refresh(); };
   }
   function drawJoin(bd) {
     bd.innerHTML = (MODE === 'legion' ? '<h3>🛡 KNPL Legion 14</h3><p class="s">Pick a KNPL-7 team and build its 14 from the auction pool. On auction day, the closest match to the real squad wins. Just your name and mobile number – no password. We remember you on this browser.</p>' :
-      '<h3>Play with the Auction</h3><p class="s">Two free contests while the KNPL-7 Mega Auction is on. Just your name and mobile number – no password. We remember you on this browser.</p><div class="card"><b>🎯 Bid Prophet</b><div class="mu">Predict the final bid of each player – exact guesses score the most.</div></div><div class="card"><b>🏏 Pavilion Pick</b><div class="mu">Predict which team each player goes to.</div></div>') +
-      '<input type="text" id="kn" placeholder="Your name" maxlength="40" autocomplete="name"><input type="tel" id="km" placeholder="Mobile number (10 digits)" maxlength="14" autocomplete="tel"><div class="err" id="ke"></div><button class="btn" id="kj">Join the contests</button><p class="mu">Winners are confirmed by phone. One entry per mobile number.</p>';
+      HOWHTML()) +
+      '<input type="text" id="kn" placeholder="Your name" maxlength="40" autocomplete="name"><input type="tel" id="km" placeholder="Mobile number (10 digits)" maxlength="14" autocomplete="tel"><div class="err" id="ke"></div><button class="btn go" id="kj">🚀 Join free &amp; start playing</button><p class="mu">Winners are confirmed by phone. One entry per mobile number.</p>';
     $('kj').onclick = function () {
       $('kj').disabled = true; api('/c/join', { name: $('kn').value, mobile: $('km').value }).then(function (r) {
         $('kj').disabled = false; if (!r.ok) return $('ke').textContent = r.error;
@@ -121,14 +151,14 @@
     var pid = ME.live, cur = S && S.cur, p = pid && P()[pid], mine = {};
     ME.preds.forEach(function (x) { mine[x.pid + x.k] = x.val; });
     if (pid !== LASTPID) { LASTPID = pid; PRED = { bid: pid ? (mine[pid + 'bid'] || cur.open) : null, team: pid ? (mine[pid + 'team'] != null ? mine[pid + 'team'] : null) : null }; }
-    var h = '<h3>🎯 Bid Prophet · 🏏 Pavilion Pick</h3><p class="s">When a player comes up, predict his final bid and the team he joins – before the first bid. Bid: exact = 10 pts, within 5% = 6, within 10% = 3. Team: 5 pts. Top scorers win.</p>';
+    var h = '<div class="kz-sc"><div class="a"><small>Your points</small><b>' + (ME.me.bid + ME.me.team) + '</b></div><div class="b"><small>🎯 Bid Prophet</small><b>' + ME.me.bid + '</b>' + (ME.me.rankBid ? '<small>rank ' + ME.me.rankBid + '</small>' : '') + '</div><div class="c"><small>🏏 Pavilion Pick</small><b>' + ME.me.team + '</b>' + (ME.me.rankTeam ? '<small>rank ' + ME.me.rankTeam + '</small>' : '') + '</div></div>' +
+      (p ? '<div class="kz-live on"><i>🔴</i> LIVE NOW: predict before the first bid!</div>' : '<div class="kz-live off">⏳ Waiting for the next player. The window opens when the auctioneer calls one. Check <b>How to play</b> meanwhile.</div>');
     if (p) {
       h += '<div class="card"><div class="pl fix" style="border:0"><img src="' + KA.photo(pid) + '" alt=""><div class="n"><span style="font-size:18px">' + esc(p.n) + '</span><i>' + esc(p.c) + ' · SR ' + p.s + ' · opening bid ' + fmt(cur.open) + '</i></div></div>' +
-        '<div class="mu" style="margin-top:8px">🎯 Bid Prophet – final bid (points)</div><div class="big" id="kbv">' + fmt(PRED.bid) + '</div><div class="step"><button data-d="-500">−500</button><button data-d="-100">−100</button><button data-d="100">+100</button><button data-d="500">+500</button><button data-d="2000">+2000</button></div>' +
+        '<div class="mu" style="margin-top:8px">🎯 Bid Prophet – final bid (points)</div><div class="kz-bid" id="kbv">' + fmt(PRED.bid) + '</div><div class="step"><button data-d="-500">−500</button><button data-d="-100">−100</button><button data-d="100">+100</button><button data-d="500">+500</button><button data-d="2000">+2000</button></div>' +
         '<div class="mu" style="margin-top:8px">🏏 Pavilion Pick – which team gets him?</div><div class="tg">' + KA.DATA.teams.map(function (t, i) { return '<div class="tt' + (PRED.team === i ? ' on' : '') + '" data-i="' + i + '"><img src="' + t.logo + '" alt="">' + esc(t.n) + '</div>'; }).join('') + '</div>' +
-        '<button class="btn" id="kps">Lock my prediction</button><div class="err" id="kpe"></div></div>';
-    } else h += '<div class="card"><b>Waiting for the next player…</b><div class="mu">The prediction window opens as soon as the auctioneer calls a player and closes at the first bid. Predictions start once the auction goes live.</div></div>';
-    h += '<div class="card"><div class="mu">Your score so far</div><div class="big">' + (ME.me.bid + ME.me.team) + ' pts</div><div class="mu">Bid Prophet ' + ME.me.bid + (ME.me.rankBid ? ' (rank ' + ME.me.rankBid + ')' : '') + ' · Pavilion Pick ' + ME.me.team + (ME.me.rankTeam ? ' (rank ' + ME.me.rankTeam + ')' : '') + '</div></div>';
+        '<button class="btn go" id="kps">🔒 Lock my prediction</button><div class="err" id="kpe"></div></div>';
+    }
     var done = []; ME.preds.forEach(function (x) { if (x.k === 'bid' && S && S.sold[x.pid] && S.sold[x.pid].step !== 'OWNER' && S.sold[x.pid].step !== 'DRAFT') done.push(x); });
     if (done.length) h += '<div class="card"><div class="mu">Your results</div><table><tr><th>Player</th><th>You</th><th>Final</th></tr>' + done.slice(-12).reverse().map(function (x) { var s = S.sold[x.pid], tp = mine[x.pid + 'team']; return '<tr><td>' + esc(P()[x.pid].n) + '</td><td>' + fmt(x.val) + (tp != null ? '<br><span class="mu">' + esc(TM(tp).n.split(' ')[0]) + '</span>' : '') + '</td><td>' + fmt(s.amt) + '<br><span class="mu">' + esc(TM(s.team).n.split(' ')[0]) + '</span></td></tr>'; }).join('') + '</table></div>';
     bd.innerHTML = h;
