@@ -122,6 +122,7 @@ body.qz .mh,body.qz .fl,body.qz .pb,body.qz .cl{display:none}
 <img class="mh t" src="m/t.webp" alt="" width="85" height="150" decoding="async"><img class="mh mk" src="m/k.webp" alt="" width="80" height="150" decoding="async"><span class="fl a">🏏</span><span class="fl b">🏆</span><span class="fl c">🎯</span><span class="fl d">⚡</span><img src="m/logo.webp" alt="KNPL" width="78" height="78" fetchpriority="high"><div class="k" data-t="kick">KNPL-7 PLAYBOOK SERIES</div><h1>THE KNPL STRATEGIST CHALLENGE</h1>
 <div class="tag" data-t="tag"><b>Know the game before the game.</b></div><div class="pb" data-t="pb">📘 THE PLAYBOOK CHALLENGE</div><div><span class="cl" id="cl"></span></div></div>
 <div class="w">
+<div class="box" id="results" hidden></div>
 <div class="box" id="login">
 <label class="big" for="l4" data-t="l4">Last 4 digits of your registered WhatsApp number</label>
 <div class="row"><input class="l4" id="l4" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"><button class="btn" id="go" data-t="go">Continue ▶</button></div>
@@ -139,8 +140,8 @@ body.qz .mh,body.qz .fl,body.qz .pb,body.qz .cl{display:none}
 </div>
 <script>
 const API_URL='https://script.google.com/macros/s/AKfycbyNhf6lN5OxZ9FcLm5FbVQ0f82M7qH-7nPUSLW8e_HfXg58IZyl6BLM0bGb4fcAGms5/exec';
-const CLOSE_MS=new Date('2026-12-07T21:30:00+05:30').getTime();
-const CLOSE_TXT=['Closes Mon, 7 Dec 2026, 9:30 PM IST','അവസാനിക്കുന്നത്: തിങ്കൾ, 2026 ഡിസംബർ 7, രാത്രി 9:30 (IST)'];
+let CLOSE_MS=new Date('2026-12-07T21:30:00+05:30').getTime();
+let CLOSE_TXT=['Closes Mon, 7 Dec 2026, 9:30 PM IST','അവസാനിക്കുന്നത്: തിങ്കൾ, 2026 ഡിസംബർ 7, രാത്രി 9:30 (IST)'];
 const API=(location.hostname==='localhost'||location.hostname==='127.0.0.1')&&new URLSearchParams(location.search).get('api')||API_URL;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -331,4 +332,18 @@ const yes=$('yes');if(yes)yes.onclick=()=>{RES=null;NOTICE='';start()};
 const no=$('no');if(no)optBtn(no,()=>{ME.best=r.best=RESBEST;renderRes();scrollTo(0,0)},$('derr'));
 }
 applyLang();
-</script></body></html>
+/* the Core Committee can move the closing time or pause the contest, and publish the results poster: read that from the backend */
+(async()=>{try{
+const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'stStatus'})});const j=await r.json();if(!j.ok)return;
+const st=j.status||{};
+if(st.closeAt){const d=new Date(String(st.closeAt).replace(' ','T')+(/[zZ]|[+-]\d\d:?\d\d$/.test(st.closeAt)?'':'+05:30'));
+ if(!isNaN(d)){CLOSE_MS=st.open===false?0:d.getTime();
+  const fm=(loc)=>new Intl.DateTimeFormat(loc,{timeZone:'Asia/Kolkata',weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true}).format(d);
+  CLOSE_TXT=['Closes '+fm('en-IN')+' IST','അവസാനിക്കുന്നത്: '+fm('ml-IN')+' (IST)']}}
+else if(st.open===false)CLOSE_MS=0;
+applyLang();
+if(j.results&&j.results.took&&window.KSResults){const box=$('results');box.hidden=false;
+ box.innerHTML='<h2>'+(LANG==='ml'?'ഫലം പ്രഖ്യാപിച്ചു 🎉':'The results are out 🎉')+'</h2><div class="mut" style="margin-bottom:10px">'+(LANG==='ml'?'ആകെ '+j.results.took+' പേർ പങ്കെടുത്തു. നന്ദി!':j.results.took+' members took part. Thank you!')+'</div><div id="rpost"></div>';
+ KSResults.mount($('rpost'),j.results,{base:'',name:'KNPL7_Strategist_Results.png',dl:LANG==='ml'?'ഡൗൺലോഡ് ⬇':'Download ⬇',share:LANG==='ml'?'ഷെയർ 📤':'Share 📤'})}
+}catch(e){}})();
+</script><script src="results-poster.js"></script></body></html>

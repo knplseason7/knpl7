@@ -31,6 +31,7 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
 @media(max-width:600px){main{padding:10px}.hd b{font-size:17px}}
 </style></head><body>
 <div id="root"></div>
+<script src="../strategist/results-poster.js"></script>
 <script>
 (function () {
   var PRACT = /[?&]room=practice\b/.test(location.search), API = 'https://knpl7-finance-api.sobhapremierleague2020.workers.dev/auction' + (PRACT ? '-practice' : '');
@@ -55,11 +56,11 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
   function start() { loadMeta().then(draw); clearInterval(TMR); TMR = setInterval(function () { if (VIEW === 'contests') refresh().then(function () { loadMeta().then(function () { if (!SEL && !document.activeElement || document.activeElement.tagName !== 'INPUT') draw(); }); }); }, 15000); }
   /* ---------- shell */
   function draw() {
-    var navs = [['home', '🏠 Home'], ['contests', '🏆 Contests'], ['launch', '🚀 Launch'], ['sponsors', '🤝 Sponsors'], ['finance', '💰 Finance Desk'], ['auction', '🔨 Mega Auction'], ['links', '🧰 All Tools']];
+    var navs = [['home', '🏠 Home'], ['contests', '🏆 Contests'], ['launch', '🚀 Launch'], ['sponsors', '🤝 Sponsors'], ['strategist', '♟️ Strategist'], ['finance', '💰 Finance Desk'], ['auction', '🔨 Mega Auction'], ['links', '🧰 All Tools']];
     $('root').innerHTML = '<div class="hd"><img class="l" src="../bidcast/knpl-logo.png" alt=""><b>KNPL ADMIN DESK<small>KERALA NAMBOODIRIS PREMIER LEAGUE</small></b><span class="sp"></span><span class="pill ' + (PRACT ? 'pr' : 'on') + '">' + (PRACT ? 'PRACTICE ROOM' : 'REAL ROOM') + '</span><button class="btn sm" id="lo">Lock</button></div><div class="nav">' + navs.map(function (n) { return '<button data-v="' + n[0] + '" class="' + (VIEW === n[0] ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div><main id="mn"></main>';
-    [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { VIEW = b.getAttribute('data-v'); SEL = null; if (VIEW === 'contests') refresh().then(function () { loadMeta().then(draw); }); else if (VIEW === 'launch') loadLaunch().then(draw); else if (VIEW === 'sponsors') loadSp().then(draw); else draw(); }; });
+    [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { VIEW = b.getAttribute('data-v'); SEL = null; if (VIEW === 'contests') refresh().then(function () { loadMeta().then(draw); }); else if (VIEW === 'launch') loadLaunch().then(draw); else if (VIEW === 'sponsors') loadSp().then(draw); else if (VIEW === 'strategist') loadSt().then(draw); else draw(); }; });
     $('lo').onclick = function () { try { sessionStorage.removeItem(SK); } catch (e) {} CODE = ''; clearInterval(TMR); gate(); };
-    var m = $('mn'); ({ home: home, contests: contests, launch: launchView, sponsors: sponsorsView, finance: financeView, auction: auction, links: links })[VIEW](m);
+    var m = $('mn'); ({ home: home, contests: contests, launch: launchView, sponsors: sponsorsView, strategist: strategistView, finance: financeView, auction: auction, links: links })[VIEW](m);
   }
   function tile(i, t, d, href, chips, soon) { return '<a class="tile' + (soon ? ' soon' : '') + '" ' + (href ? 'href="' + href + '" target="_blank" rel="noopener"' : '') + '><div class="ic">' + i + '</div><b>' + t + '</b><span class="d">' + d + '</span><div class="row">' + (chips || []).map(function (c) { return '<span class="chip ' + (c[1] || '') + '">' + c[0] + '</span>'; }).join('') + '</div></a>'; }
   var pr = PRACT ? '?room=practice' : '';
@@ -68,7 +69,7 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
       tile('🔨', 'Auctioneer console', 'Run the Mega Auction: call players, bids, tie, cash bid, reset for LIVE.', '../auction/admin.html' + pr, [['LIVE', 'g'], ['auctioneer code']]) +
       tile('📺', 'Public live view', 'The link fans watch. Bid Prophet &amp; Pavilion Pick appear here at 8:00 AM.', '../auction/live.html' + pr, [['PUBLIC', 'g']]) +
       tile('🛡', 'Legion 14 page', 'Public contest page. Share it now; closes 8:00 AM on 12 Dec.', '../auction/legion.html' + pr, [['PUBLIC', 'g']]) +
-      tile('♟️', 'Strategist Challenge', 'Quiz for Owners, Drafted Players and Committee Members on the Playbook Series.', '../strategist/', [['PUBLIC', 'g']]) +
+      '<a class="tile" id="tst"><div class="ic">♟️</div><b>Strategist Challenge</b><span class="d">Entries, closing time, results poster and publishing for the Playbook quiz.</span><div class="row"><span class="chip g">PUBLIC</span><span class="chip y">ADMIN</span></div></a>' +
       '</div>' + shareCard() + '<h2>Contest results &amp; participants</h2><div class="grid"><a class="tile" id="tc"><div class="ic">🏆</div><b>Contest Admin</b><span class="d">Participants, leaderboards, winners and CSV for Legion 14, Bid Prophet and Pavilion Pick.</span><div class="row"><span class="chip g">BUILT-IN</span></div></a></div>' +
       '<h2>Season operations</h2><div class="grid">' +
       tile('💰', 'Finance Desk', 'Income, budget, Team Building Allowance, consolidated statement.', '../finance/', [['LIVE', 'g'], ['finance code']]) +
@@ -83,6 +84,7 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
     $('tc').onclick = function () { VIEW = 'contests'; refresh().then(function () { loadMeta().then(draw); }); };
     $('tl').onclick = function () { VIEW = 'launch'; loadLaunch().then(draw); };
     $('tsp').onclick = function () { VIEW = 'sponsors'; loadSp().then(draw); };
+    $('tst').onclick = function () { VIEW = 'strategist'; loadSt().then(draw); };
     bindShare(m);
   }
   /* ---------- share links: public pages, copied or sent on WhatsApp (real room links, never practice) */
@@ -145,6 +147,54 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
         '<div class="note" style="border-color:' + (same ? '#1c6b47' : '#6b5a1c') + '">' + (LC.tournament.id ? (same ? '✅ The relay is on the saved tournament.' : '⚠️ The relay is publishing a different tournament (' + esc(t.name) + ') than the saved link. Open the KNPL-7 tournament on CricHeroes and start the relay there.') : 'Save the tournament link first.') + (fresh ? '' : ' ⚠️ The relay has not published for over 2 minutes – it may not be running (normal before the tournament).') + '</div>';
       out.innerHTML = RT;
     }).catch(function (e) { RT = '<div class="note" style="border-color:#6b2c2c">❌ Could not read the relay feed: ' + esc(e.message) + '. Check the feed address.</div>'; out.innerHTML = RT; });
+  }
+  /* ---------- Strategist Challenge: entries, controls, results poster (talks to its own Google Apps Script backend) */
+  var ST_API = 'https://script.google.com/macros/s/AKfycbyNhf6lN5OxZ9FcLm5FbVQ0f82M7qH-7nPUSLW8e_HfXg58IZyl6BLM0bGb4fcAGms5/exec', STD = null, STE = '', STF = 'all', STQ = '', STSUB = 'entries';
+  function stApi(action, extra) {
+    return fetch(ST_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action, code: CODE }, extra || {})) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'Could not reach the Strategist backend. Check the internet and try again.' }; });
+  }
+  function loadSt() { STE = ''; return stApi('stAdminData').then(function (r) { if (r.ok) STD = r; else { STD = null; STE = /Unknown action/i.test(r.error || '') ? 'update' : (r.error || 'Could not load.'); } }); }
+  function stSnap() { var s = STD.summary; return { eligible: s.eligible, took: s.took, attempts: s.attempts, avgPct: s.avgPct, total: s.total, tiers: s.tiers, topics: s.topics }; }
+  function strategistView(m) {
+    if (STE === 'update') { m.innerHTML = '<h2>Strategist Challenge</h2><div class="note" style="border-color:#6b5a1c"><b>One-time update needed.</b> The Strategist backend (Google Apps Script) does not have the admin functions yet. Open script.google.com, open the "KNPL Strategist Challenge" project, replace the code with the new <b>Strategist.gs</b> file sent in the chat, then Deploy &rarr; Manage deployments &rarr; pencil &rarr; Version: New version &rarr; Deploy (the link stays the same). Then press Retry.</div><button class="btn pri" id="sr">Retry</button>'; $('sr').onclick = function () { loadSt().then(draw); }; return; }
+    if (STE) { m.innerHTML = '<h2>Strategist Challenge</h2><div class="note" style="border-color:#6b2c2c">❌ ' + esc(STE) + '</div><button class="btn pri" id="sr">Retry</button>'; $('sr').onclick = function () { loadSt().then(draw); }; return; }
+    if (!STD) { m.innerHTML = '<p class="mu">Loading…</p>'; return; }
+    var s = STD.summary, st = STD.status, pub = STD.published, closeV = (st.closeAt || '').replace(' ', 'T');
+    var open = st.open, roles = ['all', 'Owner', 'Drafted', 'Committee'];
+    var rows = s.entries.filter(function (e) { var f = STF === 'all' || (STF === 'Owner' && /owner/i.test(e.role)) || (STF === 'Drafted' && /drafted/i.test(e.role)) || (STF === 'Committee' && /committee/i.test(e.role)); return f && (!STQ || (e.name + ' ' + e.team).toLowerCase().indexOf(STQ) >= 0); });
+    var tcount = {}; s.tiers.forEach(function (t) { tcount[t.n] = t.count; });
+    m.innerHTML = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Strategist Challenge</h2><span class="pill ' + (open ? 'on' : '') + '">' + (open ? 'OPEN' : 'CLOSED / PAUSED') + '</span><span class="sp" style="flex:1"></span><a class="btn sm" href="../strategist/" target="_blank" rel="noopener">Open page ↗</a><button class="btn sm" id="stcp">Copy link</button><button class="btn sm" id="stwa">WhatsApp</button><button class="btn sm" id="strf">↻ Refresh</button></div>' +
+      '<div class="kp" style="margin-top:10px"><div><b>' + s.took + ' / ' + s.eligible + '</b><span>members took part</span></div><div><b>' + (s.eligible ? Math.round(s.took / s.eligible * 100) : 0) + '%</b><span>participation</span></div><div><b>' + s.attempts + '</b><span>attempts</span></div><div><b>' + s.avgPct + '%</b><span>average best score</span></div><div><b>' + s.total + '</b><span>questions</span></div></div>' +
+      '<div class="card"><b>Contest controls</b><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><label class="mu">Closes (IST)</label><input type="datetime-local" id="stc" value="' + esc(closeV) + '" style="background:#0b1220;color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:8px 10px"><button class="btn" id="stcs">Save closing time</button><button class="btn" id="stpz">' + (open ? '⏸ Pause contest' : '▶ Resume contest') + '</button><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="strv"' + (st.review ? ' checked' : '') + '> Show correct answers after submit</label></div><div class="err" id="ste"></div></div>' +
+      '<div class="sub"><button data-sb="entries" class="' + (STSUB === 'entries' ? 'on' : '') + '">📋 Entries (' + s.took + ')</button><button data-sb="notyet" class="' + (STSUB === 'notyet' ? 'on' : '') + '">⏳ Not played yet (' + s.notYet.length + ')</button><button data-sb="poster" class="' + (STSUB === 'poster' ? 'on' : '') + '">🖼 Results poster</button></div><div id="stb"></div>';
+    var body = $('stb');
+    if (STSUB === 'entries') {
+      body.innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><input type="search" id="stq" placeholder="Search name or team" value="' + esc(STQ) + '" style="flex:1;min-width:180px"><div class="sub" style="margin:0">' + roles.map(function (r) { return '<button data-rf="' + r + '" class="' + (STF === r ? 'on' : '') + '">' + (r === 'all' ? 'All' : r) + '</button>'; }).join('') + '</div><button class="btn" id="stcsv">⬇ CSV</button></div>' +
+        '<div class="tw"><table><tr><th>#</th><th>Name</th><th>Role</th><th>Team</th><th>Best</th><th>Time</th><th>Tries</th><th>Badge</th><th>Status</th></tr>' + (rows.length ? rows.map(function (e) { return '<tr><td>' + e.rank + '</td><td><b>' + esc(e.name) + '</b></td><td class="mu">' + esc(e.role) + '</td><td class="mu">' + esc(e.team) + '</td><td><b>' + e.score + '</b> / ' + e.total + '</td><td class="mu">' + Math.floor(e.seconds / 60) + ':' + ('0' + e.seconds % 60).slice(-2) + '</td><td>' + e.attempts + '</td><td>' + esc(e.badge) + '</td><td><span class="chip ' + (e.final ? 'g' : 'y') + '">' + (e.final ? 'FINAL' : 'CAN IMPROVE') + '</span></td></tr>'; }).join('') : '<tr><td colspan="9" class="mu">No entries match.</td></tr>') + '</table></div>';
+      $('stq').oninput = function () { STQ = this.value.toLowerCase(); var p = this.selectionStart; draw(); var q = $('stq'); q.focus(); q.setSelectionRange(p, p); };
+      [].forEach.call(body.querySelectorAll('[data-rf]'), function (b) { b.onclick = function () { STF = b.getAttribute('data-rf'); draw(); }; });
+      $('stcsv').onclick = function () {
+        var csv = [['Rank', 'Name', 'Role', 'Team', 'Best score', 'Total', 'Seconds', 'Attempts', 'Badge', 'Final']].concat(s.entries.map(function (e) { return [e.rank, e.name, e.role, e.team, e.score, e.total, e.seconds, e.attempts, e.badge, e.final ? 'yes' : 'no']; })).map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'KNPL_Strategist_Entries.csv'; a.click();
+      };
+    } else if (STSUB === 'notyet') {
+      body.innerHTML = '<div class="note">Members of the KNPL Meeting Desk directory (Owners, Drafted Players, Committee) who have not taken part yet.</div><div class="card" style="display:flex;gap:6px;flex-wrap:wrap">' + (s.notYet.length ? s.notYet.map(function (c) { return '<span class="chip" title="' + esc(c.role) + '">' + esc(c.name) + (c.team ? ' · ' + esc(c.team) : '') + '</span>'; }).join('') : '<span class="mu">Everyone has taken part. 🎉</span>') + '</div>' + (s.notYet.length ? '<button class="btn" id="stnc">Copy names</button>' : '');
+      if ($('stnc')) $('stnc').onclick = function () { var t = s.notYet.map(function (c) { return c.name + (c.team ? ' (' + c.team + ')' : ''); }).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $('stnc').textContent = '✅ Copied'; }).catch(function () { prompt('Copy:', t); }); };
+    } else {
+      body.innerHTML = '<div class="note">The poster shows participation, the number of members who earned each KSC badge, and the strongest and toughest topics. It has no names. ' + (pub ? '<b style="color:var(--gr)">Published on the Strategist page ' + ist(pub.at) + '.</b>' : 'Not published yet.') + '</div><div id="stpo"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:center"><button class="btn pri" id="stpb">' + (pub ? '🔄 Update the published poster' : '📣 Publish on the Strategist page') + '</button>' + (pub ? '<button class="btn" id="stup">Unpublish</button>' : '') + '</div><div class="err" id="stpe" style="text-align:center"></div><p class="mu" style="text-align:center;font-size:12px">Download or Share the poster below for WhatsApp. Publishing also shows it on the Strategist page for everyone. The poster uses the figures as they are now, so publish after the contest closes.</p>';
+      KSResults.mount($('stpo'), stSnap(), { base: '../strategist/', name: 'KNPL7_Strategist_Results.png' });
+      $('stpb').onclick = function () { if (!confirm('Publish the results poster on the Strategist page now? Everyone who opens the page will see it.')) return; $('stpb').disabled = true; stApi('stAdminPublish').then(function (r) { if (!r.ok) { $('stpb').disabled = false; $('stpe').textContent = r.error; return; } STD.published = r.published; draw(); }); };
+      if ($('stup')) $('stup').onclick = function () { stApi('stAdminPublish', { publish: false }).then(function (r) { if (r.ok) { STD.published = null; draw(); } }); };
+    }
+    [].forEach.call(m.querySelectorAll('[data-sb]'), function (b) { b.onclick = function () { STSUB = b.getAttribute('data-sb'); draw(); }; });
+    var link = new URL('../strategist/', location.href).href;
+    $('stcp').onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { $('stcp').textContent = '✅ Copied'; }).catch(function () { prompt('Copy this link:', link); }); };
+    $('stwa').onclick = function () { window.open('https://wa.me/?text=' + encodeURIComponent(shMsg(0)), '_blank'); };
+    $('strf').onclick = function () { loadSt().then(draw); };
+    var set = function (b) { stApi('stAdminSet', b).then(function (r) { if (!r.ok) { $('ste').textContent = r.error; return; } STD.status = r.status; draw(); }); };
+    $('stcs').onclick = function () { var v = $('stc').value; if (!v) { $('ste').textContent = 'Pick the closing date and time.'; return; } set({ closeAt: v.replace('T', ' ').slice(0, 16) }); };
+    $('stpz').onclick = function () { set({ paused: open }); };
+    $('strv').onchange = function () { set({ review: this.checked }); };
   }
   /* ---------- Finance Desk, shown inside the Admin Desk (it keeps its own finance login) */
   function financeView(m) {
