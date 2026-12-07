@@ -225,6 +225,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 .devb{margin-left:8px;padding:4px 10px!important;font-size:12px!important;letter-spacing:0;text-transform:none}
 @media(max-width:1300px){.lin{font-size:8.5px;padding:1px 4px}}
 .tsh{flex-wrap:nowrap!important;white-space:nowrap;align-items:center}@media(max-width:1650px){.tsh .thint{display:none}}@media(max-width:1450px){.tsh .tleg{display:none}}
+.rlwait{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-size:16px;color:var(--mu)}.rlwait i{width:18px;height:18px;border-radius:50%;border:3px solid var(--line,#334);border-top-color:var(--ac);animation:rlsp .8s linear infinite}@keyframes rlsp{to{transform:rotate(360deg)}}.rlsum{margin:12px 0;padding:10px 14px;border-radius:12px;font-size:17px;font-weight:700}.rlsum.part{background:rgba(229,72,77,.14);color:#ff8a8d;border:1px solid rgba(229,72,77,.5)}.rlsum.all{background:rgba(46,204,113,.14);color:#5fe39a;border:1px solid rgba(46,204,113,.5)}.rlh{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin:6px 0}.rll{display:grid;gap:5px;grid-template-columns:1fr}@media(min-width:620px){.rll{grid-template-columns:1fr 1fr}}.rlbt{position:sticky;bottom:-18px;margin:12px -18px -18px;padding:10px 18px 14px;background:var(--p1);border-top:1px solid rgba(255,255,255,.08)}.rlr{display:flex;align-items:center;gap:9px;padding:5px 9px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(229,72,77,.35)}.rlr img{width:30px;height:30px;border-radius:50%;object-fit:contain;background:#fff;flex:none}.rlr span{display:flex;flex-direction:column;min-width:0}.rlr b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rlr small{font-size:12px;color:var(--mu)}.rlp{margin-top:10px;color:var(--mu);font-size:13px}.rlp summary{cursor:pointer}.rlc{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.rlc span{padding:2px 8px;border-radius:8px;background:rgba(46,204,113,.14);color:#5fe39a;font-weight:700;font-size:12px}.atb{background:rgba(46,204,113,.16)!important;color:#5fe39a!important;border-color:rgba(46,204,113,.5)!important}
 </style></head><body>
 <div class="bar">
   <img class="k" src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:26px"><div class="t" style="font-size:15px">AUCTIONEER</div><span class="modeb" id="modeB">DEMO</span>
@@ -264,7 +265,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
     </div>
   </div>
   <div class="pane side">
-    <div class="sh tsh">Teams <span class="thint" style="font-weight:600;letter-spacing:0;text-transform:none">· tap for paddle / 🟨 / 🟥</span><span class="lincnt" id="linCnt"></span><button class="b2 devb" onclick="devOpen()" title="Logged-in team devices: refresh, log out">📱 Devices</button><div class="sp"></div><span class="tleg" title="Can bid / leading / attention"><span style="color:var(--gr)">▍</span> can bid &nbsp;<span style="color:var(--ac)">▢</span> leading &nbsp;✋ help</span></div>
+    <div class="sh tsh">Teams <span class="thint" style="font-weight:600;letter-spacing:0;text-transform:none">· tap for paddle / 🟨 / 🟥</span><span class="lincnt" id="linCnt"></span><button class="b2 devb atb" onclick="rollStart()" title="Check which teams are logged in and answering now">✅ Attendance</button><button class="b2 devb" onclick="devOpen()" title="Logged-in team devices: refresh, log out">📱 Devices</button><div class="sp"></div><span class="tleg" title="Can bid / leading / attention"><span style="color:var(--gr)">▍</span> can bid &nbsp;<span style="color:var(--ac)">▢</span> leading &nbsp;✋ help</span></div>
     <div class="tg" id="tg"></div>
     <div class="nx" id="nx"></div>
   </div>
@@ -284,7 +285,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
       <button onclick="act({t:'resume'})"><b>▶ Resume bidding</b><span>Timer restarts; the poster clears itself</span></button>
       <button onclick="openTools('give')"><b>✍️ Give player</b><span>Tie cash bid, Round 4 or a correction</span></button>
       <button onclick="netOpen()"><b>📶 Network check – all teams</b><span>Each team device runs a quick test and reports speed, signal and battery</span></button>
-      <button onclick="devOpen()"><b>📵 Log out team devices</b><span>One, several or all teams – e.g. someone else is logged in and the owner needs to bid</span></button>
+      <button onclick="rollStart()"><b>✅ Check attendance</b><span>Which teams are logged in now – absent teams with owner names</span></button><button onclick="devOpen()"><b>📵 Log out team devices</b><span>One, several or all teams – e.g. someone else is logged in and the owner needs to bid</span></button>
       <button onclick="doUndo()"><b>↶ Undo last result</b><span>Last step: a called player with no bid, else the last sold / unsold</span></button>
       <button onclick="pullBackup(true).catch(function(e){KA.toast(e.message,true)})"><b>⬇ Save backup to this phone</b><span>Full copy of the auction right now</span></button>
       <button onclick="openTools('safe')"><b>🛟 Standby &amp; safety</b><span>If the internet fails: continue on this device</span></button>
@@ -316,7 +317,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
   <p style="color:var(--mu);font-size:14px">It is past 8:10 AM on 12 December and RESET FOR LIVE has not been done. Bids are on hold.</p>
   <div class="row" style="justify-content:center;margin-top:16px"><button class="b2 r" id="lmLive" style="padding:14px 18px">🔴 LIVE auction – reset for LIVE</button><button class="b2" id="lmMock" style="padding:14px 18px">Mock / demo</button></div>
   <p style="color:var(--mu);font-size:12px;margin-top:10px">LIVE clears all demo bids and starts the real auction (owners and drafted players stay). Call the player again after it.</p></div>
-<div class="sheet" id="netSh" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,96vw);max-height:calc(100vh - 16px);overflow:auto;padding:18px"></div><div class="sheet" id="devSh" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:calc(100vh - 16px);overflow:auto;padding:18px"></div><div class="sheet" id="br" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(500px,94vw);max-height:calc(100vh - 16px);overflow:auto;padding:22px;text-align:center;border-color:var(--ac)"></div>
+<div class="sheet" id="netSh" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,96vw);max-height:calc(100vh - 16px);overflow:auto;padding:18px"></div><div class="sheet" id="rollSh" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,96vw);max-height:calc(100vh - 16px);overflow:auto;padding:18px"></div><div class="sheet" id="devSh" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:calc(100vh - 16px);overflow:auto;padding:18px"></div><div class="sheet" id="br" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(500px,94vw);max-height:calc(100vh - 16px);overflow:auto;padding:22px;text-align:center;border-color:var(--ac)"></div>
 <div class="sheet" id="ask"><h3 id="askT"></h3><p id="askP"></p><div class="row" style="justify-content:center;margin-top:16px"><button class="b2" id="askN">Cancel</button><button class="b2 y" id="askY">OK</button></div></div>
 <div class="off" id="offBar">STANDBY – running on this laptop. Tap a team for paddle bids. <a href="live.html?local=1&big=1" target="_blank" style="color:#fff">Open standby screen ↗</a></div>
 <script src="cards.js?v=3" defer></script><script src="engine.js?v=14"></script><script src="common.js?v=35"></script><script src="fx.js?v=12"></script><script src="xl.js?v=3"></script>
@@ -389,7 +390,7 @@ function renderCtl(s) {
   [].forEach.call($('mSteps').children, function (b) { b.onclick = function () { if (b.dataset.k === s.step) return; ask('Move to ' + KA.stepName(b.dataset.k) + '?', '', 'Move').then(function (y) { if (y) act({ t: 'step', k: b.dataset.k }); }); }; });
   $('mmSeq').className = 'b2' + (s.mode[s.step] === 'seq' ? ' y' : ''); $('mmRand').className = 'b2' + (s.mode[s.step] === 'rand' ? ' y' : '');
 }
-function closeAll() { if (askCb) return askEnd(false); SHEET = null; $('teamSh').className = 'sheet'; $('tools').className = 'sheet'; $('devSh').className = 'sheet'; $('netSh').className = 'sheet'; $('veil').className = 'veil'; }
+function closeAll() { if (askCb) return askEnd(false); SHEET = null; $('teamSh').className = 'sheet'; $('tools').className = 'sheet'; $('devSh').className = 'sheet'; $('netSh').className = 'sheet'; $('rollSh').className = 'sheet'; $('veil').className = 'veil'; }
 $('veil').onclick = closeAll;
 
 /* ---------- pop-ups for the moments the auctioneer must announce: time up, bid matched, cash bid */
@@ -527,6 +528,7 @@ function start(code) {
       if (m.t === 'auth') { if (!m.ok) { $('lerr').textContent = m.error; localStorage.removeItem(KA.k('knplAucAdmin')); $('loginBox').style.display = ''; return; } localStorage.setItem(KA.k('knplAucAdmin'), code); $('loginBox').style.display = 'none'; $('app').style.display = ''; pullBackup().catch(function () {}); }
       if (m.t === 'nack') { KA.toast(m.error, true); fixHide(); NEXTFIX = false; }
       if (m.t === 'netsaved' && m.net) { NETH = m.net.hist || []; Object.keys(m.net.last || {}).forEach(function (t) { NETR[t] = m.net.last[t]; }); }
+      if (m.t === 'here' && ROLL && m.id === ROLL.id) { ROLL.here[m.team] = 1; rollRender(); }
       if (m.t === 'netreport') { NETR[m.team] = Object.assign({ at: Date.now() }, m.r); NETH.push(Object.assign({ team: m.team }, NETR[m.team])); if (NETH.length > 400) NETH = NETH.slice(-400); if (SHEET === m.team) renderTeam(S); if ($('netSh').className.indexOf('show') >= 0) netRender(); }
     },
     onState: function (s) { if (OFF) return; S = s; render(s); if (s.fx && (s.fx.sold || s.fx.unsold)) pullBackup().catch(function () {}); } });
@@ -627,6 +629,37 @@ function hpBox(i, on) {
 }
 function hpReply(i, txt) { txt = String(txt || '').trim(); if (!txt) return; act({ t: 'attnreply', team: i, text: txt }); KA.toast('Reply sent to ' + KA.team(i).n); }
 function hpWarn(i) { ask('🟨 Warning for raising the hand without a valid reason?', KA.team(i).n, 'Give warning', 'w').then(function (y) { if (!y) return; act({ t: 'coc', team: i, k: 'warn', why: 'Hand raised without reason' }); act({ t: 'attnreply', team: i, text: '🟨 Warning: the hand was raised without a valid reason. Please use ✋ only for a real problem.' }); }); }
+/* ---------- attendance: every logged-in team page must answer now; absent teams with owner names */
+var ROLL = null;
+function ownerOf(i) { var t = KA.team(i), o = (t.init || []).filter(function (x) { return x.role === 'Owner'; })[0], p = o && KA.P[o.id]; return p ? p.n : ''; }
+function rollStart() {
+  if (OFF) return KA.toast('Attendance needs the ONLINE connection', true);
+  closeAll(); ROLL = { id: Date.now(), here: {}, done: false }; act({ t: 'roll', id: ROLL.id });
+  $('veil').className = 'veil show'; $('rollSh').className = 'sheet show'; rollRender();
+  var id = ROLL.id; setTimeout(function () { if (ROLL && ROLL.id === id) { ROLL.done = true; rollRender(); } }, 4000);
+}
+function rollRender() {
+  if (!ROLL || $('rollSh').className.indexOf('show') < 0) return;
+  var s = S || {}, on = s.online || {}, n = (s.teams || []).length || 16, here = [], abs = [];
+  for (var i = 0; i < n; i++) (ROLL.here[i] ? here : abs).push(i);
+  if (!ROLL.done && here.length === n) ROLL.done = true;
+  var head = '<div style="display:flex;align-items:center;justify-content:space-between"><h3 class="big" style="margin:0;font-size:24px">✅ Attendance check</h3><button class="b2" onclick="rollClose()">✕</button></div>';
+  if (!ROLL.done) { $('rollSh').innerHTML = head + '<div class="rlwait"><i></i>Checking all team devices… <b>' + here.length + '</b>/' + n + ' answered</div>'; return; }
+  var row = function (i, cls, note) { var t = KA.team(i), o = ownerOf(i); return '<div class="rlr ' + cls + '"><img src="' + t.logo + '" alt=""><span><b>' + KA.esc(t.n) + '</b><small>' + (o ? 'Owner: ' + KA.esc(o) : '') + (note ? ' · ' + note : '') + '</small></span></div>'; };
+  var out = abs.map(function (i) { return row(i, 'rla', on[i] ? '⚠ logged in but the page did not answer – ask them to refresh, or ↻ Refresh it' : '❌ not logged in'); }).join('');
+  $('rollSh').innerHTML = head +
+    '<div class="rlsum ' + (abs.length ? 'part' : 'all') + '">' + (abs.length ? '<b>' + abs.length + '</b> team' + (abs.length > 1 ? 's' : '') + ' ABSENT · ' + here.length + '/' + n + ' present' : '🎉 All ' + n + ' teams present – ready to start') + '</div>' +
+    (abs.length ? '<div class="rlh">❌ Absent – ask them to log in now</div><div class="rll">' + out + '</div>' : '') +
+    (here.length ? '<details class="rlp"><summary>✅ Present (' + here.length + ')</summary><div class="rlc">' + here.map(function (i) { return '<span>' + KA.esc(KA.team(i).c) + '</span>'; }).join('') + '</div></details>' : '') +
+    '<div class="row rlbt" style="gap:8px;flex-wrap:wrap"><button class="b2 g" onclick="rollStart()">↻ Check again</button>' + (abs.length ? '<button class="b2" onclick="rollCopy()">📋 Copy absent list</button>' : '') + '<button class="b2" onclick="rollClose()">Close</button></div>';
+}
+function rollCopy() {
+  var s = S || {}, n = (s.teams || []).length || 16, L = [];
+  for (var i = 0; i < n; i++) if (!ROLL.here[i]) { var o = ownerOf(i); L.push('• ' + KA.team(i).n + (o ? ' – ' + o : '')); }
+  var txt = 'XBID – please log in now, the auction is about to start:\n' + L.join('\n');
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { KA.toast('📋 Absent list copied'); }, function () { KA.toast('Could not copy', true); });
+}
+function rollClose() { $('rollSh').className = 'sheet'; if (!SHEET && !askCb) $('veil').className = 'veil'; }
 /* ---------- log out team devices: one, several or all (each device must log in again with the team code) */
 var DEVSEL = {};
 function devOpen() {
