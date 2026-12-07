@@ -6,87 +6,121 @@
 <style>
 :root{--bg1:#1a0b4d;--bg2:#3b1a96;--pk:#ff3d81;--or:#ffa51f;--gr:#19d868;--cy:#27d3f5;--pu:#9b5cff;--card:rgba(255,255,255,.09);--line:rgba(255,255,255,.16)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:Poppins,system-ui,sans-serif;color:#fff;background:radial-gradient(1100px 600px at 80% -10%,#6a2bd9 0,transparent 60%),radial-gradient(900px 600px at -10% 20%,#e0307a55 0,transparent 55%),linear-gradient(180deg,var(--bg1),var(--bg2) 60%,#240f66);min-height:100vh;padding-bottom:110px}
-.wrap{max-width:560px;margin:0 auto;padding:0 14px}
-.top{display:flex;align-items:center;gap:10px;padding:12px 14px;max-width:560px;margin:0 auto}
-.top img{height:40px;background:#fff;border-radius:50%;padding:2px}
-.top .t{flex:1;font:800 17px "Barlow Condensed",sans-serif;letter-spacing:.1em;line-height:1.1}
-.top .t small{display:block;font:600 10px Poppins;letter-spacing:.14em;color:#ffd27a}
-.seg{display:flex;gap:6px;background:rgba(0,0,0,.25);border-radius:999px;padding:4px;margin:4px auto 14px;max-width:560px;width:calc(100% - 28px)}
-.seg button{flex:1;border:0;background:none;color:#cfc3ff;font:700 13px Poppins;padding:9px;border-radius:999px;cursor:pointer}.seg button.on{background:linear-gradient(90deg,var(--pk),var(--or));color:#fff;box-shadow:0 4px 14px #ff3d8155}
-h1{font:800 44px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;margin:6px 0 4px;text-transform:uppercase;background:linear-gradient(90deg,#fff,#ffd27a 60%,#ff8fb8);-webkit-background-clip:text;color:transparent}
-h2{font:800 24px "Barlow Condensed",sans-serif;letter-spacing:.05em;margin:0 0 6px;text-transform:uppercase}
-.sub{color:#dcd3ff;font-size:14px;margin:0 0 14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;backdrop-filter:blur(6px)}
-.steps{display:grid;gap:10px}.stp{display:flex;gap:12px;align-items:center}.stp i{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:21px;font-style:normal}
-.stp b{display:block;font-size:14px}.stp span{font-size:12px;color:#d7ccff}
-.rules{display:flex;flex-wrap:wrap;gap:8px}.rules span{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;padding:7px 11px;font-size:12px;font-weight:600}
-.cta{display:block;width:100%;border:0;border-radius:16px;padding:16px;font:800 17px Poppins;letter-spacing:.04em;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--pk),var(--or));box-shadow:0 8px 24px #ff3d8166;text-transform:uppercase}
+html{height:100%}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;font-family:Poppins,system-ui,sans-serif;color:#fff;background:radial-gradient(1100px 600px at 80% -10%,#6a2bd9 0,transparent 60%),radial-gradient(900px 600px at -10% 20%,#e0307a55 0,transparent 55%),linear-gradient(180deg,var(--bg1),var(--bg2) 60%,#240f66);background-attachment:fixed}
+button{font-family:inherit}
+/* header */
+.top{flex:none;display:flex;align-items:center;gap:9px;padding:7px 12px;max-width:560px;width:100%;margin:0 auto}
+.top img{height:34px;background:#fff;border-radius:50%;padding:2px}
+.top .t{flex:1;min-width:0;font:800 19px "Barlow Condensed",sans-serif;letter-spacing:.1em;line-height:1.05;white-space:nowrap}
+.top .t small{display:block;font:600 8.5px Poppins;letter-spacing:.1em;color:#ffd27a;overflow:hidden;text-overflow:ellipsis}
+.qs{display:flex;align-items:center;gap:4px}.qs i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 11px Poppins;font-style:normal;background:rgba(255,255,255,.12);color:#cfc3ff;border:1.5px solid transparent}
+.qs i.on{background:linear-gradient(135deg,var(--pk),var(--or));color:#fff;border-color:#fff;box-shadow:0 0 10px #ff3d8199}.qs i.dn{background:var(--gr);color:#05290f}.qs u{width:8px;height:2px;background:#ffffff33}
+/* stage + panes */
+#stage{flex:1;min-height:0;position:relative}
+.pn{position:absolute;inset:0;max-width:560px;margin:0 auto;padding:4px 12px 6px;display:flex;flex-direction:column}
+.sc{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}.sc::-webkit-scrollbar{display:none}
+.ctr{display:flex;flex-direction:column}.ctr>:first-child{margin-top:auto}.ctr>:last-child{margin-bottom:auto}
+h1{font:800 clamp(34px,6.6vh,46px)/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;margin:0;text-transform:uppercase;background:linear-gradient(90deg,#fff,#ffd27a 60%,#ff8fb8);-webkit-background-clip:text;color:transparent;text-align:center}
+h2{font:800 20px "Barlow Condensed",sans-serif;letter-spacing:.05em;margin:0 0 6px;text-transform:uppercase}
+.sub{color:#dcd3ff;font-size:13px;margin:4px 0 8px;text-align:center;line-height:1.35}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:8px 0}
+.mini{font-size:11.5px;color:#d7ccff;text-align:center;margin:6px 0}
+.rules{display:flex;flex-wrap:wrap;gap:6px}.rules span{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:11px;padding:6px 10px;font-size:12px;font-weight:600}
+.cta{display:block;width:100%;border:0;border-radius:15px;padding:12px;font:800 15px Poppins;letter-spacing:.04em;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--pk),var(--or));box-shadow:0 6px 18px #ff3d8166;text-transform:uppercase;text-align:center;text-decoration:none}
 .cta:active{transform:scale(.98)}.cta[disabled]{background:#4a3c86;box-shadow:none;color:#a99ad8;cursor:not-allowed}
-.cta.g{background:linear-gradient(90deg,#10b956,#19d868);box-shadow:0 8px 24px #19d86855;color:#05290f}
-.ghost{background:rgba(255,255,255,.12);box-shadow:none}
-.timer{display:flex;gap:8px;justify-content:center;margin:10px 0}.timer div{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:62px;text-align:center}.timer b{display:block;font:800 26px "Barlow Condensed";color:var(--or)}.timer span{font-size:10px;color:#cfc3ff;letter-spacing:.1em}
-input.f{width:100%;background:rgba(0,0,0,.3);color:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px;font:500 16px Poppins;margin:6px 0;outline:0}input.f:focus{border-color:var(--or)}
-.err{color:#ffb3b3;font-weight:600;font-size:13px;margin-top:6px;min-height:18px}
-.tg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tm{border-radius:18px;padding:12px 10px 10px;text-align:center;cursor:pointer;position:relative;overflow:hidden;border:1.5px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04))}
-.tm:active{transform:scale(.97)}.tm img.lg{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 4px 8px #0006)}.tm b{display:block;font:700 13px/1.2 Poppins;margin:6px 0 8px;min-height:32px}
-.tm .fc{display:flex;justify-content:center}.tm .fc img{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #fff;margin-left:-8px;background:#333}.tm .fc img:first-child{margin-left:0;border-color:var(--or)}
-.tm small{display:block;font-size:10px;color:#d7ccff;margin-top:6px}
-.hd2{display:flex;align-items:center;gap:10px}.hd2 img{width:48px;height:48px;object-fit:contain}.hd2 .chg{margin-left:auto;background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:999px;padding:7px 12px;font:700 12px Poppins;cursor:pointer}
-.pitch{border-radius:22px;padding:14px 8px 10px;margin:12px 0;background:repeating-linear-gradient(0deg,#1c9a4e 0 34px,#17893f 34px 68px);border:2px solid #7dffb0aa;box-shadow:inset 0 0 0 6px #ffffff12,0 10px 30px #0005;position:relative}
+.cta.g{background:linear-gradient(90deg,#10b956,#19d868);box-shadow:0 6px 18px #19d86855;color:#05290f}.ghost{background:rgba(255,255,255,.12);box-shadow:none}
+input.f{width:100%;background:rgba(0,0,0,.3);color:#fff;border:1.5px solid var(--line);border-radius:13px;padding:12px 14px;font:500 16px Poppins;margin:4px 0;outline:0}input.f:focus{border-color:var(--or)}
+.err{color:#ffb3b3;font-weight:600;font-size:12.5px;min-height:16px;margin:2px 0}
+.cd{display:flex;justify-content:center;margin:6px 0}.cd span{background:rgba(0,0,0,.32);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600}.cd b{color:#ffd27a}
+/* mascots */
+.mas{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;position:relative;margin:2px 0}
+.mas .c{flex:1;text-align:center}.mas .c img{height:min(19vh,165px);max-width:100%;object-fit:contain;filter:drop-shadow(0 8px 14px #0008);animation:fl 3.2s ease-in-out infinite}.mas .c:last-child img{animation-delay:-1.6s}
+@keyframes fl{50%{transform:translateY(-6px) rotate(1.5deg)}}
+.bub{position:relative;background:#fff;color:#2a1170;border-radius:14px;padding:7px 10px;font:700 11.5px/1.3 Poppins;box-shadow:0 6px 16px #0005;margin:0 2px 9px;display:inline-block;max-width:100%}
+.bub:after{content:"";position:absolute;bottom:-7px;left:50%;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
+.tip{display:flex;align-items:center;gap:8px;margin:2px 0 6px;flex:none}.tip img{height:44px;flex:none;filter:drop-shadow(0 3px 6px #0007)}
+.tip .bub{margin:0;flex:1;text-align:left;border-radius:5px 14px 14px 14px;font-size:11.5px}.tip .bub:after{left:-7px;bottom:auto;top:14px;margin:0;border:7px solid transparent;border-left:0;border-right-color:#fff}
+.tip.r{flex-direction:row-reverse}.tip.r .bub{border-radius:14px 5px 14px 14px}.tip.r .bub:after{left:auto;right:-7px;border:7px solid transparent;border-right:0;border-left-color:#fff}
+/* rules tab */
+.stp{display:flex;gap:11px;align-items:center;padding:6px 0}.stp i{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:800 18px Poppins;font-style:normal}
+.stp b{display:block;font-size:13.5px}.stp span{font-size:11.5px;color:#d7ccff}
+/* team picker */
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-auto-rows:minmax(92px,1fr);min-height:100%}
+.tm{border-radius:16px;padding:8px 6px;text-align:center;cursor:pointer;position:relative;overflow:hidden;border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.tm:active{transform:scale(.97)}.tm img.lg{width:min(6.6vh,46px);height:min(6.6vh,46px);object-fit:contain;filter:drop-shadow(0 4px 8px #0006)}.tm b{font:700 12px/1.15 Poppins}
+.tm .fc{display:flex;justify-content:center}.tm .fc img{width:24px;height:24px;border-radius:50%;object-fit:cover;border:2px solid #fff;margin-left:-7px;background:#333}.tm .fc img:first-child{margin-left:0;border-color:var(--or)}
+.tm small{font-size:9.5px;color:#d7ccff}
+/* builder */
+.hd2{display:flex;align-items:center;gap:8px;flex:none}.hd2 img{width:34px;height:34px;object-fit:contain}.hd2 b{flex:1;font:800 17px "Barlow Condensed";letter-spacing:.05em;text-transform:uppercase;line-height:1.05;min-width:0}.hd2 b small{display:block;font:600 10px Poppins;letter-spacing:0;text-transform:none;color:#d7ccff}
+.chg{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:999px;padding:6px 11px;font:700 11px Poppins;cursor:pointer}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:5px 0;flex:none}
+.mt{background:rgba(0,0,0,.32);border-radius:10px;padding:3px 7px 4px;border:1px solid transparent}.mt .v{font:800 13px/1.1 "Barlow Condensed";letter-spacing:.03em;display:flex;justify-content:space-between;align-items:baseline}.mt .v small{font:600 8.5px Poppins;color:#cfc3ff;letter-spacing:.04em}
+.mt .b{height:4px;border-radius:4px;background:#ffffff22;margin-top:2px;overflow:hidden}.mt .b i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--cy),var(--pu));width:0}
+.mt.ok{border-color:#19d86866}.mt.ok .b i{background:var(--gr)}.mt.ok .v{color:var(--gr)}.mt.warn .b i{background:var(--or)}.mt.bad{border-color:#ff3b3b88}.mt.bad .b i{background:#ff3b3b}.mt.bad .v{color:#ff9a9a}
+.strip{display:flex;gap:3px;flex:none;margin:0 0 5px}.strip i{flex:1;min-width:0;aspect-ratio:1;max-width:30px;border-radius:50%;background:#ffffff18 center/cover;border:1.5px dashed #ffffff55;display:block}.strip i.f{border:1.5px solid var(--or)}.strip i.p{border:1.5px solid #fff}
+.seg{display:flex;gap:4px;background:rgba(0,0,0,.3);border-radius:999px;padding:3px;flex:none;margin-bottom:5px}
+.seg button{flex:1;border:0;background:none;color:#cfc3ff;font:800 12px Poppins;letter-spacing:.05em;padding:7px 4px;border-radius:999px;cursor:pointer}.seg button.on{background:linear-gradient(90deg,var(--pk),var(--or));color:#fff;box-shadow:0 3px 10px #ff3d8155}
+.fb{display:flex;gap:6px;align-items:center;flex:none;margin-bottom:6px}.fb input{flex:0 0 36%;min-width:0;background:rgba(0,0,0,.3);color:#fff;border:1.5px solid var(--line);border-radius:999px;padding:7px 12px;font:500 13px Poppins;outline:0}.fb input:focus{border-color:var(--or)}
+.fl{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex:1}.fl::-webkit-scrollbar{display:none}.fl button{flex:none;border:1.5px solid var(--line);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 10px;font:700 11px Poppins;cursor:pointer;white-space:nowrap}.fl button.on{background:linear-gradient(90deg,var(--pk),var(--or));border-color:transparent}
+.pr{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:13px;margin-bottom:5px;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1.5px solid var(--line);cursor:pointer}
+.pr .im{flex:none;width:40px;height:40px;border-radius:50%;background:#2b1a66 center/cover;border:2.5px solid var(--cc,#fff)}
+.pr .nf{flex:1;min-width:0}.pr .nf b{display:block;font:700 13px/1.2 Poppins;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr .ct{display:inline-block;font:700 8.5px Poppins;letter-spacing:.07em;padding:2px 7px;border-radius:999px;color:#1a0b4d;background:var(--cc,#fff);margin-top:2px}.pr .why{display:inline-block;font:600 10px Poppins;color:#ffb3b3;margin-left:6px}
+.pr .sk{flex:none;font:800 22px/1 "Barlow Condensed";text-align:center;letter-spacing:.02em}.pr .sk small{display:block;font:600 8px Poppins;color:#cfc3ff;letter-spacing:.06em}
+.pr .ad{flex:none;width:36px;height:36px;border-radius:12px;border:0;font:800 20px Poppins;cursor:pointer;background:linear-gradient(135deg,var(--gr),#7be66b);color:#05290f}
+.pr.in{border-color:var(--gr);box-shadow:0 0 0 2px #19d86855}.pr.in .ad{background:rgba(255,255,255,.22);color:#fff;font-size:16px}
+.pr.no{opacity:.5}.pr.no .ad{background:#4a3c86;color:#bdb0ea}
+.act{flex:none;padding-top:6px}
+/* pitch */
+.pitch{flex:1;min-height:0;container-type:size;border-radius:18px;padding:6px 4px;display:flex;flex-direction:column;justify-content:space-around;background:repeating-linear-gradient(0deg,#1c9a4e 0 30px,#17893f 30px 60px);border:2px solid #7dffb0aa;box-shadow:inset 0 0 0 5px #ffffff12,0 8px 24px #0005;position:relative}
 .pitch:before{content:"";position:absolute;left:10%;right:10%;top:50%;border-top:2px solid #ffffff44}
-.row{display:flex;justify-content:space-evenly;margin:8px 0;position:relative}
-.sl{width:19%;text-align:center;position:relative}.sl .ph{width:48px;height:48px;border-radius:50%;margin:0 auto;border:2.5px solid #fff;background:#0b3d1d center/cover;display:grid;place-items:center;font-size:22px;color:#fff;position:relative;box-shadow:0 4px 10px #0006}
-.sl.fix .ph{border-color:var(--or)}.sl.emp .ph{border:2px dashed #ffffffaa;background:#0b3d1d66;font-size:24px;animation:pl 2s infinite}.sl.pik .ph{border-color:#fff}
+.row{display:flex;justify-content:space-evenly;position:relative}
+.sl{width:19%;text-align:center;position:relative;cursor:default}
+.sl .ph{width:clamp(30px,8vh,54px);height:clamp(30px,8vh,54px);width:clamp(22px,calc(25cqh - 24px),54px);height:clamp(22px,calc(25cqh - 24px),54px);border-radius:50%;margin:0 auto;border:2.5px solid #fff;background:#0b3d1d center/cover;display:grid;place-items:center;font-size:20px;color:#fff;position:relative;box-shadow:0 4px 10px #0006}
+.sl.fix .ph{border-color:var(--or)}.sl.emp{cursor:pointer}.sl.emp .ph{border:2px dashed #ffffffaa;background:#0b3d1d66;animation:pl 2s infinite}.sl.pik{cursor:pointer}
 @keyframes pl{50%{background:#ffffff33}}
-.sl .nm{font:600 10px/1.15 Poppins;margin-top:4px;text-shadow:0 1px 3px #000;overflow:hidden;max-height:24px}
-.sl .bd{position:absolute;right:-2px;top:-4px;font-size:13px}.sl .sr{position:absolute;left:50%;transform:translateX(-50%);bottom:-7px;background:#111;border-radius:8px;font:800 9px Poppins;padding:1px 6px;color:#ffd27a}
-.sl .rm{position:absolute;right:2px;top:-6px;background:var(--pk);border-radius:50%;width:18px;height:18px;font-size:11px;line-height:18px;font-weight:800}
-.mt{display:grid;gap:8px}.mtr{background:rgba(0,0,0,.3);border-radius:12px;padding:8px 10px}.mtr .l{display:flex;justify-content:space-between;font-size:12px;font-weight:600}.mtr .bar{height:9px;border-radius:9px;background:#ffffff22;margin-top:6px;overflow:hidden}.mtr .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--cy),var(--gr));transition:width .3s}
-.mtr.bad .bar i{background:linear-gradient(90deg,var(--or),#ff3b3b)}.mtr.ok .l b{color:var(--gr)}
-.fl{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}.fl button{flex:none;border:1.5px solid var(--line);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:8px 13px;font:700 12px Poppins;cursor:pointer}.fl button.on{background:#fff;color:#3b1a96;border-color:#fff}
-.pg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pc{border-radius:18px;padding:10px;position:relative;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1.5px solid var(--line);text-align:center}
-.pc .im{width:70px;height:70px;border-radius:50%;margin:0 auto 6px;background:#2b1a66 center/cover;border:3px solid var(--cc,#fff)}
-.pc b{display:block;font:700 13px/1.2 Poppins;min-height:32px}.pc .ct{display:inline-block;margin:3px 0;font:700 9px Poppins;letter-spacing:.08em;padding:3px 8px;border-radius:999px;color:#1a0b4d;background:var(--cc,#fff)}
-.pc .sk{font:800 26px/1 "Barlow Condensed";letter-spacing:.03em}.pc .sk small{font:600 9px Poppins;color:#cfc3ff;margin-left:3px}
-.pc button{width:100%;margin-top:8px;border:0;border-radius:12px;padding:9px;font:800 12px Poppins;letter-spacing:.06em;cursor:pointer;background:linear-gradient(90deg,var(--gr),#7be66b);color:#05290f}
-.pc.in{border-color:var(--gr);box-shadow:0 0 0 2px #19d86866}.pc.in button{background:rgba(255,255,255,.2);color:#fff}
-.pc.no{opacity:.45}.pc.no button{background:#4a3c86;color:#bdb0ea}.pc .why{font-size:10px;color:#ffb3b3;margin-top:4px;min-height:12px}
-.bar2{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,#1a0b4dee 28%)}
-.bar2 .in{max-width:560px;margin:0 auto}.bar2 .pr{display:flex;justify-content:space-between;font:700 12px Poppins;margin-bottom:6px;color:#ffd27a}
-.ov{position:fixed;inset:0;z-index:50;background:rgba(10,4,40,.88);display:none;overflow:auto;padding:16px}.ov.on{display:block}
-.ov .box{max-width:520px;margin:0 auto}
+.sl .nm{font:600 9.5px/1.1 Poppins;margin-top:3px;text-shadow:0 1px 3px #000;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sl .bd{position:absolute;right:-3px;top:-5px;font-size:12px}.sl .sr{position:absolute;left:50%;transform:translateX(-50%);bottom:-6px;background:#111;border-radius:8px;font:800 8.5px Poppins;padding:1px 5px;color:#ffd27a}
+.sl .rm{position:absolute;right:-3px;top:-5px;background:var(--pk);border-radius:50%;width:16px;height:16px;font-size:10px;line-height:16px;font-weight:800}
+/* overlay (final check) */
+.ov{position:fixed;inset:0;z-index:50;background:linear-gradient(180deg,#1a0b4d,#2a1170);display:none}body.pract .ov .box{padding-bottom:40px}.ov.on{display:block}
+.ov .box{max-width:520px;height:100%;margin:0 auto;padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
 canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:99}
-.big{font:800 64px/1 "Barlow Condensed";background:linear-gradient(90deg,var(--or),var(--pk));-webkit-background-clip:text;color:transparent}
-.lb{width:100%;border-collapse:collapse;font-size:13px}.lb td{padding:9px 6px;border-bottom:1px solid var(--line)}.lb tr.me td{background:#19d86833}.lb .rk{font-size:20px;width:36px;text-align:center}.lb .m{color:#cfc3ff;font-size:11px}
-.st{display:inline-block;font:700 11px Poppins;padding:3px 9px;border-radius:999px}.st.h{background:#19d86833;color:#7dffb0}.st.x{background:#ff3b3b33;color:#ffb3b3}.st.w{background:#ffffff22;color:#d7ccff}
-.lr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.lr img{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#2b1a66}.lr div{flex:1;font:600 13px/1.2 Poppins}.lr div small{display:block;color:#cfc3ff;font-weight:500;font-size:11px}
-.mini{font-size:12px;color:#d7ccff;text-align:center;margin:8px 0}
-
-.mas{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;margin:4px 0 0;position:relative}
-.mas .c{flex:1;text-align:center;position:relative}.mas .c img{height:210px;filter:drop-shadow(0 8px 14px #0008);animation:fl 3.2s ease-in-out infinite}.mas .c:last-child img{animation-delay:-1.6s}
-@keyframes fl{50%{transform:translateY(-8px) rotate(1.5deg)}}
-.bub{position:relative;background:#fff;color:#2a1170;border-radius:16px;padding:9px 12px;font:700 12.5px/1.3 Poppins;box-shadow:0 6px 16px #0005;margin:0 4px 10px;display:inline-block;max-width:100%}
-.bub:after{content:"";position:absolute;bottom:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
-.tip{display:flex;align-items:center;gap:10px;margin:12px 0}.tip img{height:84px;flex:none;filter:drop-shadow(0 4px 8px #0007)}
-.tip .bub{margin:0;flex:1;text-align:left;border-radius:6px 16px 16px 16px}.tip .bub:after{left:-8px;bottom:auto;top:18px;margin:0;border:8px solid transparent;border-left:0;border-right-color:#fff}
-.tip.r{flex-direction:row-reverse}.tip.r .bub{border-radius:16px 6px 16px 16px}.tip.r .bub:after{left:auto;right:-8px;border:8px solid transparent;border-right:0;border-left-color:#fff}
-.dance img{height:230px}
+/* my legion */
+.score{display:flex;align-items:center;gap:12px;flex:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px;margin-bottom:6px}
+.big{font:800 46px/1 "Barlow Condensed";background:linear-gradient(90deg,var(--or),var(--pk));-webkit-background-clip:text;color:transparent}.big small{font-size:20px}
+.score .sc2{flex:1;min-width:0;font-size:12px;color:#d7ccff}.score .sc2 b{color:#fff}.score img{width:40px;height:40px;object-fit:contain}
+.lr{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.lr img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#2b1a66}.lr div{flex:1;font:600 13px/1.2 Poppins}.lr div small{display:block;color:#cfc3ff;font-size:10.5px;font-weight:500}
+.st{display:inline-block;font:700 10.5px Poppins;padding:3px 9px;border-radius:999px;white-space:nowrap}.st.h{background:#19d86833;color:#7dffb0}.st.x{background:#ff3b3b33;color:#ffb3b3}.st.w{background:#ffffff22;color:#d7ccff}
+/* ranks */
+.rk{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;margin-bottom:6px;background:var(--card);border:1px solid var(--line)}
+.rk .n{flex:none;width:34px;text-align:center;font:800 20px "Barlow Condensed"}.rk .w{flex:1;min-width:0;font:600 13px/1.2 Poppins}.rk .w small{display:block;color:#cfc3ff;font-size:10.5px;font-weight:500}.rk .s{font:800 20px "Barlow Condensed"}.rk .s small{font-size:12px;color:#cfc3ff}
+.rk.g1{background:linear-gradient(90deg,#ffd34d55,#ffa51f22);border-color:#ffd34d}.rk.g2{background:linear-gradient(90deg,#d9e2ff44,#ffffff11);border-color:#d9e2ff}.rk.g3{background:linear-gradient(90deg,#ff9a5c44,#ffffff0d);border-color:#ff9a5c}.rk.me{outline:2px solid var(--gr)}
+/* game tab bar */
+#tabs{flex:none;background:linear-gradient(180deg,#2a1277,#140738);border-top:2px solid #ffffff2a;box-shadow:0 -8px 24px #0006}
+#tabs .in{display:flex;gap:4px;max-width:560px;margin:0 auto;padding:5px 8px calc(5px + env(safe-area-inset-bottom))}
+#tabs button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;color:#b5a7ee;font:800 9.5px Poppins;letter-spacing:.08em;padding:5px 2px 4px;border-radius:14px;cursor:pointer;transition:.15s}
+#tabs button .ic{font-size:21px;line-height:1.1;filter:grayscale(.5) opacity(.8);transition:.15s}
+#tabs button.on{color:#fff;background:linear-gradient(180deg,#ff3d8144,#ffa51f22);box-shadow:inset 0 0 0 1.5px #ffa51f88,0 0 14px #ff3d8155}
+#tabs button.on .ic{filter:none;transform:translateY(-2px) scale(1.15)}
+#tabs button.dot:after{content:"";position:absolute;top:4px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:var(--pk);border:2px solid #140738}
+body.pract #tabs{margin-bottom:28px}
+@media(max-height:720px){.tm small{display:none}}
+@media(max-height:700px){.strip{display:none}.tip img{height:34px}.tip .bub{padding:5px 9px;font-size:11px}}
+@media(max-height:600px){#tp{display:none}.mas .c img{height:18vh}.tip img{height:36px}}
 </style></head><body>
 <canvas id="cf"></canvas>
-<div class="top"><img src="../bidcast/knpl-logo.png" alt="KNPL"><div class="t">KNPL-7 MEGA AUCTION<small>CONTEST · LEGION 14</small></div></div>
-<div id="seg" class="seg" style="display:none"><button data-t="me" class="on">🛡 My Legion</button><button data-t="lb">🏅 Leaderboard</button></div>
-<div class="wrap" id="app"><div style="text-align:center;padding:30px"><img src="m/thuppan.png" style="height:170px;animation:fl 2s infinite" alt=""><p class="sub">Getting the pitch ready…</p></div></div>
+<div class="top"><img src="../bidcast/knpl-logo.png" alt="KNPL"><div class="t">LEGION 14<small>KNPL-7 MEGA AUCTION CONTEST</small></div><div class="qs" id="qs"></div></div>
+<main id="stage"><div class="pn"><div style="text-align:center;margin:auto"><img src="m/thuppan.png" style="height:150px;animation:fl 2s infinite" alt=""><p class="sub">Getting the pitch ready…</p></div></div></main>
+<nav id="tabs"><div class="in" id="tin"></div></nav>
 <div class="ov" id="ov"><div class="box" id="ovb"></div></div>
-<div class="bar2" id="bar" style="display:none"><div class="in"></div></div>
 <script src="engine.js?v=14"></script><script src="common.js?v=32"></script>
 <script>
 (function () {
   var PRACT = /[?&]room=practice\b/.test(location.search), CLOSE_AT = Date.UTC(2026, 11, 12, 2, 30);
   var API = 'https://knpl7-finance-api.sobhapremierleague2020.workers.dev/auction' + (PRACT ? '-practice' : '');
-  var LS = 'knplc7' + (PRACT ? 'p' : ''), U = null, ME = null, INFO = null, S = null, BOARD = null, TAB = 'me', PICK = { team: null, ids: [] }, FIL = 'all', Q = '', STEP = 'home';
+  var LS = 'knplc7' + (PRACT ? 'p' : ''), U = null, ME = null, INFO = null, S = null, BOARD = null, TAB = 'lobby', PANE = 'players', MPANE = 'xi', PICK = { team: null, ids: [] }, FIL = 'all', Q = '', FLASH = '';
   try { U = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
   var $ = function (i) { return document.getElementById(i); }, esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var CATC = { CV: '#ffd34d', CC: '#ffb02e', DA: '#ff8a3d', DC: '#ff6b6b', RSE: '#c58bff', RSC: '#3de0e8' };
@@ -104,42 +138,74 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:99}
     if (U) return api('/c/me').then(function (m) { if (m.rejoin) { U = null; try { localStorage.removeItem(LS); } catch (e) {} } else ME = m; go(); });
     go();
   });
-  setInterval(function () { if (!U) return; fetch(API + '/state?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (x) { S = x.state || x; return api('/c/me'); }).then(function (m) { if (m.ok) { ME = m; if (ME.legion && STEP !== 'review' && !$('ov').classList.contains('on')) { if (TAB === 'lb') api('/c/board').then(function (b) { BOARD = b; draw(); }); else draw(); } } }).catch(function () {}); }, 20000);
-  function go() { STEP = !U ? 'home' : (ME && ME.legion) ? 'done' : (PICK.team == null ? 'team' : 'build'); draw(); }
+  setInterval(function () { if (!U) return; fetch(API + '/state?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (x) { S = x.state || x; return api('/c/me'); }).then(function (m) { if (m.ok) { ME = m; if (ME.legion && !$('ov').classList.contains('on') && (TAB === 'build' || TAB === 'lobby')) draw(); } }).catch(function () {}); }, 20000);
+  function go() { TAB = !U ? 'lobby' : 'build'; draw(); }
+  /* ---------- frame: header steps, game tab bar, tab content */
+  function stepNo() { return !U ? 0 : (ME && ME.legion) ? 4 : PICK.team == null ? 1 : 2; }
   function draw() {
-    $('seg').style.display = (U && ME && ME.legion) ? 'flex' : 'none'; $('bar').style.display = 'none';
-    [].forEach.call($('seg').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-t') === TAB ? 'on' : ''; b.onclick = function () { TAB = b.getAttribute('data-t'); if (TAB === 'lb') api('/c/board').then(function (x) { BOARD = x; draw(); }); else draw(); }; });
-    var a = $('app');
-    if (!U) return home(a);
-    if (ME && ME.legion) return TAB === 'lb' ? lboard(a) : done(a);
-    if (ME && !ME.open) return closed(a);
-    if (PICK.team == null) return team(a); return build(a);
+    var n = stepNo(); $('qs').innerHTML = [1, 2, 3].map(function (i) { return '<i class="' + ((n > i || n === 4) ? 'dn' : n === i ? 'on' : '') + '" title="' + ['Pick team', 'Build squad', 'Lock it'][i - 1] + '">' + ((n > i || n === 4) ? '✓' : i) + '</i>'; }).join('<u></u>');
+    var locked = ME && ME.legion, T = [['lobby', '🏠', 'LOBBY'], ['build', !U ? '🔒' : locked ? '🛡️' : '⚔️', locked ? 'LEGION' : 'BUILD'], ['ranks', '🏆', 'RANKS'], ['rules', '📜', 'RULES']];
+    $('tin').innerHTML = T.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (TAB === t[0] ? 'on' : '') + (t[0] === 'build' && U && !locked && ME && ME.open && TAB !== 'build' ? ' dot' : '') + '"><span class="ic">' + t[1] + '</span>' + t[2] + '</button>'; }).join('');
+    [].forEach.call($('tin').querySelectorAll('button'), function (b) {
+      b.onclick = function () {
+        var t = b.getAttribute('data-t'); if (t === 'build' && !U) { FLASH = 'Join first, then you can build your squad.'; t = 'lobby'; }
+        TAB = t; if (t === 'ranks') { api('/c/board').then(function (x) { BOARD = x; if (TAB === 'ranks') draw(); }); } draw();
+      };
+    });
+    var st = $('stage'); st.innerHTML = ''; var p = document.createElement('div'); p.className = 'pn'; st.appendChild(p);
+    ({ lobby: lobby, build: buildTab, ranks: ranks, rules: rules })[TAB](p);
   }
-  /* ---------- home / join */
-  function cd() { var ms = CLOSE_AT - Date.now(); if (PRACT || ms <= 0) return ''; var d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); return '<div class="mini">Entries close at 8:00 AM, 12 Dec 2026</div><div class="timer"><div><b>' + d + '</b><span>DAYS</span></div><div><b>' + h + '</b><span>HRS</span></div><div><b>' + m + '</b><span>MIN</span></div></div>'; }
-  function home(a) {
-    a.innerHTML = '<div style="text-align:center;padding-top:2px"><h1>Legion 14</h1><p class="sub" style="font-size:15px">Pick a KNPL-7 team. Build its 14. <b>Beat the auction.</b><br>The squad closest to the real one wins!</p></div><div class="mas"><div class="c"><div class="bub">Mone, build the 14 wisely! 🏏</div><br><img src="m/thuppan.png" alt="Thuppan"></div><div class="c"><div class="bub">Skill cap is only 560, adipoli?</div><br><img src="m/shankaran.png" alt="Shankaran"></div></div>' + cd() +
-      '<div class="card steps"><div class="stp"><i style="background:linear-gradient(135deg,#ff3d81,#ff8a3d)">1</i><div><b>Pick a team</b><span>Its owner &amp; 2 drafted players are already in</span></div></div><div class="stp"><i style="background:linear-gradient(135deg,#9b5cff,#27d3f5)">2</i><div><b>Add 11 players</b><span>Choose from the 200 players going to auction</span></div></div><div class="stp"><i style="background:linear-gradient(135deg,#10b956,#7be66b)">3</i><div><b>Lock it &amp; watch the auction</b><span>On 12 Dec, see how many of your picks come true</span></div></div></div>' +
-      '<div class="card"><h2>Squad rules</h2><div class="rules"><span>👥 14 players</span><span>📊 Skill ≤ 560</span><span>⭐ Max 6 Conqueror + Dominator</span><span>🌱 Min 8 Rising Stars</span></div><p class="mini" style="text-align:left;margin:10px 0 0">Don\'t worry – the app only lets you pick what fits the rules.</p></div>' +
-      '<div class="card"><h2>Join in 10 seconds</h2><input class="f" id="kn" placeholder="Your name" maxlength="40" autocomplete="name"><input class="f" id="km" placeholder="Mobile number" inputmode="numeric" maxlength="14" autocomplete="tel"><div class="err" id="ke"></div><button class="cta" id="kj">Let\'s Play 🚀</button><p class="mini">No password. We remember you on this phone. One entry per mobile number – winners are confirmed by phone.' + (BOARD && BOARD.people ? '<br><b style="color:#ffd27a">' + BOARD.people + ' fans have already joined!</b>' : '') + '</p></div>';
-    $('kj').onclick = function () {
-      $('kj').disabled = true; api('/c/join', { name: $('kn').value, mobile: $('km').value }).then(function (r) {
-        $('kj').disabled = false; if (!r.ok) return $('ke').textContent = r.error;
-        U = { name: r.name, mobile: r.mobile, tok: r.tok }; try { localStorage.setItem(LS, JSON.stringify(U)); } catch (e) {}
-        api('/c/me').then(function (m) { ME = m; go(); window.scrollTo(0, 0); });
-      });
-    };
+  function cd() { var ms = CLOSE_AT - Date.now(); if (PRACT) return '<div class="cd"><span>🧪 Practice room – nothing here counts</span></div>'; if (ms <= 0) return '<div class="cd"><span>Entries are <b>closed</b></span></div>'; var d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); return '<div class="cd"><span>⏳ Entries close in <b>' + d + 'd ' + h + 'h ' + m + 'm</b> · 12 Dec, 8:00 AM</span></div>'; }
+  /* ---------- lobby */
+  function lobby(p) {
+    var mas = '<div class="mas"><div class="c"><div class="bub">Mone, build the 14 wisely! 🏏</div><br><img src="m/thuppan.png" alt="Thuppan"></div><div class="c"><div class="bub">Skill cap is only 560, adipoli?</div><br><img src="m/shankaran.png" alt="Shankaran"></div></div>';
+    if (!U) {
+      p.innerHTML = '<div class="sc ctr"><h1>Legion 14</h1><p class="sub">Pick a KNPL-7 team. Build its 14. <b>Beat the auction.</b> The squad closest to the real one wins!</p>' + mas + cd() +
+        '<div class="card"><input class="f" id="kn" placeholder="Your name" maxlength="40" autocomplete="name"><input class="f" id="km" placeholder="Mobile number" inputmode="numeric" maxlength="14" autocomplete="tel"><div class="err" id="ke">' + esc(FLASH) + '</div><button class="cta" id="kj">Let\'s Play 🚀</button><p class="mini" style="margin-bottom:0">No password. One entry per mobile number. Winners are confirmed by phone.' + (BOARD && BOARD.people ? ' <b style="color:#ffd27a">' + BOARD.people + ' fans have joined!</b>' : '') + '</p></div></div>';
+      FLASH = '';
+      $('kj').onclick = function () {
+        $('kj').disabled = true; api('/c/join', { name: $('kn').value, mobile: $('km').value }).then(function (r) {
+          $('kj').disabled = false; if (!r.ok) return $('ke').textContent = r.error;
+          U = { name: r.name, mobile: r.mobile, tok: r.tok }; try { localStorage.setItem(LS, JSON.stringify(U)); } catch (e) {}
+          api('/c/me').then(function (m) { ME = m; go(); });
+        });
+      };
+      return;
+    }
+    var lg = ME && ME.legion, t = lg && TM(lg.team), nm = esc(U.name.split(' ')[0]);
+    p.innerHTML = '<div class="sc ctr"><h1>Legion 14</h1><p class="sub">Welcome back, <b>' + nm + '</b>! 👋</p>' + mas + cd() +
+      '<div class="card" style="text-align:center">' + (lg ? '<div class="mini" style="margin:0 0 4px">YOUR LEGION IS LOCKED 🔒</div><b>' + esc(t.n) + '</b> · matched <b style="color:#ffd27a">' + lg.hit + ' / 11</b>' : ME && !ME.open ? '<b>Entries are closed.</b><div class="mini">Watch the auction live and cheer for the winners!</div>' : '<div class="mini" style="margin:0 0 4px">QUEST</div><b>' + (PICK.team == null ? 'Pick a team and build your 14' : 'Your squad is waiting – ' + (14 - stats(PICK.ids).n) + ' more to add') + '</b>') + '</div>' +
+      '<button class="cta ' + (lg ? '' : 'g') + '" id="go">' + (lg ? '🛡️ View my Legion' : ME && !ME.open ? '🏆 See the ranks' : '⚔️ ' + (PICK.team == null ? 'Start building' : 'Continue building')) + '</button></div>';
+    $('go').onclick = function () { TAB = (ME && !ME.open && !lg) ? 'ranks' : 'build'; if (TAB === 'ranks') api('/c/board').then(function (x) { BOARD = x; draw(); }); draw(); };
   }
-  function closed(a) { a.innerHTML = '<div class="card" style="text-align:center"><img src="m/shankaran.png" style="height:170px" alt=""><h2>Entries are closed</h2><p class="sub">Legion 14 entries closed at 8:00 AM on auction day. Watch the auction live and cheer for the winners!</p></div>'; lboard(a, true); }
-  /* ---------- team pick */
-  function team(a) {
-    a.innerHTML = '<div style="text-align:center"><h2 style="font-size:28px">Hi ' + esc(U.name.split(' ')[0]) + '! 👋</h2><p class="sub">Step 1 of 3 · Which team will you build?</p></div><div class="tg">' + KA.DATA.teams.map(function (t, i) {
+  /* ---------- rules */
+  function rules(p) {
+    p.innerHTML = '<div class="sc"><h2 style="text-align:center;font-size:26px;margin-top:4px">How to play</h2><div class="card"><div class="stp"><i style="background:linear-gradient(135deg,#ff3d81,#ff8a3d)">1</i><div><b>Pick a team</b><span>Its owner &amp; 2 drafted players are already in</span></div></div><div class="stp"><i style="background:linear-gradient(135deg,#9b5cff,#27d3f5)">2</i><div><b>Add 11 players</b><span>Choose from the 200 players going to auction</span></div></div><div class="stp"><i style="background:linear-gradient(135deg,#10b956,#7be66b)">3</i><div><b>Lock it &amp; watch the auction</b><span>On 12 Dec, see how many of your picks come true</span></div></div></div>' +
+      '<div class="card"><h2>Squad rules</h2><div class="rules"><span>👥 14 players</span><span>📊 Skill ≤ 560</span><span>⭐ Max 6 Conqueror + Dominator</span><span>🌱 Min 8 Rising Stars</span></div><p class="mini" style="text-align:left;margin:8px 0 0">Don\'t worry – the app only lets you pick what fits the rules.</p></div>' +
+      '<div class="card"><h2>How to win</h2><div class="stp" style="padding:2px 0"><i style="background:#ffffff1c;font-size:20px">🎯</i><div><span style="font-size:12.5px;color:#fff">Your score is how many of your 11 picks are bought by the team you chose. The highest score wins; if tied, the earlier entry wins.</span></div></div></div>' +
+      '<div class="card"><div class="stp" style="padding:2px 0"><i style="background:#ffffff1c;font-size:20px">⏰</i><div><span style="font-size:12.5px;color:#fff">Entries close at <b>8:00 AM, 12 Dec 2026</b>. One entry per mobile number, and it cannot be changed once locked.</span></div></div></div></div>';
+  }
+  /* ---------- ranks */
+  function ranks(p) {
+    var b = BOARD; if (!b || !b.ok) { p.innerHTML = '<p class="sub" style="margin:auto">Loading…</p>'; return; }
+    var mine = U ? U.mobile.slice(-4) : '', medal = ['🥇', '🥈', '🥉'];
+    p.innerHTML = '<div style="text-align:center;flex:none"><h2 style="font-size:26px;margin:2px 0 0">🏆 Leaderboard</h2><p class="sub" style="margin:2px 0 8px">' + b.people + ' fans playing · picks matched out of 11' + (ME && ME.legion && ME.legion.rank && (S && (S.real || PRACT)) ? ' · <b style="color:#7dffb0">You: #' + ME.legion.rank + '</b>' : '') + '</p></div><div class="sc">' +
+      (b.legion.length ? b.legion.slice(0, 20).map(function (r, i) { return '<div class="rk ' + (i < 3 ? 'g' + (i + 1) : '') + ' ' + (r.m.slice(-4) === mine ? 'me' : '') + '"><div class="n">' + (medal[i] || i + 1) + '</div><div class="w">' + esc(r.name) + '<small>' + esc(TM(r.team).n) + '</small></div><div class="s">' + r.hit + '<small>/11</small></div></div>'; }).join('') : '<div class="card mini">No entries yet – be the first to lock a Legion!</div>') + '</div>';
+  }
+  /* ---------- build tab */
+  function buildTab(p) {
+    if (!U) { p.innerHTML = '<div class="sc ctr" style="text-align:center"><div style="font-size:54px">🔒</div><h2>Join first</h2><p class="sub">Enter your name and mobile number in the Lobby to start building.</p></div>'; return; }
+    if (ME && ME.legion) return mine(p);
+    if (ME && !ME.open) { p.innerHTML = '<div class="sc ctr" style="text-align:center"><img src="m/shankaran.png" style="height:min(26vh,190px);margin:0 auto" alt=""><h2>Entries are closed</h2><p class="sub">Legion 14 entries closed at 8:00 AM on auction day. Watch the auction live and cheer for the winners!</p></div>'; return; }
+    if (PICK.team == null) return teamPick(p); return builder(p);
+  }
+  function teamPick(p) {
+    p.innerHTML = '<div style="text-align:center;flex:none"><h2 style="font-size:22px;margin:0">Hi ' + esc(U.name.split(' ')[0]) + '! 👋</h2><p class="sub" style="margin:0 0 6px">Step 1 of 3 · Which team will you build?</p></div><div class="sc"><div class="tg">' + KA.DATA.teams.map(function (t, i) {
       var c = (t.col && (t.col[1] || t.col[0])) || '#9b5cff';
       return '<div class="tm" data-i="' + i + '" style="border-color:' + c + '99;background:linear-gradient(160deg,' + c + '55,rgba(255,255,255,.05))"><img class="lg" src="' + t.logo + '" alt=""><b>' + esc(t.n) + '</b><div class="fc">' + t.init.map(function (x) { return '<img src="' + KA.photo(x.id) + '" alt="">'; }).join('') + '</div><small>Owner + ' + (t.init.length - 1) + ' drafted</small></div>';
-    }).join('') + '</div>';
-    [].forEach.call(a.querySelectorAll('.tm'), function (e) { e.onclick = function () { PICK = { team: +e.getAttribute('data-i'), ids: [] }; FIL = 'all'; Q = ''; draw(); window.scrollTo(0, 0); }; });
+    }).join('') + '</div></div>';
+    [].forEach.call(p.querySelectorAll('.tm'), function (e) { e.onclick = function () { PICK = { team: +e.getAttribute('data-i'), ids: [] }; FIL = 'all'; Q = ''; PANE = 'players'; draw(); }; });
   }
-  /* ---------- builder */
   function stats(ids) {
     var all = TM(PICK.team).init.map(function (x) { return x.id; }).concat(ids), sr = 0, top = 0, rs = 0;
     all.forEach(function (id) { sr += P()[id].s; if (grp(id) === 'R') rs++; else top++; });
@@ -155,34 +221,13 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:99}
     if (sr + need > 560) return sr > 560 ? 'Over Skill cap' : 'Keep room for others';
     return '';
   }
-  function slots(ids, tm) {
-    var arr = tm.init.map(function (x, i) { return { id: x.id, fix: true, own: x.role === 'Owner' }; }).concat(ids.map(function (id) { return { id: id }; }));
-    while (arr.length < 14) arr.push(null);
-    var rows = [arr.slice(0, 3), arr.slice(3, 7), arr.slice(7, 11), arr.slice(11, 14)];
+  function slotList(ids, tm) { var arr = tm.init.map(function (x) { return { id: x.id, fix: true, own: x.role === 'Owner' }; }).concat(ids.map(function (id) { return { id: id }; })); while (arr.length < 14) arr.push(null); return arr; }
+  function slots(ids, tm, edit) {
+    var arr = slotList(ids, tm), rows = [arr.slice(0, 3), arr.slice(3, 7), arr.slice(7, 11), arr.slice(11, 14)];
     return rows.map(function (r) { return '<div class="row">' + r.map(function (s) {
-      if (!s) return '<div class="sl emp"><div class="ph">+</div><div class="nm">&nbsp;</div></div>';
-      return '<div class="sl ' + (s.fix ? 'fix' : 'pik') + '"' + (s.fix ? '' : ' data-rm="' + s.id + '"') + '><div class="ph" ' + ph(s.id) + '>' + (s.fix ? '<span class="bd">' + (s.own ? '👑' : '🔒') + '</span>' : '<span class="rm">✕</span>') + '<span class="sr">' + P()[s.id].s + '</span></div><div class="nm">' + esc(P()[s.id].n.split(' ')[0]) + '</div></div>';
+      if (!s) return '<div class="sl emp"' + (edit ? ' data-add="1"' : '') + '><div class="ph">+</div><div class="nm">&nbsp;</div></div>';
+      return '<div class="sl ' + (s.fix ? 'fix' : 'pik') + '"' + (edit && !s.fix ? ' data-rm="' + s.id + '"' : '') + '><div class="ph" ' + ph(s.id) + '>' + (s.fix ? '<span class="bd">' + (s.own ? '👑' : '🔒') + '</span>' : edit ? '<span class="rm">✕</span>' : '') + '<span class="sr">' + P()[s.id].s + '</span></div><div class="nm">' + esc(P()[s.id].n.split(' ')[0]) + '</div></div>';
     }).join('') + '</div>'; }).join('');
-  }
-  function meter(l, v, max, ok, bad, txt) { return '<div class="mtr ' + (bad ? 'bad' : ok ? 'ok' : '') + '"><div class="l"><span>' + l + '</span><b>' + txt + '</b></div><div class="bar"><i style="width:' + Math.min(100, Math.round(v / max * 100)) + '%"></i></div></div>'; }
-  function build(a) {
-    var t = TM(PICK.team), st = stats(PICK.ids), left = 14 - st.n;
-    var list = INFO.pool.filter(function (id) { var g = grp(id), c = cs(id); return (FIL === 'all' || (FIL === 'top' && g !== 'R') || (FIL === 'RSE' && c === 'RSE') || (FIL === 'RSC' && c === 'RSC')) && (!Q || P()[id].n.toLowerCase().indexOf(Q) >= 0); }).sort(function (x, y) { return P()[y].s - P()[x].s; });
-    a.innerHTML = '<div class="hd2"><img src="' + t.logo + '" alt=""><div><h2 style="margin:0">' + esc(t.n) + '</h2><span class="sub" style="margin:0;font-size:12px">Step 2 of 3 · add ' + left + ' more player' + (left === 1 ? '' : 's') + '</span></div><button class="chg" id="chg">Change team</button></div>' +
-      tip(st, left) + '<div class="pitch">' + slots(PICK.ids, t) + '</div>' +
-      '<div class="mt">' + meter('📊 Skill Rating', st.sr, 560, false, st.sr > 560, st.sr + ' / 560') + meter('⭐ Conqueror + Dominator', st.top, 6, false, st.top > 6, st.top + ' / 6 max') + meter('🌱 Rising Stars', st.rs, 8, st.rs >= 8, false, st.rs + ' / 8 min') + '</div>' +
-      '<h2 style="margin-top:18px">Choose players</h2><div class="fl"><button data-f="all" class="' + (FIL === 'all' ? 'on' : '') + '">All 200</button><button data-f="top" class="' + (FIL === 'top' ? 'on' : '') + '">⭐ Conqueror/Dominator</button><button data-f="RSE" class="' + (FIL === 'RSE' ? 'on' : '') + '">💜 Rising Star Elite</button><button data-f="RSC" class="' + (FIL === 'RSC' ? 'on' : '') + '">💙 Rising Star</button></div>' +
-      '<input class="f" id="kq" placeholder="🔍 Search player name" value="' + esc(Q) + '"><div class="pg" id="pg">' + list.map(function (id) {
-        var on = PICK.ids.indexOf(id) >= 0, why = on ? '' : canAdd(id, st), c = CATC[cs(id)];
-        return '<div class="pc ' + (on ? 'in' : why ? 'no' : '') + '" style="--cc:' + c + '"><div class="im" ' + ph(id) + '></div><b>' + esc(P()[id].n) + '</b><span class="ct">' + CATN[cs(id)] + '</span><div class="sk">' + P()[id].s + '<small>SKILL</small></div><div class="why">' + esc(why) + '</div><button data-id="' + id + '" ' + (why ? 'disabled' : '') + '>' + (on ? '✓ ADDED · tap to remove' : '+ ADD') + '</button></div>';
-      }).join('') + '</div>';
-    var bar = $('bar'); bar.style.display = ''; bar.firstChild.innerHTML = '<div class="pr"><span>👥 ' + st.n + ' / 14 players</span><span>📊 ' + st.sr + ' / 560</span></div><button class="cta ' + (st.ok ? 'g' : '') + '" id="rv" ' + (st.ok ? '' : 'disabled') + '>' + (st.ok ? 'Review &amp; Lock my Legion 14 →' : 'Add ' + left + ' more player' + (left === 1 ? '' : 's')) + '</button>';
-    [].forEach.call(a.querySelectorAll('button[data-id]'), function (b) { b.onclick = function () { var id = b.getAttribute('data-id'), i = PICK.ids.indexOf(id); if (i >= 0) PICK.ids.splice(i, 1); else if (PICK.ids.length < 11) PICK.ids.push(id); keep(); }; });
-    [].forEach.call(a.querySelectorAll('[data-rm]'), function (b) { b.onclick = function () { PICK.ids.splice(PICK.ids.indexOf(b.getAttribute('data-rm')), 1); keep(); }; });
-    [].forEach.call(a.querySelectorAll('.fl button'), function (b) { b.onclick = function () { FIL = b.getAttribute('data-f'); draw(); }; });
-    $('kq').oninput = function () { Q = this.value.toLowerCase(); var pos = this.selectionStart; draw(); var q = $('kq'); q.focus(); q.setSelectionRange(pos, pos); };
-    $('chg').onclick = function () { PICK = { team: null, ids: [] }; draw(); window.scrollTo(0, 0); };
-    if ($('rv') && st.ok) $('rv').onclick = review;
   }
   function tip(st, left) {
     var who = 'thuppan', msg;
@@ -194,37 +239,69 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:99}
     else { msg = left + ' more to go! Think which players this team will really get in the auction.'; }
     return '<div class="tip ' + (who === 'shankaran' ? 'r' : '') + '"><img src="m/' + who + '-head.png" alt=""><div class="bub">' + msg + '</div></div>';
   }
-  function keep() { var y = window.scrollY; draw(); window.scrollTo(0, y); }
-  /* ---------- review & lock */
+  function builder(p) {
+    var t = TM(PICK.team);
+    p.innerHTML = '<div class="hd2"><img src="' + t.logo + '" alt=""><b>' + esc(t.n) + '<small id="hs"></small></b><button class="chg" id="chg">Change team</button></div><div class="hud" id="hud"></div><div class="strip" id="strip"></div>' +
+      '<div class="seg"><button data-p="players">🎯 PLAYERS</button><button data-p="xi">⚔️ MY XI</button></div>' +
+      '<div id="pP" style="flex:1;min-height:0;display:flex;flex-direction:column"><div class="fb"><input id="kq" placeholder="🔍 Search" value="' + esc(Q) + '"><div class="fl"><button data-f="all">All 200</button><button data-f="top">⭐ Conq/Dom</button><button data-f="RSE">💜 Elite</button><button data-f="RSC">💙 Rising</button></div></div><div class="sc" id="plist"></div></div>' +
+      '<div id="pX" style="flex:1;min-height:0;display:none;flex-direction:column"><div id="tp"></div><div class="pitch" id="pitch"></div></div><div class="act"><button class="cta" id="rv"></button></div>';
+    $('chg').onclick = function () { PICK = { team: null, ids: [] }; draw(); };
+    [].forEach.call(p.querySelectorAll('.seg button'), function (b) { b.onclick = function () { PANE = b.getAttribute('data-p'); paint(); }; });
+    [].forEach.call(p.querySelectorAll('.fl button'), function (b) { b.onclick = function () { FIL = b.getAttribute('data-f'); paint(); }; });
+    $('kq').oninput = function () { Q = this.value.toLowerCase(); paint(true); };
+    $('rv').onclick = function () { if (stats(PICK.ids).ok) review(); };
+    paint();
+  }
+  /* repaint the builder in place (keeps the search box focused and the list scroll position) */
+  function paint(keepScroll) {
+    var t = TM(PICK.team), st = stats(PICK.ids), left = 14 - st.n, pl = $('plist'), y = pl ? pl.scrollTop : 0;
+    $('hs').textContent = 'Step 2 of 3 · add ' + left + ' more player' + (left === 1 ? '' : 's');
+    var M = [['PLAYERS', st.n + '/14', st.n / 14, st.n === 14 ? 'ok' : ''], ['SKILL', st.sr + '/560', st.sr / 560, st.sr > 560 ? 'bad' : st.sr > 480 ? 'warn' : ''], ['CONQ+DOM', st.top + '/6', st.top / 6, st.top > 6 ? 'bad' : st.top === 6 ? 'warn' : ''], ['RISING', st.rs + '/8', st.rs / 8, st.rs >= 8 ? 'ok' : '']];
+    $('hud').innerHTML = M.map(function (m) { return '<div class="mt ' + m[3] + '"><div class="v">' + m[1] + '</div><small style="font:600 7.5px/1 Poppins;color:#cfc3ff;letter-spacing:.05em">' + m[0] + '</small><div class="b"><i style="width:' + Math.min(100, Math.round(m[2] * 100)) + '%"></i></div></div>'; }).join('');
+    var sl = slotList(PICK.ids, t); $('strip').innerHTML = sl.map(function (s) { return s ? '<i class="' + (s.fix ? 'f' : 'p') + '" ' + ph(s.id) + '></i>' : '<i></i>'; }).join('');
+    [].forEach.call(document.querySelectorAll('.seg button'), function (b) { b.className = b.getAttribute('data-p') === PANE ? 'on' : ''; });
+    [].forEach.call(document.querySelectorAll('.fl button'), function (b) { b.className = b.getAttribute('data-f') === FIL ? 'on' : ''; });
+    $('pP').style.display = PANE === 'players' ? 'flex' : 'none'; $('pX').style.display = PANE === 'xi' ? 'flex' : 'none';
+    var list = INFO.pool.filter(function (id) { var g = grp(id), c = cs(id); return (FIL === 'all' || (FIL === 'top' && g !== 'R') || (FIL === 'RSE' && c === 'RSE') || (FIL === 'RSC' && c === 'RSC')) && (!Q || P()[id].n.toLowerCase().indexOf(Q) >= 0); }).sort(function (x, y2) { return P()[y2].s - P()[x].s; });
+    pl.innerHTML = list.length ? list.map(function (id) {
+      var on = PICK.ids.indexOf(id) >= 0, why = on ? '' : canAdd(id, st), c = CATC[cs(id)];
+      return '<div class="pr ' + (on ? 'in' : why ? 'no' : '') + '" style="--cc:' + c + '" data-id="' + id + '"' + (why ? ' data-no="1"' : '') + '><div class="im" ' + ph(id) + '></div><div class="nf"><b>' + esc(P()[id].n) + '</b><span class="ct">' + CATN[cs(id)] + '</span>' + (why ? '<span class="why">' + esc(why) + '</span>' : '') + '</div><div class="sk">' + P()[id].s + '<small>SKILL</small></div><button class="ad" aria-label="' + (on ? 'Remove' : 'Add') + '">' + (on ? '✓' : '+') + '</button></div>';
+    }).join('') : '<p class="mini" style="margin-top:20px">No player matches that search.</p>';
+    pl.scrollTop = keepScroll === true || keepScroll === undefined ? y : 0;
+    [].forEach.call(pl.querySelectorAll('.pr'), function (b) { b.onclick = function () { if (b.getAttribute('data-no')) return; var id = b.getAttribute('data-id'), i = PICK.ids.indexOf(id); if (i >= 0) PICK.ids.splice(i, 1); else if (PICK.ids.length < 11) PICK.ids.push(id); paint(); }; });
+    $('tp').innerHTML = tip(st, left); $('pitch').innerHTML = slots(PICK.ids, t, true);
+    [].forEach.call($('pitch').querySelectorAll('[data-rm]'), function (b) { b.onclick = function () { PICK.ids.splice(PICK.ids.indexOf(b.getAttribute('data-rm')), 1); paint(); }; });
+    [].forEach.call($('pitch').querySelectorAll('[data-add]'), function (b) { b.onclick = function () { PANE = 'players'; paint(); }; });
+    [].forEach.call($('strip').querySelectorAll('i'), function (b) { b.onclick = function () { PANE = 'xi'; paint(); }; });
+    var rv = $('rv'); rv.className = 'cta ' + (st.ok ? 'g' : ''); rv.disabled = !st.ok; rv.innerHTML = st.ok ? 'Review &amp; Lock my Legion 14 →' : 'Add ' + left + ' more player' + (left === 1 ? '' : 's') + ' to continue';
+  }
+  /* ---------- review & lock (fits the screen) */
   function review() {
     var t = TM(PICK.team), st = stats(PICK.ids);
-    $('ovb').innerHTML = '<div style="text-align:center"><h2 style="font-size:28px">Final check ✅</h2><p class="sub">Your <b>' + esc(t.n) + '</b> Legion 14</p></div><div class="tip r"><img src="m/shankaran-head.png" alt=""><div class="bub">Think once more! After locking, nobody can change it – not even me. 😄</div></div><div class="pitch">' + slots(PICK.ids, t).replace(/data-rm="[^"]*"/g, '').replace(/<span class="rm">✕<\/span>/g, '') + '</div><div class="card"><div class="rules"><span>👥 14 players</span><span>📊 Skill ' + st.sr + ' / 560</span><span>⭐ ' + st.top + ' Conq+Dom</span><span>🌱 ' + st.rs + ' Rising Stars</span></div></div><div class="card" style="border-color:var(--or)"><b>⚠️ Once locked, you cannot change this squad.</b></div><div class="err" id="le"></div><button class="cta g" id="lock">Lock my Legion 14 🔒</button><button class="cta ghost" id="back" style="margin-top:10px">← Go back &amp; edit</button>';
+    $('ovb').innerHTML = '<div style="text-align:center;flex:none"><h2 style="font-size:24px;margin:0">Final check ✅</h2><p class="sub" style="margin:0 0 4px">Your <b>' + esc(t.n) + '</b> Legion 14</p></div><div class="tip r"><img src="m/shankaran-head.png" alt=""><div class="bub">Think once more! After locking, nobody can change it – not even me. 😄</div></div><div class="pitch">' + slots(PICK.ids, t, false) + '</div><div class="rules" style="justify-content:center;margin:8px 0 4px"><span>📊 Skill ' + st.sr + ' / 560</span><span>⭐ ' + st.top + ' Conq+Dom</span><span>🌱 ' + st.rs + ' Rising</span></div><div class="err" id="le" style="text-align:center"></div><div style="flex:none;display:grid;gap:6px"><button class="cta g" id="lock">Lock my Legion 14 🔒</button><button class="cta ghost" id="back" style="padding:10px;font-size:13px">← Go back &amp; edit</button></div>';
     $('ov').classList.add('on');
     $('back').onclick = function () { $('ov').classList.remove('on'); };
     $('lock').onclick = function () {
       $('lock').disabled = true; $('lock').textContent = 'Locking…';
       api('/c/legion', { team: PICK.team, picks: PICK.ids }).then(function (x) {
         if (!x.ok) { $('le').textContent = x.error; $('lock').disabled = false; $('lock').textContent = 'Lock my Legion 14 🔒'; return; }
-        PICK = { team: null, ids: [] }; api('/c/me').then(function (m) { ME = m; TAB = 'me'; confetti(); $('ov').classList.remove('on'); draw(); window.scrollTo(0, 0); });
+        PICK = { team: null, ids: [] }; api('/c/me').then(function (m) { ME = m; TAB = 'build'; MPANE = 'xi'; confetti(); $('ov').classList.remove('on'); draw(); });
       });
     };
   }
-  /* ---------- submitted view */
+  /* ---------- my legion (after locking) */
   function resOf(id) { var x = S && S.sold && S.sold[id]; if (!S || !S.real && !PRACT) return 'w'; if (x && x.step !== 'OWNER' && x.step !== 'DRAFT') return x.team === ME.legion.team ? 'h' : 'x'; return 'w'; }
-  function done(a) {
-    var lg = ME.legion, t = TM(lg.team), init = t.init.map(function (x) { return x.id; }), live = S && (S.real || PRACT);
+  function mine(p) {
+    var lg = ME.legion, t = TM(lg.team), live = S && (S.real || PRACT), nm = esc(U.name.split(' ')[0]);
     var shareTxt = 'I built my KNPL Legion 14 – ' + t.n + '! Can you beat my squad? Build yours before the KNPL-7 Mega Auction (12 Dec): ' + location.href.split('?')[0].split('#')[0];
-    a.innerHTML = '<div class="mas dance"><div class="c"><div class="bub">Adipoli, ' + esc(U.name.split(' ')[0]) + '! 🎉</div><br><img src="m/thuppan.png" alt=""></div><div class="c"><div class="bub">Now wait for the auction!</div><br><img src="m/shankaran.png" alt=""></div></div><div style="text-align:center"><h2 style="font-size:30px">You\'re in, ' + esc(U.name.split(' ')[0]) + '!</h2><p class="sub">Your <b>' + esc(t.n) + '</b> Legion 14 is locked. ' + (live ? 'Watch your picks come true!' : 'Now watch the auction on <b>12 Dec, 8:00 AM</b> and see how many of your picks come true.') + '</p></div>' +
-      '<div class="card" style="text-align:center"><div class="mini" style="margin:0">YOUR MATCH SCORE</div><div class="big">' + lg.hit + '<span style="font-size:30px"> / 11</span></div>' + (lg.rank && live ? '<div class="mini">🏅 Rank <b>' + lg.rank + '</b> of ' + lg.of + ' entries · live</div>' : '<div class="mini">Score updates live as players are sold</div>') + '</div>' +
-      '<div class="pitch">' + slots(lg.picks, t).replace(/data-rm="[^"]*"/g, '').replace(/<span class="rm">✕<\/span>/g, '') + '</div>' +
-      '<div class="card"><h2>Your 11 picks</h2>' + lg.picks.map(function (id) { var r = resOf(id); return '<div class="lr"><img src="' + KA.photo(id) + '" alt=""><div>' + esc(P()[id].n) + '<small>' + CATN[cs(id)] + ' · Skill ' + P()[id].s + '</small></div><span class="st ' + r + '">' + (r === 'h' ? '✓ Joined ' + esc(t.n.split(' ')[0]) : r === 'x' ? '✗ Went elsewhere' : '⏳ Waiting') + '</span></div>'; }).join('') + '</div>' +
-      '<a class="cta" style="text-decoration:none;text-align:center;display:block" target="_blank" href="https://wa.me/?text=' + encodeURIComponent(shareTxt) + '">📲 Challenge friends on WhatsApp</a><p class="mini">Winner = the closest match to the real squad. Results are ready within minutes of the auction ending.</p>';
-  }
-  function lboard(a, extra) {
-    var b = BOARD; if (!b || !b.ok) { a.innerHTML = '<p class="sub">Loading…</p>'; return; }
-    var mine = U ? U.mobile.slice(-4) : '', medal = ['🥇', '🥈', '🥉'];
-    var html = (extra ? '' : '<div style="text-align:center"><h2 style="font-size:28px">🏅 Leaderboard</h2><p class="sub">' + b.people + ' fans playing · picks matched out of 11</p></div>') + '<div class="card"><table class="lb">' + (b.legion.length ? b.legion.slice(0, 20).map(function (r, i) { return '<tr class="' + (r.m.slice(-4) === mine ? 'me' : '') + '"><td class="rk">' + (medal[i] || i + 1) + '</td><td>' + esc(r.name) + '<div class="m">' + esc(TM(r.team).n) + '</div></td><td style="text-align:right"><b style="font-size:18px">' + r.hit + '</b>/11</td></tr>'; }).join('') : '<tr><td class="mini">No entries yet – be the first!</td></tr>') + '</table></div>';
-    if (extra) a.insertAdjacentHTML('beforeend', html); else a.innerHTML = html;
+    p.innerHTML = '<div class="score"><img src="' + t.logo + '" alt=""><div class="sc2"><b>' + esc(t.n) + '</b><br>' + (lg.rank && live ? '🏅 Rank <b>' + lg.rank + '</b> of ' + lg.of + ' · live' : 'Score updates live as players are sold') + '</div><div style="text-align:center"><div class="big">' + lg.hit + '<small> / 11</small></div><div class="mini" style="margin:0;font-size:9px">MATCH SCORE</div></div></div>' +
+      '<div class="seg"><button data-m="xi">🏏 MY XI</button><button data-m="picks">📋 MY 11 PICKS</button></div>' +
+      '<div id="mX" style="flex:1;min-height:0;display:none;flex-direction:column"><div class="tip"><img src="m/thuppan-head.png" alt=""><div class="bub">Adipoli, ' + nm + '! 🎉 ' + (live ? 'Watch your picks come true!' : 'Now wait for the auction on 12 Dec, 8:00 AM.') + '</div></div><div class="pitch">' + slots(lg.picks, t, false) + '</div></div>' +
+      '<div class="sc" id="mP" style="display:none">' + lg.picks.map(function (id) { var r = resOf(id); return '<div class="lr"><img src="' + KA.photo(id) + '" alt=""><div>' + esc(P()[id].n) + '<small>' + CATN[cs(id)] + ' · Skill ' + P()[id].s + '</small></div><span class="st ' + r + '">' + (r === 'h' ? '✓ Joined ' + esc(t.n.split(' ')[0]) : r === 'x' ? '✗ Went elsewhere' : '⏳ Waiting') + '</span></div>'; }).join('') + '</div>' +
+      '<div class="act"><a class="cta" target="_blank" href="https://wa.me/?text=' + encodeURIComponent(shareTxt) + '">📲 Challenge friends on WhatsApp</a></div>';
+    var show = function () { $('mX').style.display = MPANE === 'xi' ? 'flex' : 'none'; $('mP').style.display = MPANE === 'picks' ? 'block' : 'none'; [].forEach.call(p.querySelectorAll('.seg button'), function (b) { b.className = b.getAttribute('data-m') === MPANE ? 'on' : ''; }); };
+    [].forEach.call(p.querySelectorAll('.seg button'), function (b) { b.onclick = function () { MPANE = b.getAttribute('data-m'); show(); }; });
+    show();
   }
   /* ---------- confetti */
   function confetti() {
@@ -234,5 +311,5 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:99}
     var f = 0; (function tick() { x.clearRect(0, 0, c.width, c.height); ps.forEach(function (p) { p.y += p.vy; p.x += p.vx; p.a += p.va; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); x.restore(); }); if (++f < 200) requestAnimationFrame(tick); else x.clearRect(0, 0, c.width, c.height); })();
   }
 })();
-</script><script src="../sponsor.js?v=1" data-page="legion"></script>
+</script><script src="../sponsor.js?v=2" data-page="legion"></script>
 </body></html>
