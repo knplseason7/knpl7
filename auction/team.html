@@ -178,7 +178,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 @media(min-width:900px){.pc.hasring{grid-template-columns:auto minmax(0,1fr) auto}.pc>.ring{--rs:clamp(104px,19vh,150px);width:var(--rs)!important;height:var(--rs)!important}.pc>.ring span{font-size:calc(var(--rs)*.4)!important}.brow #bidBtn{height:clamp(58px,9vh,74px)}}
 /* bid status pill beside the price */
 .pr{justify-content:space-between}
-.tst{font:800 clamp(12px,3.4vw,16px) Inter,sans-serif;letter-spacing:.08em;padding:8px 14px;border-radius:12px;background:var(--p2);color:var(--mu);white-space:nowrap;align-self:center}
+.tst{font:800 clamp(14px,4vw,21px) 'Saira Condensed','Arial Narrow',Inter,sans-serif;letter-spacing:.08em;padding:9px 18px;border-radius:12px;background:var(--p2);color:var(--mu);white-space:nowrap;align-self:center}
 .tst:empty{display:none}.tst.bidding{background:rgba(61,220,132,.16);color:#7fe0b0}.tst.mine{background:rgba(255,210,31,.18);color:#ffd21f}.tst.going{background:rgba(240,192,76,.18);color:var(--ac)}.tst.paused{background:rgba(245,166,35,.16);color:#f5a623}.tst.sold{background:rgba(61,220,132,.16);color:#7fe0b0}.tst.unsold{background:rgba(229,72,77,.16);color:#ff8a8f}
 @media(min-width:900px){.brow #bidBtn{height:clamp(64px,10vh,84px)!important}}
 /* right side of the price box: bid status + starred-player note */
@@ -209,6 +209,17 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 #tspot{flex-shrink:0}#v-bid>.pc,#v-bid>.brow,#v-bid>.ins{flex-shrink:0}
 @media(min-width:900px) and (max-height:700px){#tspot .bub{padding:4px 10px}#tspot .bub img{width:28px;height:28px}#tspot .bub div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#tspot .bub div b{display:inline;margin-right:6px}}
 @media(min-width:900px) and (max-height:620px){.pc>.ring{--rs:92px!important}#v-bid{gap:4px}.brow #bidBtn{height:58px!important}}
+/* why-can't-I-bid card: sits over the Skill Rating parts graph, gone after 10 s */
+.whypop{position:fixed;z-index:84;display:none;flex-direction:column;gap:8px;padding:12px 14px;background:#1a1220;border:2px solid #e5484d;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.55);overflow:auto;cursor:pointer}
+.whypop.show{display:flex;animation:whyIn .3s ease-out,whyOut .5s ease-in 9.5s forwards}
+.whypop .wh{display:flex;align-items:center;justify-content:space-between;gap:10px}.whypop .wh b{font:800 clamp(16px,2.4vh,20px) 'Saira Condensed','Arial Narrow',sans-serif;color:#ff8a8f;letter-spacing:.03em}
+.whypop .wh button{width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:14px;flex:none}
+.whypop .wnm{margin-bottom:6px!important;font-size:13.5px!important}.whypop .wng div{padding:5px 8px!important}
+@keyframes whyIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes whyOut{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.whypop.show{animation:whyOut .5s ease-in 9.5s forwards}}
+/* reason card styles (same as the info pop-up) */
+.wnm{font:700 14px/1.4 Inter,sans-serif;padding:10px 12px;border-radius:12px;margin-bottom:10px}.wnm.n{background:rgba(229,72,77,.14);color:#ffb4b0}.wnm.y{background:rgba(61,220,132,.12);color:#9ff0c4}.wng{display:grid;grid-template-columns:1fr 1fr;gap:6px}.wng div{background:rgba(255,255,255,.05);border-radius:10px;padding:6px 9px;font:600 11px Inter,sans-serif;color:#8e9bb3}.wng b{display:block;font:800 15px "Saira Condensed","Arial Narrow",sans-serif;color:#eef2f8}
+@media(max-width:370px){.tst{font-size:14px!important;padding:7px 10px!important;letter-spacing:.03em!important}.pr .amt{font-size:36px!important}}
 </style></head><body>
 <div id="loginBox" class="login" style="display:none">
   <div style="display:flex;align-items:center;justify-content:center;gap:14px"><img src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:60px"></div><h2 class="big" style="font-size:28px;margin:8px 0">Team login</h2>
@@ -216,7 +227,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
   <button class="btn y" style="width:100%;margin-top:10px" id="go">Enter</button><p id="lerr" class="why" style="margin-top:8px"></p><div class="pwrt" style="justify-content:center"><small>POWERED BY</small><img src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div>
 </div>
 <div class="hd" id="hd" style="display:none"><img class="lg" id="tlogo" src="" alt=""><div style="min-width:0"><b id="tcode">–</b><small id="stepName">–</small></div><span id="cards"></span><div class="sp"></div><div class="hbrand"><img src="m/xbid-dark.png?v=2" alt="XBID" class="hx"><small>POWERED BY</small><img src="../bidcast/tenvox-logo.png" alt="TENVOX Sports" class="ht"></div><span id="conn" class="pill"><i></i>…</span><span class="pill tvw" id="tvw" title="Watching now · total views"></span><button class="bon" id="bonB" title="Ask the auctioneer for your one-time +25 Skill Rating bonus">⭐ +25</button><button class="ib" id="attn" title="Need help – the auctioneer will pause">✋</button><button class="ib" id="outB" title="Log out from this device" onclick="logoutAsk()" style="font-size:15px">⏻</button></div>
-<div id="fair" class="fair"></div><div id="starPop" class="starpop" role="status"></div>
+<div id="fair" class="fair"></div><div id="starPop" class="starpop" role="status"></div><div id="whyPop" class="whypop" role="status"></div>
 <div id="alrt" class="alrt" role="status"></div><div id="kicked" class="banner" onclick="location.reload()" style="cursor:pointer">🔒 This team is now logged in on another device (phone or laptop) – bidding is OFF here. Tap here to bid from THIS device instead (the other one will be logged out).</div>
 <main id="app" style="display:none">
   <div class="rtabs" id="rtabs"><button data-v="team" class="on">👥 My team</button><button data-v="teams">🏟 Teams</button><button data-v="players">★ Players</button><button data-v="insights">💡 Insights</button><button data-v="rules">📘 Rules</button></div>
@@ -276,7 +287,20 @@ function showLogin() { $('loginBox').style.display = ''; ['app', 'hd', 'nav'].fo
 $('go').onclick = function () { var raw = $('code').value.toUpperCase(), m = raw.match(/\b[A-Z]{3}-[A-Z0-9]{4}-[A-Z0-9]{4}\b/), c = m ? m[0] : raw.replace(/[^A-Z0-9-]/g, '');   /* works even if the whole WhatsApp message is pasted */ if (!c) return; $('lerr').textContent = ''; if (C && C.ws) try { C.ws.close(); } catch (e) {} start(c); };
 $('code').onkeydown = function (e) { if (e.key === 'Enter') $('go').click(); };
 $('bidBtn').onclick = function () { if (busy || !S) return; var amt = E.nextBid(S.cur); busy = true; $('bidBtn').disabled = true; C.send({ t: 'bid', amt: amt }); render(S); setTimeout(function () { busy = false; if (S) render(S); }, 1500); };
-$('whyBtn').onclick = function () { if (!S || !S.cur) return; var w = KA.whyNot(S, ME, S.cur.pid, E.nextBid(S.cur)); KA.infoPop('Why you can\'t bid · ' + KA.P[S.cur.pid].n, w.html); };
+$('whyBtn').onclick = function () { whyShow(true); };
+/* why this team cannot bid: a card over the Skill Rating parts graph for 10 s (tap to close) */
+var WHYK = '';
+function whyShow(force) {
+  if (!S || !S.cur) return; var el = $('whyPop'), box = $('tins'), w = KA.whyNot(S, ME, S.cur.pid, E.nextBid(S.cur));
+  if (w.ok) { el.className = 'whypop'; return; }
+  var r = box && box.offsetParent ? box.getBoundingClientRect() : null;
+  if (r) { var bz = document.querySelector('.bz'), lim = bz && bz.offsetParent ? bz.getBoundingClientRect().top - 6 : innerHeight - 10; el.style.left = r.left + 'px'; el.style.width = r.width + 'px'; el.style.top = r.top + 'px'; el.style.minHeight = r.height + 'px'; el.style.maxHeight = Math.max(r.height, lim - r.top) + 'px'; }   // never reaches the price / BID box
+  else { el.style.left = '8px'; el.style.width = (innerWidth - 16) + 'px'; el.style.top = '64px'; el.style.minHeight = ''; el.style.maxHeight = (innerHeight - 74) + 'px'; }
+  el.innerHTML = '<div class="wh"><b>⛔ ' + (LANG === 'ml' ? 'ഈ കളിക്കാരന് ബിഡ് ചെയ്യാൻ കഴിയില്ല' : 'Why you can\'t bid') + '</b><button aria-label="Close">✕</button></div>' + w.html;
+  el.className = 'whypop'; void el.offsetWidth; el.className = 'whypop show';
+  clearTimeout(whyShow.t); whyShow.t = setTimeout(function () { el.className = 'whypop'; }, 10000);
+}
+$('whyPop').onclick = function () { $('whyPop').className = 'whypop'; };
 $('tieBtn').onclick = function () { if (confirm('Match this amount? Bidding stops and the auctioneer decides: re-open, or a closed cash bid between the tied teams.')) { C.send({ t: 'tie' }); KA.toast('🤝 Tie sent to the auctioneer'); } };
 var CASHSENT = {};
 function cashSend() {
@@ -496,7 +520,7 @@ function render(s) { setTimeout(function () { try { alerts(s); } catch (e) {} },
   // bid button
   var btn = $('bidBtn'), why = '', can = false, amt = cur ? E.nextBid(cur) : null;
   if (ph === 'bidding' && pl) { if (cur.by === ME && !cur.openAll) why = ''; else { var k = E.check(s, P, ME, pl.id, amt); can = k.ok; why = k.ok ? '' : k.why; } }
-  else why = { idle: 'Waiting for the auctioneer', presented: 'Bidding opens soon', going: 'Time-out – waiting for the hammer', paused: 'Paused', sold: s.last && s.last.team === ME ? '🎉 Yours!' : 'Sold', unsold: 'Unsold' }[ph] || '';
+  else why = '';   // the status pill beside the price already says Waiting / Opens soon / Time-out / Paused / Sold / Unsold
   btn.disabled = !can || busy; btn.textContent = busy && ph === 'bidding' ? '⏳ SENDING ' + KA.fmt(amt) + '…' : can ? 'BID ' + KA.fmt(amt) : (ph === 'bidding' && cur && cur.by === ME ? '✓ YOU LEAD ' + KA.fmt(cur.bid) : 'BID');
   if (cur && s.ties && s.ties.length && !s.cash) why = s.ties.indexOf(ME) >= 0 ? '🤝 You matched ' + KA.fmt(cur.bid) + ' – waiting for the auctioneer' : '🤝 Tie at ' + KA.fmt(cur.bid) + ' – waiting for the auctioneer';
   if (s.poster && !can) { var pi = KA.PINFO[s.poster.k] || {}; why = (pi.ico || '') + ' ' + (pi.t || '') + (s.poster.note ? ' · ' + s.poster.note : '') + ' – bidding resumes soon'; }
@@ -505,6 +529,7 @@ function render(s) { setTimeout(function () { try { alerts(s); } catch (e) {} },
   $('why').textContent = can ? '' : why;
   var showWhy = ph === 'bidding' && pl && cur.by !== ME && !can && !busy && !s.poster && E.check(s, P, ME, pl.id, amt).why;
   $('whyBtn').style.display = showWhy ? 'block' : 'none';
+  if (showWhy) { var wk = pl.id + '|' + E.check(s, P, ME, pl.id, amt).why; if (wk !== WHYK) { WHYK = wk; setTimeout(function () { whyShow(); }, 50); } } else if (!showWhy && $('whyPop').className.indexOf('show') >= 0 && ph !== 'bidding') $('whyPop').className = 'whypop';
   var tie = false; if ((ph === 'bidding' || ph === 'going') && cur && cur.bid != null && cur.by !== ME) { tie = E.check(s, P, ME, pl.id, cur.bid).ok && !E.check(s, P, ME, pl.id, amt).ok && s.ties.indexOf(ME) < 0; }
   $('tieBtn').style.display = tie && !s.cash ? 'block' : 'none';
   // closed cash bid (Rule 9.3) – only the tied teams see the box; amounts stay hidden
