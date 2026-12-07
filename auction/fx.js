@@ -21,7 +21,10 @@
     '@keyframes kfxSp{0%{transform:translate(0,0) scale(1.1);opacity:1}100%{transform:translate(var(--sx),var(--sy)) scale(.2);opacity:0}}' +
     '.kfx-tag{padding:3px 11px;border-radius:999px;background:#0A2240;color:#19DF82;border:1.5px solid #12B86A;font:800 clamp(12px,1.7vh,17px) "Saira Condensed","Arial Narrow",sans-serif;letter-spacing:.06em;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;animation:kfxTag 1.3s cubic-bezier(.16,1,.3,1) .4s forwards}' +
     '@keyframes kfxTag{0%{transform:translate(-50%,8px) scale(.75);opacity:0}22%{transform:translate(-50%,-10px) scale(1.06);opacity:1}100%{transform:translate(-50%,-70px) scale(.95);opacity:0}}' +
-    '.kfx-pop{animation:kfxPop .5s cubic-bezier(.34,1.56,.64,1)}@keyframes kfxPop{30%{transform:scale(1.09);color:#19DF82}65%{transform:scale(.98)}100%{transform:scale(1)}}' +
+    '.kfx-pop{animation:kfxPop .6s ease-out}@keyframes kfxPop{25%{color:#19DF82;text-shadow:0 0 .35em rgba(25,223,130,.7)}100%{text-shadow:none}}' +
+    '.kfx-lp{display:inline-block;position:relative;overflow:hidden;flex:none;vertical-align:middle;border-radius:22%}.kfx-lp svg{display:block;width:100%;height:100%;transform-origin:50% 100%}' +
+    '.kfx-lp.go svg{animation:kfxUp 1.1s cubic-bezier(.22,1,.36,1)}@keyframes kfxUp{0%{transform:translateY(100%) rotate(-10deg)}45%{transform:translateY(-3%) rotate(4deg)}62%{transform:translateY(0) rotate(-3deg)}80%{transform:rotate(1.5deg)}100%{transform:none}}' +
+    '.kfx-glow,.tm.flash{animation:kfxGlow 1.2s ease-out}@keyframes kfxGlow{0%{box-shadow:inset 0 0 0 2px #19DF82,inset 0 0 24px rgba(25,223,130,.55)}100%{box-shadow:inset 0 0 0 0 rgba(25,223,130,0),inset 0 0 0 rgba(25,223,130,0)}}' +
     '.kfx-gv{display:block;margin:0 auto -1vh;width:var(--gw,clamp(110px,19vh,230px));height:auto;overflow:visible}' +
     '.kfx-gv .hm{transform-origin:418px 256px;transform:rotate(26deg) translateY(-10px)}.kfx-gv.go .hm{animation:kfxStrike 1.05s cubic-bezier(.22,1,.36,1) forwards}' +
     '@keyframes kfxStrike{0%{transform:rotate(18deg) translateY(0)}38%{transform:rotate(48deg) translateY(-26px)}46%{transform:rotate(50deg) translateY(-28px)}58%{transform:rotate(-3deg) translateY(5px)}68%{transform:rotate(8deg) translateY(-6px)}82%{transform:rotate(1deg) translateY(1px)}100%{transform:rotate(14deg) translateY(-6px)}}' +
@@ -58,6 +61,22 @@
       '<image href="' + esc(t.logo) + '" x="35" y="17" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>' +
       '<rect x="22" y="76" width="76" height="18" rx="9" fill="#12B86A"/><circle cx="32" cy="85" r="3" fill="#04130B"/>' +
       '<text x="64" y="90" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="13" letter-spacing="1.5" fill="#04130B">' + esc(t.c || '') + '</text></svg>';
+  }
+
+  /* the paddle that takes the place of the leading team's logo – same box, nothing else moves or is covered */
+  function slotSVG(t, mine) {
+    var rim = mine ? '#ffd21f' : '#19DF82';
+    return '<svg viewBox="0 0 100 112" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs><linearGradient id="kfxS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#11294B"/><stop offset=".6" stop-color="#091930"/><stop offset="1" stop-color="#050E1D"/></linearGradient></defs>' +
+      '<rect x="43" y="84" width="14" height="28" rx="5" fill="#0A2240" stroke="#1E3A5F" stroke-width="1.5"/><rect x="48" y="90" width="4" height="18" rx="2" fill="#12B86A"/>' +
+      '<rect x="5" y="3" width="90" height="84" rx="20" fill="url(#kfxS)" stroke="' + rim + '" stroke-width="5"/>' +
+      '<circle cx="50" cy="45" r="32" fill="#fff"/><image href="' + esc(t.logo) + '" x="21" y="16" width="58" height="58" preserveAspectRatio="xMidYMid meet"/></svg>';
+  }
+  function decorate(row, t, mine, go) {
+    if (!row) return; var im = row.querySelector('img'); if (!im) return;
+    var w = im.offsetWidth, h = im.offsetHeight; if (!w || !h) return;
+    var sp = document.createElement('span'); sp.className = 'kfx-lp' + (go && !still ? ' go' : ''); sp.style.width = w + 'px'; sp.style.height = h + 'px';
+    sp.innerHTML = slotSVG(t, mine); im.replaceWith(sp);
   }
 
   /* raise a paddle above an element (team tile or price) */
@@ -112,13 +131,14 @@
   function onState(s, o) {
     o = o || {}; var p = prev; prev = s ? { pid: s.cur && s.cur.pid, bid: s.cur && s.cur.bid, by: s.cur && s.cur.by, phase: s.phase, last: s.last && (s.last.pid + '|' + s.last.team) } : null;
     if (!s || !p || !window.KA) return;
-    var cur = s.cur;
+    var cur = s.cur, fresh = false;
     if (cur && cur.by != null && cur.bid != null && cur.pid === p.pid && (cur.bid !== p.bid || cur.by !== p.by) && (s.phase === 'bidding' || s.phase === 'going')) {
       var t = KA.team(cur.by), mine = o.mine != null && cur.by === o.mine;
+      fresh = true;
       if (o.price) { o.price.classList.remove('kfx-pop'); void o.price.offsetWidth; o.price.classList.add('kfx-pop'); }
-      var el = o.anchor ? o.anchor(cur.by, mine) : o.price; if (!el || !el.getBoundingClientRect().width) el = o.price;   // hidden tile (pad mode, other tab) -> rise from the price
-      paddle(el, t, cur.bid, { mine: mine, size: mine && o.mineSize ? o.mineSize : o.size });
+      var tl = o.anchor ? o.anchor(cur.by, mine) : null; if (tl && tl.getBoundingClientRect().width) { tl.classList.remove('kfx-glow'); void tl.offsetWidth; tl.classList.add('kfx-glow'); }
     }
+    if (o.lead && cur && cur.by != null && (s.phase === 'bidding' || s.phase === 'going' || s.phase === 'paused' || s.phase === 'sold')) decorate(o.lead, KA.team(cur.by), o.mine != null && cur.by === o.mine, !!fresh);
     if (o.gavel) {
       var host = o.gavel();
       if (s.phase === 'sold' && s.last && s.last.team != null) { if (p.phase !== 'sold' || p.last !== (s.last.pid + '|' + s.last.team)) setTimeout(function () { gavel(host, { w: o.gavelW }); }, 30); }
