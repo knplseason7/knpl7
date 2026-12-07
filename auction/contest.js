@@ -65,10 +65,11 @@
   /* ---------- DEMO mode (predict-demo.html): simulated players and fans, nothing is sent to the server or saved */
   var DEMO = !window.KC_DEMO ? null : (function () {
     var D = { me: { bid: 0, team: 0 }, preds: [], live: null, cur: null, sold: {}, left: 0, n: 0, fans: [['Anand K', 41], ['Sreejith M', 37], ['Vishnu P', 33], ['Hari R', 29], ['Mohan T', 24], ['Gopan S', 18], ['Ravi V', 12]].map(function (f, i) { return { name: f[0], m: '98470' + (10000 + i * 1111), pts: f[1], exact: Math.round(f[1] / 9) }; }), pool: null, timer: null };
-    function pickPool() {
-      var ids = Object.keys(KA.P).filter(function (id) { return KA.P[id].s >= 20 && KEngine.CAT[KA.P[id].c].g !== 'R'; }).sort(function (a, b) { return KA.P[b].s - KA.P[a].s; });
-      var mix = []; for (var i = 0; i < ids.length && mix.length < 8; i += Math.max(1, Math.floor(ids.length / 8))) mix.push(ids[i]);
-      return mix.length ? mix : Object.keys(KA.P).slice(0, 8);
+    function pickPool() {   // only the auction pool: owners and drafted players (each team's init squad) are excluded, so 200 players, in random order
+      var out = {}; KA.DATA.teams.forEach(function (t) { t.init.forEach(function (x) { out[x.id] = 1; }); });
+      var ids = Object.keys(KA.P).filter(function (id) { return !out[id]; });
+      for (var i = ids.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = ids[i]; ids[i] = ids[k]; ids[k] = t; }
+      return ids;
     }
     function openOf(id) { var s = KA.P[id].s; return s >= 75 ? 5000 : s >= 50 ? 3000 : 2000; }
     function nextPlayer() {
