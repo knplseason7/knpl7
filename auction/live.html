@@ -126,7 +126,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 </style>
 </head><body>
 <div id="gate" role="button" aria-label="Tap to watch the auction live"><div class="gl"><img class="kn" src="../bidcast/knpl-logo.png" alt="KNPL"><img src="../bidcast/tenvox-logo-white.png" alt="TENVOX Sports"></div><h1>KNPL-7 MEGA AUCTION</h1><div class="sub">Saturday, 12 December 2026 · Chola Farm Resorts, Karukutty</div><button id="gbtn" type="button"><span class="pl"></span><span class="tx"><b>TAP TO WATCH LIVE</b><span class="br">TENVOX <img src="m/xbid-mark-white.png?v=1" alt="XBID"> <span class="xbt"></span></span></span></button><div class="hint">👆 Tap the button to enter the live auction<span>ലൈവ് ഓക്ഷൻ കാണാൻ ബട്ടണിൽ ടാപ്പ് ചെയ്യുക · with background score 🔊</span></div></div>
-<div class="hd"><img class="k1" src="../bidcast/knpl-logo.png" alt="KNPL"><h1>KNPL-7 MEGA AUCTION<small>LIVE ON XBID · <span class="xbt"></span></small></h1><img class="xb" src="m/xbid-dark.png?v=2" alt="XBID"><div class="sp"></div><span class="rd" id="step"></span><span class="live"><i></i>LIVE</span><span class="pill" id="conn" style="display:none"><i></i></span><button class="snd" id="snd" title="Background music">🔈 Music</button><div class="pwr"><small>POWERED<br>BY</small><img class="tv" src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div></div>
+<div class="hd"><img class="k1" src="../bidcast/knpl-logo.png" alt="KNPL"><h1>KNPL-7 MEGA AUCTION<small>LIVE ON XBID · <span class="xbt"></span></small></h1><img class="xb" src="m/xbid-dark.png?v=2" alt="XBID"><div class="sp"></div><span class="rd" id="step"></span><span class="live"><i></i>LIVE</span><span class="pill" id="conn" style="display:none"><i></i></span><button class="snd" id="snd" title="Background music">🔈 Music</button><button class="snd" id="vce" title="Voice: the page announces players, bids and sales">🔇 Voice</button><div class="pwr"><small>POWERED<br>BY</small><img class="tv" src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div></div>
 <div class="st">
   <div class="hero off" id="hero">
     <div class="pcol"><img class="ph" id="ph" src="../bidcast/knpl-logo.png" alt=""><div class="keys" id="keys"></div></div>
@@ -144,7 +144,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 </div>
 <div id="pz" class="pbox"></div><div id="bn"></div>
 <div class="ft"><div class="ticker"><div class="run" id="tick"></div></div><div class="spons"><img src="../bidcast/lp-vaidyaratnam.jpg" alt=""><img src="../bidcast/lp-kpnamboodiris.png" alt=""></div></div>
-<script src="engine.js?v=14"></script><script src="common.js?v=29"></script>
+<script src="engine.js?v=14"></script><script src="common.js?v=30"></script>
 <script>
 var SHOWN = null, spotPid = null, spotI = 0, S = null, C = null, BIG = /big=1/.test(location.search), LOCAL = /local=1/.test(location.search), PORT = function () { return matchMedia("(orientation:portrait)").matches; };
 function $(i) { return document.getElementById(i); }
@@ -180,6 +180,7 @@ function render(s) {
   else if (ph === 'unsold' && s.last) { $('ovw').textContent = 'UNSOLD'; $('ovw').style.color = 'var(--mu)'; $('ovl').style.display = 'none'; $('ovt').textContent = P[s.last.pid].n + ' · comes back later'; ov.className = 'ov show'; }
   else ov.className = 'ov';
   layer(s); KA.modeTag(s); KA.spons(s); KA.catPop(s); KA.partialAlert(s);
+  try { speakState(PREV, s); } catch (e) {}
   addTalk(KA.talk(PREV, s)); PREV = s;
   // teams
   var lead = cur && (ph === 'bidding' || ph === 'going') ? cur.by : null;
@@ -246,6 +247,45 @@ function sponsRender() {
   $('spHammer').innerHTML = KA.spotHTML('hammer', 'Hammer by');
   PZH = ''; layer(S);
 }
+
+/* ---------- the page speaks by itself: the device's own voice announces players, bids and sales (nothing is downloaded) */
+var VOICE = false, VV = null, VLAST = '';
+try { VOICE = localStorage.getItem('knplVoice') === '1'; } catch (e) {}
+var HAS_TTS = 'speechSynthesis' in window;
+function vPick() { var vs = speechSynthesis.getVoices() || []; VV = vs.find(function (v) { return /en[-_]IN/i.test(v.lang); }) || vs.find(function (v) { return /^en[-_]GB/i.test(v.lang); }) || vs.find(function (v) { return /^en/i.test(v.lang); }) || null; }
+if (HAS_TTS) { vPick(); speechSynthesis.onvoiceschanged = vPick; }
+function say(t, kind) {
+  if (!VOICE || !HAS_TTS || !t) return;
+  if ((kind === 'bid' && VLAST === 'bid') || kind === 'sold') speechSynthesis.cancel();   // never fall behind the bidding: only the latest bid is spoken
+  VLAST = kind || '';
+  t = String(t).replace(/\s*·\s*/g, ', ').replace(/–/g, ', ');
+  var u = new SpeechSynthesisUtterance(t); if (VV) u.voice = VV; u.lang = VV ? VV.lang : 'en-IN'; u.rate = kind === 'bid' ? 1.1 : 1;
+  u.onstart = function () { if (BGM && !BGM.paused) BGM.volume = .08; };
+  u.onend = u.onerror = function () { setTimeout(function () { if (!speechSynthesis.speaking && BGM) BGM.volume = .35; }, 300); };
+  speechSynthesis.speak(u);
+}
+KA.sayHook = function (t) { say(t, 'card'); };
+function voiceBtn() { $('vce').textContent = VOICE ? '🎙 Voice' : '🔇 Voice'; $('vce').style.display = HAS_TTS ? '' : 'none'; $('vce').style.background = VOICE ? 'rgba(61,220,132,.25)' : ''; }
+function voiceOn(on) { VOICE = on; try { localStorage.setItem('knplVoice', on ? '1' : '0'); } catch (e) {} voiceBtn(); if (on) say('Voice on. I will announce every player, bid and sale.', 'info'); else if (HAS_TTS) speechSynthesis.cancel(); }
+$('vce').onclick = function () { voiceOn(!VOICE); };
+voiceBtn();
+function amt(x) { return String(Math.round(x || 0)); }
+function speakState(p, s) {
+  if (!p || !VOICE) return; var P = KA.P, cur = s.cur, pc = p.cur, ph = s.phase;
+  if (cur && ph === 'presented' && (!pc || pc.pid !== cur.pid || p.phase !== 'presented')) {
+    var pl = P[cur.pid], t = 'Next player. ' + pl.n + '. ' + pl.c + '. Skill rating ' + pl.s + '. Opening bid ' + amt(cur.open) + '.';
+    if (KA.partial && KA.partial(cur.pid)) t += ' Please note: he will be able to play only on ' + KA.avail(cur.pid) + '.';
+    return say(t, 'player');
+  }
+  if (!cur) { if (s.poster && (!p.poster || p.poster.k !== s.poster.k)) { var pi = KA.PINFO && KA.PINFO[s.poster.k]; if (pi && pi.t) say(pi.t + '.', 'info'); } return; }
+  if (ph === 'bidding' && p.phase === 'presented') return say('Bidding is open.', 'info');
+  if ((ph === 'bidding' || ph === 'going') && cur.by != null && (!pc || pc.pid !== cur.pid || pc.bid !== cur.bid || pc.by !== cur.by)) return say(KA.team(cur.by).n + ', ' + amt(cur.bid) + '.', 'bid');
+  if (s.cash && !p.cash) return say('Closed cash bid for the tied teams. Three minutes.', 'info');
+  if ((s.ties || []).length && !(p.ties || []).length) return say('Tie. The bid is matched. Waiting for the auctioneer.', 'info');
+  if (ph === 'going' && p.phase !== 'going') return say(cur.by != null ? 'Time up. ' + amt(cur.bid) + ' to ' + KA.team(cur.by).n + '. Going once, going twice.' : 'Time up. No bid yet.', 'info');
+  if (ph === 'sold' && p.phase !== 'sold' && s.last && s.last.team != null) return say('Sold! ' + P[s.last.pid].n + ' to ' + KA.team(s.last.team).n + ' for ' + amt(s.last.amt) + ' points.', 'sold');
+  if (ph === 'unsold' && p.phase !== 'unsold' && s.last) return say(P[s.last.pid].n + '. Unsold.', 'sold');
+}
 /* background music – downloaded only when switched on */
 var BGM = null;
 function music(on) {
@@ -285,7 +325,7 @@ KA.load().then(function () { KA.availLoad(function () { try { SHOWN = null; if (
 if (BIG) document.addEventListener('click', function () { beep(440, .05, .01); }, { once: true });
 </script><script src="xbid.js?v=1"></script><script>
 (function(){var g=document.getElementById('gate');if(!g)return;
- function enter(){if(g.classList.contains('off'))return;g.classList.add('off');try{music(true);}catch(e){}
+ function enter(){if(g.classList.contains('off'))return;g.classList.add('off');try{music(true);}catch(e){}try{if(VOICE)say('Voice on.','info');}catch(e){}
   try{if(BIG)beep(440,.05,.01);}catch(e){} setTimeout(function(){g.style.display='none';},600);}
  g.addEventListener('click',enter);document.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')enter();});
 })();

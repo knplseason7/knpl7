@@ -426,8 +426,8 @@ var KA = (function () {
     a.push('Squad: <b>14 players</b> · max <b>6 Conqueror + Dominator</b>'); a.push('Points reserve (Rule 6.3) and the <b>Skill Rating cap</b> apply to every bid');
     return a;
   }
-  function cpQueue(html, cls, delay) { CP.q.push({ h: html, c: cls, at: Date.now() + (delay || 0) }); cpPump(); }   // cards show one after another, in order
-  function cpPump() { clearTimeout(CP.pt); if (cpVis() || !CP.q.length) return; var it = CP.q[0], w = it.at - Date.now(); if (w > 0) { CP.pt = setTimeout(cpPump, w); return; } CP.q.shift(); cpShow(it.h, it.c); }
+  function cpQueue(html, cls, delay, say) { CP.q.push({ h: html, c: cls, at: Date.now() + (delay || 0), say: say }); cpPump(); }   // cards show one after another, in order
+  function cpPump() { clearTimeout(CP.pt); if (cpVis() || !CP.q.length) return; var it = CP.q[0], w = it.at - Date.now(); if (w > 0) { CP.pt = setTimeout(cpPump, w); return; } CP.q.shift(); cpShow(it.h, it.c); if (it.say && KA.sayHook) try { KA.sayHook(it.say); } catch (e) {} }
   function cpShow(html, cls) {
     var el = document.getElementById('kaCat');
     if (!el) {
@@ -470,7 +470,7 @@ var KA = (function () {
           (sold.length ? '<div class="chs">' + sold.map(function (x) { return '<span>' + esc(KA.P[x.pid].n) + ' → ' + esc(team(x.team).n) + '</span>'; }).join('') + '</div>' : '') +
           (uns ? '<small>Unsold players move to the next round</small>' : '') +
           '<div class="lbl">Up next</div><div class="nx">' + esc(nx || 'Auction complete') + '</div>';
-        cpQueue(h, 'end', s.phase === 'sold' || s.phase === 'unsold' ? 3300 : 0);   // after the SOLD / UNSOLD moment
+        cpQueue(h, 'end', s.phase === 'sold' || s.phase === 'unsold' ? 3300 : 0, (u.cat || u.round) + ' complete. ' + sold.length + ' sold. Up next: ' + (nx || 'auction complete') + '.');   // after the SOLD / UNSOLD moment
       }
     }
     // a category / round starts: its first player is called
@@ -486,7 +486,7 @@ var KA = (function () {
           '<ul>' + cpRules(s, u2, pid).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
           (cant.length ? '<div class="lbl">Cannot bid now</div><div class="chs">' + cant.join('') + '</div>' : '<div class="nx">✔ All 16 teams can bid</div>') +
           (ids.length ? '<div class="lbl">Players in this ' + (u2.cat ? 'category' : 'round') + '</div><div class="chs">' + ids.slice().sort(function (a, b) { return KA.P[b].s - KA.P[a].s; }).slice(0, 30).map(function (id) { return '<span>' + esc(KA.P[id].n) + '</span>'; }).join('') + (ids.length > 30 ? '<span>+' + (ids.length - 30) + ' more</span>' : '') + '</div>' : '');
-        cpQueue(h2, '', 0);
+        cpQueue(h2, '', 0, 'Starting now: ' + (u2.cat || u2.round) + '. ' + cnt + ' players. Opening bid ' + s.cur.open + '. ' + (16 - cant.length) + ' teams can bid.');
       }
     }
   }
