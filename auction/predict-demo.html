@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0f24">
+<title>KNPL-7 Bid Prophet &amp; Pavilion Pick · Demo</title><link rel="icon" href="../bidcast/knpl-logo.png">
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(120% 60% at 50% 0,#1c1450 0,#0a0f24 50%,#05080e 100%);color:#eef2f7;font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:22px 16px 60px;text-align:center}
+img.lg{height:64px;background:#fff;border-radius:50%;padding:4px}
+.dm{display:inline-block;margin:14px 0 4px;background:#ffcc33;color:#111;font-weight:800;font-size:12px;letter-spacing:.08em;padding:4px 12px;border-radius:999px}
+h1{font:800 34px/1.05 "Barlow Condensed",Inter,sans-serif;letter-spacing:.05em;margin:8px 0 6px;color:#f0c04c}
+p{color:#b9c3d9;margin:6px 0}.ml{color:#9aa7bd;font-size:13px}
+button.go{margin:18px 0 6px;width:100%;border:0;border-radius:14px;padding:17px;font:800 18px Inter,sans-serif;background:linear-gradient(135deg,#13d080,#9be34d);color:#04210f;box-shadow:0 8px 22px #13d08044;cursor:pointer}
+.two{display:grid;gap:10px;margin-top:18px;text-align:left}.c{border-radius:14px;padding:14px;color:#fff}.c b{font:800 20px "Barlow Condensed",Inter,sans-serif;letter-spacing:.05em}.c p{color:#fff;opacity:.95;margin:4px 0 8px}
+.bp{background:linear-gradient(135deg,#4a2bd1,#8a3df0)}.pp{background:linear-gradient(135deg,#0c8a74,#17c28a)}
+.ch span{display:inline-block;background:rgba(255,255,255,.18);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;margin:2px 4px 0 0}
+small{display:block;color:#8a97ad;margin-top:14px}
+</style></head><body>
+<main>
+<img class="lg" src="../bidcast/knpl-logo.png" alt="KNPL">
+<div><span class="dm">DEMO · PRACTICE PLAY</span></div>
+<h1>BID PROPHET &amp; PAVILION PICK</h1>
+<p>Predict the final bid of each player and the team he joins. Free to play on auction day, 12 Dec 2026.</p>
+<p class="ml">ഓരോ കളിക്കാരന്റെയും അവസാന ബിഡും അവൻ ചേരുന്ന ടീമും പ്രവചിക്കൂ. ലേല ദിവസം സൗജന്യമായി കളിക്കാം.</p>
+<button class="go" id="go">▶ Try the demo</button>
+<div class="two">
+<div class="c bp"><b>🎯 BID PROPHET</b><p>Guess the final bid of each player.</p><div class="ch"><span>Exact = 10 pts</span><span>Within 5% = 6</span><span>Within 10% = 3</span></div></div>
+<div class="c pp"><b>🏏 PAVILION PICK</b><p>Pick the team that gets the player.</p><div class="ch"><span>Right team = 5 pts</span></div></div>
+</div>
+<small>This is a demo with practice players and pretend fans. Nothing is saved or sent. Any name and any 10-digit number will do.</small>
+</main>
+<script src="engine.js?v=14"></script><script src="common.js?v=33"></script>
+<script>
+window.KC_DEMO = 1;
+KA.load().then(function () {
+  var s = document.createElement('script'); s.src = 'contest.js?v=6';
+  s.onload = function () { document.getElementById('go').onclick = function () { KContest.open(); }; setTimeout(function () { if (!/[?&]auto=0/.test(location.search)) KContest.open(); }, 300); };
+  document.body.appendChild(s);
+});
+</script>
+</body></html>

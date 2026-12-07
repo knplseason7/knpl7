@@ -2,12 +2,13 @@
 (function () {
   var PRACT = /[?&]room=practice\b/.test(location.search);
   var API = 'https://knpl7-finance-api.sobhapremierleague2020.workers.dev/auction' + (PRACT ? '-practice' : '');
-  var MODE = window.KC_MODE || 'live', LS = 'knplc7' + (PRACT ? 'p' : ''), U = null, ME = null, INFO = null, S = null, TAB = (window.KC_MODE === 'legion' ? 'legion' : 'predict'), OPEN = false, PICK = { team: null, ids: [] }, FIL = 'all', Q = '', TMR = null, BOARD = null, PRED = { bid: null, team: null }, LASTPID = null;
+  var MODE = window.KC_MODE || 'live', LS = 'knplc7' + (window.KC_DEMO ? 'demo' : PRACT ? 'p' : ''), U = null, ME = null, INFO = null, S = null, TAB = (window.KC_MODE === 'legion' ? 'legion' : 'predict'), OPEN = false, PICK = { team: null, ids: [] }, FIL = 'all', Q = '', TMR = null, BOARD = null, PRED = { bid: null, team: null }, LASTPID = null;
   try { U = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var fmt = function (n) { return Number(n).toLocaleString('en-IN'); };
   function api(path, body) {
+    if (window.KC_DEMO) return DEMO.api(path, body);
     var o = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, body, U ? { mobile: U.mobile, tok: U.tok } : {})) } : {};
     var url = API + path + (body ? '' : (path.indexOf('?') < 0 ? '?' : '&') + (U ? 'm=' + U.mobile + '&tok=' + U.tok + '&' : '') + 't=' + Date.now());
     return fetch(url, o).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'No connection – please try again.' }; });
@@ -42,20 +43,74 @@
     '#kc .kz-ch{display:flex;gap:6px;flex-wrap:wrap}#kc .kz-ch span{background:rgba(255,255,255,.18);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}' +
     '#kc .kz-live{border-radius:12px;padding:10px 12px;margin:0 0 10px;font-weight:800;line-height:1.4}#kc .kz-live.on{background:linear-gradient(90deg,#c2185b,#f0583a);color:#fff}#kc .kz-live.on i{animation:kcl 1s infinite;font-style:normal}#kc .kz-live.off{background:#16203a;border:1px dashed #3b4a73;color:#c8d2e8}' +
     '#kc .kz-sc{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;margin:10px 0}#kc .kz-sc div{border-radius:12px;padding:10px;text-align:center;color:#fff}#kc .kz-sc small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;opacity:.9}#kc .kz-sc b{font:800 26px "Barlow Condensed",Inter,sans-serif}' +
-    '#kc .kz-sc .a{background:linear-gradient(135deg,#e8923a,#f0c04c);color:#1a1200}#kc .kz-sc .b{background:linear-gradient(135deg,#4a2bd1,#8a3df0)}#kc .kz-sc .c{background:linear-gradient(135deg,#0c8a74,#17c28a)}' +
+    '#kc .kz-sc .a small{color:#3a2a00;opacity:1}#kc .kz-sc .a{background:linear-gradient(135deg,#e8923a,#f0c04c);color:#1a1200}#kc .kz-sc .b{background:linear-gradient(135deg,#4a2bd1,#8a3df0)}#kc .kz-sc .c{background:linear-gradient(135deg,#0c8a74,#17c28a)}' +
     '#kc .kz-bid{font:800 44px "Barlow Condensed",Inter,sans-serif;color:#f0c04c;text-align:center;line-height:1;margin:4px 0}' +
     '#kc .step button{background:#2a1f66;border-color:#5a49b8;font-size:15px;padding:12px 2px}#kc .tt{border-width:2px;padding:10px 6px}#kc .tt.on{background:#0f3a2c;border-color:#13d080;box-shadow:0 0 0 2px #13d08066}' +
     '#kc .btn.go{background:linear-gradient(135deg,#13d080,#9be34d);font-size:17px;padding:15px;box-shadow:0 6px 18px #13d08044}' +
     '#kc .kt button.on{background:linear-gradient(135deg,#f0c04c,#e8923a);color:#1a1200;border-color:#f0c04c}' +
     '#kcpr{position:fixed;left:0;right:0;top:0;z-index:59;background:linear-gradient(90deg,#6a2cf0,#e8467c,#f0a43a);color:#fff;display:none;align-items:center;gap:10px;padding:8px 12px;font:700 13px Inter,system-ui,sans-serif}#kcpr b{flex:1}#kcpr button{border:0;border-radius:999px;padding:7px 14px;font-weight:800;cursor:pointer}#kcpr .g{background:#fff;color:#5b21d6}#kcpr .x{background:transparent;color:#fff;padding:7px 8px}';
+
+  /* ---------- DEMO mode (predict-demo.html): simulated players and fans, nothing is sent to the server or saved */
+  var DEMO = !window.KC_DEMO ? null : (function () {
+    var D = { me: { bid: 0, team: 0 }, preds: [], live: null, cur: null, sold: {}, left: 0, n: 0, fans: [['Anand K', 41], ['Sreejith M', 37], ['Vishnu P', 33], ['Hari R', 29], ['Mohan T', 24], ['Gopan S', 18], ['Ravi V', 12]].map(function (f, i) { return { name: f[0], m: '98470' + (10000 + i * 1111), pts: f[1], exact: Math.round(f[1] / 9) }; }), pool: null, timer: null };
+    function pickPool() {
+      var ids = Object.keys(KA.P).filter(function (id) { return KA.P[id].s >= 20 && KEngine.CAT[KA.P[id].c].g !== 'R'; }).sort(function (a, b) { return KA.P[b].s - KA.P[a].s; });
+      var mix = []; for (var i = 0; i < ids.length && mix.length < 8; i += Math.max(1, Math.floor(ids.length / 8))) mix.push(ids[i]);
+      return mix.length ? mix : Object.keys(KA.P).slice(0, 8);
+    }
+    function openOf(id) { var s = KA.P[id].s; return s >= 75 ? 5000 : s >= 50 ? 3000 : 2000; }
+    function nextPlayer() {
+      if (!D.pool) D.pool = pickPool();
+      var id = D.pool[D.n % D.pool.length]; D.n++;
+      D.live = id; D.cur = { pid: id, open: openOf(id) }; D.left = 20; S = { cur: D.cur, sold: D.sold }; refresh(true);
+    }
+    function sell() {
+      var id = D.live, open = D.cur.open, amt = Math.round(open * (1.2 + Math.random() * 2.2) / 100) * 100, team = Math.floor(Math.random() * KA.DATA.teams.length);
+      D.sold[id] = { amt: amt, team: team, step: 'BID' };
+      var bp = D.preds.filter(function (x) { return x.pid === id; }), pb = bp.filter(function (x) { return x.k === 'bid'; })[0], pt = bp.filter(function (x) { return x.k === 'team'; })[0];
+      if (pb) { var d = Math.abs(pb.val - amt) / amt; D.me.bid += d === 0 ? 10 : d <= .05 ? 6 : d <= .1 ? 3 : 0; }
+      if (pt && pt.val === team) D.me.team += 5;
+      D.fans.forEach(function (f) { var g = [0, 3, 6, 10][Math.floor(Math.random() * 4)] + (Math.random() < .3 ? 5 : 0); f.pts += g; if (g === 10) f.exact++; });
+      D.live = null; D.cur = null; S = { cur: null, sold: D.sold }; D.left = 6; refresh(true);
+    }
+    function tick() {
+      if (!U) return; D.left--;
+      var el = document.getElementById('kcd'); if (el) el.textContent = D.left > 0 ? D.left + 's' : '';
+      if (D.left <= 0) { if (D.live) sell(); else nextPlayer(); }
+    }
+    function rank(list, key, mine) { var s = list.slice().sort(function (a, b) { return b[key] - a[key]; }), i = s.findIndex(function (x) { return x.me; }); return i + 1; }
+    function board() {
+      var me = { name: U.name, m: U.mobile, pts: D.me.bid + D.me.team, exact: D.preds.filter(function () { return false; }).length, me: true };
+      var all = D.fans.map(function (f) { return { name: f.name, m: f.m, pts: f.pts, exact: f.exact, bid: Math.round(f.pts * .65), team: Math.round(f.pts * .35), bidExact: f.exact }; });
+      all.push({ name: U.name, m: U.mobile, pts: D.me.bid + D.me.team, exact: 0, bid: D.me.bid, team: D.me.team, bidExact: 0, me: true });
+      var by = function (k) { return all.slice().sort(function (a, b) { return b[k] - a[k]; }); };
+      return { ok: true, people: all.length, comb: by('pts'), bid: by('bid'), team: by('team'), legion: [], _r: { bid: by('bid').findIndex(function (x) { return x.me; }) + 1, team: by('team').findIndex(function (x) { return x.me; }) + 1 } };
+    }
+    return {
+      start: function () { clearInterval(D.timer); D.timer = setInterval(tick, 1000); if (!D.live && U) nextPlayer(); },
+      api: function (path, body) {
+        var res = function (o) { return Promise.resolve(o); };
+        if (path === '/c/join') { var m = String(body.mobile || '').replace(/\D/g, ''); if (!String(body.name || '').trim()) return res({ ok: false, error: 'Please enter your name.' }); if (m.length < 10) return res({ ok: false, error: 'Enter your 10-digit mobile number.' }); return res({ ok: true, name: body.name.trim(), mobile: m.slice(-10), tok: 'demo' }); }
+        if (path === '/c/info') return res({ ok: true, pool: [] });
+        if (path === '/c/me') { var b = board(); return res({ ok: true, me: { bid: D.me.bid, team: D.me.team, rankBid: b._r.bid, rankTeam: b._r.team }, live: D.live, preds: D.preds, open: false, legion: null }); }
+        if (path === '/c/board') return res(board());
+        if (path === '/c/pred') {
+          if (!D.live || D.live !== body.pid) return res({ ok: false, error: 'The window for this player has closed.' });
+          D.preds = D.preds.filter(function (x) { return x.pid !== body.pid; }); D.preds.push({ pid: body.pid, k: 'bid', val: body.bid }); if (body.team != null) D.preds.push({ pid: body.pid, k: 'team', val: body.team });
+          return res({ ok: true });
+        }
+        return res({ ok: false, error: 'Not available in the demo.' });
+      }
+    };
+  })();
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var btn = document.createElement('button'); btn.id = 'kcb'; btn.innerHTML = '🏆 PLAY &amp; WIN · FREE<small>Bid Prophet · Pavilion Pick</small>'; btn.onclick = open; document.body.appendChild(btn);
   /* auto-publish: the two auction-day contests appear on the live page at 8:00 AM IST, 12 Dec 2026 (practice room: always, for testing) */
   var LIVE_AT = Date.UTC(2026, 11, 12, 2, 30);
-  var pr = document.createElement('div'); pr.id = 'kcpr'; pr.innerHTML = '<b>🎯 Predict each player\'s final bid &amp; the team he joins. Free to play, top scorers win!</b><button class="g" id="kcpg">Play now</button><button class="x" id="kcpx" aria-label="Hide">✕</button>'; if (MODE === 'live') document.body.appendChild(pr);
+  var pr = document.createElement('div'); pr.id = 'kcpr'; pr.innerHTML = '<b>🎯 Predict each player\'s final bid &amp; the team he joins. Free to play, top scorers win!</b><button class="g" id="kcpg">Play now</button><button class="x" id="kcpx" aria-label="Hide">✕</button>'; if (MODE === 'live' && !window.KC_DEMO) document.body.appendChild(pr);
   var PRHID = false; pr.addEventListener('click', function (e) { if (e.target.id === 'kcpg') open(); if (e.target.id === 'kcpx') { PRHID = true; pr.style.display = 'none'; } });
-  function pubCheck() { var on = MODE === 'legion' || PRACT || Date.now() >= LIVE_AT; btn.style.display = on ? '' : 'none'; pr.style.display = (on && !PRHID && MODE === 'live' && !OPEN) ? 'flex' : 'none'; }
-  if (MODE === 'live') { pubCheck(); setInterval(pubCheck, 15000); } else btn.style.display = 'none';
+  function pubCheck() { var on = MODE === 'legion' || PRACT || window.KC_DEMO || Date.now() >= LIVE_AT; btn.style.display = on && !window.KC_DEMO ? '' : 'none'; pr.style.display = (on && !PRHID && MODE === 'live' && !OPEN) ? 'flex' : 'none'; }
+  if (MODE === 'live') { pubCheck(); setInterval(pubCheck, 15000); if (window.KC_DEMO) DEMO.start(); } else btn.style.display = 'none';
   var box = document.createElement('div'); box.id = 'kc'; box.innerHTML = '<div class="kh"><b>KNPL-7 · PLAY &amp; WIN</b><button class="kx" id="kcx">Close ✕</button></div><div class="kt" id="kct"></div><div class="kb" id="kcbd"></div>'; document.body.appendChild(box);
   $('kcx').onclick = close; if (MODE === 'legion') { $('kcx').style.display = 'none'; document.querySelector('#kc .kh').style.display = 'none'; var hh = document.querySelector('.hd'); if (hh) box.style.top = hh.offsetHeight + 'px'; setTimeout(open, 50); setInterval(function () { fetch(API + '/state?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (x) { S = x.state || x; if (OPEN && U && TAB === 'legion' && ME && ME.legion) draw(); }).catch(function () {}); }, 15000); }
   function open() { OPEN = true; box.className = 'on'; pr.style.display = 'none'; refresh(); clearInterval(TMR); TMR = setInterval(function () { if (OPEN && U && TAB !== 'legion') refresh(true); }, 6000); }
@@ -152,7 +207,7 @@
     ME.preds.forEach(function (x) { mine[x.pid + x.k] = x.val; });
     if (pid !== LASTPID) { LASTPID = pid; PRED = { bid: pid ? (mine[pid + 'bid'] || cur.open) : null, team: pid ? (mine[pid + 'team'] != null ? mine[pid + 'team'] : null) : null }; }
     var h = '<div class="kz-sc"><div class="a"><small>Your points</small><b>' + (ME.me.bid + ME.me.team) + '</b></div><div class="b"><small>🎯 Bid Prophet</small><b>' + ME.me.bid + '</b>' + (ME.me.rankBid ? '<small>rank ' + ME.me.rankBid + '</small>' : '') + '</div><div class="c"><small>🏏 Pavilion Pick</small><b>' + ME.me.team + '</b>' + (ME.me.rankTeam ? '<small>rank ' + ME.me.rankTeam + '</small>' : '') + '</div></div>' +
-      (p ? '<div class="kz-live on"><i>🔴</i> LIVE NOW: predict before the first bid!</div>' : '<div class="kz-live off">⏳ Waiting for the next player. The window opens when the auctioneer calls one. Check <b>How to play</b> meanwhile.</div>');
+      (p ? '<div class="kz-live on"><i>🔴</i> LIVE NOW: predict before the first bid!' + (window.KC_DEMO ? ' <span class="mu" style="float:right">closes in <b id="kcd"></b></span>' : '') + '</div>' : '<div class="kz-live off">⏳ Waiting for the next player. The window opens when the auctioneer calls one. Check <b>How to play</b> meanwhile.</div>');
     if (p) {
       h += '<div class="card"><div class="pl fix" style="border:0"><img src="' + KA.photo(pid) + '" alt=""><div class="n"><span style="font-size:18px">' + esc(p.n) + '</span><i>' + esc(p.c) + ' · SR ' + p.s + ' · opening bid ' + fmt(cur.open) + '</i></div></div>' +
         '<div class="mu" style="margin-top:8px">🎯 Bid Prophet – final bid (points)</div><div class="kz-bid" id="kbv">' + fmt(PRED.bid) + '</div><div class="step"><button data-d="-500">−500</button><button data-d="-100">−100</button><button data-d="100">+100</button><button data-d="500">+500</button><button data-d="2000">+2000</button></div>' +
