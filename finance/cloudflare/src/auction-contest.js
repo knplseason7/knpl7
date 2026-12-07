@@ -27,18 +27,23 @@ function squadRules(team, picks) {
   return { n: ids.length, sr, top, rs };
 }
 
-/* the auction is "started" once any player is called: Legion 14 entries close then (practice room: stay open) */
-function legionOpen(self) { return self.practice || (self.st.phase === 'idle' && !self.st.results.length && !self.st.cur); }
+/* Legion 14 is separate from the auction: entries stay open until 8:00 AM IST on 12 Dec 2026 (practice room: always open),
+ * so mock auctions in the main room never close it. */
+function legionOpen(self) { return self.practice || Date.now() < E.LIVE_FROM; }
+/* Only the real auction counts: the room must be switched to LIVE (RESET FOR LIVE) – mock sales never score */
+function counts(self) { return self.practice || !!self.st.real; }
 
 /* a player can be predicted while on the block and before the first bid */
 function liveWindow(self) {
   const s = self.st;
+  if (!counts(self)) return null;
   if (!s.cur || !(s.phase === 'presented' || (s.phase === 'bidding' && s.cur.bid == null))) return null;
   return s.cur.pid;
 }
 
 function results(self) {
   const out = {};
+  if (!counts(self)) return out;
   for (const r of self.st.results) { if (r.r === 'sold') out[r.pid] = { team: r.team, amt: r.amt, unsold: false }; }
   for (const pid of Object.keys(self.st.sold)) { const x = self.st.sold[pid]; if (!PRIZE_STEPS[x.step] && !out[pid]) out[pid] = { team: x.team, amt: x.amt }; }
   return out;
@@ -110,7 +115,7 @@ export async function contestRoute(self, path, req, ok, sha, HASHADMIN) {
   }
   if (path === '/c/legion' && req.method === 'POST') {
     const u = who(); if (!u) return J({ ok: false, error: 'Please join again.', rejoin: true }, 401);
-    if (!legionOpen(self)) return J({ ok: false, error: 'Legion 14 entries are closed – the auction has started.' }, 403);
+    if (!legionOpen(self)) return J({ ok: false, error: 'Legion 14 entries are closed (they closed at 8:00 AM on auction day).' }, 403);
     if (sql.exec('SELECT 1 FROM cl WHERE mobile = ?', u.m).toArray().length) return J({ ok: false, error: 'You have already submitted your Legion 14. It cannot be changed.' }, 409);
     const team = Number(body.team), picks = Array.isArray(body.picks) ? body.picks.map(String) : [];
     if (!(team >= 0 && team < DATA.teams.length)) return J({ ok: false, error: 'Pick a team.' }, 400);
