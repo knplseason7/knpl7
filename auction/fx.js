@@ -48,15 +48,16 @@
   function paddleSVG(t, mine) {
     return '<svg viewBox="0 0 120 160" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="overflow:visible;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4))">' +
       '<defs><linearGradient id="kfxN" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#143A66"/><stop offset=".5" stop-color="#0A2240"/><stop offset="1" stop-color="#051326"/></linearGradient>' +
-      '<linearGradient id="kfxF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E2E8F0"/></linearGradient></defs>' +
+      '<linearGradient id="kfxF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#11294B"/><stop offset=".6" stop-color="#091930"/><stop offset="1" stop-color="#050E1D"/></linearGradient></defs>' +
       '<rect x="53" y="100" width="14" height="6" rx="2" fill="#CBD5E1"/><path d="M54 105h12l1.5 46c0 5-3.5 8-7.5 8s-7.5-3-7.5-8z" fill="url(#kfxN)"/>' +
       '<rect x="58.5" y="112" width="3" height="40" rx="1.5" fill="#12B86A"/>' +
-      '<rect x="8" y="4" width="104" height="100" rx="20" fill="url(#kfxN)" stroke="' + (mine ? '#19DF82' : '#051326') + '" stroke-width="' + (mine ? 3 : 1.5) + '"/>' +
-      '<rect x="14" y="10" width="92" height="88" rx="15" fill="url(#kfxF)"/>' +
-      '<path d="M20 24v-6c0-1.4 1-2.4 2.4-2.4H29M100 24v-6c0-1.4-1-2.4-2.4-2.4H91" stroke="#12B86A" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
-      '<image href="' + esc(t.logo) + '" x="33" y="15" width="54" height="54" preserveAspectRatio="xMidYMid meet"/>' +
-      '<rect x="22" y="74" width="76" height="18" rx="9" fill="#0A2240" stroke="#12B86A" stroke-width="1.5"/><circle cx="32" cy="83" r="3" fill="#19DF82"/>' +
-      '<text x="64" y="88" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="13" letter-spacing="1.5" fill="#fff">' + esc(t.c || '') + '</text></svg>';
+      '<rect x="8" y="4" width="104" height="100" rx="20" fill="url(#kfxF)" stroke="' + (mine ? '#ffd21f' : '#19DF82') + '" stroke-width="' + (mine ? 3.4 : 2.6) + '"/>' +
+      '<rect x="13" y="9" width="94" height="90" rx="16" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1"/>' +
+      '<circle cx="60" cy="42" r="28" fill="#fff"/>' +
+      '<path d="M20 24v-6c0-1.4 1-2.4 2.4-2.4H29M100 24v-6c0-1.4-1-2.4-2.4-2.4H91" stroke="#19DF82" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+      '<image href="' + esc(t.logo) + '" x="35" y="17" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>' +
+      '<rect x="22" y="76" width="76" height="18" rx="9" fill="#12B86A"/><circle cx="32" cy="85" r="3" fill="#04130B"/>' +
+      '<text x="64" y="90" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="13" letter-spacing="1.5" fill="#04130B">' + esc(t.c || '') + '</text></svg>';
   }
 
   /* raise a paddle above an element (team tile or price) */
