@@ -34,6 +34,7 @@ export class AuctionDO extends DurableObject {
     this.live = {};   // team index -> {rtt, at, attn}
     const sp = this.sql.exec("SELECT v FROM kv WHERE k = 'spons'").toArray()[0]; this.spons = sp ? JSON.parse(sp.v) : { v: 0, spots: {} };
     this.practice = (this.sql.exec("SELECT v FROM kv WHERE k = 'room'").toArray()[0] || {}).v === 'practice';
+    this.views = Number((this.sql.exec("SELECT v FROM kv WHERE k = 'views'").toArray()[0] || {}).v || 0);   // total page opens since the last reset
   }
 
   save() { this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('state', ?)", JSON.stringify(this.st)); }
@@ -43,7 +44,7 @@ export class AuctionDO extends DurableObject {
     const s = this.st;
     return { t: 'state', cash: s.cash ? (admin ? s.cash : E.cashPublic(s.cash)) : null, practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, breq: s.breq || {}, sv: this.spons ? this.spons.v : 0,
       last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(([k, a]) => [k, a.length])), next: E.curPool(s).slice(0, 8), moved: s.moved || {},
-      results: s.results.slice(-12), online: this.onlineMap(), viewers: this.viewers() };
+      results: s.results.slice(-12), online: this.onlineMap(), viewers: this.viewers(), views: this.views || 0 };
   }
   /* real room: team code hash; practice room: the team's short code (e.g. MAM) is enough */
   teamOf(code, h) {
@@ -87,6 +88,7 @@ export class AuctionDO extends DurableObject {
       const pair = new WebSocketPair();
       this.ctx.acceptWebSocket(pair[1]);
       pair[1].serializeAttachment({ role: 'view' });
+      if (!/[?&]re=1/.test(req.url)) { this.views = (this.views || 0) + 1; this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('views', ?)", String(this.views)); }   // reconnects (?re=1) are not new views
       pair[1].send(JSON.stringify(this.pub()));
       return new Response(null, { status: 101, webSocket: pair[0] });
     }
@@ -248,6 +250,7 @@ export class AuctionDO extends DurableObject {
           if (live && !this.practice && now < E.LIVE_FROM) { r = { ok: false, err: 'RESET FOR LIVE opens at 8:00 AM on 12 Dec 2026.' }; break; }
           const v0 = s.v || 0; this.st = E.init(DATA); this.st.v = v0 + 1;
           this.sql.exec('DELETE FROM log');                // mock bids and events are not kept: every reset starts a clean record
+          this.views = 0; this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('views', '0')");
           if (live && !this.practice) { this.st.real = true; this.st.realAt = now; fx = { live: true }; }
           if (!live) fx = { demo: true };
           break;

@@ -151,7 +151,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 .insx table{width:100%;border-collapse:collapse;font-size:12.5px}.insx td,.insx th{padding:4px 4px;border-bottom:1px solid var(--ln);text-align:left}.insx th{color:var(--mu);font-size:11px;font-weight:700}.insx td.r,.insx th.r{text-align:right}.insx .ok{color:#a6f3c6}.insx .no{color:#ff9d9d}
 @media(max-width:380px){.insx .g4{grid-template-columns:repeat(2,1fr)}}
 /* header: the round name never runs into the connection dot on small phones */
-.hd>div{flex:1 1 auto;min-width:64px;overflow:hidden}.hd small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}@media(max-width:430px){.hd small{letter-spacing:.05em;font-size:9px}.hd .bon{font-size:0!important;padding:6px 9px!important;min-width:0}.hd .bon:before{content:'⭐';font-size:16px}.hd .sp{display:none}}@media(max-width:340px){.hd{gap:5px;padding-left:6px;padding-right:6px}.hd .ib,.hd .bon{width:32px!important;height:32px!important;padding:0!important}}
+.hd>div{flex:1 1 auto;min-width:70px;overflow:hidden}.hd small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}@media(max-width:430px){.hd small{letter-spacing:.02em;font-size:8.5px}.hd>div:not(.sp):not(.hbrand){min-width:76px}.hd .bon{font-size:0!important;padding:6px 9px!important;min-width:0}.hd .bon:before{content:'⭐';font-size:16px}.hd .sp{display:none}}@media(max-width:340px){.hd{gap:5px;padding-left:6px;padding-right:6px}.hd .ib,.hd .bon{width:32px!important;height:32px!important;padding:0!important}}
 /* category + Skill Rating: one bold badge row right above the name – nobody can miss it */
 .idr{display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap}
 .idr .chip{font:800 clamp(13px,3.6vw,17px) Inter,sans-serif;padding:6px 14px;letter-spacing:.04em;box-shadow:0 0 0 2px rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.35)}
@@ -188,14 +188,35 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 .tstar small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 clamp(10px,2.6vw,12px) Inter,sans-serif;color:#e8d9a0;opacity:.9}
 @keyframes tstarGlow{50%{box-shadow:0 0 0 3px rgba(255,210,31,.25),0 0 18px rgba(255,210,31,.35)}}
 @media (prefers-reduced-motion:reduce){.tstar.now{animation:none}}
+/* header: live viewers + XBID / TENVOX brand on top */
+.tvw{font:700 12px Inter;white-space:nowrap}.tvw:empty{display:none}.tvw b{font-weight:800}
+.hbrand{display:none}
+@media(min-width:900px){.hd{position:relative}.hbrand{display:flex;align-items:center;gap:8px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}.hbrand .hx{height:30px}.hbrand small{font:800 8px Inter;letter-spacing:.2em;color:var(--mu)}.hbrand .ht{height:28px;background:#fff;border-radius:6px;padding:2px 7px}}
+@media(min-width:900px) and (max-width:1180px){.hbrand small{display:none}}
+@media(max-width:1180px){.tvw .vl{display:none}}
+@media(min-width:900px){.hd>div:not(.sp):not(.hbrand){flex:0 1 auto!important}}
+@media(max-width:899px){.tvw{font-size:10px;padding:2px 5px;gap:2px}}@media(max-width:430px){.hd{gap:6px}}
+@media(max-width:379px){.tvw{display:none}}
+/* starred player pop-up: blinks, then fades out within 7 s */
+.starpop{position:fixed;z-index:86;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px 14px;border-radius:14px;background:linear-gradient(135deg,#3a2c05,#1b1405);border:2px solid #ffd21f;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 24px rgba(255,210,31,.35);text-align:center;pointer-events:none}
+.starpop.show{display:flex;animation:spBlink .45s ease-in-out 0s 6 alternate,spOut .6s ease-in 6.4s forwards}
+.starpop b{font:800 clamp(16px,2.6vh,21px) 'Saira Condensed','Arial Narrow',sans-serif;color:#ffd21f;letter-spacing:.03em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.starpop span{font:700 12.5px Inter;color:#f3e3a6}
+@keyframes spBlink{from{border-color:#ffd21f;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 34px rgba(255,210,31,.75)}to{border-color:rgba(255,210,31,.25);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 rgba(255,210,31,0)}}
+@keyframes spOut{to{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.starpop.show{animation:spOut .6s ease-in 6.4s forwards}}
+/* the Thuppan / Shankaran line never squeezes into the bid box */
+#tspot{flex-shrink:0}#v-bid>.pc,#v-bid>.brow,#v-bid>.ins{flex-shrink:0}
+@media(min-width:900px) and (max-height:700px){#tspot .bub{padding:4px 10px}#tspot .bub img{width:28px;height:28px}#tspot .bub div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#tspot .bub div b{display:inline;margin-right:6px}}
+@media(min-width:900px) and (max-height:620px){.pc>.ring{--rs:92px!important}#v-bid{gap:4px}.brow #bidBtn{height:58px!important}}
 </style></head><body>
 <div id="loginBox" class="login" style="display:none">
   <div style="display:flex;align-items:center;justify-content:center;gap:14px"><img src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:60px"></div><h2 class="big" style="font-size:28px;margin:8px 0">Team login</h2>
   <input id="code" placeholder="Team code" style="width:100%;text-transform:uppercase;text-align:center;font-weight:800;letter-spacing:.08em">
   <button class="btn y" style="width:100%;margin-top:10px" id="go">Enter</button><p id="lerr" class="why" style="margin-top:8px"></p><div class="pwrt" style="justify-content:center"><small>POWERED BY</small><img src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div>
 </div>
-<div class="hd" id="hd" style="display:none"><img class="lg" id="tlogo" src="" alt=""><div style="min-width:0"><b id="tcode">–</b><small id="stepName">–</small></div><span id="cards"></span><div class="sp"></div><span id="conn" class="pill"><i></i>…</span><button class="bon" id="bonB" title="Ask the auctioneer for your one-time +25 Skill Rating bonus">⭐ +25</button><button class="ib" id="attn" title="Need help – the auctioneer will pause">✋</button><button class="ib" id="outB" title="Log out from this device" onclick="logoutAsk()" style="font-size:15px">⏻</button></div>
-<div id="fair" class="fair"></div>
+<div class="hd" id="hd" style="display:none"><img class="lg" id="tlogo" src="" alt=""><div style="min-width:0"><b id="tcode">–</b><small id="stepName">–</small></div><span id="cards"></span><div class="sp"></div><div class="hbrand"><img src="m/xbid-dark.png?v=2" alt="XBID" class="hx"><small>POWERED BY</small><img src="../bidcast/tenvox-logo.png" alt="TENVOX Sports" class="ht"></div><span id="conn" class="pill"><i></i>…</span><span class="pill tvw" id="tvw" title="Watching now · total views"></span><button class="bon" id="bonB" title="Ask the auctioneer for your one-time +25 Skill Rating bonus">⭐ +25</button><button class="ib" id="attn" title="Need help – the auctioneer will pause">✋</button><button class="ib" id="outB" title="Log out from this device" onclick="logoutAsk()" style="font-size:15px">⏻</button></div>
+<div id="fair" class="fair"></div><div id="starPop" class="starpop" role="status"></div>
 <div id="alrt" class="alrt" role="status"></div><div id="kicked" class="banner" onclick="location.reload()" style="cursor:pointer">🔒 This team is now logged in on another device (phone or laptop) – bidding is OFF here. Tap here to bid from THIS device instead (the other one will be logged out).</div>
 <main id="app" style="display:none">
   <div class="rtabs" id="rtabs"><button data-v="team" class="on">👥 My team</button><button data-v="teams">🏟 Teams</button><button data-v="players">★ Players</button><button data-v="insights">💡 Insights</button><button data-v="rules">📘 Rules</button></div>
@@ -215,7 +236,6 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
     <div class="wal" id="wallet"></div>
     <div class="sq" id="sq"></div>
     <div class="grd" id="grd"></div>
-    <div class="pwrt"><img src="m/xbid-dark.png?v=2" alt="XBID" class="xbw"><small>POWERED BY</small><img src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div>
   </section>
   <section class="tabv" id="v-teams">
     <div class="al">All teams · tap a team to see its squad</div>
@@ -230,7 +250,6 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
     <div id="plist"></div>
     <div class="pnote">☆ Tap the star to add a player to your shortlist; tap ★ again to remove him. Shortlisting is for rank-order rounds only (🎲 random-lot rounds cannot be predicted). Your shortlist stays on this device only – other teams and the auctioneer never see it. "In line" follows the published calling order; the auctioneer may call a player out of order.</div>
     <a class="pill" href="net.html" target="_blank" style="align-self:start;margin-top:8px">📶 Network check</a>
-    <div class="pwrt"><img src="m/xbid-dark.png?v=2" alt="XBID" class="xbw"><small>POWERED BY</small><img src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div>
   </section>
   <section class="tabv" id="v-insights"><div id="insV"></div></section>
   <section class="tabv" id="v-rules"><div id="rulesV"></div></section>
@@ -238,7 +257,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 <nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="teams"><i>🏟</i>Teams</button><button data-v="players"><i>★</i>Players</button><button data-v="insights"><i>💡</i>Insights</button><button data-v="rules"><i>📘</i>Rules</button></nav>
 <div class="tsh" id="tsh"><div class="tshc" id="tshc"></div></div>
 <div class="cocpop" id="cocpop"><div class="cd" id="cocCard"></div><h3 id="cocT"></h3><p id="cocP"></p></div>
-<script src="engine.js?v=14"></script><script src="common.js?v=33"></script><script src="fx.js?v=12"></script><script src="xl.js?v=3"></script>
+<script src="engine.js?v=14"></script><script src="common.js?v=34"></script><script src="fx.js?v=12"></script><script src="xl.js?v=3"></script>
 <script>
 var NET = 'online', SHOWN = null, spotPid = null, spotI = 0, E = KEngine, C = null, ME = null, S = null, busy = false, attn = false;
 function $(i) { return document.getElementById(i); }
@@ -477,7 +496,7 @@ function render(s) { setTimeout(function () { try { alerts(s); } catch (e) {} },
   // bid button
   var btn = $('bidBtn'), why = '', can = false, amt = cur ? E.nextBid(cur) : null;
   if (ph === 'bidding' && pl) { if (cur.by === ME && !cur.openAll) why = ''; else { var k = E.check(s, P, ME, pl.id, amt); can = k.ok; why = k.ok ? '' : k.why; } }
-  else why = { idle: 'Waiting for the auctioneer', presented: 'Bidding opens soon', going: 'Going… waiting for the hammer', paused: 'Paused', sold: s.last && s.last.team === ME ? '🎉 Yours!' : 'Sold', unsold: 'Unsold' }[ph] || '';
+  else why = { idle: 'Waiting for the auctioneer', presented: 'Bidding opens soon', going: 'Time-out – waiting for the hammer', paused: 'Paused', sold: s.last && s.last.team === ME ? '🎉 Yours!' : 'Sold', unsold: 'Unsold' }[ph] || '';
   btn.disabled = !can || busy; btn.textContent = busy && ph === 'bidding' ? '⏳ SENDING ' + KA.fmt(amt) + '…' : can ? 'BID ' + KA.fmt(amt) : (ph === 'bidding' && cur && cur.by === ME ? '✓ YOU LEAD ' + KA.fmt(cur.bid) : 'BID');
   if (cur && s.ties && s.ties.length && !s.cash) why = s.ties.indexOf(ME) >= 0 ? '🤝 You matched ' + KA.fmt(cur.bid) + ' – waiting for the auctioneer' : '🤝 Tie at ' + KA.fmt(cur.bid) + ' – waiting for the auctioneer';
   if (s.poster && !can) { var pi = KA.PINFO[s.poster.k] || {}; why = (pi.ico || '') + ' ' + (pi.t || '') + (s.poster.note ? ' · ' + s.poster.note : '') + ' – bidding resumes soon'; }
@@ -501,9 +520,8 @@ function render(s) { setTimeout(function () { try { alerts(s); } catch (e) {} },
       '<div style="display:flex;gap:8px;margin-top:8px"><input id="cashAmt" type="number" inputmode="numeric" min="' + c.min + '" step="100" placeholder="₹ ' + c.min + '" style="flex:1;width:0;min-width:0;font-size:18px;padding:10px;border-radius:10px;border:0"><button onclick="cashSend()" style="padding:10px 16px;border-radius:10px;border:0;font-weight:800;background:#ffd21f;color:#111">Send</button></div></div>';
   } else { cb.style.display = 'none'; cb.innerHTML = ''; cb.dataset.k = ''; }
   // highlights while nobody has bid
-  showTalk(KA.talk(PREV, s)); PREV = s; KA.soldFx(s, { mine: ME, ms: 3500 }); try { var tph = s.phase, tcur = s.cur, tmine = tcur && tcur.by === ME && (tph === 'bidding' || tph === 'going' || tph === 'paused'); var tt = tmine ? '✓ YOU LEAD' : { idle: 'WAITING', presented: 'OPENS SOON', bidding: '● BIDDING OPEN', going: '🔨 GOING…', paused: '❚❚ PAUSED', sold: s.last && s.last.team === ME ? '🎉 YOURS' : 'SOLD', unsold: 'UNSOLD' }[tph] || ''; var te = document.getElementById('tst'); te.textContent = tt; te.className = 'tst ' + (tmine ? 'mine' : tph); } catch (e) {} try { var ml2 = LANG === 'ml', sh = shortlist(s), now1 = sh.filter(function (x) { return x.e.now; })[0], soon = sh.filter(function (x) { return !x.e.now && !x.e.rand && x.e.pos <= 2; }).sort(function (a, b) { return a.e.pos - b.e.pos; })[0], se = document.getElementById('tstar');
+  showTalk(KA.talk(PREV, s)); PREV = s; KA.soldFx(s, { mine: ME, ms: 3500 }); try { var tph = s.phase, tcur = s.cur, tmine = tcur && tcur.by === ME && (tph === 'bidding' || tph === 'going' || tph === 'paused'); var tt = tmine ? '✓ YOU LEAD' : { idle: 'WAITING', presented: 'OPENS SOON', bidding: '● BIDDING OPEN', going: '⏱ TIME-OUT', paused: '❚❚ PAUSED', sold: s.last && s.last.team === ME ? '🎉 YOURS' : 'SOLD', unsold: 'UNSOLD' }[tph] || ''; var vwe = document.getElementById('tvw'); vwe.innerHTML = s.viewers ? '👁 <b>' + s.viewers + '</b><span class="vl"> watching' + (s.views ? ' · ' + Number(s.views).toLocaleString('en-IN') + ' views' : '') + '</span>' : ''; var te = document.getElementById('tst'); te.textContent = tt; te.className = 'tst ' + (tmine ? 'mine' : tph); } catch (e) {} try { var ml2 = LANG === 'ml', sh = shortlist(s), now1 = sh.filter(function (x) { return x.e.now; })[0], se = document.getElementById('tstar');
     if (now1) { se.className = 'tstar now'; se.innerHTML = '★ ' + KA.esc(KA.P[now1.id].n) + '<small>' + (ml2 ? 'നിങ്ങളുടെ സ്റ്റാർ – ഇപ്പോൾ' : 'Your star – on the block now') + '</small>'; }
-    else if (soon) { se.className = 'tstar'; se.innerHTML = '★ ' + KA.esc(KA.P[soon.id].n) + '<small>' + (ml2 ? 'ഉടൻ വരുന്നു · ' : 'Your star · coming ') + KA.esc(soon.e.t) + '</small>'; }
     else { se.className = 'tstar'; se.innerHTML = ''; } } catch (e) {} try { KFX.onState(s, { mine: ME, anchor: function () { return null; }, lead: document.getElementById('hb'), price: document.getElementById('price'), gavel: function () { return document.getElementById('kaOv'); }, size: 78, mineSize: 100, gavelW: 'clamp(96px,16vh,170px)' }); } catch (e) {} KA.catPop(s); KA.partialAlert(s, { ack: true });
   if (pl && cur.by == null && (ph === 'presented' || ph === 'bidding')) { if (spotPid !== pl.id) { spotPid = pl.id; showSpot(); } } else { spotPid = null; if (Date.now() >= talkUntil) $('tspot').textContent = ''; }
   // my team: 4 details, wallet, squad
@@ -681,6 +699,14 @@ $('sq').onclick = function (e) { if (e.target.closest('.sqr')) ruleOne('squad');
 
 /* ---------- alerts: starred player coming / on the block, points or Skill Rating room running low */
 var AL = {}, ALT = null;
+function starPop(t, sub) {
+  var el = document.getElementById('starPop'); if (!el) return;
+  var tabs = document.getElementById('rtabs'), wide = innerWidth >= 900 && tabs && tabs.offsetParent, hd = document.getElementById('hd');
+  if (wide) { var r = tabs.getBoundingClientRect(); el.style.left = r.left + 'px'; el.style.width = r.width + 'px'; el.style.top = Math.max(4, r.top) + 'px'; el.style.right = 'auto'; }
+  else { var hb = hd ? hd.getBoundingClientRect().bottom : 56; el.style.left = '8px'; el.style.right = '8px'; el.style.width = 'auto'; el.style.top = (hb + 6) + 'px'; }
+  el.innerHTML = '<b>' + t + '</b><span>' + sub + '</span>'; el.className = 'starpop'; void el.offsetWidth; el.className = 'starpop show';
+  clearTimeout(starPop.t); starPop.t = setTimeout(function () { el.className = 'starpop'; }, 7000);
+}
 function alertShow(t, sub, warn) {
   var el = $('alrt'); el.innerHTML = t + (sub ? '<small>' + sub + '</small>' : ''); el.className = 'alrt show' + (warn ? ' warn' : '');
   el.onclick = function () { el.className = 'alrt'; }; clearTimeout(ALT); ALT = setTimeout(function () { el.className = 'alrt'; }, 7000);
@@ -688,7 +714,11 @@ function alertShow(t, sub, warn) {
 }
 function alerts(s) {
   if (ME == null || !s || !KA.P) return; var P = KA.P, ml = LANG === 'ml';
-  // starred players: shown inside the bid box (#tstar), not as a pop-up
+  shortlist(s).forEach(function (x) {   // starred players: a short pop-up above My team (laptops) / under the header (phones)
+    var id = x.id, e = x.e, n = KA.esc(P[id].n);
+    if (e.now) { if (!AL[id + 'n']) { AL[id + 'n'] = AL[id + '2'] = 1; starPop('★ ' + n, ml ? 'നിങ്ങളുടെ സ്റ്റാർ – ഇപ്പോൾ ലേലത്തിൽ' : 'Your star is on the block now – get ready to bid'); } }
+    else if (!e.rand && e.pos <= 2 && !AL[id + '2']) { AL[id + '2'] = 1; starPop('★ ' + n, (ml ? 'നിങ്ങളുടെ സ്റ്റാർ ഉടൻ വരുന്നു · ' : 'Your star is coming next · ') + KA.esc(e.t)); }
+  });
   var tm = s.teams[ME], places = E.SQUAD - tm.squad.length; if (places <= 1) return;
   var probe = Object.keys(P).find(function (id) { return s.status[id] === 'pool' || s.status[id] === 'unsold'; }); if (!probe) return;
   var k = E.check(s, P, ME, probe, null), pl = k.maxBid < 4000 ? 2 : k.maxBid < 8000 ? 1 : 0, sl = k.srRoom < 40 ? 2 : k.srRoom < 70 ? 1 : 0;

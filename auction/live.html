@@ -115,6 +115,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 #tpop .tft{margin-top:8px;text-align:center;font:600 11px Inter;color:#8e9bb3}
 .tm{cursor:pointer}.tm:hover{border-color:rgba(240,192,76,.55)}
 @media(max-width:640px){#tpop .ks{grid-template-columns:1fr 1fr}#tpop .pl{grid-template-columns:1fr}#tpop .th img{width:44px;height:44px}}
+.lvw{font:700 clamp(11px,1.4vh,14px) Inter;color:#cfd8ea;white-space:nowrap;margin-left:-2px}.lvw b{color:#fff}.lvw:empty{display:none}@media(max-width:700px){.lvw .vl{display:none}}
 </style><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&display=swap" rel="stylesheet">
 <style>
 #gate{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6vh;text-align:center;padding:20px;
@@ -139,7 +140,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 </style>
 </head><body>
 <div id="gate" role="button" aria-label="Tap to watch the auction live"><div class="gl"><img class="kn" src="../bidcast/knpl-logo.png" alt="KNPL"><img src="../bidcast/tenvox-logo-white.png" alt="TENVOX Sports"></div><h1>KNPL-7 MEGA AUCTION</h1><div class="sub">Saturday, 12 December 2026 · Chola Farm Resorts, Karukutty</div><button id="gbtn" type="button"><span class="pl"></span><span class="tx"><b>TAP TO WATCH LIVE</b><span class="br">TENVOX <img src="m/xbid-mark-white.png?v=1" alt="XBID"> <span class="xbt"></span></span></span></button><div class="hint">👆 Tap the button to enter the live auction<span>ലൈവ് ഓക്ഷൻ കാണാൻ ബട്ടണിൽ ടാപ്പ് ചെയ്യുക · with background score 🔊</span></div></div>
-<div class="hd"><img class="k1" src="../bidcast/knpl-logo.png" alt="KNPL"><h1>KNPL-7 MEGA AUCTION<small>LIVE ON XBID · <span class="xbt"></span></small></h1><img class="xb" src="m/xbid-dark.png?v=2" alt="XBID"><div class="sp"></div><span class="rd" id="step"></span><span class="live"><i></i>LIVE</span><span class="pill" id="conn" style="display:none"><i></i></span><button class="snd" id="snd" title="Background music">🔈 Music</button><button class="snd" id="vce" title="Voice: the page announces players, bids and sales">🔇 Voice</button><div class="pwr"><small>POWERED<br>BY</small><img class="tv" src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div></div>
+<div class="hd"><img class="k1" src="../bidcast/knpl-logo.png" alt="KNPL"><h1>KNPL-7 MEGA AUCTION<small>LIVE ON XBID · <span class="xbt"></span></small></h1><img class="xb" src="m/xbid-dark.png?v=2" alt="XBID"><div class="sp"></div><span class="rd" id="step"></span><span class="live"><i></i>LIVE</span><span class="lvw" id="lvw"></span><span class="pill" id="conn" style="display:none"><i></i></span><button class="snd" id="snd" title="Background music">🔈 Music</button><button class="snd" id="vce" title="Voice: the page announces players, bids and sales">🔇 Voice</button><div class="pwr"><small>POWERED<br>BY</small><img class="tv" src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div></div>
 <div class="st">
   <div class="hero off" id="hero">
     <div class="pcol"><img class="ph" id="ph" src="../bidcast/knpl-logo.png" alt=""><div class="keys" id="keys"></div></div>
@@ -157,7 +158,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 </div>
 <div id="pz" class="pbox"></div><div id="bn"></div>
 <div class="ft"><div class="ticker"><div class="run" id="tick"></div></div><div class="spons"><img src="../bidcast/lp-vaidyaratnam.jpg" alt=""><img src="../bidcast/lp-kpnamboodiris.png" alt=""></div></div>
-<script src="engine.js?v=14"></script><script src="common.js?v=33"></script><script src="fx.js?v=12"></script>
+<script src="engine.js?v=14"></script><script src="common.js?v=34"></script><script src="fx.js?v=12"></script>
 <script>
 var SHOWN = null, spotPid = null, spotI = 0, S = null, C = null, BIG = /big=1/.test(location.search), LOCAL = /local=1/.test(location.search), PORT = function () { return matchMedia("(orientation:portrait)").matches; };
 function $(i) { return document.getElementById(i); }
@@ -193,6 +194,7 @@ function render(s) {
   else if (ph === 'unsold' && s.last) { $('ovw').textContent = 'UNSOLD'; $('ovw').style.color = 'var(--mu)'; $('ovl').style.display = 'none'; $('ovt').textContent = P[s.last.pid].n + ' · comes back later'; ov.className = 'ov show'; }
   else ov.className = 'ov';
   try { window.KContest && KContest.onState(s); } catch (e) {}
+  try { $('lvw').innerHTML = s.viewers ? '👁 <b>' + s.viewers + '</b><span class="vl"> watching' + (s.views ? ' · ' + Number(s.views).toLocaleString('en-IN') + ' views' : '') + '</span>' : ''; } catch (e) {}
   layer(s); KA.modeTag(s); KA.spons(s); KA.catPop(s); KA.partialAlert(s);
   try { KFX.onState(s, { anchor: function (i) { return $('tm' + i); }, lead: $('lead'), price: $('amt'), gavel: function () { return $('ov'); }, size: Math.round(Math.min(130, Math.max(70, innerHeight * .12))), gavelW: 'clamp(130px,24vh,300px)' }); } catch (e) {}
   try { speakState(PREV, s); } catch (e) {}

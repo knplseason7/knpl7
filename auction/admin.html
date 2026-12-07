@@ -305,7 +305,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 <div class="sheet" id="br" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(500px,94vw);max-height:calc(100vh - 16px);overflow:auto;padding:22px;text-align:center;border-color:var(--ac)"></div>
 <div class="sheet" id="ask"><h3 id="askT"></h3><p id="askP"></p><div class="row" style="justify-content:center;margin-top:16px"><button class="b2" id="askN">Cancel</button><button class="b2 y" id="askY">OK</button></div></div>
 <div class="off" id="offBar">STANDBY – running on this laptop. Tap a team for paddle bids. <a href="live.html?local=1&big=1" target="_blank" style="color:#fff">Open standby screen ↗</a></div>
-<script src="cards.js?v=3" defer></script><script src="engine.js?v=14"></script><script src="common.js?v=33"></script><script src="fx.js?v=12"></script><script src="xl.js?v=3"></script>
+<script src="cards.js?v=3" defer></script><script src="engine.js?v=14"></script><script src="common.js?v=34"></script><script src="fx.js?v=12"></script><script src="xl.js?v=3"></script>
 <script>
 var E = KEngine, C = null, S = null, CODE = '', OFF = false, L = null, bc = new BroadcastChannel('knpl-auction'), SHOWN = null, SHEET = null, WHY = '';
 var SHORT = { DOM1: 'DOM 1', DOM2: 'DOM 2', RSE1: 'RSE 1', RSE2: 'RSE 2', RSC1: 'RSC 1', RSC2: 'RSC 2', R3: 'R 3' };
@@ -617,7 +617,7 @@ function render(s) { try { fixNext(s); } catch (e) {}
   [].forEach.call($('steps').children, function (b) { b.onclick = function () { if (b.dataset.k === s.step) return; ask('Move to ' + b.title + '?', '', 'Move').then(function (y) { if (y) act({ t: 'step', k: b.dataset.k }); }); }; });
   $('mSeq').className = s.mode[s.step] === 'seq' ? 'on' : ''; $('mRand').className = s.mode[s.step] === 'rand' ? 'on' : '';
   renderPlayer(s, pl);
-  $('phase').textContent = { idle: 'READY', presented: 'ON STAGE', bidding: 'BIDDING', going: 'GOING…', paused: 'PAUSED', sold: 'SOLD', unsold: 'UNSOLD' }[ph] || ph.toUpperCase(); $('phase').className = 'phase ' + ph;
+  $('phase').textContent = { idle: 'READY', presented: 'ON STAGE', bidding: 'BIDDING', going: 'TIME-OUT', paused: 'PAUSED', sold: 'SOLD', unsold: 'UNSOLD' }[ph] || ph.toUpperCase(); $('phase').className = 'phase ' + ph;
   if (pl) { $('amtl').textContent = cur.bid == null ? 'Opening' : 'Current bid'; $('amt').textContent = KA.fmt(cur.bid == null ? cur.open : cur.bid); $('lead').innerHTML = cur.by == null ? '' : '<img src="' + KA.team(cur.by).logo + '"><span class="lnm">' + KA.esc(KA.team(cur.by).n) + '</span> ' + KA.cards(s, cur.by); }
   else { $('amtl').textContent = ''; $('amt').textContent = '–'; $('lead').innerHTML = ''; }
   // action zone: tie > leader's 4 details > highlights

@@ -59,7 +59,7 @@ var KA = (function () {
     if (this.closedByKick) return;
     try { if (this.ws) { this.ws.onclose = null; this.ws.close(); } } catch (e) {}
     this.status('connecting');
-    var ws; try { ws = new WebSocket(WS); } catch (e) { return this.retry(); }
+    var ws; try { ws = new WebSocket(WS + (this.opened1 ? (WS.indexOf('?') < 0 ? '?' : '&') + 're=1' : '')); this.opened1 = true; } catch (e) { return this.retry(); }
     this.ws = ws;
     var t0 = Date.now(), opened = false;
     ws.onopen = function () { opened = true; self.fails = 0; self.mode = 'ws'; if (o.role && o.role !== 'view') ws.send(JSON.stringify({ t: 'hello', role: o.role, code: o.code })); self.status('online'); self.ping(); };
@@ -90,7 +90,7 @@ var KA = (function () {
       });
   };
   Conn.prototype.tryWs = function () {         // back from HTTP fallback to WebSocket when the network allows it
-    var self = this, ws; try { ws = new WebSocket(WS); } catch (e) { return; }
+    var self = this, ws; try { ws = new WebSocket(WS + (WS.indexOf('?') < 0 ? '?' : '&') + 're=1'); } catch (e) { return; }
     var t = setTimeout(function () { try { ws.close(); } catch (e) {} }, 5000);
     ws.onopen = function () { clearTimeout(t); try { ws.close(); } catch (e) {} self.mode = 'ws'; self.fails = 0; self.open(); };
     ws.onerror = function () {};
@@ -513,7 +513,7 @@ var KA = (function () {
       css.textContent = '#kaPart{position:fixed;inset:0;z-index:92;display:none;align-items:center;justify-content:center;flex-direction:column;gap:1.6vh;background:rgba(26,14,2,.93);text-align:center;padding:16px;cursor:pointer;color:#fff}' +
         '#kaPart.show{display:flex;animation:kaPopP .45s ease-out}@keyframes kaPopP{0%{transform:scale(.88);opacity:0}100%{transform:scale(1);opacity:1}}' +
         '#kaPart h4{margin:0;max-width:94%;font:800 clamp(30px,min(9vh,9vw),110px)/.95 "Saira Condensed","Arial Narrow",sans-serif;letter-spacing:.04em;color:#ff9f1a}' +
-        '#kaPart img{width:clamp(110px,24vh,230px);height:clamp(110px,24vh,230px);border-radius:50%;object-fit:cover;object-position:50% 20%;box-shadow:0 0 0 6px #ff9f1a,0 0 80px #ff9f1a}' +
+        '#kaPart img{width:clamp(96px,20vh,190px);height:auto;aspect-ratio:.79;border-radius:18px;object-fit:cover;object-position:50% 25%;box-shadow:0 0 0 5px #ff9f1a,0 0 70px rgba(255,159,26,.8);flex:none}' +
         '#kaPart b{display:block;max-width:92%;font:800 clamp(22px,min(5vh,6.5vw),54px)/1.05 "Saira Condensed","Arial Narrow",sans-serif}' +
         '#kaPart p{margin:0;max-width:92%;font:800 clamp(18px,min(3.8vh,5vw),40px)/1.15 "Saira Condensed","Arial Narrow",sans-serif;color:#ffd9a8}' +
         '.kdays{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.2vw,14px);width:min(760px,94vw)}.kdays div{border-radius:14px;padding:clamp(6px,1.4vh,14px) 4px;display:flex;flex-direction:column;align-items:center;gap:2px}' +
