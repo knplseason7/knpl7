@@ -714,14 +714,16 @@ function fixFor(m, s) {
   var P = KA.P, cur = s && s.cur, f = KA.fmt;
   function pn(id) { return KA.esc(P[id] ? P[id].n : ''); } function tn(i) { return KA.esc(KA.team(Number(i)).n); }
   var UNDO = ['↶ Undo', function () { act({ t: 'undo' }); }, 'r'];
+  var NEW = OFF || !!(C && C.seenAt);   // server with Remove bid / Put back (newer server answers with team last-seen times)
   switch (m.t) {
     case 'sell': if (!cur || cur.by == null) return null; return ['🔨', 'Sold: ' + pn(cur.pid) + ' → ' + tn(cur.by) + ' · ' + f(cur.bid), 'Wrong team or points? <b>Undo</b> puts him back in the pool – call him again with 📋 Call.', [UNDO]];
     case 'unsold': if (!cur) return null; return ['✕', 'Unsold: ' + pn(cur.pid), 'Marked unsold by mistake? <b>Undo</b> puts him back in the pool – call him again with 📋 Call.', [UNDO]];
     case 'manual': return ['✍️', 'Given: ' + pn(m.pid) + ' → ' + tn(m.team) + ' · ' + f(m.amt), 'Wrong player, team or points? <b>Undo</b> takes him out of the squad again.', [UNDO]];
-    case 'bidfor': return ['🏓', 'Bid: ' + tn(m.team) + ' · ' + f(m.amt), 'Wrong team tapped? <b>Remove bid</b> – the previous bid comes back and the timer restarts.', [['↶ Remove bid', function () { act({ t: 'unbid' }); }, 'r']], 7000];
+    case 'bidfor': if (!NEW) return ['🏓', 'Bid: ' + tn(m.team) + ' · ' + f(m.amt), 'Wrong team tapped? <b>Pause</b>, tell the hall, and after the sale use Undo + ✍️ Give to the right team.', [['❚❚ Pause', function () { act({ t: 'pause' }); }]], 7000];
+      return ['🏓', 'Bid: ' + tn(m.team) + ' · ' + f(m.amt), 'Wrong team tapped? <b>Remove bid</b> – the previous bid comes back and the timer restarts.', [['↶ Remove bid', function () { act({ t: 'unbid' }); }, 'r']], 7000];
     case 'tiefor': return ['🤝', 'Tie recorded: ' + tn(m.team), 'Wrong team? <b>Re-open</b> clears the tie and bidding continues.', [['🔓 Re-open', function () { act({ t: 'reopen' }); }]]];
     case 'next': NEXTFIX = true; return null;
-    case 'open': if (!cur) return null; return ['🟢', 'Bidding open · ' + pn(cur.pid), 'Opened too early? <b>Pause</b> stops the timer. Wrong player and no bid yet? <b>Put back</b>.', [['❚❚ Pause', function () { act({ t: 'pause' }); }], ['↩ Put back', function () { act({ t: 'recall' }); }, 'r']], 8000];
+    case 'open': if (!cur) return null; if (!NEW) return ['🟢', 'Bidding open · ' + pn(cur.pid), 'Opened too early? <b>Pause</b> stops the timer.', [['❚❚ Pause', function () { act({ t: 'pause' }); }]], 8000]; return ['🟢', 'Bidding open · ' + pn(cur.pid), 'Opened too early? <b>Pause</b> stops the timer. Wrong player and no bid yet? <b>Put back</b>.', [['❚❚ Pause', function () { act({ t: 'pause' }); }], ['↩ Put back', function () { act({ t: 'recall' }); }, 'r']], 8000];
     case 'pause': return ['❚❚', 'Timer paused', 'Paused by mistake? <b>Resume</b> – teams get the time that was left.', [['▶ Resume', function () { act({ t: 'resume' }); }, 'g']]];
     case 'undo': var r = s.results && s.results[s.results.length - 1]; if (!r) return null;
       return ['↶', 'Undone: ' + pn(r.pid) + ' is back in the pool', r.r === 'sold' ? 'Undone by mistake? <b>Give back</b> to ' + tn(r.team) + ' at ' + f(r.amt) + '.' : 'Undone by mistake? Call him again and mark Unsold.',
@@ -740,6 +742,7 @@ function fixFor(m, s) {
 }
 var act0 = act; act = function (m) { var f = null; try { f = fixFor(m, S); } catch (e) {} act0(m); if (f) fixShow.apply(null, f); };
 function fixNext(s) { if (!NEXTFIX || !s || s.phase !== 'presented' || !s.cur) return; NEXTFIX = false; var id = s.cur.pid;
+  if (!(OFF || (C && C.seenAt))) return fixShow('📋', 'Called: ' + KA.esc(KA.P[id].n) + ' · ' + KA.esc(KA.P[id].c), 'Wrong player? Before Open, just call the right one with <b>📋 Call</b>.', [['📋 Call', function () { openTools('call'); }]], 8000);
   fixShow('📋', 'Called: ' + KA.esc(KA.P[id].n) + ' · ' + KA.esc(KA.P[id].c), 'Wrong player? <b>Put back</b> and call the right one with 📋 Call.', [['↩ Put back', function () { act({ t: 'recall' }); }, 'r']], 8000); }
 addEventListener('keydown', function (e) { if (e.key === 'Escape') fixHide(); });
 
