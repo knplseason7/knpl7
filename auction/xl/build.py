@@ -286,9 +286,10 @@ for k in range(1, 6):
     ws = WS[k - 1]
     title(ws, 'KNPL-7 MEGA AUCTION – %s' % SHEETS[k - 1], SUBS[k], 13)
     put(ws, 3, 1, 'Check a team ▸', BB, border=False); put(ws, 3, 3, TEAMS[0]['n'], BB, None, F_IN)
-    for j, (l, cc) in enumerate(zip(['Places left', 'Points left', 'Max bid now', 'SR room now', 'Con + Dom', 'Rising Stars', 'Apex', 'Dominators'], [4, 6, 7, 11, 12, 17, 14, 13])):
-        put(ws, 3, 4 + j, l, Font(name='Arial', size=8, bold=True, color='555555'), None, F_SUB, CEN)
-        put(ws, 4, 4 + j, '=IFERROR(INDEX(TEAMS!$%s$%d:$%s$%d,MATCH($C$3,TEAMS!$A$%d:$A$%d,0)),"")' % (CL(cc), T0, CL(cc), T1, T0, T1), Font(name='Arial', size=12, bold=True), '#,##0', F_SUB, CEN)
+    for (l, cc), (c1, c2) in zip(zip(['Places left', 'Points left', 'Max bid now', 'SR room now', 'Con + Dom', 'Rising Stars', 'Apex', 'Dominators'], [4, 6, 7, 11, 12, 17, 14, 13]), [(4, 4), (5, 6), (7, 8), (9, 9), (10, 10), (11, 11), (12, 12), (13, 13)]):
+        put(ws, 3, c1, l, Font(name='Arial', size=8, bold=True, color='555555'), None, F_SUB, CEN)
+        put(ws, 4, c1, '=IFERROR(INDEX(TEAMS!$%s$%d:$%s$%d,MATCH($C$3,TEAMS!$A$%d:$A$%d,0)),"")' % (CL(cc), T0, CL(cc), T1, T0, T1), Font(name='Arial', size=12, bold=True), '#,##0', F_SUB, CEN)
+        if c2 > c1: ws.merge_cells(start_row=3, start_column=c1, end_row=3, end_column=c2); ws.merge_cells(start_row=4, start_column=c1, end_row=4, end_column=c2)
     d = DataValidation(type='list', formula1='=' + TI('A'), allow_blank=True); ws.add_data_validation(d); d.add('C3')
     put(ws, 5, 1, 'GREEN = accepted by Rule Book 4A · RED = not accepted, the reason is in CHECK · GREY = unsold (moves to the next sheet) · BLUE = owner / drafted (fixed).', GF, border=False)
     ws.merge_cells('A5:M5')
@@ -330,6 +331,7 @@ for k in range(1, 6):
         ws.add_data_validation(d); d.add('%s%d:%s%d' % (col, R0, col, inl))
     d = DataValidation(type='whole', operator='between', formula1='0', formula2='200000', allow_blank=True, showErrorMessage=True, error='Points must be a whole number.'); ws.add_data_validation(d); d.add('J%d:J%d' % (R0, inl))
     ws.freeze_panes = 'D8'
+    ws.page_setup.orientation = 'landscape'; ws.page_setup.paperSize = ws.PAPERSIZE_A4; ws.page_setup.fitToWidth = 1; ws.page_setup.fitToHeight = 0; ws.sheet_properties.pageSetUpPr.fitToPage = True; ws.print_title_rows = '7:7'
     for col, w in zip('ABCDEFGHIJKLM', [5, 11, 24, 17, 5, 7, 9, 9, 25, 10, 10, 10, 42]): ws.column_dimensions[col].width = w
     ws.sheet_view.zoomScale = 110
 
