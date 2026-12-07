@@ -243,6 +243,14 @@
     m.title = (label ? label + ': ' : '') + 'spent ' + money(actual) + (committed ? ' + committed ' + money(committed) : '') + ' of ' + money(budget);
     return m;
   }
+  /* Team Building Allowance (decided rule): each team gets back 20% of its confirmed sponsorship above the Rs 15,000 caution deposit; reimbursed on or before 25 Feb 2027. Estimate only - computed here from sponsorship income, no ledger entry. */
+  function tbaCalc() {
+    var rate = Number(D.settings.tbaRate) || 0.2, free = Number(D.settings.tbaFree) || 15000, tgt = Number(D.settings.sponsorTarget) || 0, n = (typeof TEAMS !== 'undefined' && TEAMS.length) || 16, byT = {};
+    D.income.forEach(function (i) { if (i.head !== 'INC-SPONS') return; var t = i.team || '(no team)'; byT[t] = byT[t] || { ok: 0, wait: 0 }; if (i.status === 'APPROVED') byT[t].ok += i.amount; else if (toApprove(i)) byT[t].wait += i.amount; });
+    function f(a) { return Math.round(Math.max(0, a - free) * rate); }
+    var earned = 0, ifAll = 0; Object.keys(byT).forEach(function (t) { earned += f(byT[t].ok); ifAll += f(byT[t].ok + byT[t].wait); });
+    return { rate: rate, free: free, f: f, byT: byT, earned: earned, ifAll: ifAll, atTarget: f(tgt) * n };
+  }
   function vOverview(v) {
     var T = D.summary.totals, R = D.recon, me = D.me;
     v.appendChild(h('div', { class: 'grid g4', style: 'margin-bottom:12px' },
@@ -277,7 +285,11 @@
       h('div', { class: 'grid g3' },
         kpi('Planned surplus', money(T.projectedSurplus), 'Income target − expense budget · target ' + money(D.settings.targetSurplus), T.projectedSurplus < D.settings.targetSurplus),
         kpi('Actual surplus so far', money(T.netOperating), 'Income received − expenses paid'),
-        kpi('Still to collect', money(Math.max(0, T.incTarget - T.incReceived)), money(T.incPending) + ' awaiting approval')));
+        kpi('Still to collect', money(Math.max(0, T.incTarget - T.incReceived)), money(T.incPending) + ' awaiting approval')),
+      (function () { var B = tbaCalc(); return h('div', { class: 'grid g3', style: 'margin-top:10px' },
+        kpi('Team Building Allowance (earned so far)', money(B.earned), Math.round(B.rate * 100) + '% of each team\'s confirmed sponsorship above ' + money(B.free) + ' · ' + money(B.ifAll) + ' if all awaiting are approved'),
+        kpi('Allowance if every team reaches target', money(B.atTarget), 'To be reimbursed on or before 25 Feb 2027'),
+        kpi('Planned surplus after allowance', money(T.projectedSurplus - B.atTarget), 'Planned surplus − allowance at target · target ' + money(D.settings.targetSurplus), T.projectedSurplus - B.atTarget < D.settings.targetSurplus)); })());
     var tb = h('table', { class: 't' }, h('tr', null, h('th', null, 'Expense head'), h('th', { class: 'num' }, 'Budget'), h('th', { class: 'num' }, 'Spent'), h('th', { class: 'num' }, 'Committed'), h('th', { style: 'min-width:140px' }, 'Utilisation'), h('th', { class: 'num' }, 'Available')));
     D.summary.heads.filter(function (r) { return r.kind === 'EXPENSE' && (r.budget || r.actual || r.committed); }).forEach(function (r) {
       tb.appendChild(h('tr', null, h('td', null, r.name), h('td', { class: 'num' }, money(r.budget)), h('td', { class: 'num' }, money(r.actual)), h('td', { class: 'num' }, money(r.committed)),
@@ -981,13 +993,14 @@
     v.appendChild(top);
     // promoter teams
     var byT = {}; all.forEach(function (i) { if (!(i.status === 'APPROVED' || toApprove(i))) return; var t = i.team || '(no team)'; byT[t] = byT[t] || { ok: 0, wait: 0 }; byT[t][i.status === 'APPROVED' ? 'ok' : 'wait'] += i.amount; });
-    var tt = h('table', { class: 't' }, h('tr', null, h('th', null, 'Promoter team'), h('th', { class: 'num' }, 'Confirmed'), h('th', { class: 'num' }, 'Awaiting'), h('th', { style: 'min-width:150px' }, 'Towards ' + money(tgt)), h('th', { class: 'num' }, 'Still to raise')));
+    var tt = h('table', { class: 't' }, h('tr', null, h('th', null, 'Promoter team'), h('th', { class: 'num' }, 'Confirmed'), h('th', { class: 'num' }, 'Awaiting'), h('th', { style: 'min-width:150px' }, 'Towards ' + money(tgt)), h('th', { class: 'num' }, 'Still to raise'), h('th', { class: 'num' }, 'Team Building Allowance')));
+    var BA = tbaCalc();
     TEAMS.slice().sort().concat(Object.keys(byT).filter(function (t) { return TEAMS.indexOf(t) < 0; })).forEach(function (t) {
       var x = byT[t] || { ok: 0, wait: 0 };
       tt.appendChild(h('tr', null, h('td', null, t), h('td', { class: 'num' }, x.ok ? money(x.ok) : '–'), h('td', { class: 'num' }, x.wait ? money(x.wait) : '–'),
-        h('td', null, meter(x.ok, x.wait, tgt, t), h('div', { class: 'meterlbl' }, tgt ? Math.round((x.ok) / tgt * 100) + '% confirmed' : '')), h('td', { class: 'num', style: x.ok >= tgt ? 'color:var(--ok)' : '' }, money(Math.max(0, tgt - x.ok)))));
+        h('td', null, meter(x.ok, x.wait, tgt, t), h('div', { class: 'meterlbl' }, tgt ? Math.round((x.ok) / tgt * 100) + '% confirmed' : '')), h('td', { class: 'num', style: x.ok >= tgt ? 'color:var(--ok)' : '' }, money(Math.max(0, tgt - x.ok))), h('td', { class: 'num' }, BA.f(x.ok) ? money(BA.f(x.ok)) : '–')));
     });
-    v.appendChild(h('div', { class: 'card' }, h('h3', null, 'By promoter team'), h('p', { class: 'small muted' }, 'All categories together, as booked in the portals. Credit moved between teams on the Team Desk (see Team accounts) is not included here.'), h('div', { class: 'tw' }, tt)));
+    v.appendChild(h('div', { class: 'card' }, h('h3', null, 'By promoter team'), h('p', { class: 'small muted' }, 'Team Building Allowance = '+Math.round(BA.rate*100)+'% of confirmed sponsorship above '+money(BA.free)+' (estimate, reimbursed on or before 25 Feb 2027). All categories together, as booked in the portals. Credit moved between teams on the Team Desk (see Team accounts) is not included here.'), h('div', { class: 'tw' }, tt)));
     // slots per category (from the portal)
     cats.filter(function (c) { return c.api && (UI.spCat === 'ALL' || UI.spCat === c.id); }).forEach(function (c) {
       loadSlots(c);
