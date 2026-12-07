@@ -220,6 +220,11 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 @media(max-width:600px){.devg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ng{font:800 13px Inter}.ng.g{color:#7fe0b0}.ng.a{color:#f5a623}.ng.r{color:#ff8a8f}.nd{color:var(--mu);font-size:12px}.nl{font-size:13px}
 .netl{display:grid;gap:4px}.nr.nro{opacity:.55;cursor:default}.nr.nrh{grid-template-columns:26px 44px minmax(0,1fr);cursor:default}.nr input{width:18px;height:18px;accent-color:#2fbf71}.nr{display:grid;grid-template-columns:auto 26px 44px minmax(0,1fr);cursor:pointer;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:var(--p2)}.nr img{width:24px;height:24px;border-radius:50%;background:#fff}.nr b{font:800 13px Inter}
+.lin{font:800 9.5px Inter;font-style:normal;letter-spacing:.04em;padding:1px 6px;border-radius:99px;margin-left:4px;white-space:nowrap;vertical-align:1px}.lin.y{background:rgba(61,220,132,.2);color:#7fe0b0;box-shadow:0 0 0 1px rgba(61,220,132,.45)}.lin.w{background:rgba(245,166,35,.2);color:#f5a623;box-shadow:0 0 0 1px rgba(245,166,35,.45)}.lin.n{background:rgba(255,255,255,.06);color:#7d879c}
+.lincnt{margin-left:10px;font:700 12px Inter;letter-spacing:0;text-transform:none;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.06)}.lincnt.all{color:#7fe0b0}.lincnt.part{color:#f5a623}.lincnt b{font-weight:800}
+.devb{margin-left:8px;padding:4px 10px!important;font-size:12px!important;letter-spacing:0;text-transform:none}
+@media(max-width:1300px){.lin{font-size:8.5px;padding:1px 4px}}
+.tsh{flex-wrap:nowrap!important;white-space:nowrap;align-items:center}@media(max-width:1650px){.tsh .thint{display:none}}@media(max-width:1450px){.tsh .tleg{display:none}}
 </style></head><body>
 <div class="bar">
   <img class="k" src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:26px"><div class="t" style="font-size:15px">AUCTIONEER</div><span class="modeb" id="modeB">DEMO</span>
@@ -259,7 +264,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
     </div>
   </div>
   <div class="pane side">
-    <div class="sh">Teams <span style="font-weight:600;letter-spacing:0;text-transform:none">· tap for paddle / 🟨 / 🟥</span><div class="sp"></div><span title="Can bid / leading / attention"><span style="color:var(--gr)">▍</span> can bid &nbsp;<span style="color:var(--ac)">▢</span> leading &nbsp;✋ help</span></div>
+    <div class="sh tsh">Teams <span class="thint" style="font-weight:600;letter-spacing:0;text-transform:none">· tap for paddle / 🟨 / 🟥</span><span class="lincnt" id="linCnt"></span><button class="b2 devb" onclick="devOpen()" title="Logged-in team devices: refresh, log out">📱 Devices</button><div class="sp"></div><span class="tleg" title="Can bid / leading / attention"><span style="color:var(--gr)">▍</span> can bid &nbsp;<span style="color:var(--ac)">▢</span> leading &nbsp;✋ help</span></div>
     <div class="tg" id="tg"></div>
     <div class="nx" id="nx"></div>
   </div>
@@ -604,7 +609,7 @@ function renderTeam(s) {
     (s.teams[i].bonus ? '<span style="margin-left:auto;font:800 13px Inter;color:var(--ac)">⭐ +25 used</span>' + (s.teams[i].sr <= 560 ? '<button class="b2" style="padding:6px 10px;font-size:12px" onclick="bonusOff(' + i + ')">undo</button>' : '') : '<button class="b2 y" style="margin-left:auto" onclick="bonusGive(' + i + ')">⭐ Give +25 bonus</button>') + '</div>' +
     (on && on.attn ? hpBox(i, on) : '') +
     (on && !OFF ? netBox(i) : '') +
-    (on && !OFF ? '<div class="row" style="margin-top:10px"><button class="b2" onclick="devOut([' + i + '])">📵 Log out this team\'s device</button><span style="color:var(--mu);font-size:12px">The owner then logs in again with the team code.</span></div>' : '') +
+    (on && !OFF ? '<div class="row" style="margin-top:10px"><button class="b2 g" onclick="devReload([' + i + '])">↻ Refresh this team\'s page</button><button class="b2" onclick="devOut([' + i + '])">📵 Log out this team\'s device</button><span style="color:var(--mu);font-size:12px">The owner then logs in again with the team code.</span></div>' : '') +
     '<div class="sh" style="margin-top:16px">Code of conduct</div><div class="why2" id="whyB">' + REASONS.map(function (r) { return '<button class="' + (WHY === r ? 'on' : '') + '" onclick="WHY=\'' + r + '\';renderTeam(S)">' + r + '</button>'; }).join('') + '</div>' +
     '<div class="row"><button class="b2 w" onclick="coc(' + i + ',\'warn\')">🟨 Warning</button><button class="b2 r" ' + (cc.armed ? '' : 'disabled title="Give a warning first"') + ' onclick="coc(' + i + ',\'mark\')">🟥 Marking</button>' + (hist.length ? '<button class="b2" onclick="cocDel(' + i + ')">↶ Remove last</button>' : '') + '<span style="color:var(--mu);font-size:12px">' + (cc.armed ? 'Warned – marking allowed' : 'Warning comes first') + '</span></div>' +
     (hist.length ? '<div class="hist">' + hist.map(function (h, n) { h = Object.assign({ n: n }, h); return h; }).reverse().map(function (h) { return '<div>' + (h.k === 'warn' ? '🟨' : '🟥') + ' ' + new Date(h.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (h.why ? ' · ' + KA.esc(h.why) : '') + ((s.cocAck && s.cocAck[i] > h.n) ? ' · <span style="color:#7fe0b0">✔ acknowledged</span>' : ' · <span style="color:var(--am)">not yet acknowledged</span>') + '</div>'; }).join('') + '</div>' : '');
@@ -629,12 +634,19 @@ function devOpen() {
 }
 function devRender() {
   var s = S || {}, on = s.online || {}, n = Object.keys(DEVSEL).filter(function (k) { return DEVSEL[k]; }).length;
-  $('devSh').innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between"><h3 class="big" style="margin:0;font-size:24px">📵 Log out team devices</h3><button class="b2" onclick="devClose()">✕</button></div>' +
-    '<p style="color:var(--mu);font-size:13px;margin:6px 0 12px">Each team can be logged in on one device. Logging out sends that phone / laptop back to the login screen; the owner then logs in with the team code. Only teams online now can be selected.</p>' +
+  $('devSh').innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between"><h3 class="big" style="margin:0;font-size:24px">📱 Team devices</h3><button class="b2" onclick="devClose()">✕</button></div>' +
+    '<p style="color:var(--mu);font-size:13px;margin:6px 0 12px">● online = a team phone / laptop is logged in now. <b>↻ Refresh</b> reloads the XBID page on that device (it stays logged in) – use it after an update or when a page looks stuck. <b>📵 Log out</b> sends the device back to the login screen. Tap teams to select.</p>' +
     '<div class="devg">' + (s.teams || []).map(function (tm, i) { var t = KA.team(i), o = on[i]; return '<button class="devt' + (DEVSEL[i] ? ' dvon' : '') + (o ? '' : ' dvoff') + '" ' + (o ? 'onclick="DEVSEL[' + i + ']=!DEVSEL[' + i + '];devRender()"' : 'disabled') + '><img src="' + t.logo + '" alt=""><span><b>' + KA.esc(t.c) + '</b><small>' + (o ? '● online' : 'offline') + '</small></span></button>'; }).join('') + '</div>' +
-    '<div class="row" style="margin-top:14px;gap:8px"><button class="b2 r" ' + (n ? '' : 'disabled') + ' onclick="devOut(Object.keys(DEVSEL).filter(function(k){return DEVSEL[k];}).map(Number))">📵 Log out selected (' + n + ')</button><button class="b2" onclick="devOut(null)">Log out ALL teams</button></div>';
+    '<div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap"><button class="b2 g" ' + (n ? '' : 'disabled') + ' onclick="devReload(Object.keys(DEVSEL).filter(function(k){return DEVSEL[k];}).map(Number))">↻ Refresh selected (' + n + ')</button><button class="b2" onclick="devReload(null)">↻ Refresh ALL team pages</button></div>' +
+    '<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><button class="b2 r" ' + (n ? '' : 'disabled') + ' onclick="devOut(Object.keys(DEVSEL).filter(function(k){return DEVSEL[k];}).map(Number))">📵 Log out selected (' + n + ')</button><button class="b2" onclick="devOut(null)">📵 Log out ALL teams</button></div>';
 }
 function devClose() { $('devSh').className = 'sheet'; if (!SHEET && !askCb) $('veil').className = 'veil'; }
+function devReload(list) {
+  var all = !list, names = all ? 'all logged-in teams' : list.map(function (i) { return KA.team(i).n; }).join(', ');
+  ask('↻ Refresh the XBID page on ' + (all ? 'ALL team devices?' : (list.length === 1 ? 'this team\'s device?' : list.length + ' team devices?')), names + ' – the page reloads in about a second and stays logged in.', 'Refresh').then(function (y) {
+    if (!y) return; act(all ? { t: 'reload', all: true } : { t: 'reload', teams: list }); KA.toast('↻ Refresh sent: ' + names);
+  });
+}
 function devOut(list) {
   var all = !list, names = all ? 'all 16 teams' : list.map(function (i) { return KA.team(i).n; }).join(', ');
   ask('📵 Log out ' + (all ? 'ALL team devices?' : (list.length === 1 ? 'this team\'s device?' : list.length + ' team devices?')), names + ' – they go back to the login screen and must log in again with the team code.', 'Log out', 'r').then(function (y) {
@@ -711,10 +723,11 @@ function render(s) { try { fixNext(s); } catch (e) {}
   ['bNext', 'bOpen', 'bPause', 'bReopen', 'bSell', 'bUnsold', 'bUndo'].forEach(function (b) { $(b).classList.toggle('go', b === sug); });
   // team tiles
   var nb = cur ? E.nextBid(cur) : null, bidding = ph === 'bidding' && pl, probe = pl ? pl.id : null;
+  if (!OFF) { var nin = Object.keys(s.online || {}).length; $('linCnt').innerHTML = '📱 <b>' + nin + '</b>/16 logged in'; $('linCnt').className = 'lincnt' + (nin < 16 ? ' part' : ' all'); } else $('linCnt').innerHTML = '';
   $('tg').innerHTML = s.teams.map(function (tm, i) {
     var t = KA.team(i), on = s.online && s.online[i], k = probe ? E.check(s, P, i, probe, cur.bid == null ? cur.open : nb) : null, lead = cur && cur.by === i && (ph === 'bidding' || ph === 'going' || ph === 'paused');
     var cls = 'tl' + (lead ? ' lead' : bidding ? (k.ok ? ' can' : ' no') : '') + (on && on.attn ? ' attn' : '');
-    var dot = OFF ? '' : '<i class="dot ' + (on ? (on.rtt == null || on.rtt < 300 ? 'ok' : 'warn') : '') + '" title="' + (on ? (on.rtt || '–') + ' ms' : 'offline') + '"></i>';
+    var dot = OFF ? '' : '<i class="lin ' + (on ? (on.rtt == null || on.rtt < 300 ? 'y' : 'w') : 'n') + '" title="' + (on ? 'Logged in · ' + (on.rtt || '–') + ' ms' : 'Not logged in') + '">' + (on ? '📱 IN' : 'OUT') + '</i>';
     var base = k || E.check(s, P, i, Object.keys(P).find(function (id) { return s.status[id] === 'pool' || s.status[id] === 'unsold'; }) || Object.keys(P)[0], null);
     return '<button class="' + cls + '" onclick="openTeam(' + i + ')">' + (on && on.attn ? '<span class="hand">✋</span>' : '') + '<div class="h"><img src="' + t.logo + '"><b class="tfn">' + KA.esc(t.n) + '</b></div>' +
       '<div class="r"><span>👥 ' + dot + (tm.bonus ? '<span title="+25 bonus used" style="color:var(--ac);font-size:12px">⭐</span>' : (s.breq && s.breq[i]) ? '<span title="Bonus requested" style="color:var(--ac);font-size:12px;animation:at 1.2s infinite">⭐?</span>' : '') + KA.cards(s, i) + '</span><b>' + tm.squad.length + '/14</b></div><div class="r"><span>💰</span><b>' + KA.fmt(Math.max(base.maxBid, 0)) + '</b></div><div class="r"><span>⭐</span><b>' + Math.max(base.srRoom, 0) + '</b></div>' +

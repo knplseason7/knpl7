@@ -299,6 +299,7 @@ function start(code) {
       if (m.t === 'kicked') $('kicked').className = 'banner show';
       if (m.t === 'attnreply') helpReply(m.text);
       if (m.t === 'netcheck') netCheck(m.id);
+      if (m.t === 'reload') { KA.toast(LANG === 'ml' ? '↻ ലേലക്കാരൻ പേജ് പുതുക്കുന്നു…' : '↻ The auctioneer is refreshing this page…'); setTimeout(function () { location.reload(); }, 900); }
     },
     onState: function (s) { S = s; if (ME != null) render(s); } });
 }
