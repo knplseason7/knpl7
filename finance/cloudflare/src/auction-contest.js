@@ -20,6 +20,15 @@ const cleanMobile = (m) => { const d = String(m || '').replace(/\D/g, '').slice(
 const cleanName = (n) => String(n || '').replace(/[<>&"'`\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
 const mask = (m) => 'XXXXXX' + m.slice(-4);
 
+/* Owners and drafted players may not build their OWN team's Legion 14 (they can build any other team).
+ * Matched by exact name (registered name = player name) and by an admin-held mobile list (kv 'c_own': {mobile: [teamIdx,...]}). */
+const normName = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const OWNNAME = {}; DATA.teams.forEach((t, i) => t.init.forEach((x) => { const k = normName(P[x.id].n); (OWNNAME[k] = OWNNAME[k] || new Set()).add(i); }));
+function ownMap(sql) { try { return JSON.parse((sql.exec("SELECT v FROM kv WHERE k = 'c_own'").toArray()[0] || {}).v || '{}') || {}; } catch (e) { return {}; } }
+function ownTeams(sql, mobile, name) {
+  const s = new Set(OWNNAME[normName(name)] || []); (ownMap(sql)[mobile] || []).forEach((t) => s.add(t)); return [...s].sort((a, b) => a - b);
+}
+
 function squadRules(team, picks) {
   const ids = DATA.teams[team].init.map((x) => x.id).concat(picks);
   let sr = 0, top = 0, rs = 0;
@@ -115,7 +124,7 @@ export async function contestRoute(self, path, req, ok, sha, HASHADMIN) {
     };
     let legion = null;
     if (lg) { const picks = JSON.parse(lg.picks), row = b.legion.find((x) => x.m === u.m); legion = { team: lg.team, picks, hit: row ? row.hit : 0, done: row ? row.done : 0, rank: b.legion.findIndex((x) => x.m === u.m) + 1, of: b.legion.length }; }
-    return J({ ok: true, name: u.name, legion, preds, me, open: legionOpen(self), live: liveWindow(self), practice: self.practice });
+    return J({ ok: true, name: u.name, blocked: ownTeams(sql, u.m, u.name), legion, preds, me, open: legionOpen(self), live: liveWindow(self), practice: self.practice });
   }
   if (path === '/c/legion' && req.method === 'POST') {
     const u = who(); if (!u) return J({ ok: false, error: 'Please join again.', rejoin: true }, 401);
@@ -124,6 +133,7 @@ export async function contestRoute(self, path, req, ok, sha, HASHADMIN) {
     const team = Number(body.team), picks = Array.isArray(body.picks) ? body.picks.map(String) : [];
     if (!(team >= 0 && team < DATA.teams.length)) return J({ ok: false, error: 'Pick a team.' }, 400);
     if (picks.length !== 11 || new Set(picks).size !== 11 || !picks.every((id) => POOLSET.has(id))) return J({ ok: false, error: 'Pick exactly 11 different auction-pool players.' }, 400);
+    if (ownTeams(sql, u.m, u.name).includes(team)) return J({ ok: false, error: 'Owners and drafted players cannot build their own team. Please choose another team.' }, 403);
     const r = squadRules(team, picks);
     if (r.sr > 560) return J({ ok: false, error: 'Skill Rating ' + r.sr + ' is above the cap of 560.' }, 400);
     if (r.top > 6) return J({ ok: false, error: 'Maximum 6 Conqueror + Dominator (you have ' + r.top + ').' }, 400);
@@ -156,10 +166,14 @@ export async function contestRoute(self, path, req, ok, sha, HASHADMIN) {
     if (path === '/c/ctl') {
       if (body.legion === 'open' || body.legion === 'closed') sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('c_legion', ?)", body.legion);
       if (body.legion === 'auto') sql.exec("DELETE FROM kv WHERE k = 'c_legion'");
+      if (typeof body.own === 'string') {   // lines: "9876543210 DOC" (mobile + team code); replaces the list
+        const m = {}; body.own.split(/\n/).forEach((ln) => { const mm = cleanMobile(ln.split(/[\s,;]+/)[0]), c = (ln.split(/[\s,;]+/)[1] || '').toUpperCase(), ti = DATA.teams.findIndex((t) => t.c === c); if (mm && ti >= 0) (m[mm] = m[mm] || []).push(ti); });
+        sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('c_own', ?)", JSON.stringify(m));
+      }
       if (body.del) { const m = cleanMobile(body.del); sql.exec('DELETE FROM cpred WHERE mobile = ?', m); sql.exec('DELETE FROM cl WHERE mobile = ?', m); sql.exec('DELETE FROM cp WHERE mobile = ?', m); }
     }
     const b = board(self), o = (sql.exec("SELECT v FROM kv WHERE k = 'c_legion'").toArray()[0] || {}).v || 'auto';
-    return J({ ok: true, people: b.people, legion: b.legion, bid: b.bid, team: b.team, comb: b.comb, all: b.all, legionOpen: legionOpen(self), legionMode: o, counting: counts(self), now: Date.now(), closeAt: E.LIVE_FROM, practice: self.practice });
+    return J({ ok: true, people: b.people, legion: b.legion, bid: b.bid, team: b.team, comb: b.comb, all: b.all, legionOpen: legionOpen(self), legionMode: o, ownList: Object.fromEntries(Object.entries(ownMap(sql)).map(([m, a]) => [m, a.map((t) => DATA.teams[t].c)])), counting: counts(self), now: Date.now(), closeAt: E.LIVE_FROM, practice: self.practice });
   }
   return J({ ok: false, error: 'Unknown contest request.' }, 404);
 }

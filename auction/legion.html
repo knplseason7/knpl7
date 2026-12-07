@@ -180,8 +180,8 @@ body.pract #tabs{margin-bottom:28px}
   }
   /* ---------- rules */
   function rules(p) {
-    p.innerHTML = '<div class="sc"><h2 style="text-align:center;font-size:26px;margin-top:4px">How to play</h2><div class="card"><div class="stp"><i style="background:linear-gradient(135deg,#ff3d81,#ff8a3d)">1</i><div><b>Pick a team</b><span>Its owner &amp; 2 drafted players are already in</span></div></div><div class="stp"><i style="background:linear-gradient(135deg,#9b5cff,#27d3f5)">2</i><div><b>Add 11 players</b><span>Choose from the 200 players going to auction</span></div></div><div class="stp"><i style="background:linear-gradient(135deg,#10b956,#7be66b)">3</i><div><b>Lock it &amp; watch the auction</b><span>On 12 Dec, see how many of your picks come true</span></div></div></div>' +
-      '<div class="card"><h2>Squad rules</h2><div class="rules"><span>👥 14 players</span><span>📊 Skill ≤ 560</span><span>⭐ Max 6 Conqueror + Dominator</span><span>🌱 Min 8 Rising Stars</span></div><p class="mini" style="text-align:left;margin:8px 0 0">Don\'t worry – the app only lets you pick what fits the rules.</p></div>' +
+    p.innerHTML = '<div class="sc"><h2 style="text-align:center;font-size:26px;margin-top:4px">How to play</h2><div class="card"><div class="stp"><i style="background:linear-gradient(135deg,#ff3d81,#ff8a3d)">1</i><div><b>Pick a team</b><span>Its owner &amp; 2 drafted players are locked in – their skill is already counted in the 560, so you build with the balance</span></div></div><div class="stp"><i style="background:linear-gradient(135deg,#9b5cff,#27d3f5)">2</i><div><b>Add 11 players</b><span>Choose from the 200 players going to auction</span></div></div><div class="stp"><i style="background:linear-gradient(135deg,#10b956,#7be66b)">3</i><div><b>Lock it &amp; watch the auction</b><span>On 12 Dec, see how many of your picks come true</span></div></div></div>' +
+      '<div class="card"><h2>Squad rules</h2><div class="rules"><span>👥 14 players</span><span>📊 Skill ≤ 560 (owner &amp; drafted count)</span><span>⭐ Max 6 Conqueror + Dominator</span><span>🌱 Min 8 Rising Stars</span></div><p class="mini" style="text-align:left;margin:8px 0 0">Don\'t worry – the app only lets you pick what fits the rules.</p></div>' +
       '<div class="card"><h2>How to win</h2><div class="stp" style="padding:2px 0"><i style="background:#ffffff1c;font-size:20px">🎯</i><div><span style="font-size:12.5px;color:#fff">Your score is how many of your 11 picks are bought by the team you chose. The highest score wins; if tied, the earlier entry wins.</span></div></div></div>' +
       '<div class="card"><div class="stp" style="padding:2px 0"><i style="background:#ffffff1c;font-size:20px">⏰</i><div><span style="font-size:12.5px;color:#fff">Entries close at <b>8:00 AM, 12 Dec 2026</b>. One entry per mobile number, and it cannot be changed once locked.</span></div></div></div></div>';
   }
@@ -200,11 +200,12 @@ body.pract #tabs{margin-bottom:28px}
     if (PICK.team == null) return teamPick(p); return builder(p);
   }
   function teamPick(p) {
-    p.innerHTML = '<div style="text-align:center;flex:none"><h2 style="font-size:22px;margin:0">Hi ' + esc(U.name.split(' ')[0]) + '! 👋</h2><p class="sub" style="margin:0 0 6px">Step 1 of 3 · Which team will you build?</p></div><div class="sc"><div class="tg">' + KA.DATA.teams.map(function (t, i) {
+    p.innerHTML = '<div style="text-align:center;flex:none"><h2 style="font-size:22px;margin:0">Hi ' + esc(U.name.split(' ')[0]) + '! 👋</h2><p class="sub" style="margin:0 0 6px">Step 1 of 3 · Which team will you build?</p>' + (ME && ME.blocked && ME.blocked.length ? '<p class="mini" style="margin:0 0 6px">🚫 You are part of ' + ME.blocked.map(function (b) { return esc(TM(b).n); }).join(', ') + ' – you can build any <b>other</b> team.</p>' : '') + '</div><div class="sc"><div class="tg">' + KA.DATA.teams.map(function (t, i) {
       var c = (t.col && (t.col[1] || t.col[0])) || '#9b5cff';
-      return '<div class="tm" data-i="' + i + '" style="border-color:' + c + '99;background:linear-gradient(160deg,' + c + '55,rgba(255,255,255,.05))"><img class="lg" src="' + t.logo + '" alt=""><b>' + esc(t.n) + '</b><div class="fc">' + t.init.map(function (x) { return '<img src="' + KA.photo(x.id) + '" alt="">'; }).join('') + '</div><small>Owner + ' + (t.init.length - 1) + ' drafted</small></div>';
+      var off = (ME && ME.blocked || []).indexOf(i) >= 0;
+      return '<div class="tm' + (off ? ' off' : '') + '" data-i="' + i + '" style="' + (off ? 'opacity:.38;filter:grayscale(.8);' : '') + 'border-color:' + c + '99;background:linear-gradient(160deg,' + c + '55,rgba(255,255,255,.05))"><img class="lg" src="' + t.logo + '" alt=""><b>' + esc(t.n) + '</b><div class="fc">' + t.init.map(function (x) { return '<img src="' + KA.photo(x.id) + '" alt="">'; }).join('') + '</div><small>Owner + ' + (t.init.length - 1) + ' drafted</small></div>';
     }).join('') + '</div></div>';
-    [].forEach.call(p.querySelectorAll('.tm'), function (e) { e.onclick = function () { PICK = { team: +e.getAttribute('data-i'), ids: [] }; FIL = 'all'; Q = ''; PANE = 'players'; draw(); }; });
+    [].forEach.call(p.querySelectorAll('.tm'), function (e) { e.onclick = function () { if (e.className.indexOf('off') >= 0) return; PICK = { team: +e.getAttribute('data-i'), ids: [] }; FIL = 'all'; Q = ''; PANE = 'players'; draw(); }; });
   }
   function stats(ids) {
     var all = TM(PICK.team).init.map(function (x) { return x.id; }).concat(ids), sr = 0, top = 0, rs = 0;
@@ -255,8 +256,9 @@ body.pract #tabs{margin-bottom:28px}
   /* repaint the builder in place (keeps the search box focused and the list scroll position) */
   function paint(keepScroll) {
     var t = TM(PICK.team), st = stats(PICK.ids), left = 14 - st.n, pl = $('plist'), y = pl ? pl.scrollTop : 0;
-    $('hs').textContent = 'Step 2 of 3 · add ' + left + ' more player' + (left === 1 ? '' : 's');
-    var M = [['PLAYERS', st.n + '/14', st.n / 14, st.n === 14 ? 'ok' : ''], ['SKILL', st.sr + '/560', st.sr / 560, st.sr > 560 ? 'bad' : st.sr > 480 ? 'warn' : ''], ['CONQ+DOM', st.top + '/6', st.top / 6, st.top > 6 ? 'bad' : st.top === 6 ? 'warn' : ''], ['RISING', st.rs + '/8', st.rs / 8, st.rs >= 8 ? 'ok' : '']];
+    var fx = t.init.reduce(function (a, x) { return a + P()[x.id].s; }, 0), bal = 560 - st.sr;
+    $('hs').textContent = 'Step 2 of 3 · add ' + left + ' more · balance ' + bal + ' of ' + (560 - fx) + ' pts (owner + drafted use ' + fx + ')';
+    var M = [['PLAYERS', st.n + '/14', st.n / 14, st.n === 14 ? 'ok' : ''], ['SKILL BALANCE', bal + ' left', st.sr / 560, st.sr > 560 ? 'bad' : st.sr > 480 ? 'warn' : ''], ['CONQ+DOM', st.top + '/6', st.top / 6, st.top > 6 ? 'bad' : st.top === 6 ? 'warn' : ''], ['RISING', st.rs + '/8', st.rs / 8, st.rs >= 8 ? 'ok' : '']];
     $('hud').innerHTML = M.map(function (m) { return '<div class="mt ' + m[3] + '"><div class="v">' + m[1] + '</div><small style="font:600 7.5px/1 Poppins;color:#cfc3ff;letter-spacing:.05em">' + m[0] + '</small><div class="b"><i style="width:' + Math.min(100, Math.round(m[2] * 100)) + '%"></i></div></div>'; }).join('');
     var sl = slotList(PICK.ids, t); $('strip').innerHTML = sl.map(function (s) { return s ? '<i class="' + (s.fix ? 'f' : 'p') + '" ' + ph(s.id) + '></i>' : '<i></i>'; }).join('');
     [].forEach.call(document.querySelectorAll('.seg button'), function (b) { b.className = b.getAttribute('data-p') === PANE ? 'on' : ''; });

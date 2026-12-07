@@ -215,9 +215,9 @@
     }
     if (!ME.open) { bd.innerHTML = '<h3>Legion 14 entries are closed</h3><p class="s">The auction has started, so new squads cannot be submitted. You can still play Bid Prophet and Pavilion Pick, and follow the leaderboard.</p>'; return; }
     if (PICK.team == null) {
-      bd.innerHTML = '<h3>🛡 KNPL Legion 14</h3><p class="s">Step 1 · Choose the team you will build. Its owner and drafted players come ready; you pick the other 11 from the auction pool. Skill cap 560 · max 6 Conqueror+Dominator · min 8 Rising Star. One entry only – no changes after submit.</p><div class="tg">' +
-        KA.DATA.teams.map(function (t, i) { return '<div class="tt" data-i="' + i + '"><img src="' + t.logo + '" alt="">' + esc(t.n) + '</div>'; }).join('') + '</div>';
-      [].forEach.call(bd.querySelectorAll('.tt'), function (e) { e.onclick = function () { PICK = { team: +e.getAttribute('data-i'), ids: [] }; FIL = 'all'; Q = ''; draw(); }; });
+      bd.innerHTML = '<h3>🛡 KNPL Legion 14</h3><p class="s">Step 1 · Choose the team you will build. Its owner and drafted players come ready; you pick the other 11 from the auction pool. Skill cap 560 (owner and drafted players count, you build with the balance) · max 6 Conqueror+Dominator · min 8 Rising Star. One entry only – no changes after submit.</p><div class="tg">' +
+        KA.DATA.teams.map(function (t, i) { var off = (ME.blocked || []).indexOf(i) >= 0; return '<div class="tt' + (off ? ' off' : '') + '" data-i="' + i + '"' + (off ? ' style="opacity:.38;filter:grayscale(.8)"' : '') + '><img src="' + t.logo + '" alt="">' + esc(t.n) + (off ? '<br><small>🚫 your own team</small>' : '') + '</div>'; }).join('') + '</div>';
+      [].forEach.call(bd.querySelectorAll('.tt'), function (e) { e.onclick = function () { if (e.className.indexOf('off') >= 0) return; PICK = { team: +e.getAttribute('data-i'), ids: [] }; FIL = 'all'; Q = ''; draw(); }; });
       return;
     }
     var t = TM(PICK.team), r = rules(PICK.team, PICK.ids);
@@ -229,7 +229,7 @@
     bd.innerHTML = '<h3 style="display:flex;align-items:center;gap:8px"><img src="' + t.logo + '" style="width:34px;height:34px;object-fit:contain">' + esc(t.n) + '</h3>' +
       '<div class="st"><span class="' + (r.n === 14 ? 'ok' : '') + '">Players ' + r.n + '/14</span><span class="' + (r.sr <= 560 ? (r.n === 14 ? 'ok' : '') : 'bad') + '">Skill ' + r.sr + '/560</span><span class="' + (r.top <= 6 ? '' : 'bad') + '">C+D ' + r.top + '/6 max</span><span class="' + (r.rs >= 8 ? 'ok' : '') + '">Rising Star ' + r.rs + ' (min 8)</span></div>' +
       '<button class="btn" id="kls" ' + (r.ok ? '' : 'disabled') + '>' + (r.ok ? 'Submit my Legion 14 (final)' : 'Pick ' + (14 - r.n) + ' more within the rules') + '</button><div class="err" id="kle"></div><button class="btn g" id="klb">← Change team</button>' +
-      '<div class="card"><div class="mu">Already in the squad</div>' + fixedH + (pickH ? '<div class="mu" style="margin-top:8px">Your picks (tap to remove)</div>' + pickH : '') + '</div>' +
+      '<div class="card"><div class="mu">Locked in (owner + drafted, skill counted in the 560)</div>' + fixedH + (pickH ? '<div class="mu" style="margin-top:8px">Your picks (tap to remove)</div>' + pickH : '') + '</div>' +
       '<div class="fl"><button data-f="all" class="' + (FIL === 'all' ? 'on' : '') + '">All 200</button><button data-f="top" class="' + (FIL === 'top' ? 'on' : '') + '">Conqueror/Dominator</button><button data-f="rs" class="' + (FIL === 'rs' ? 'on' : '') + '">Rising Star</button></div><input type="text" id="kq" placeholder="Search player" value="' + esc(Q) + '"><div>' + poolH + '</div>';
     [].forEach.call(bd.querySelectorAll('.pl[data-id]'), function (e) { e.onclick = function () { var id = e.getAttribute('data-id'), i = PICK.ids.indexOf(id); if (i >= 0) PICK.ids.splice(i, 1); else if (PICK.ids.length < 11) PICK.ids.push(id); var y = bd.scrollTop; draw(); bd.scrollTop = y; }; });
     [].forEach.call(bd.querySelectorAll('.fl button'), function (e) { e.onclick = function () { FIL = e.getAttribute('data-f'); draw(); }; });
