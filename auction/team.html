@@ -181,6 +181,13 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 .tst{font:800 clamp(12px,3.4vw,16px) Inter,sans-serif;letter-spacing:.08em;padding:8px 14px;border-radius:12px;background:var(--p2);color:var(--mu);white-space:nowrap;align-self:center}
 .tst:empty{display:none}.tst.bidding{background:rgba(61,220,132,.16);color:#7fe0b0}.tst.mine{background:rgba(255,210,31,.18);color:#ffd21f}.tst.going{background:rgba(240,192,76,.18);color:var(--ac)}.tst.paused{background:rgba(245,166,35,.16);color:#f5a623}.tst.sold{background:rgba(61,220,132,.16);color:#7fe0b0}.tst.unsold{background:rgba(229,72,77,.16);color:#ff8a8f}
 @media(min-width:900px){.brow #bidBtn{height:clamp(64px,10vh,84px)!important}}
+/* right side of the price box: bid status + starred-player note */
+.prr{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0}
+.tstar{max-width:min(320px,52vw);font:800 clamp(11px,3vw,14px)/1.25 Inter,sans-serif;color:#ffd21f;background:rgba(255,210,31,.12);border:1px solid rgba(255,210,31,.45);border-radius:12px;padding:7px 12px;text-align:right;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tstar:empty{display:none}.tstar.now{background:rgba(255,210,31,.22);animation:tstarGlow 1.6s ease-in-out infinite}
+.tstar small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 clamp(10px,2.6vw,12px) Inter,sans-serif;color:#e8d9a0;opacity:.9}
+@keyframes tstarGlow{50%{box-shadow:0 0 0 3px rgba(255,210,31,.25),0 0 18px rgba(255,210,31,.35)}}
+@media (prefers-reduced-motion:reduce){.tstar.now{animation:none}}
 </style></head><body>
 <div id="loginBox" class="login" style="display:none">
   <div style="display:flex;align-items:center;justify-content:center;gap:14px"><img src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:60px"></div><h2 class="big" style="font-size:28px;margin:8px 0">Team login</h2>
@@ -197,7 +204,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
     <div class="ins" id="tins" style="display:none"></div>
     <div class="spot" id="tspot"></div>
     <div class="bz">
-      <div class="pr"><div><div class="al" id="al">Current bid</div><div class="amt" id="price">–</div><div class="ld" id="hb"></div></div><span class="tst" id="tst"></span></div>
+      <div class="pr"><div><div class="al" id="al">Current bid</div><div class="amt" id="price">–</div><div class="ld" id="hb"></div></div><div class="prr"><span class="tst" id="tst"></span><span class="tstar" id="tstar"></span></div></div>
       <div class="brow"><button id="bidBtn" disabled>BID</button><div class="ring" id="ring"><span id="secs">–</span></div></div><button id="tieBtn">🤝 Match this amount (tie)</button><div id="cashBox" style="display:none"></div><div class="why" id="why"></div><button id="whyBtn" style="display:none">ⓘ Why can't I bid?</button><div class="bopt" id="bopt"></div>
     </div>
     <div class="pkb" id="pkb"></div>
@@ -494,7 +501,10 @@ function render(s) { setTimeout(function () { try { alerts(s); } catch (e) {} },
       '<div style="display:flex;gap:8px;margin-top:8px"><input id="cashAmt" type="number" inputmode="numeric" min="' + c.min + '" step="100" placeholder="₹ ' + c.min + '" style="flex:1;width:0;min-width:0;font-size:18px;padding:10px;border-radius:10px;border:0"><button onclick="cashSend()" style="padding:10px 16px;border-radius:10px;border:0;font-weight:800;background:#ffd21f;color:#111">Send</button></div></div>';
   } else { cb.style.display = 'none'; cb.innerHTML = ''; cb.dataset.k = ''; }
   // highlights while nobody has bid
-  showTalk(KA.talk(PREV, s)); PREV = s; KA.soldFx(s, { mine: ME, ms: 3500 }); try { var tph = s.phase, tcur = s.cur, tmine = tcur && tcur.by === ME && (tph === 'bidding' || tph === 'going' || tph === 'paused'); var tt = tmine ? '✓ YOU LEAD' : { idle: 'WAITING', presented: 'OPENS SOON', bidding: '● BIDDING OPEN', going: '🔨 GOING…', paused: '❚❚ PAUSED', sold: s.last && s.last.team === ME ? '🎉 YOURS' : 'SOLD', unsold: 'UNSOLD' }[tph] || ''; var te = document.getElementById('tst'); te.textContent = tt; te.className = 'tst ' + (tmine ? 'mine' : tph); } catch (e) {} try { KFX.onState(s, { mine: ME, anchor: function () { return null; }, lead: document.getElementById('hb'), price: document.getElementById('price'), gavel: function () { return document.getElementById('kaOv'); }, size: 78, mineSize: 100, gavelW: 'clamp(96px,16vh,170px)' }); } catch (e) {} KA.catPop(s); KA.partialAlert(s, { ack: true });
+  showTalk(KA.talk(PREV, s)); PREV = s; KA.soldFx(s, { mine: ME, ms: 3500 }); try { var tph = s.phase, tcur = s.cur, tmine = tcur && tcur.by === ME && (tph === 'bidding' || tph === 'going' || tph === 'paused'); var tt = tmine ? '✓ YOU LEAD' : { idle: 'WAITING', presented: 'OPENS SOON', bidding: '● BIDDING OPEN', going: '🔨 GOING…', paused: '❚❚ PAUSED', sold: s.last && s.last.team === ME ? '🎉 YOURS' : 'SOLD', unsold: 'UNSOLD' }[tph] || ''; var te = document.getElementById('tst'); te.textContent = tt; te.className = 'tst ' + (tmine ? 'mine' : tph); } catch (e) {} try { var ml2 = LANG === 'ml', sh = shortlist(s), now1 = sh.filter(function (x) { return x.e.now; })[0], soon = sh.filter(function (x) { return !x.e.now && !x.e.rand && x.e.pos <= 2; }).sort(function (a, b) { return a.e.pos - b.e.pos; })[0], se = document.getElementById('tstar');
+    if (now1) { se.className = 'tstar now'; se.innerHTML = '★ ' + KA.esc(KA.P[now1.id].n) + '<small>' + (ml2 ? 'നിങ്ങളുടെ സ്റ്റാർ – ഇപ്പോൾ' : 'Your star – on the block now') + '</small>'; }
+    else if (soon) { se.className = 'tstar'; se.innerHTML = '★ ' + KA.esc(KA.P[soon.id].n) + '<small>' + (ml2 ? 'ഉടൻ വരുന്നു · ' : 'Your star · coming ') + KA.esc(soon.e.t) + '</small>'; }
+    else { se.className = 'tstar'; se.innerHTML = ''; } } catch (e) {} try { KFX.onState(s, { mine: ME, anchor: function () { return null; }, lead: document.getElementById('hb'), price: document.getElementById('price'), gavel: function () { return document.getElementById('kaOv'); }, size: 78, mineSize: 100, gavelW: 'clamp(96px,16vh,170px)' }); } catch (e) {} KA.catPop(s); KA.partialAlert(s, { ack: true });
   if (pl && cur.by == null && (ph === 'presented' || ph === 'bidding')) { if (spotPid !== pl.id) { spotPid = pl.id; showSpot(); } } else { spotPid = null; if (Date.now() >= talkUntil) $('tspot').textContent = ''; }
   // my team: 4 details, wallet, squad
   var probe = live ? pl.id : (Object.keys(P).find(function (id) { return s.status[id] === 'pool' || s.status[id] === 'unsold'; }) || Object.keys(P)[0]);
@@ -678,11 +688,7 @@ function alertShow(t, sub, warn) {
 }
 function alerts(s) {
   if (ME == null || !s || !KA.P) return; var P = KA.P, ml = LANG === 'ml';
-  shortlist(s).forEach(function (x) {
-    var id = x.id, e = x.e, n = KA.esc(P[id].n);
-    if (e.now) { if (!AL[id + 'n']) { AL[id + 'n'] = AL[id + '2'] = 1; alertShow('★ ' + n + (ml ? ' ഇപ്പോൾ ലേലത്തിൽ' : ' is on the block now'), ml ? 'നിങ്ങൾ സ്റ്റാർ ചെയ്ത കളിക്കാരൻ' : 'Your starred player – get ready to bid'); } }
-    else if (!e.rand && e.pos <= 2 && !AL[id + '2']) { AL[id + '2'] = 1; alertShow('★ ' + n + (ml ? ' ഉടൻ വരുന്നു · ' : ' is coming · ') + KA.esc(e.t), ml ? 'നിങ്ങൾ സ്റ്റാർ ചെയ്ത കളിക്കാരൻ – തയ്യാറാകുക' : 'Your starred player – get ready'); }
-  });
+  // starred players: shown inside the bid box (#tstar), not as a pop-up
   var tm = s.teams[ME], places = E.SQUAD - tm.squad.length; if (places <= 1) return;
   var probe = Object.keys(P).find(function (id) { return s.status[id] === 'pool' || s.status[id] === 'unsold'; }); if (!probe) return;
   var k = E.check(s, P, ME, probe, null), pl = k.maxBid < 4000 ? 2 : k.maxBid < 8000 ? 1 : 0, sl = k.srRoom < 40 ? 2 : k.srRoom < 70 ? 1 : 0;
