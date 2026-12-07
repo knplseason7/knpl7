@@ -107,9 +107,26 @@ export class FinanceDO extends DurableObject {
   }
 
   /* ------------------------------------------------------------ one request */
+  /* One-time Admin access-code reset. Only acts when the Worker has the private setting RESET_ADMIN_CODE (set in the Cloudflare
+     dashboard, never in the code). It sets the Admin profile's code once per value, and is
+     recorded in the audit trail without the code. Remove the setting afterwards. */
+  async applyAdminReset() {
+    const raw = String(this.env.RESET_ADMIN_CODE || '').trim(), norm = FinCore.normCode(raw);
+    if (!raw) return;
+    if (norm.length < 8) throw userError('RESET_ADMIN_CODE needs at least 8 letters or digits.');
+    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('reset:' + norm));
+    const mark = Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    const seen = this.sql.exec("SELECT v FROM kv WHERE k = 'adminResetMark'").toArray()[0];
+    if (seen && seen.v === mark) return;
+    this.ctx.storage.transactionSync(() => {
+      FinCore.issueCode(this.makeStore(), this.makeCtx([]), 'ADMIN', raw);
+      this.sql.exec("INSERT OR REPLACE INTO kv (k, v, exp) VALUES ('adminResetMark', ?, 9007199254740991)", mark);
+    });
+  }
   async run(req) {
     const fn = req.fn, args = req.args;
     try {
+      if (this.env.RESET_ADMIN_CODE) await this.applyAdminReset();
       if (fn === '__import') return await this.importAll(req);
       if (fn === '__status') { this.guard(req); return { ok: true, result: { tables: this.sql.exec('SELECT tbl, COUNT(*) AS n FROM rows GROUP BY tbl').toArray() } }; }
       const results = [];
