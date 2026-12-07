@@ -52,7 +52,7 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
 .wal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.wal div{background:var(--p1);border-radius:10px;padding:6px 8px}.wal span{display:block;font-size:10px;color:var(--mu)}.wal b{font:800 20px 'Saira Condensed','Arial Narrow',sans-serif}
 .nx div{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--ln);font-size:13px}.nx img{width:34px;height:43px;border-radius:8px;object-fit:cover;object-position:50% 22%}
 /* bottom tabs (phones) */
-.nav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+.nav{flex:none;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
 .nav button{padding:10px 4px 8px;background:none;color:var(--mu);font:700 11px Inter;display:flex;flex-direction:column;align-items:center;gap:2px}.nav button i{font-style:normal;font-size:18px}.nav button.on{color:var(--ac)}
 /* teams, players, picks */
 #v-teams.on,#v-players.on{overflow:auto;overscroll-behavior:contain}
@@ -96,7 +96,7 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
   .tabv{display:none!important}.nav{display:none}
   #v-bid{display:flex!important;flex-direction:column;gap:10px;grid-column:1;grid-row:1/3;overflow:auto}
   .tabv.r{display:flex!important;flex-direction:column;gap:10px;grid-column:2;grid-row:2;overflow:auto}
-  .rtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;grid-column:2;grid-row:1;background:var(--p1);border-radius:12px;padding:4px}
+  .rtabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;grid-column:2;grid-row:1;background:var(--p1);border-radius:12px;padding:4px}
   .rtabs button{padding:8px 4px;border-radius:9px;background:none;color:var(--mu);font:700 13px Inter}.rtabs button.on{background:var(--p2);color:var(--ac)}
   .sq{grid-template-columns:repeat(7,minmax(0,1fr))}
   .ph{width:clamp(110px,20vh,170px)}
@@ -144,6 +144,12 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 .wal div{cursor:pointer}.wal span:after{content:" ⓘ";opacity:.7}.sqr{cursor:pointer}
 .rok{display:block;width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:var(--ac,#f0c04c);color:#231a00;font:800 16px Inter}
 .alrt{position:fixed;left:50%;top:64px;transform:translate(-50%,-20px);opacity:0;visibility:hidden;z-index:93;width:min(460px,94vw);background:#1b2a4f;border:2px solid var(--ac);border-radius:14px;padding:10px 14px;color:#fff;font:700 14px/1.35 Inter;box-shadow:0 10px 28px rgba(0,0,0,.5);transition:transform .25s,opacity .25s}.alrt.show{transform:translate(-50%,0);opacity:1;visibility:visible}.alrt small{display:block;font-weight:600;color:#c6d0e4;margin-top:2px}.alrt.warn{border-color:#f2994a}
+#v-insights,#v-rules{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.insx{display:grid;gap:8px}.insx .ixb{background:var(--p1);border-radius:14px;padding:10px 12px}.insx h4{margin:0 0 6px;font:800 14px Inter;display:flex;align-items:center;gap:6px}.insx h4 small{margin-left:auto;font-weight:600;color:var(--mu);font-size:11px}
+.insx .g4{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.insx .g4 div{background:var(--p2,rgba(255,255,255,.05));border-radius:10px;padding:6px 8px}.insx .g4 span{display:block;font-size:11px;color:var(--mu);font-weight:700}.insx .g4 b{font:800 18px Inter}.insx .g4 em{display:block;font-style:normal;font-size:11px;color:var(--mu)}
+.insx ul{margin:0;padding:0;list-style:none;display:grid;gap:5px}.insx li{font-size:13px;line-height:1.4;display:flex;gap:7px}.insx li i{font-style:normal;flex:none}.insx li.w{color:#ffcf8f}.insx li.g{color:#a6f3c6}
+.insx .lm{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:12.5px}.insx .lm i{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;display:block}.insx .lm i b{display:block;height:100%;background:var(--gr)}.insx .lm i b.f{background:#e06c6c}.insx .lm em{font-style:normal;font-weight:800}
+.insx table{width:100%;border-collapse:collapse;font-size:12.5px}.insx td,.insx th{padding:4px 4px;border-bottom:1px solid var(--ln);text-align:left}.insx th{color:var(--mu);font-size:11px;font-weight:700}.insx td.r,.insx th.r{text-align:right}.insx .ok{color:#a6f3c6}.insx .no{color:#ff9d9d}
+@media(max-width:380px){.insx .g4{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <div id="loginBox" class="login" style="display:none">
   <div style="display:flex;align-items:center;justify-content:center;gap:14px"><img src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:60px"></div><h2 class="big" style="font-size:28px;margin:8px 0">Team login</h2>
@@ -154,7 +160,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 <div id="fair" class="fair"></div>
 <div id="alrt" class="alrt" role="status"></div><div id="kicked" class="banner">This team is now logged in on another device.</div>
 <main id="app" style="display:none">
-  <div class="rtabs" id="rtabs"><button data-v="team" class="on">👥 My team</button><button data-v="teams">🏟 Teams</button><button data-v="players">★ Players</button><button data-v="rules">📘 Rules</button></div>
+  <div class="rtabs" id="rtabs"><button data-v="team" class="on">👥 My team</button><button data-v="teams">🏟 Teams</button><button data-v="players">★ Players</button><button data-v="insights">💡 Insights</button><button data-v="rules">📘 Rules</button></div>
   <section class="tabv on" id="v-bid">
     <div class="pc"><img class="ph" id="ph" src="../bidcast/knpl-logo.png" alt=""><div style="min-width:0"><span class="chip" id="cat"></span><div class="nm" id="pname">Waiting…</div><div class="mt" id="pmeta"></div></div><div class="srx" id="srx" style="visibility:hidden"><div><span id="srv">–</span><small>SR</small></div></div></div>
     <div class="ins" id="tins" style="display:none"></div>
@@ -188,9 +194,10 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
     <a class="pill" href="net.html" target="_blank" style="align-self:start;margin-top:8px">📶 Network check</a>
     <div class="pwrt"><img src="m/xbid-dark.png?v=2" alt="XBID" class="xbw"><small>POWERED BY</small><img src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div>
   </section>
+  <section class="tabv" id="v-insights"><div id="insV"></div></section>
   <section class="tabv" id="v-rules"><div id="rulesV"></div></section>
 </main>
-<nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="teams"><i>🏟</i>Teams</button><button data-v="players"><i>★</i>Players</button><button data-v="rules"><i>📘</i>Rules</button></nav>
+<nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="teams"><i>🏟</i>Teams</button><button data-v="players"><i>★</i>Players</button><button data-v="insights"><i>💡</i>Insights</button><button data-v="rules"><i>📘</i>Rules</button></nav>
 <div class="tsh" id="tsh"><div class="tshc" id="tshc"></div></div>
 <div class="cocpop" id="cocpop"><div class="cd" id="cocCard"></div><h3 id="cocT"></h3><p id="cocP"></p></div>
 <script src="engine.js?v=14"></script><script src="common.js?v=30"></script>
@@ -403,6 +410,7 @@ function extras(s, force) {
   var shownR = function (v) { var d = $('v-' + v); return d && d.offsetParent !== null; };
   if (shownR('teams') && (force || EXV !== s.v)) teamsTab(s);
   if (shownR('players')) playersTab(s, force);
+  if (shownR('insights') && (force || EXV !== s.v)) try { insightsTab(s); } catch (e) { $('insV').innerHTML = '<div class="ixb">Insights not available right now.</div>'; }
   if (SHEET != null && (force || EXV !== s.v)) drawSheet();
   EXV = s.v;
 }
@@ -514,6 +522,69 @@ setInterval(function () {
   $('secs').textContent = Math.ceil(left / 1000); $('ring').style.setProperty('--p', left / tot); $('ring').className = 'ring' + (left < 4000 ? ' hot' : '');
 }, 200);
 KA.keepAlive({ backMsg: 'Auction stays open – use the tabs below', confirmLeave: function () { return ME != null; } });
+
+
+/* ---------- 💡 Insights: worked out on this phone from the live auction state and the rules – nothing is sent anywhere */
+function insightsTab(s) {
+  if (ME == null) return; var P = KA.P, f = KA.fmt, esc = KA.esc, tm = s.teams[ME], c = E.counts(s, P, ME), cap = E.SR_CAP + (tm.bonus ? E.BONUS : 0);
+  var places = E.SQUAD - tm.squad.length, left = E.PURSE - tm.pts, srLeft = cap - tm.sr, res = E.ptsReserve(s, P);
+  var av = Object.keys(P).filter(function (id) { return avail(s, id); });
+  var probe = av[0], k0 = probe ? E.check(s, P, ME, probe, null) : null;
+  var lim1 = ['DOM1', 'RSE1', 'RSC1'].indexOf(s.step) >= 0 && (E.STEP[s.step] || {}).limits !== 'none';
+  var h = '<div class="insx">';
+  // 1. position
+  h += '<div class="ixb"><h4>📊 Your position<small>' + esc(KA.stepName(s.step)) + '</small></h4><div class="g4">' +
+    '<div><span>Places left</span><b>' + places + '</b><em>' + tm.squad.length + ' of 14 filled</em></div>' +
+    '<div><span>Points left</span><b>' + f(left) + '</b><em>' + (places ? '≈ ' + f(Math.floor(left / places)) + ' a place' : 'squad full') + '</em></div>' +
+    '<div><span>Max bid now</span><b>' + (k0 ? f(Math.max(k0.maxBid, 0)) : '–') + '</b><em>keeps ' + f(res * Math.max(places - 1, 0)) + ' reserve</em></div>' +
+    '<div><span>SR left</span><b>' + srLeft + '</b><em>of ' + cap + (tm.bonus ? ' (bonus used)' : '') + '</em></div>' +
+    '<div><span>SR room now</span><b>' + (k0 ? Math.max(k0.srRoom, 0) : '–') + '</b><em>' + (places ? '≈ ' + Math.floor(srLeft / places) + ' SR a place' : '') + '</em></div>' +
+    '<div><span>Con + Dom</span><b>' + (c.C + c.D) + '/6</b><em>Rising Stars ' + c.R + '</em></div></div></div>';
+  // 2. squad rules
+  var bar = function (n, m) { return '<i><b class="' + (n >= m ? 'f' : '') + '" style="width:' + Math.min(100, n / m * 100) + '%"></b></i>'; };
+  var rows = [['Squad', tm.squad.length, 14], ['Conqueror + Dominator (max)', c.C + c.D, 6], ['Rising Stars (min 8 · max 10)', c.R, 10]];
+  if (lim1) rows.push(['Dominators · 1st round', c.D, c.C === 0 ? 4 : 3], ['Dominator Apex · 1st round', c.DA, 1], ['RS Elite · 1st round', c.RSE, 7], ['RS Core · 1st round', c.RSC, 4]);
+  h += '<div class="ixb"><h4>📏 Squad rules</h4><div class="lm">' + rows.map(function (r) { return '<span>' + r[0] + '</span>' + bar(r[1], r[2]) + '<em>' + r[1] + '/' + r[2] + '</em>'; }).join('') + '</div>' +
+    (c.R < 8 ? '<ul style="margin-top:6px"><li class="w"><i>👉</i><span>You still need at least <b>' + (8 - c.R) + '</b> Rising Star' + (8 - c.R > 1 ? 's' : '') + ' – ' + places + ' places left.</span></li></ul>' : '') + '</div>';
+  // 3. focus points
+  var fp = [], cats = ['Dominator Apex', 'Dominator Core', 'Rising Star Elite', 'Rising Star Core'];
+  cats.forEach(function (ct) {
+    var ids = av.filter(function (id) { return P[id].c === ct; }); if (!ids.length) return;
+    var low = ids.slice().sort(function (a, b) { return P[a].s - P[b].s; })[0], open = E.openingBid(s, P, low), k = E.check(s, P, ME, low, open);
+    fp.push(k.ok ? ['g', '✔', '<b>' + ct + '</b> – you can bid (' + ids.length + ' left, opening ' + f(open) + ')'] : ['w', '✖', '<b>' + ct + '</b> – ' + esc(k.why) + ' (' + ids.length + ' left)']);
+  });
+  if (k0) {
+    var fit = av.filter(function (id) { return P[id].s <= k0.srRoom; }).sort(function (a, b) { return P[b].s - P[a].s; })[0];
+    if (fit) fp.push(['', '⭐', 'Highest SR you can still fit now: <b>' + esc(P[fit].n) + '</b> (SR ' + P[fit].s + ', ' + esc(P[fit].c) + ')']);
+    var over = av.filter(function (id) { return P[id].s > k0.srRoom; }).length; if (over) fp.push(['w', '⚠', over + ' available player' + (over > 1 ? 's are' : ' is') + ' above your SR room (' + Math.max(k0.srRoom, 0) + ')' + (tm.bonus ? '' : ' – the one-time +25 bonus can help for one of them')]);
+  }
+  if (places > 1) fp.push(['', '💰', 'Keep about <b>' + f(res * (places - 1)) + '</b> for your other ' + (places - 1) + ' place' + (places > 2 ? 's' : '') + ' (lowest base point still in the auction: ' + f(res) + ').']);
+  var st = Object.keys(PK || {}), gone = st.filter(function (id) { return !avail(s, id); }), here = st.filter(function (id) { return avail(s, id); });
+  if (st.length) fp.push(['', '★', 'Starred: <b>' + here.length + '</b> still available' + (gone.length ? ', ' + gone.length + ' gone' + (gone.filter(function (id) { return s.sold[id] && s.sold[id].team === ME; }).length ? ' (incl. yours)' : '') : '')]);
+  if (!tm.bonus) fp.push(['', '🎁', 'Your +25 SR bonus is unused – ask when a player is just over your SR room.']);
+  h += '<div class="ixb"><h4>🎯 Focus points</h4><ul>' + fp.map(function (x) { return '<li class="' + x[0] + '"><i>' + x[1] + '</i><span>' + x[2] + '</span></li>'; }).join('') + '</ul></div>';
+  // 4. rivals for the player on the block / next
+  var pid = s.cur && avail(s, s.cur.pid) ? s.cur.pid : (s.next || [])[0];
+  if (pid && P[pid]) {
+    var open2 = s.cur && s.cur.pid === pid ? (s.cur.bid != null ? E.nextBid(s.cur) : s.cur.open) : E.openingBid(s, P, pid);
+    var rv = s.teams.map(function (x, t) { var k = E.check(s, P, t, pid, open2); return { t: t, ok: k.ok, mb: k.maxBid }; }).filter(function (x) { return x.ok; }).sort(function (a, b) { return b.mb - a.mb; });
+    var me = rv.findIndex(function (x) { return x.t === ME; });
+    h += '<div class="ixb"><h4>🏁 Who can bid on ' + esc(P[pid].n) + '<small>' + rv.length + ' teams at ' + f(open2) + '</small></h4><table><tr><th>Team</th><th class="r">Max bid</th></tr>' +
+      rv.slice(0, 6).map(function (x) { return '<tr' + (x.t === ME ? ' style="background:rgba(240,192,76,.12)"' : '') + '><td>' + esc(KA.team(x.t).n) + (x.t === ME ? ' (you)' : '') + '</td><td class="r">' + f(x.mb) + '</td></tr>'; }).join('') + '</table>' +
+      (me >= 6 ? '<ul style="margin-top:6px"><li><i>📍</i><span>You are No. ' + (me + 1) + ' by max bid (' + f(rv[me].mb) + ').</span></li></ul>' : me < 0 ? '<ul style="margin-top:6px"><li class="w"><i>✖</i><span>You cannot bid on him now.</span></li></ul>' : '') + '</div>';
+  }
+  // 5. market so far
+  var mk = {}; Object.keys(s.sold || {}).forEach(function (id) { var o = s.sold[id]; if (o.step === 'OWNER' || o.step === 'DRAFT' || !P[id]) return; var ct = P[id].c, m = mk[ct] || (mk[ct] = { n: 0, sum: 0, top: null, prem: 0, pn: 0 }); m.n++; m.sum += o.amt; if (!m.top || o.amt > m.top.amt) m.top = { id: id, amt: o.amt, t: o.team }; if (o.open) { m.prem += (o.amt - o.open) / o.open; m.pn++; } });
+  var ks = cats.filter(function (ct) { return mk[ct]; });
+  h += '<div class="ixb"><h4>📈 Market so far</h4>' + (ks.length ? '<table><tr><th>Category</th><th class="r">Sold</th><th class="r">Avg</th><th class="r">Above opening</th></tr>' + ks.map(function (ct) { var m = mk[ct]; return '<tr><td>' + ct + '</td><td class="r">' + m.n + '</td><td class="r">' + f(Math.round(m.sum / m.n)) + '</td><td class="r">' + (m.pn ? '+' + Math.round(m.prem / m.pn * 100) + '%' : '–') + '</td></tr>'; }).join('') + '</table><ul style="margin-top:6px">' + ks.map(function (ct) { var t = mk[ct].top; return '<li><i>🔝</i><span>' + ct + ': ' + esc(P[t.id].n) + ' → ' + esc(KA.team(t.t).n) + ' · ' + f(t.amt) + '</span></li>'; }).join('') + '</ul>' : '<ul><li><i>⏳</i><span>No players sold in the auction yet.</span></li></ul>') + '</div>';
+  // 6. best still available
+  h += '<div class="ixb"><h4>🔎 Best still available<small>✔ you can bid now</small></h4><table>' + cats.map(function (ct) {
+    var ids = av.filter(function (id) { return P[id].c === ct; }).sort(function (a, b) { return P[b].s - P[a].s; }).slice(0, 4); if (!ids.length) return '';
+    return '<tr><th colspan="3">' + ct + '</th></tr>' + ids.map(function (id) { var k = E.check(s, P, ME, id, E.openingBid(s, P, id)); return '<tr><td>' + (PK && PK[id] ? '★ ' : '') + esc(P[id].n) + '</td><td class="r">SR ' + P[id].s + '</td><td class="r ' + (k.ok ? 'ok' : 'no') + '">' + (k.ok ? '✔' : '✖') + '</td></tr>'; }).join('');
+  }).join('') + '</table></div>';
+  h += '<div style="font-size:11px;color:var(--mu);text-align:center;padding:4px">Worked out on your phone from the live auction and Rule Book 4A · for planning only – the auction checks every bid</div></div>';
+  $('insV').innerHTML = h;
+}
 
 /* ---------- Rules tab: do's, don'ts and key rules in English / Malayalam; shown once at first login */
 var LANG = 'en'; try { LANG = localStorage.getItem('knplLang') || 'en'; } catch (e) {}
