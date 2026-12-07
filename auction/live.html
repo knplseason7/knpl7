@@ -157,7 +157,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 </div>
 <div id="pz" class="pbox"></div><div id="bn"></div>
 <div class="ft"><div class="ticker"><div class="run" id="tick"></div></div><div class="spons"><img src="../bidcast/lp-vaidyaratnam.jpg" alt=""><img src="../bidcast/lp-kpnamboodiris.png" alt=""></div></div>
-<script src="engine.js?v=14"></script><script src="common.js?v=33"></script><script src="fx.js?v=5"></script>
+<script src="engine.js?v=14"></script><script src="common.js?v=33"></script><script src="fx.js?v=6"></script>
 <script>
 var SHOWN = null, spotPid = null, spotI = 0, S = null, C = null, BIG = /big=1/.test(location.search), LOCAL = /local=1/.test(location.search), PORT = function () { return matchMedia("(orientation:portrait)").matches; };
 function $(i) { return document.getElementById(i); }
@@ -325,9 +325,9 @@ function fx(s) {
   if (s.fx.sold) { beep(523, .25); setTimeout(function () { beep(659, .25); }, 180); setTimeout(function () { beep(784, .5); }, 360); }
 }
 setInterval(function () {
-  if (!S || !S.cur || S.phase !== 'bidding' || !S.cur.deadline) { $('secs').textContent = S && S.phase === 'going' ? '🔨' : '–'; $('ring').style.setProperty('--p', 0); return; }
+  if (!S || !S.cur || S.phase !== 'bidding' || !S.cur.deadline) { KFX.ring($('secs'), S && S.phase); $('ring').style.setProperty('--p', 0); return; }
   var now = LOCAL ? Date.now() : C.now(), left = Math.max(0, S.cur.deadline - now), tot = S.cur.bid == null ? KEngine.FIRST_MS : KEngine.NEXT_MS;
-  $('secs').textContent = Math.ceil(left / 1000); $('ring').style.setProperty('--p', left / tot); $('ring').className = 'ring' + (left < 4000 ? ' hot' : '');
+  KFX.ringNum($('secs'), Math.ceil(left / 1000)); $('ring').style.setProperty('--p', left / tot); $('ring').className = 'ring' + (left < 4000 ? ' hot' : '');
 }, 200);
 addEventListener('resize', function () { if (S) { SHOWN = null; render(S); } });
 document.querySelector('.st').appendChild($('pz')); document.querySelector('.st').appendChild($('bn'));

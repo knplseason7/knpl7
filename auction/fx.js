@@ -33,6 +33,14 @@
     '@keyframes kfxRip{0%{transform:scale(.5);opacity:.95}100%{transform:scale(2.6);opacity:0}}' +
     '.kfx-shake{animation:kfxShake .36s cubic-bezier(.36,.07,.19,.97) .6s both}@keyframes kfxShake{20%{transform:translate(-4px,4px)}45%{transform:translate(4px,-3px)}70%{transform:translate(-2px,2px)}100%{transform:none}}' +
     '.tm.flash{animation:kfxFlashIn .7s ease-out}@keyframes kfxFlashIn{0%{box-shadow:inset 0 0 0 3px rgba(255,210,63,.9),inset 0 0 22px rgba(255,210,63,.45)}100%{box-shadow:inset 0 0 0 0 rgba(255,210,63,0),inset 0 0 0 rgba(255,210,63,0)}}' +
+    /* XBID logo pulse + shockwave inside the timer ring when no countdown is running */
+    '.ring span.kx{position:relative;overflow:hidden;font-size:0!important}.kxr{position:absolute;inset:0;display:grid;place-items:center}' +
+    '.kxr img{width:66%;height:auto;display:block;filter:drop-shadow(0 0 6px rgba(25,223,130,.45));animation:kxPulse 2.4s cubic-bezier(.22,1,.36,1) infinite}' +
+    '.kxr i{position:absolute;left:50%;top:50%;width:70%;height:70%;border-radius:50%;border:2px solid #19DF82;opacity:0;animation:kxWave 2.4s cubic-bezier(.16,1,.3,1) infinite}.kxr i+i{border-color:rgba(255,255,255,.5);animation-delay:.25s}' +
+    '@keyframes kxPulse{0%,100%{transform:scale(1)}22%{transform:scale(1.08)}42%{transform:scale(.98)}60%{transform:scale(1.02)}}' +
+    '@keyframes kxWave{0%{transform:translate(-50%,-50%) scale(.55);opacity:.85}60%,100%{transform:translate(-50%,-50%) scale(1.45);opacity:0}}' +
+    '.kxr.still img{animation:none;opacity:.5;filter:none;width:56%;transform:translateY(-30%)}.kxr.still i{display:none}.kxr b{position:absolute;top:56%;left:0;right:0;text-align:center;font:800 clamp(7px,1.1vh,10px) Inter,sans-serif;letter-spacing:.08em;color:#ffd21f;line-height:1}' +
+    '@media (prefers-reduced-motion:reduce){.kxr img,.kxr i{animation:none!important}.kxr i{display:none}}' +
     '@media (prefers-reduced-motion:reduce){.kfx{display:none!important}.kfx-gv .hm{animation:none!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -134,5 +142,15 @@
       else gavelHide(host);
     }
   }
-  window.KFX = { paddle: paddle, gavel: gavel, onState: onState };
+  /* timer ring when no countdown runs: XBID mark pulses (still + PAUSED when paused, hammer while going) */
+  function ring(el, phase) {
+    if (!el) return;
+    if (phase === 'going') { if (el.dataset.kx !== 'going') { el.dataset.kx = 'going'; el.classList.remove('kx'); el.textContent = '🔨'; } return; }
+    var k = phase === 'paused' ? 'paused' : 'idle';
+    if (el.dataset.kx === k && el.querySelector('.kxr')) return;   // already showing – never restart the animation every tick
+    el.dataset.kx = k; el.classList.add('kx');
+    el.innerHTML = '<span class="kxr' + (k === 'paused' ? ' still' : '') + '"><i></i><i></i><img src="m/xbid-mark-white.png?v=1" alt="XBID">' + (k === 'paused' ? '<b>PAUSED</b>' : '') + '</span>';
+  }
+  function ringNum(el, txt) { if (!el) return; if (el.dataset.kx) { el.dataset.kx = ''; el.classList.remove('kx'); } el.textContent = txt; }
+  window.KFX = { paddle: paddle, gavel: gavel, onState: onState, ring: ring, ringNum: ringNum };
 })();

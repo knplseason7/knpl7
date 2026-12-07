@@ -202,7 +202,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 <nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="teams"><i>🏟</i>Teams</button><button data-v="players"><i>★</i>Players</button><button data-v="insights"><i>💡</i>Insights</button><button data-v="rules"><i>📘</i>Rules</button></nav>
 <div class="tsh" id="tsh"><div class="tshc" id="tshc"></div></div>
 <div class="cocpop" id="cocpop"><div class="cd" id="cocCard"></div><h3 id="cocT"></h3><p id="cocP"></p></div>
-<script src="engine.js?v=14"></script><script src="common.js?v=33"></script><script src="fx.js?v=5"></script><script src="xl.js?v=3"></script>
+<script src="engine.js?v=14"></script><script src="common.js?v=33"></script><script src="fx.js?v=6"></script><script src="xl.js?v=3"></script>
 <script>
 var NET = 'online', SHOWN = null, spotPid = null, spotI = 0, E = KEngine, C = null, ME = null, S = null, busy = false, attn = false;
 function $(i) { return document.getElementById(i); }
@@ -520,9 +520,9 @@ function cocPop(c) {
 }
 $('cocpop').onclick = function () { $('cocpop').className = 'cocpop'; };
 setInterval(function () {
-  if (!S || !S.cur || S.phase !== 'bidding' || !S.cur.deadline) { $('secs').textContent = S && S.phase === 'paused' ? '❚❚' : S && S.phase === 'going' ? '🔨' : '–'; $('ring').style.setProperty('--p', 0); return; }
+  if (!S || !S.cur || S.phase !== 'bidding' || !S.cur.deadline) { KFX.ring($('secs'), S && S.phase); $('ring').style.setProperty('--p', 0); return; }
   var left = Math.max(0, S.cur.deadline - C.now()), tot = S.cur.bid == null ? KEngine.FIRST_MS : KEngine.NEXT_MS;
-  $('secs').textContent = Math.ceil(left / 1000); $('ring').style.setProperty('--p', left / tot); $('ring').className = 'ring' + (left < 4000 ? ' hot' : '');
+  KFX.ringNum($('secs'), Math.ceil(left / 1000)); $('ring').style.setProperty('--p', left / tot); $('ring').className = 'ring' + (left < 4000 ? ' hot' : '');
 }, 200);
 KA.keepAlive({ backMsg: 'Auction stays open – use the tabs below', confirmLeave: function () { return ME != null; } });
 
