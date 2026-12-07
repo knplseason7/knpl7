@@ -40,7 +40,10 @@ export class AuctionDO extends DurableObject {
     this.views = Number((this.sql.exec("SELECT v FROM kv WHERE k = 'views'").toArray()[0] || {}).v || 0);   // total page opens since the last reset
   }
 
-  save() { this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('state', ?)", JSON.stringify(this.st)); }
+  save() { this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('state', ?)", JSON.stringify(this.st)); this.trail(); }
+  /* bid time log: one row per called player (pid + call time), server clock in ms; kept for the auctioneer only */
+  trail() { const c = this.st && this.st.cur; if (!c || !c.pid || !Array.isArray(c.hist)) return; const k = 'b:' + c.pid + ':' + (c.at || 0); this.tr = this.tr || {}; const v = JSON.stringify(c.hist.map(h => [h.t, h.a, h.at])); if (this.tr[k] === v || (!c.hist.length && this.tr[k] == null)) return; this.tr[k] = v; this.sql.exec('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)', k, v); const msg = JSON.stringify({ t: 'bidlog', k, h: JSON.parse(v) }); for (const w of this.sockets('admin')) { try { w.send(msg); } catch (e) {} } }
+  bidlogs() { const o = {}; for (const r of this.sql.exec("SELECT k, v FROM kv WHERE k LIKE 'b:%'").toArray()) { try { o[r.k] = JSON.parse(r.v); } catch (e) {} } return o; }
   log(who, ev) { this.sql.exec('INSERT INTO log (at, who, ev) VALUES (?, ?, ?)', Date.now(), who, JSON.stringify(ev)); }
 
   pub(admin) {
@@ -146,7 +149,7 @@ export class AuctionDO extends DurableObject {
       const b = await req.json().catch(() => ({}));
       if (!this.practice && (await sha(b.code)) !== HASH.admin) return new Response(JSON.stringify({ ok: false, error: 'Wrong admin code.' }), { status: 403, headers: hdr(req) });
       const log = this.sql.exec('SELECT id, at, who, ev FROM log ORDER BY id').toArray();
-      return new Response(JSON.stringify({ ok: true, state: this.st, log }), { headers: hdr(req) });
+      return new Response(JSON.stringify({ ok: true, state: this.st, log, bids: this.bidlogs() }), { headers: hdr(req) });
     }
     if (path === '/act' && req.method === 'POST') {                  // fallback when a network blocks WebSockets
       const b = await req.json().catch(() => ({})), h = await sha(b.code);
@@ -178,7 +181,7 @@ export class AuctionDO extends DurableObject {
       const h = await sha(m.code);
       if (m.role === 'admin') {
         if (h !== HASH.admin && !this.practice) return say({ t: 'auth', ok: false, error: 'Wrong admin code.' });
-        ws.serializeAttachment({ role: 'admin', dz: a.dz }); say({ t: 'auth', ok: true, role: 'admin' }); say({ t: 'netsaved', net: this.net }); return say(this.pub(true));
+        ws.serializeAttachment({ role: 'admin', dz: a.dz }); say({ t: 'auth', ok: true, role: 'admin' }); say({ t: 'netsaved', net: this.net }); say({ t: 'bidlogs', all: this.bidlogs() }); return say(this.pub(true));
       }
       if (m.role === 'team') {
         const t = this.teamOf(m.code, h);
@@ -280,7 +283,7 @@ export class AuctionDO extends DurableObject {
           if (live && m.confirm !== 'LIVE') { r = { ok: false, err: 'Type LIVE to confirm.' }; break; }
           if (live && !this.practice && now < E.LIVE_FROM) { r = { ok: false, err: 'RESET FOR LIVE opens at 8:00 AM on 12 Dec 2026.' }; break; }
           const v0 = s.v || 0; this.st = E.init(DATA); this.st.v = v0 + 1;
-          this.sql.exec('DELETE FROM log');                // mock bids and events are not kept: every reset starts a clean record
+          this.sql.exec('DELETE FROM log'); this.sql.exec("DELETE FROM kv WHERE k LIKE 'b:%'"); this.tr = {};                // mock bids and events are not kept: every reset starts a clean record
           this.views = 0; this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('views', '0')");
           if (live && !this.practice) { this.st.real = true; this.st.realAt = now; fx = { live: true }; }
           if (!live) fx = { demo: true };

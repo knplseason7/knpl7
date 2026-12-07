@@ -286,6 +286,12 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 <div class="cocpop" id="cocpop"><div class="cd" id="cocCard"></div><h3 id="cocT"></h3><p id="cocP"></p></div>
 <script src="engine.js?v=14"></script><script src="common.js?v=35"></script><script src="fx.js?v=12"></script><script src="xl.js?v=3"></script>
 <script>
+/* fresh reload asked by the auctioneer: drop any stored copy of the page/scripts (never the saved photos – those keep the page fast), then load the page fresh from the server */
+function freshReload() {
+  var go = function () { var q = location.search.replace(/([?&])r=\d+&?/, '$1').replace(/[?&]$/, ''); location.replace(location.pathname + (q ? q + '&' : '?') + 'r=' + Date.now() + location.hash); };
+  try { if (window.caches && caches.keys) { caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('knpl-img-') !== 0; }).map(function (k) { return caches.delete(k); })); }).then(go, go); setTimeout(go, 1500); return; } } catch (e) {}
+  go();
+}
 var NET = 'online', SHOWN = null, spotPid = null, spotI = 0, E = KEngine, C = null, ME = null, S = null, busy = false, attn = false;
 function $(i) { return document.getElementById(i); }
 function start(code) {
@@ -300,7 +306,7 @@ function start(code) {
       if (m.t === 'attnreply') helpReply(m.text);
       if (m.t === 'netcheck') netCheck(m.id);
       if (m.t === 'roll') C.send({ t: 'here', id: m.id });
-      if (m.t === 'reload') { KA.toast(LANG === 'ml' ? '↻ ലേലക്കാരൻ പേജ് പുതുക്കുന്നു…' : '↻ The auctioneer is refreshing this page…'); setTimeout(function () { location.reload(); }, 900); }
+      if (m.t === 'reload') { KA.toast(LANG === 'ml' ? '↻ ലേലക്കാരൻ പേജ് പുതുക്കുന്നു…' : '↻ The auctioneer is refreshing this page…'); setTimeout(freshReload, 900); }
     },
     onState: function (s) { S = s; if (ME != null) render(s); } });
 }

@@ -226,6 +226,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 @media(max-width:1300px){.lin{font-size:8.5px;padding:1px 4px}}
 .tsh{flex-wrap:nowrap!important;white-space:nowrap;align-items:center}.tsh .thint{display:none}@media(max-width:1750px){.tsh .tleg{display:none}}.tsh{min-width:0;overflow:hidden}
 .rlwait{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-size:16px;color:var(--mu)}.rlwait i{width:18px;height:18px;border-radius:50%;border:3px solid var(--line,#334);border-top-color:var(--ac);animation:rlsp .8s linear infinite}@keyframes rlsp{to{transform:rotate(360deg)}}.rlsum{margin:12px 0;padding:10px 14px;border-radius:12px;font-size:17px;font-weight:700}.rlsum.part{background:rgba(229,72,77,.14);color:#ff8a8d;border:1px solid rgba(229,72,77,.5)}.rlsum.all{background:rgba(46,204,113,.14);color:#5fe39a;border:1px solid rgba(46,204,113,.5)}.rlh{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin:6px 0}.rll{display:grid;gap:5px;grid-template-columns:1fr}@media(min-width:620px){.rll{grid-template-columns:1fr 1fr}}.rlbt{position:sticky;bottom:-18px;margin:12px -18px -18px;padding:10px 18px 14px;background:var(--p1);border-top:1px solid rgba(255,255,255,.08)}.rlr{display:flex;align-items:center;gap:9px;padding:5px 9px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(229,72,77,.35)}.rlr img{width:30px;height:30px;border-radius:50%;object-fit:contain;background:#fff;flex:none}.rlr span{display:flex;flex-direction:column;min-width:0}.rlr b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rlr small{font-size:12px;color:var(--mu)}.rlp{margin-top:10px;color:var(--mu);font-size:13px}.rlp summary{cursor:pointer}.rlc{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.rlc span{padding:2px 8px;border-radius:8px;background:rgba(46,204,113,.14);color:#5fe39a;font-weight:700;font-size:12px}.atb{background:rgba(46,204,113,.16)!important;color:#5fe39a!important;border-color:rgba(46,204,113,.5)!important}
+.blp{border:1px solid var(--ln);border-radius:10px;margin-bottom:6px;background:rgba(255,255,255,.03)}.blp summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 10px}.blp summary b{font-size:14.5px}.blr{font-size:12px;font-weight:800;padding:2px 8px;border-radius:8px;background:rgba(255,255,255,.07)}.blr.on{background:rgba(46,204,113,.16);color:#5fe39a}.blp summary small{color:var(--mu);font-size:12px;margin-left:auto}.blt{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.blt th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);text-align:left;padding:4px 10px;border-top:1px solid var(--ln)}.blt td{padding:4px 10px;border-top:1px solid rgba(255,255,255,.05)}
 </style></head><body>
 <div class="bar">
   <img class="k" src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:26px"><div class="t" style="font-size:15px">AUCTIONEER</div><span class="modeb" id="modeB">DEMO</span>
@@ -233,7 +234,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
   <div class="seg" title="Calling order for this round"><button id="mSeq" title="Highest Skill Rating first">⇣ Order</button><button id="mRand" title="Random pick">🎲 Random</button></div>
   <div class="sp"></div>
   <span id="conn" class="pill"><i></i>…</span><span class="pill" id="vw" title="Screens connected">👁 –</span>
-  <button class="ib" data-tab="call" title="Call a player">📋</button><button class="ib" data-tab="give" title="Give player (tie cash bid · Round 4)">✍️</button><button class="msw" id="qPad" title="Bidding mode: ONLINE (team phones) or MANUAL (auctioneer taps the team that raises its baton)" onclick="padToggle()"><span class="on">ONLINE</span><i></i><span>MANUAL</span></button><button class="qp" id="qLunch" title="Lunch break poster on all screens">🍛 Lunch</button><button class="qp" id="qTea" title="Tea break poster">☕ Tea</button><button class="ib" data-tab="msg" title="Posters for the live screens">🖼</button><button class="ib" data-tab="cards" title="Team posters with grade">🎖</button><button class="ib" data-tab="safe" title="Backup & standby">🛟</button>
+  <button class="ib" data-tab="call" title="Call a player">📋</button><button class="ib" data-tab="give" title="Give player (tie cash bid · Round 4)">✍️</button><button class="msw" id="qPad" title="Bidding mode: ONLINE (team phones) or MANUAL (auctioneer taps the team that raises its baton)" onclick="padToggle()"><span class="on">ONLINE</span><i></i><span>MANUAL</span></button><button class="qp" id="qLunch" title="Lunch break poster on all screens">🍛 Lunch</button><button class="qp" id="qTea" title="Tea break poster">☕ Tea</button><button class="ib" data-tab="msg" title="Posters for the live screens">🖼</button><button class="ib" data-tab="cards" title="Team posters with grade">🎖</button><button class="ib" data-tab="safe" title="Backup & standby">🛟</button><button class="ib" onclick="blOpen()" title="Bid time log – every bid with its time">🕘</button>
   <a class="ib" href="live.html?big=1" target="_blank" title="Open big screen">📺</a>
   <button class="ib mnu" id="mnu" title="Menu">☰</button>
 </div>
@@ -286,6 +287,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
       <button onclick="openTools('give')"><b>✍️ Give player</b><span>Tie cash bid, Round 4 or a correction</span></button>
       <button onclick="netOpen()"><b>📶 Network check – all teams</b><span>Each team device runs a quick test and reports speed, signal and battery</span></button>
       <button onclick="rollStart()"><b>✅ Check attendance</b><span>Which teams are logged in now – absent teams with owner names</span></button><button onclick="devOpen()"><b>📵 Log out team devices</b><span>One, several or all teams – e.g. someone else is logged in and the owner needs to bid</span></button>
+      <button onclick="blOpen()"><b>🕘 Bid time log</b><span>Every bid with team, amount and exact time (server clock) – download as a sheet</span></button>
       <button onclick="doUndo()"><b>↶ Undo last result</b><span>Last step: a called player with no bid, else the last sold / unsold</span></button>
       <button onclick="pullBackup(true).catch(function(e){KA.toast(e.message,true)})"><b>⬇ Save backup to this phone</b><span>Full copy of the auction right now</span></button>
       <button onclick="openTools('safe')"><b>🛟 Standby &amp; safety</b><span>If the internet fails: continue on this device</span></button>
@@ -317,7 +319,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
   <p style="color:var(--mu);font-size:14px">It is past 8:10 AM on 12 December and RESET FOR LIVE has not been done. Bids are on hold.</p>
   <div class="row" style="justify-content:center;margin-top:16px"><button class="b2 r" id="lmLive" style="padding:14px 18px">🔴 LIVE auction – reset for LIVE</button><button class="b2" id="lmMock" style="padding:14px 18px">Mock / demo</button></div>
   <p style="color:var(--mu);font-size:12px;margin-top:10px">LIVE clears all demo bids and starts the real auction (owners and drafted players stay). Call the player again after it.</p></div>
-<div class="sheet" id="netSh" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,96vw);max-height:calc(100vh - 16px);overflow:auto;padding:18px"></div><div class="sheet" id="rollSh" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,96vw);max-height:calc(100vh - 16px);overflow:auto;padding:18px"></div><div class="sheet" id="devSh" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:calc(100vh - 16px);overflow:auto;padding:18px"></div><div class="sheet" id="br" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(500px,94vw);max-height:calc(100vh - 16px);overflow:auto;padding:22px;text-align:center;border-color:var(--ac)"></div>
+<div class="sheet" id="netSh" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,96vw);max-height:calc(100vh - 16px);overflow:auto;padding:18px"></div><div class="sheet" id="blSh" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,96vw);max-height:calc(100vh - 16px);overflow:auto;padding:18px"></div><div class="sheet" id="rollSh" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,96vw);max-height:calc(100vh - 16px);overflow:auto;padding:18px"></div><div class="sheet" id="devSh" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:calc(100vh - 16px);overflow:auto;padding:18px"></div><div class="sheet" id="br" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(500px,94vw);max-height:calc(100vh - 16px);overflow:auto;padding:22px;text-align:center;border-color:var(--ac)"></div>
 <div class="sheet" id="ask"><h3 id="askT"></h3><p id="askP"></p><div class="row" style="justify-content:center;margin-top:16px"><button class="b2" id="askN">Cancel</button><button class="b2 y" id="askY">OK</button></div></div>
 <div class="off" id="offBar">STANDBY – running on this laptop. Tap a team for paddle bids. <a href="live.html?local=1&big=1" target="_blank" style="color:#fff">Open standby screen ↗</a></div>
 <script src="cards.js?v=3" defer></script><script src="engine.js?v=14"></script><script src="common.js?v=35"></script><script src="fx.js?v=12"></script><script src="xl.js?v=3"></script>
@@ -390,7 +392,7 @@ function renderCtl(s) {
   [].forEach.call($('mSteps').children, function (b) { b.onclick = function () { if (b.dataset.k === s.step) return; ask('Move to ' + KA.stepName(b.dataset.k) + '?', '', 'Move').then(function (y) { if (y) act({ t: 'step', k: b.dataset.k }); }); }; });
   $('mmSeq').className = 'b2' + (s.mode[s.step] === 'seq' ? ' y' : ''); $('mmRand').className = 'b2' + (s.mode[s.step] === 'rand' ? ' y' : '');
 }
-function closeAll() { if (askCb) return askEnd(false); SHEET = null; $('teamSh').className = 'sheet'; $('tools').className = 'sheet'; $('devSh').className = 'sheet'; $('netSh').className = 'sheet'; $('rollSh').className = 'sheet'; $('veil').className = 'veil'; }
+function closeAll() { if (askCb) return askEnd(false); SHEET = null; $('teamSh').className = 'sheet'; $('tools').className = 'sheet'; $('devSh').className = 'sheet'; $('netSh').className = 'sheet'; $('rollSh').className = 'sheet'; $('blSh').className = 'sheet'; $('veil').className = 'veil'; }
 $('veil').onclick = closeAll;
 
 /* ---------- pop-ups for the moments the auctioneer must announce: time up, bid matched, cash bid */
@@ -527,6 +529,8 @@ function start(code) {
     onMsg: function (m) {
       if (m.t === 'auth') { if (!m.ok) { $('lerr').textContent = m.error; localStorage.removeItem(KA.k('knplAucAdmin')); $('loginBox').style.display = ''; return; } localStorage.setItem(KA.k('knplAucAdmin'), code); $('loginBox').style.display = 'none'; $('app').style.display = ''; pullBackup().catch(function () {}); }
       if (m.t === 'nack') { KA.toast(m.error, true); fixHide(); NEXTFIX = false; }
+      if (m.t === 'bidlogs') { BL = m.all || {}; if (blIsOpen()) blRender(); }
+      if (m.t === 'bidlog') { BL[m.k] = m.h; if (blIsOpen()) blRender(); }
       if (m.t === 'netsaved' && m.net) { NETH = m.net.hist || []; Object.keys(m.net.last || {}).forEach(function (t) { NETR[t] = m.net.last[t]; }); }
       if (m.t === 'here' && ROLL && m.id === ROLL.id) { ROLL.here[m.team] = 1; rollRender(); }
       if (m.t === 'netreport') { NETR[m.team] = Object.assign({ at: Date.now() }, m.r); NETH.push(Object.assign({ team: m.team }, NETR[m.team])); if (NETH.length > 400) NETH = NETH.slice(-400); if (SHEET === m.team) renderTeam(S); if ($('netSh').className.indexOf('show') >= 0) netRender(); }
@@ -629,6 +633,38 @@ function hpBox(i, on) {
 }
 function hpReply(i, txt) { txt = String(txt || '').trim(); if (!txt) return; act({ t: 'attnreply', team: i, text: txt }); KA.toast('Reply sent to ' + KA.team(i).n); }
 function hpWarn(i) { ask('🟨 Warning for raising the hand without a valid reason?', KA.team(i).n, 'Give warning', 'w').then(function (y) { if (!y) return; act({ t: 'coc', team: i, k: 'warn', why: 'Hand raised without reason' }); act({ t: 'attnreply', team: i, text: '🟨 Warning: the hand was raised without a valid reason. Please use ✋ only for a real problem.' }); }); }
+/* ---------- bid time log (server clock, to the tenth of a second); auctioneer only */
+var BL = {}, BLQ = '';
+function blIsOpen() { return $('blSh').className.indexOf('show') >= 0; }
+function blOpen() { closeAll(); $('blSh').innerHTML = ''; $('veil').className = 'veil show'; $('blSh').className = 'sheet show'; blRender(); }
+function blClose() { $('blSh').className = 'sheet'; if (!SHEET && !askCb) $('veil').className = 'veil'; }
+function blT(ms) { var d = new Date(ms), z = function (n) { return (n < 10 ? '0' : '') + n; }; return z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()) + '.' + Math.floor(d.getMilliseconds() / 100); }
+function blList() {
+  var s = S || {}, c = s.cur, out = [];
+  Object.keys(BL).forEach(function (k) { var a = k.split(':'), h = BL[k] || []; if (!h.length) return; out.push({ k: k, pid: a[1], at: Number(a[2]) || 0, h: h }); });
+  if (c && c.hist && c.hist.length) { var ck = 'b:' + c.pid + ':' + (c.at || 0), f = out.filter(function (x) { return x.k === ck; })[0], hh = c.hist.map(function (x) { return [x.t, x.a, x.at]; }); if (f) f.h = hh; else out.push({ k: ck, pid: c.pid, at: c.at || 0, h: hh }); }
+  out.forEach(function (x) { x.live = !!(c && c.pid === x.pid && (c.at || 0) === x.at); var so = s.sold && s.sold[x.pid]; x.res = x.live ? '● bidding now' : so && so.step !== 'OWNER' && so.step !== 'DRAFT' ? 'SOLD → ' + KA.team(so.team).c + ' ' + KA.fmt(so.amt) : (s.status && s.status[x.pid] === 'unsold') ? 'UNSOLD' : 'bids removed / re-called'; });
+  return out.sort(function (a, b) { return b.at - a.at; });
+}
+function blRender() {
+  var OPEN = {}, had = $('blSh').querySelectorAll('.blp').length; $('blSh').querySelectorAll('.blp').forEach(function (d) { if (d.open) OPEN[d.getAttribute('data-k')] = 1; });
+  var L = blList(), q = BLQ.trim().toLowerCase(), nb = 0;
+  L.forEach(function (x) { nb += x.h.length; });
+  var rows = L.filter(function (x) { var p = KA.P[x.pid] || {}; return !q || (p.n || '').toLowerCase().indexOf(q) >= 0 || x.h.some(function (h) { return KA.team(h[0]).c.toLowerCase() === q; }); }).map(function (x) {
+    var p = KA.P[x.pid] || { n: x.pid };
+    return '<details class="blp" data-k="' + x.k + '"' + ((had ? OPEN[x.k] : x.live) ? ' open' : '') + '><summary><b>' + KA.esc(p.n) + '</b><span class="blr' + (x.live ? ' on' : '') + '">' + KA.esc(x.res) + '</span><small>' + x.h.length + ' bid' + (x.h.length > 1 ? 's' : '') + ' · called ' + blT(x.at) + '</small></summary><table class="blt"><tr><th>#</th><th>Team</th><th>Bid</th><th>Time</th><th>Gap</th></tr>' +
+      x.h.map(function (h, n) { var g = n ? (h[2] - x.h[n - 1][2]) / 1000 : (h[2] - x.at) / 1000; return '<tr><td>' + (n + 1) + '</td><td><b>' + KA.esc(KA.team(h[0]).c) + '</b></td><td>' + KA.fmt(h[1]) + '</td><td>' + blT(h[2]) + '</td><td>+' + g.toFixed(1) + 's</td></tr>'; }).join('') + '</table></details>';
+  }).join('');
+  $('blSh').innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between"><h3 class="big" style="margin:0;font-size:24px">🕘 Bid time log</h3><button class="b2" onclick="blClose()">✕</button></div>' +
+    '<p style="color:var(--mu);font-size:12.5px;margin:6px 0 10px">Times are the server\'s clock when the bid was accepted (to 0.1 s) – the same clock for all 16 teams. Gap = seconds after the previous bid (first bid: after the call). Newest player first.</p>' +
+    '<div class="row" style="gap:8px;margin-bottom:10px"><input id="blQ" placeholder="Search player or team code (e.g. MAM)" value="' + KA.esc(BLQ) + '" oninput="BLQ=this.value;blRender();var e=$(\'blQ\');e.focus();e.setSelectionRange(e.value.length,e.value.length)" style="flex:1;min-width:0"><button class="b2 g" onclick="blCsv()" ' + (nb ? '' : 'disabled') + '>⬇ Download</button></div>' +
+    (rows || '<p style="color:var(--mu);text-align:center;margin:26px 0">No bids yet.</p>');
+}
+function blCsv() {
+  var L = blList().reverse(), lines = [['Player', 'Player ID', 'Bid no', 'Team', 'Team code', 'Bid', 'Date', 'Time', 'Gap (s)', 'Result'].join(',')];
+  L.forEach(function (x) { var p = KA.P[x.pid] || { n: x.pid }; x.h.forEach(function (h, n) { var d = new Date(h[2]), g = n ? (h[2] - x.h[n - 1][2]) / 1000 : (h[2] - x.at) / 1000; lines.push(['"' + String(p.n).replace(/"/g, '""') + '"', x.pid, n + 1, '"' + KA.team(h[0]).n + '"', KA.team(h[0]).c, h[1], d.toLocaleDateString('en-IN'), blT(h[2]), g.toFixed(1), '"' + x.res + '"'].join(',')); }); });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv' })); a.download = 'XBID bid time log ' + new Date().toISOString().slice(0, 16).replace('T', ' ').replace(':', '-') + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
 /* ---------- attendance: every logged-in team page must answer now; absent teams with owner names */
 var ROLL = null;
 function ownerOf(i) { var t = KA.team(i), o = (t.init || []).filter(function (x) { return x.role === 'Owner'; })[0], p = o && KA.P[o.id]; return p ? p.n : ''; }
@@ -726,7 +762,7 @@ function renderPlayer(s, pl) {
   $('pn').textContent = pl.n; var st = pl.st || {}; $('pm').innerHTML = KA.esc([pl.sty, st.m ? st.m + ' matches' : '', st.runs ? KA.fmt(st.runs) + ' runs' : '', st.wk ? st.wk + ' wkts' : ''].filter(Boolean).join(' · '));
   $('parts').innerHTML = KA.parts(pl); $('form').innerHTML = KA.form(pl); $('keys').innerHTML = KA.keys(pl, 5);
 }
-function render(s) { try { fixNext(s); } catch (e) {}
+function render(s) { try { fixNext(s); } catch (e) {} try { if (blIsOpen() && document.activeElement !== $("blQ")) blRender(); } catch (e) {}
   var P = KA.P, cur = s.cur, pl = cur && s.phase !== 'idle' ? P[cur.pid] : null, ph = s.phase;
   $('vw').textContent = '👁 ' + (s.viewers || '–');
   $('steps').innerHTML = E.STEPS.map(function (x) { var n = s.pools[x.k] || 0; return '<button class="' + (x.k === s.step ? 'on' : '') + (n ? '' : ' empty') + '" data-k="' + x.k + '" title="' + x.name + '">' + SHORT[x.k] + '<b>' + n + '</b></button>'; }).join('');
