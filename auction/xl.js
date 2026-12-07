@@ -4,7 +4,7 @@
    Works without the internet once the template has been fetched (the page keeps it in memory and on the device). */
 var KXL = (function () {
   'use strict';
-  var TPL = 'xl/KNPL7-auction-backup.xlsx?v=2', N0 = 8, N1 = 407, buf = null;
+  var BASE = window.KXL_BASE || '', TPL = BASE + 'xl/KNPL7-auction-backup.xlsx?v=2', N0 = 8, N1 = 407, buf = null;
 
   /* ---------- zip */
   var CRC = (function () { var t = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -57,7 +57,7 @@ var KXL = (function () {
     });
   }
   var HOW = { bid: 'Bid', 'tie-cash': 'Tie-cash', manual: 'Given', round4: 'Round 4' }, MAP = null;
-  function map() { if (MAP) return Promise.resolve(MAP); return fetch('xl/map.json?v=2').then(function (r) { return r.json(); }).then(function (m) { MAP = m; return m; }); }
+  function map() { if (MAP) return Promise.resolve(MAP); return fetch(BASE + 'xl/map.json?v=2').then(function (r) { return r.json(); }).then(function (m) { MAP = m; return m; }); }
   function isRSC(id) { return KA.P[id].c === 'Rising Star Core'; }
   function sheetOfAttempt(id, n) { return isRSC(id) ? ({ 1: 1, 2: 2, 3: 5 })[n] : n; }   // n-th time the player is called → round sheet
   function sheetOfStep(id, step) { var r = isRSC(id); return ({ DOM1: 1, RSE1: 1, DOM2: 2, RSE2: 2, RSC1: r ? 1 : 3, RSC2: r ? 2 : 4, R3: 5 })[step]; }

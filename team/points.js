@@ -18,6 +18,9 @@
     h2: ['Highest bid now = balance points − {r} × (places still empty after this player). Rule 6.3.', 'പരമാവധി bid = ബാക്കി പോയിന്റ് − {r} × (ഈ കളിക്കാരന് ശേഷം ബാക്കിയുള്ള സ്ഥാനങ്ങൾ). Rule 6.3.'],
     h3: ['Highest SR now = balance SR − {s} × (places still empty after this player). {s} = average Skill Rating of the Rising Star Core players still available, rounded up. Rule 6.4.', 'പരമാവധി SR = ബാക്കി SR − {s} × (ഈ കളിക്കാരന് ശേഷം ബാക്കിയുള്ള സ്ഥാനങ്ങൾ). {s} = ലഭ്യമായ Rising Star Core കളിക്കാരുടെ ശരാശരി Skill Rating (മുകളിലേക്ക് round). Rule 6.4.'],
     h4: ['During the auction these change after every sale – the auction screen shows the live figures.', 'ലേലത്തിൽ ഓരോ വിൽപ്പനയ്ക്കും ശേഷം ഇവ മാറും – ലേല സ്ക്രീനിൽ തത്സമയം കാണാം.'],
+    xlT: ['📗 Auction backup Excel', '📗 ലേല ബാക്കപ്പ് Excel'],
+    xlP: ['Your team\'s copy of the auction Excel: all 248 players, owners and drafted players filled in, and the rules built in. If XBID or the Wi-Fi stops on 12 Dec, write each result in it – a row turns GREEN when the rules accept it and RED (with the reason) when not. During the live auction this download includes every result so far.', 'നിങ്ങളുടെ ടീമിനുള്ള ലേല Excel: 248 കളിക്കാരും, ഉടമയും ഡ്രാഫ്റ്റ് ചെയ്ത കളിക്കാരും ചേർത്തത്, നിയമങ്ങൾ ഉള്ളിൽ. 12 ഡിസംബറിൽ XBID-ഓ Wi-Fi-യോ നിന്നാൽ, ഓരോ ഫലവും ഇതിൽ എഴുതുക – നിയമപ്രകാരം ശരിയാണെങ്കിൽ വരി പച്ച, അല്ലെങ്കിൽ ചുവപ്പ് (കാരണം സഹിതം). ലൈവ് ലേലത്തിൽ ഇതുവരെയുള്ള എല്ലാ ഫലങ്ങളും ഇതിൽ ഉണ്ടാകും.'],
+    xlB: ['⬇ Download Excel', '⬇ Excel ഡൗൺലോഡ്'], xlW: ['Preparing…', 'തയ്യാറാക്കുന്നു…'], xlE: ['Could not prepare the Excel – check the internet and try again.', 'Excel തയ്യാറായില്ല – ഇന്റർനെറ്റ് നോക്കി വീണ്ടും ശ്രമിക്കുക.'],
     err: ['Could not load the figures. Please refresh.', 'കണക്കുകൾ ലഭിച്ചില്ല. Refresh ചെയ്യുക.']
   };
   const L = () => (typeof LANG !== 'undefined' && LANG === 'ml') ? 1 : 0;
@@ -69,10 +72,36 @@
       tb.append(tr);
     });
     wrap.append(tb); tc.append(wrap); box.append(tc);
+    const xc = E('div', 'card'); xc.append(E('h3', null, tx('xlT')), E('p', 'small', tx('xlP')));
+    const xb = E('button', 'btn', tx('xlB')); xb.style.cssText = 'background:#1f9d55;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer';
+    const xm = E('p', 'small muted', ''); xb.onclick = () => xlDownload(xb, xm); xc.append(xb, xm); box.append(xc);
     const how = E('div', 'card'); how.append(E('h3', null, tx('how')));
     const ul = E('ul', 'small ptshow'); [tx('h1'), tx('h2', {r: nf(D.ptsReservePerPlace)}), tx('h3', {s: D.srReservePerPlace}), tx('h4')].forEach(s => ul.append(E('li', null, s)));
     how.append(ul); box.append(how);
     const tr = box.querySelector('tr.me'); if (tr && innerWidth < 700) setTimeout(() => tr.scrollIntoView({block: 'nearest', inline: 'nearest'}), 50);
+  }
+
+  /* the auction backup Excel for this team – built from the XBID auction (live results once the auction is LIVE; owners and drafted only before that) */
+  const XL_API = 'https://knpl7-finance-api.sobhapremierleague2020.workers.dev/auction';
+  const script = src => new Promise((ok, no) => { if (document.querySelector('script[src="' + src + '"]')) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+  async function xlDownload(btn, msg) {
+    btn.disabled = true; msg.textContent = tx('xlW'); msg.className = 'small muted';
+    try {
+      window.KXL_BASE = '../auction/';
+      await script('../auction/engine.js?v=14'); await script('../auction/xl.js?v=3');
+      const data = await fetch('../auction/data.json?v=' + Date.now()).then(r => r.json());
+      const P = KEngine.idx(data);
+      if (!window.KA) window.KA = {}; Object.assign(window.KA, { DATA: data, P: P, team: i => data.teams[i], stepName: k => KEngine.STEP[k] ? KEngine.STEP[k].name : k });
+      let st = null; try { st = await fetch(XL_API + '/state?t=' + Date.now()).then(r => r.json()); } catch (e) {}
+      if (!st || !st.real || !st.teams) st = KEngine.init(data);            // mock auctions are never put in the teams' Excel
+      const key = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+      const me = (typeof S !== 'undefined' && S && S.team) ? S.team : '';
+      let ti = data.teams.findIndex(t => key(t.n) === key(me)); if (ti < 0) ti = data.teams.findIndex(t => norm(t.n) === norm(me));
+      const o = await KXL.fill(st, ti >= 0 ? { team: ti } : {});
+      KXL.save(o.blob, 'KNPL7-' + (ti >= 0 ? data.teams[ti].c : 'auction') + '-auction-backup.xlsx');
+      msg.textContent = '✔ ' + (st.real ? o.rows + ' results' : 'Ready');
+    } catch (e) { msg.textContent = tx('xlE'); msg.className = 'small msg err'; }
+    btn.disabled = false;
   }
   window.paintPts = async function () {
     if (!D) {
