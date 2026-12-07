@@ -71,16 +71,21 @@ var FinCore = (function () {
     ['INC-SPONS', 'Sponsorship', 'INCOME', 800000, '16 franchises × ₹50,000 target'],
     ['INC-OTHER', 'Other / Outbound Income', 'INCOME', 0, 'Unbudgeted income'],
     ['DEP-CD', 'Sponsorship Caution Deposit', 'DEPOSIT', 240000, '16 × ₹15,000 – refundable, shown as a liability'],
-    ['EXP-PRIZE', 'Prize Money', 'EXPENSE', 110000, 'Winners 50,000 · Runners 30,000 · Bronze Brigade 2 × 15,000'],
-    ['EXP-TROPHY', 'Mementos & Trophies', 'EXPENSE', 150000, ''],
+    ['EXP-GROUND', 'Ground & Venue', 'EXPENSE', 339606, 'Ground hire 2,12,000 · GST 18% 38,160 · panthal & chairs 44,676 · generator 19,250 · mike & sound 14,740 · scaffolding 10,780'],
+    ['EXP-PRIZE', 'Cash Awards', 'EXPENSE', 130000, 'Champions 50,000 · Runners-Up 30,000 · Bronze Brigade 2 × 15,000 · Quarter-finalists 4 × 5,000'],
+    ['EXP-TROPHY', 'Mementos & Trophies', 'EXPENSE', 100000, 'Tentative, pending vendor quotes (20% advance, 80% after inspection)'],
+    ['EXP-EVER', 'Everolling Trophy', 'EXPENSE', 45000, 'Solid teak, made for 15 seasons; shown apart from awards'],
+    ['EXP-FOOD', 'Food & Refreshments', 'EXPENSE', 130684, 'KNPL-6 actual + 10%; ordered on the headcount taken in advance'],
+    ['EXP-MEDIA', 'Live Stream, Commentary & Media', 'EXPENSE', 176957, 'YouTube live with WiFi 1,04,500 · commentators with stay 58,047 · photographer with stay 14,410'],
+    ['EXP-PRINT', 'Printing & Publicity', 'EXPENSE', 22660, 'Flex, posters, design'],
+    ['EXP-OPS', 'Match Operations (balls, umpires, scorers)', 'EXPENSE', 103915, 'Umpires 39,270 · scorers 10,780 · balls & cones 12,738 · ball boys, waste, fuel 33,176 · water, transport, first aid 7,951'],
+    ['EXP-JERSEY', 'Team Jerseys', 'EXPENSE', 78400, 'Teams without a jersey sponsor pay 350 each'],
     ['EXP-AUCTION', 'Mega Auction', 'EXPENSE', 75000, '12 Dec 2026, Chola Farm Resorts'],
-    ['EXP-GROUND', 'Ground Fee', 'EXPENSE', 212000, '2 grounds × (2 weekdays × 25,000 + 2 weekend days × 28,000) + taxes'],
-    ['EXP-TECH', 'Technology (custom bidding page etc.)', 'EXPENSE', 10000, ''],
-    ['EXP-JERSEY', 'Team Jerseys', 'EXPENSE', 0, 'Set the budget'],
-    ['EXP-OPS', 'Match Operations (balls, umpires, scorers)', 'EXPENSE', 0, 'Set the budget'],
-    ['EXP-MEDIA', 'Live Stream, Commentary & Media', 'EXPENSE', 0, 'Set the budget'],
-    ['EXP-FOOD', 'Food & Refreshments', 'EXPENSE', 0, 'Set the budget'],
-    ['EXP-PRINT', 'Printing & Publicity', 'EXPENSE', 0, 'Set the budget'],
+    ['EXP-TECH', 'Pages & Technology', 'EXPENSE', 27304, 'Page development 25,000 (Team Page, Finance Desk etc.) · Zoho forms 2,304'],
+    ['EXP-SAHAYOG', 'Sahayog', 'EXPENSE', 50000, "KNPL's giving to the community"],
+    ['EXP-FARMRISE', 'Farmrise', 'EXPENSE', 30000, "KNPL's giving to the community"],
+    ['EXP-LAUREL', 'Pavilion Laurels Reward', 'EXPENSE', 40000, 'Gratitude token: 4 pillar tournaments (SPL, CBL, NPL, YPL) × 10,000'],
+    ['EXP-LEGION', 'KNPL Legion Boards', 'EXPENSE', 20000, '16 boards for franchise owners, about 1,250 each'],
     ['EXP-REFUND', 'Registration Fee Refunds', 'EXPENSE', 0, 'Season replacement / unsold refunds'],
     ['EXP-BANK', 'Bank Charges', 'EXPENSE', 0, ''],
     ['EXP-UNB', 'Unbudgeted / Outbound Expense', 'EXPENSE', 0, 'Any expense not in the budget – explanation always needed']
@@ -1064,6 +1069,20 @@ var FinCore = (function () {
   }
 
   /* ------------------------------------------------------- heads & admin */
+  /* One-time budget update from the KNPL-7 Budget deck (5 Dec 2026): sets name, budget and note of every EXPENSE head in DEFAULT_HEADS,
+     adds the missing ones, and leaves income / deposit heads, other heads and all entries untouched. Recorded in the audit trail. */
+  function applyBudget(state, label) {
+    var heads = state.t('Heads'), n = 0, add = 0;
+    DEFAULT_HEADS.forEach(function (d) {
+      if (d[2] !== 'EXPENSE') return;
+      var ex = findBy(heads, 'code', d[0]);
+      if (!ex) { ex = { code: d[0], owner: '', active: true, sort: (heads.length + 1) * 10 }; heads.push(ex); add++; }
+      ex.name = d[1]; ex.kind = 'EXPENSE'; ex.budget = d[3]; ex.note = d[4]; ex.active = true; n++;
+    });
+    state.touch('Heads');
+    state.log(null, 'BUDGET_UPDATE', label, n + ' expense heads set from the budget deck (' + add + ' new)');
+    return { heads: n, added: add };
+  }
   function headSave(state, ctx, user, h) {
     need(user, 'admin');
     var code = String(h.code || '').toUpperCase().trim(), heads = state.t('Heads'), ex = findBy(heads, 'code', code);
@@ -1246,6 +1265,7 @@ var FinCore = (function () {
     issueCode: function (store, ctx, match, fixed) { var st = new State(store); st.now = stamp(ctx.now || new Date()); var u = st.t('Users').filter(function (x) { return x.id === match || x.name === match; })[0] || st.t('Users').filter(function (x) { return x.role === match && x.active; })[0]; if (!u) throw new Error('No user ' + match); var c = giveCode(st, ctx, u, fixed); st.log(null, 'USER_NEW_CODE', u.id, u.name + ' – code issued from the script editor'); st.flush(); return c; },
     addUser: function (store, ctx, d) { var st = new State(store); st.now = stamp(ctx.now || new Date()); if (st.t('Users').some(function (x) { return x.name.toLowerCase() === String(d.name).toLowerCase(); })) return null; var u = makeUser(st, { mobile: mobile10(d.mobile), name: d.name, role: d.role }); st.t('Users').push(u); var c = giveCode(st, ctx, u, d.code); st.log(null, 'USER_SAVE', u.id, u.name + ' · ' + u.role + ' · added from the script editor'); st.flush(); return c; },
     normCode: normCode, sponsorCat: sponsorCat,
+    applyBudget: function (store, ctx, label) { var st = new State(store); st.now = stamp(ctx.now || new Date()); st.ctx = ctx; var r = applyBudget(st, label); st.flush(); return r; },
     /* Used by the web endpoint to do the slow outside reads before it takes the script lock (speed). */
     requireSync: function (store, ctx, token) { var st = new State(store); st.now = stamp(ctx.now || new Date()); need(session(st, ctx, token), 'sync'); return true; },
     settingsOf: function (store) { return new State(store).settings(); },

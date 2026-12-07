@@ -123,10 +123,21 @@ export class FinanceDO extends DurableObject {
       this.sql.exec("INSERT OR REPLACE INTO kv (k, v, exp) VALUES ('adminResetMark', ?, 9007199254740991)", mark);
     });
   }
+  /* One-time budget update from the KNPL-7 Budget deck (5 Dec 2026). Runs once, only when the heads already exist. */
+  applyBudgetOnce() {
+    const done = this.sql.exec("SELECT v FROM kv WHERE k = 'budgetV2'").toArray()[0];
+    if (done) return;
+    if (!this.sql.exec("SELECT 1 FROM rows WHERE tbl = 'Heads' LIMIT 1").toArray().length) return;
+    this.ctx.storage.transactionSync(() => {
+      FinCore.applyBudget(this.makeStore(), this.makeCtx([]), 'budget-5Dec2026');
+      this.sql.exec("INSERT OR REPLACE INTO kv (k, v, exp) VALUES ('budgetV2', '1', 9007199254740991)");
+    });
+  }
   async run(req) {
     const fn = req.fn, args = req.args;
     try {
       if (this.env.RESET_ADMIN_CODE) await this.applyAdminReset();
+      this.applyBudgetOnce();
       if (fn === '__import') return await this.importAll(req);
       if (fn === '__status') { this.guard(req); return { ok: true, result: { tables: this.sql.exec('SELECT tbl, COUNT(*) AS n FROM rows GROUP BY tbl').toArray() } }; }
       const results = [];
