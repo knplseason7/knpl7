@@ -1,0 +1,128 @@
+/* XBID motion – bidding paddle, auction gavel and logo shine.
+   Pure CSS + inline SVG: no libraries, no downloads, no sound. Every effect is a short-lived
+   node that animates only transform/opacity and removes itself, so the page stays as fast as before.
+   KFX.onState(s, {
+     anchor: function (teamIndex) -> element the paddle rises from (team tile / price)
+     price:  element showing the current bid (gets a short pop)
+     gavel:  function () -> overlay element the gavel strikes in (SOLD screen)
+     mine:   this page's own team (bigger "YOUR PADDLE" tag)
+     size:   paddle height in px (default 96)
+   }) */
+(function () {
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var css =
+    '.kfx{position:fixed;left:0;top:0;pointer-events:none;z-index:95;will-change:transform,opacity}' +
+    '.kfx-pad{transform-origin:50% 100%;animation:kfxRaise 1.5s cubic-bezier(.22,1,.36,1) forwards}' +
+    '@keyframes kfxRaise{0%{transform:translateY(42%) rotate(-12deg) scale(.86);opacity:0}16%{transform:translateY(48%) rotate(-14deg) scale(.86);opacity:1}' +
+    '40%{transform:translateY(-14%) rotate(4deg) scale(1.06)}56%{transform:translateY(-4%) rotate(-2deg) scale(1)}72%{transform:translateY(-8%) rotate(1deg) scale(1.01);opacity:1}100%{transform:translateY(-10%) rotate(0) scale(1);opacity:0}}' +
+    '.kfx-arc{border:3px solid rgba(19,208,128,.8);border-radius:50%;animation:kfxArc 1.1s cubic-bezier(.16,1,.3,1) .45s forwards;opacity:0}' +
+    '@keyframes kfxArc{0%{transform:translate(-50%,-50%) scale(.3);opacity:.9}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}' +
+    '.kfx-sp{width:7px;height:7px;border-radius:50%;opacity:0;animation:kfxSp .7s cubic-bezier(.16,1,.3,1) .5s forwards}' +
+    '@keyframes kfxSp{0%{transform:translate(0,0) scale(1.1);opacity:1}100%{transform:translate(var(--sx),var(--sy)) scale(.2);opacity:0}}' +
+    '.kfx-tag{padding:3px 11px;border-radius:999px;background:#0A2240;color:#19DF82;border:1.5px solid #12B86A;font:800 clamp(12px,1.7vh,17px) "Saira Condensed","Arial Narrow",sans-serif;letter-spacing:.06em;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;animation:kfxTag 1.3s cubic-bezier(.16,1,.3,1) .4s forwards}' +
+    '@keyframes kfxTag{0%{transform:translate(-50%,8px) scale(.75);opacity:0}22%{transform:translate(-50%,-10px) scale(1.06);opacity:1}100%{transform:translate(-50%,-70px) scale(.95);opacity:0}}' +
+    '.kfx-pop{animation:kfxPop .5s cubic-bezier(.34,1.56,.64,1)}@keyframes kfxPop{30%{transform:scale(1.09);color:#19DF82}65%{transform:scale(.98)}100%{transform:scale(1)}}' +
+    '.kfx-gv{display:block;margin:0 auto -1vh;width:var(--gw,clamp(110px,19vh,230px));height:auto;overflow:visible}' +
+    '.kfx-gv .hm{transform-origin:418px 256px;transform:rotate(26deg) translateY(-10px)}.kfx-gv.go .hm{animation:kfxStrike 1.05s cubic-bezier(.22,1,.36,1) forwards}' +
+    '@keyframes kfxStrike{0%{transform:rotate(18deg) translateY(0)}38%{transform:rotate(48deg) translateY(-26px)}46%{transform:rotate(50deg) translateY(-28px)}58%{transform:rotate(-3deg) translateY(5px)}68%{transform:rotate(8deg) translateY(-6px)}82%{transform:rotate(1deg) translateY(1px)}100%{transform:rotate(14deg) translateY(-6px)}}' +
+    '.kfx-gv .fl{opacity:0}.kfx-gv.go .fl{animation:kfxFlash .5s ease-out .6s}@keyframes kfxFlash{0%{opacity:1}100%{opacity:0}}' +
+    '.kfx-gv .rp{opacity:0;transform-origin:185px 262px}.kfx-gv.go .rp{animation:kfxRip .9s cubic-bezier(.16,1,.3,1) .6s}.kfx-gv.go .rp2{animation-delay:.7s}' +
+    '@keyframes kfxRip{0%{transform:scale(.5);opacity:.95}100%{transform:scale(2.6);opacity:0}}' +
+    '.kfx-shake{animation:kfxShake .36s cubic-bezier(.36,.07,.19,.97) .6s both}@keyframes kfxShake{20%{transform:translate(-4px,4px)}45%{transform:translate(4px,-3px)}70%{transform:translate(-2px,2px)}100%{transform:none}}' +
+    /* light sweep across the XBID badge (idle screens, landing) */
+    '.xbadge{position:relative;overflow:hidden}.xbadge:after{content:"";position:absolute;top:-20%;left:-140%;width:55%;height:140%;pointer-events:none;' +
+    'background:linear-gradient(110deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.28) 45%,rgba(19,208,128,.22) 55%,rgba(255,255,255,0) 100%);transform:skewX(-22deg);animation:kfxShine 4.5s cubic-bezier(.25,1,.5,1) 1.2s infinite}' +
+    '@keyframes kfxShine{0%{left:-140%}40%,100%{left:180%}}' +
+    '@media (prefers-reduced-motion:reduce){.kfx,.xbadge:after{display:none!important}.kfx-gv .hm{animation:none!important}}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fmt(n) { return (+n || 0).toLocaleString('en-IN'); }
+  function add(cls, x, y, html, style) {
+    var d = document.createElement('div'); d.className = 'kfx ' + cls; d.style.left = x + 'px'; d.style.top = y + 'px';
+    if (style) for (var k in style) d.style[k] = style[k];
+    if (html) d.innerHTML = html; document.body.appendChild(d); return d;
+  }
+
+  /* the XBID bidding paddle: team logo on a white face, team code on the green strip */
+  function paddleSVG(t, mine) {
+    return '<svg viewBox="0 0 120 160" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="overflow:visible;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4))">' +
+      '<defs><linearGradient id="kfxN" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#143A66"/><stop offset=".5" stop-color="#0A2240"/><stop offset="1" stop-color="#051326"/></linearGradient>' +
+      '<linearGradient id="kfxF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E2E8F0"/></linearGradient></defs>' +
+      '<rect x="53" y="100" width="14" height="6" rx="2" fill="#CBD5E1"/><path d="M54 105h12l1.5 46c0 5-3.5 8-7.5 8s-7.5-3-7.5-8z" fill="url(#kfxN)"/>' +
+      '<rect x="58.5" y="112" width="3" height="40" rx="1.5" fill="#12B86A"/>' +
+      '<rect x="8" y="4" width="104" height="100" rx="20" fill="url(#kfxN)" stroke="' + (mine ? '#19DF82' : '#051326') + '" stroke-width="' + (mine ? 3 : 1.5) + '"/>' +
+      '<rect x="14" y="10" width="92" height="88" rx="15" fill="url(#kfxF)"/>' +
+      '<path d="M20 24v-6c0-1.4 1-2.4 2.4-2.4H29M100 24v-6c0-1.4-1-2.4-2.4-2.4H91" stroke="#12B86A" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+      '<image href="' + esc(t.logo) + '" x="33" y="15" width="54" height="54" preserveAspectRatio="xMidYMid meet"/>' +
+      '<rect x="22" y="74" width="76" height="18" rx="9" fill="#0A2240" stroke="#12B86A" stroke-width="1.5"/><circle cx="32" cy="83" r="3" fill="#19DF82"/>' +
+      '<text x="64" y="88" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="13" letter-spacing="1.5" fill="#fff">' + esc(t.c || '') + '</text></svg>';
+  }
+
+  /* raise a paddle above an element (team tile or price) */
+  var lastP = 0;
+  function paddle(el, t, amt, opt) {
+    opt = opt || {}; if (still || !el || !t || document.hidden) return;
+    var now = Date.now(); if (now - lastP < 250) return; lastP = now;   // a burst of bids shows one paddle at a time
+    var r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) return;
+    var h = opt.size || 96, w = h * .75, cx = r.left + r.width / 2, top = Math.max(26, r.top + r.height * .55 - h * .8);   // handle in the team's own tile, paddle head rising out of it
+    var p = add('kfx-pad', cx - w / 2, top, paddleSVG(t, opt.mine), { width: w + 'px', height: h + 'px' });
+    var hy = top + h * .3;
+    var a = add('kfx-arc', cx, hy, '', { width: h * .9 + 'px', height: h * .9 + 'px' });
+    var sp = [];
+    for (var i = 0; i < 6; i++) {
+      var ang = -Math.PI * Math.random(), d = 30 + Math.random() * 40;
+      var s = add('kfx-sp', cx - 3 + (Math.random() - .5) * w * .6, hy + (Math.random() - .5) * h * .2, '', { background: i % 2 ? '#0A2240' : '#12B86A' });
+      s.style.setProperty('--sx', Math.cos(ang) * d + 'px'); s.style.setProperty('--sy', Math.sin(ang) * d + 'px'); sp.push(s);
+    }
+    var tag = add('kfx-tag', cx, Math.max(2, top - 6), (opt.mine ? 'YOUR BID · ' : esc(t.c) + ' · ') + fmt(amt));
+    setTimeout(function () { [p, a, tag].concat(sp).forEach(function (n) { n.remove(); }); }, 1800);
+  }
+
+  /* the XBID gavel striking its sound block – drawn once, replayed on each SOLD */
+  var GAVEL = '<svg class="kfx-gv" viewBox="60 120 400 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<defs><linearGradient id="kgN" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#143A66"/><stop offset=".45" stop-color="#0A2240"/><stop offset="1" stop-color="#051326"/></linearGradient>' +
+    '<linearGradient id="kgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#E2E8F0"/><stop offset="1" stop-color="#94A3B8"/></linearGradient>' +
+    '<linearGradient id="kgG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#19DF82"/><stop offset=".55" stop-color="#12B86A"/><stop offset="1" stop-color="#0B8A4E"/></linearGradient>' +
+    '<radialGradient id="kgF"><stop offset="0" stop-color="#19DF82" stop-opacity=".9"/><stop offset=".7" stop-color="#12B86A" stop-opacity=".25"/><stop offset="1" stop-color="#0A2240" stop-opacity="0"/></radialGradient></defs>' +
+    '<ellipse class="rp" cx="185" cy="262" rx="70" ry="16" fill="none" stroke="#19DF82" stroke-width="3"/><ellipse class="rp rp2" cx="185" cy="262" rx="70" ry="16" fill="none" stroke="#ffd21f" stroke-width="2"/>' +
+    '<path d="M98 272c0 16 174 16 174 0l-8 18c0 13-158 13-158 0z" fill="url(#kgN)"/><path d="M102 268c0 15 166 15 166 0l-2 6c0 14-162 14-162 0z" fill="url(#kgS)"/>' +
+    '<ellipse cx="185" cy="264" rx="84" ry="20" fill="url(#kgN)" stroke="#1E3A5F" stroke-width="1.5"/><ellipse cx="185" cy="262" rx="70" ry="15" fill="none" stroke="url(#kgG)" stroke-width="3.5"/>' +
+    '<ellipse cx="185" cy="261" rx="54" ry="11" fill="#0D2B50" stroke="#94A3B8" stroke-width="1.2"/><ellipse class="fl" cx="185" cy="261" rx="72" ry="16" fill="url(#kgF)"/>' +
+    '<g class="hm"><path d="M210 214l202 32c12 2 16 18 0 20l-202-34z" fill="url(#kgN)" stroke="#061529" stroke-width="1.5"/><path d="M222 221l182 31-1 5-181-31z" fill="url(#kgG)"/>' +
+    '<rect x="382" y="242" width="38" height="26" rx="11" transform="rotate(8.5 382 242)" fill="url(#kgN)" stroke="#12B86A" stroke-width="2"/><circle cx="416" cy="257" r="7" fill="url(#kgS)"/><circle cx="416" cy="257" r="3.5" fill="#12B86A"/>' +
+    '<g transform="rotate(8.5 185 218)"><rect x="148" y="160" width="74" height="114" rx="14" fill="url(#kgN)" stroke="#051326" stroke-width="2"/>' +
+    '<rect x="144" y="152" width="82" height="15" rx="6" fill="url(#kgS)"/><rect x="144" y="267" width="82" height="15" rx="6" fill="url(#kgS)"/>' +
+    '<rect x="150" y="167" width="70" height="7" rx="2" fill="url(#kgG)"/><rect x="150" y="260" width="70" height="7" rx="2" fill="url(#kgG)"/>' +
+    '<rect x="148" y="186" width="74" height="62" fill="#F8FAFC"/><text x="185" y="226" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="24" fill="#0A2240">X<tspan fill="#12B86A">BID</tspan></text>' +
+    '<rect x="155" y="156" width="10" height="122" rx="4" fill="#fff" opacity=".22"/></g></g></svg>';
+  function gavel(host, opt) {
+    if (!host) return; opt = opt || {};
+    var g = host.querySelector(':scope > .kfx-gv');
+    if (!g) { var tmp = document.createElement('div'); tmp.innerHTML = GAVEL; g = tmp.firstChild; host.insertBefore(g, host.firstChild.nodeType === 1 && host.firstChild.tagName === 'BUTTON' ? host.firstChild.nextSibling : host.firstChild); }
+    if (opt.w) g.style.setProperty('--gw', opt.w);
+    g.style.display = ''; g.classList.remove('go'); void g.getBoundingClientRect(); if (!still) g.classList.add('go');
+    var w = host.querySelector('.w'); if (w && !still) { w.classList.remove('kfx-shake'); void w.offsetWidth; w.classList.add('kfx-shake'); }
+  }
+  function gavelHide(host) { var g = host && host.querySelector(':scope > .kfx-gv'); if (g) g.style.display = 'none'; }
+
+  /* watch the state: a new bid raises a paddle, a SOLD strikes the gavel */
+  var prev = null;
+  function onState(s, o) {
+    o = o || {}; var p = prev; prev = s ? { pid: s.cur && s.cur.pid, bid: s.cur && s.cur.bid, by: s.cur && s.cur.by, phase: s.phase, last: s.last && (s.last.pid + '|' + s.last.team) } : null;
+    if (!s || !p || !window.KA) return;
+    var cur = s.cur;
+    if (cur && cur.by != null && cur.bid != null && cur.pid === p.pid && (cur.bid !== p.bid || cur.by !== p.by) && (s.phase === 'bidding' || s.phase === 'going')) {
+      var t = KA.team(cur.by), mine = o.mine != null && cur.by === o.mine;
+      if (o.price) { o.price.classList.remove('kfx-pop'); void o.price.offsetWidth; o.price.classList.add('kfx-pop'); }
+      var el = o.anchor ? o.anchor(cur.by, mine) : o.price; if (!el || !el.getBoundingClientRect().width) el = o.price;   // hidden tile (pad mode, other tab) -> rise from the price
+      paddle(el, t, cur.bid, { mine: mine, size: mine && o.mineSize ? o.mineSize : o.size });
+    }
+    if (o.gavel) {
+      var host = o.gavel();
+      if (s.phase === 'sold' && s.last && s.last.team != null) { if (p.phase !== 'sold' || p.last !== (s.last.pid + '|' + s.last.team)) setTimeout(function () { gavel(host, { w: o.gavelW }); }, 30); }
+      else gavelHide(host);
+    }
+  }
+  window.KFX = { paddle: paddle, gavel: gavel, onState: onState };
+})();
