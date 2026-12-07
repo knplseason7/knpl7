@@ -68,7 +68,8 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
       tile('🔨', 'Auctioneer console', 'Run the Mega Auction: call players, bids, tie, cash bid, reset for LIVE.', '../auction/admin.html' + pr, [['LIVE', 'g'], ['auctioneer code']]) +
       tile('📺', 'Public live view', 'The link fans watch. Bid Prophet &amp; Pavilion Pick appear here at 8:00 AM.', '../auction/live.html' + pr, [['PUBLIC', 'g']]) +
       tile('🛡', 'Legion 14 page', 'Public contest page. Share it now; closes 8:00 AM on 12 Dec.', '../auction/legion.html' + pr, [['PUBLIC', 'g']]) +
-      '</div><h2>Contest results &amp; participants</h2><div class="grid"><a class="tile" id="tc"><div class="ic">🏆</div><b>Contest Admin</b><span class="d">Participants, leaderboards, winners and CSV for Legion 14, Bid Prophet and Pavilion Pick.</span><div class="row"><span class="chip g">BUILT-IN</span></div></a></div>' +
+      tile('♟️', 'Strategist Challenge', 'Quiz for Owners, Drafted Players and Committee Members on the Playbook Series.', '../strategist/', [['PUBLIC', 'g']]) +
+      '</div>' + shareCard() + '<h2>Contest results &amp; participants</h2><div class="grid"><a class="tile" id="tc"><div class="ic">🏆</div><b>Contest Admin</b><span class="d">Participants, leaderboards, winners and CSV for Legion 14, Bid Prophet and Pavilion Pick.</span><div class="row"><span class="chip g">BUILT-IN</span></div></a></div>' +
       '<h2>Season operations</h2><div class="grid">' +
       tile('💰', 'Finance Desk', 'Income, budget, Team Building Allowance, consolidated statement.', '../finance/', [['LIVE', 'g'], ['finance code']]) +
       tile('🏏', 'Team Desk (committee)', 'Franchise payments approval, receipts, jersey details, food.', '../team/admin/', [['LIVE', 'g']]) +
@@ -82,6 +83,27 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
     $('tc').onclick = function () { VIEW = 'contests'; refresh().then(function () { loadMeta().then(draw); }); };
     $('tl').onclick = function () { VIEW = 'launch'; loadLaunch().then(draw); };
     $('tsp').onclick = function () { VIEW = 'sponsors'; loadSp().then(draw); };
+    bindShare(m);
+  }
+  /* ---------- share links: public pages, copied or sent on WhatsApp (real room links, never practice) */
+  var SHARE = [
+    ['♟️', 'Strategist Challenge', '../strategist/', 'Take the KNPL Strategist Challenge, a quiz for Owners, Drafted Players and Committee Members.', 'KNPL സ്ട്രാറ്റജിസ്റ്റ് ചലഞ്ച് എടുക്കൂ, ഓണർമാർക്കും ഡ്രാഫ്റ്റഡ് കളിക്കാർക്കും കമ്മിറ്റി അംഗങ്ങൾക്കുമുള്ള ക്വിസ്.'],
+    ['🛡', 'Legion 14', '../auction/legion.html', 'Build your KNPL Legion 14 before the Mega Auction and beat the auction!', 'മെഗാ ലേലത്തിന് മുമ്പ് നിങ്ങളുടെ KNPL ലെജിയൻ 14 ടീം ഉണ്ടാക്കൂ!'],
+    ['🎯', 'KNPL Dream XI', '../paw-picks/', 'Play KNPL Dream XI: pick your XI, back your Captain and win!', 'KNPL ഡ്രീം ഇലവൻ കളിക്കൂ, നിങ്ങളുടെ ഇലവനെ തിരഞ്ഞെടുത്ത് ക്യാപ്റ്റനെ പിന്തുണയ്ക്കൂ!'],
+    ['🪪', 'KNPL FlexCards', '../awards/', 'Get your KNPL FlexCard, your own award poster with real match stats!', 'നിങ്ങളുടെ KNPL ഫ്ലെക്സ്കാർഡ് എടുക്കൂ, യഥാർത്ഥ മാച്ച് സ്റ്റാറ്റ്സോടെയുള്ള നിങ്ങളുടെ സ്വന്തം അവാർഡ് പോസ്റ്റർ!'],
+    ['📺', 'Auction live view', '../auction/live.html', 'Watch the KNPL-7 Mega Auction live!', 'KNPL-7 മെഗാ ലേലം തത്സമയം കാണൂ!']
+  ];
+  function shUrl(i) { return new URL(SHARE[i][2], location.href).href; }
+  function shMsg(i) { var s = SHARE[i]; return s[3] + '\n' + s[4] + '\nOpen it on your phone:\nഫോണിൽ തുറക്കൂ:\n' + shUrl(i); }
+  function shareCard() {
+    return '<h2>📣 Share links</h2><div class="card">' + SHARE.map(function (s, i) {
+      return '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:7px 0;' + (i ? 'border-top:1px solid var(--ln)' : '') + '"><b style="min-width:150px">' + s[0] + ' ' + s[1] + '</b><span class="mu" style="flex:1;min-width:170px;font-size:11px;word-break:break-all">' + esc(shUrl(i)) + '</span><button class="btn sm" data-shc="' + i + '">Copy link</button><button class="btn sm" data-shw="' + i + '">WhatsApp</button>' + (navigator.share ? '<button class="btn sm" data-shs="' + i + '">Share…</button>' : '') + '<a class="btn sm" href="' + shUrl(i) + '" target="_blank" rel="noopener">Open</a></div>';
+    }).join('') + '<div class="note" style="margin-bottom:0">These are the real public links. For sponsor demos, use the Sponsors tab.</div></div>';
+  }
+  function bindShare(m) {
+    [].forEach.call(m.querySelectorAll('[data-shc]'), function (b) { b.onclick = function () { var t = shUrl(+b.getAttribute('data-shc')); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = '✅ Copied'; }).catch(function () { prompt('Copy this link:', t); }); }; });
+    [].forEach.call(m.querySelectorAll('[data-shw]'), function (b) { b.onclick = function () { window.open('https://wa.me/?text=' + encodeURIComponent(shMsg(+b.getAttribute('data-shw'))), '_blank'); }; });
+    [].forEach.call(m.querySelectorAll('[data-shs]'), function (b) { b.onclick = function () { var i = +b.getAttribute('data-shs'); navigator.share({ title: SHARE[i][1], text: shMsg(i) }).catch(function () {}); }; });
   }
   function auction(m) {
     m.innerHTML = '<h2>Mega Auction</h2><div class="grid">' +
@@ -92,7 +114,7 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
       '<div class="note">Before the auction: press <b>RESET FOR LIVE</b> in the auctioneer console. Bid Prophet, Pavilion Pick and Legion 14 results count only after that. Mock auctions in the real room never score.</div>';
   }
   function links(m) {
-    var L = [['Player Registration', '../'], ['Final Auction Pool', '../pool/'], ['Skill Rating', '../skill-rating/'], ['Team Draft', '../draft/'], ['Team Desk (owners)', '../team/'], ['Team Mock Auction', '../team/mock-auction.html'], ['Phase 2 live', '../p2live/'], ['FlexCard', '../awards/'], ['KNPL Dream XI', '../paw-picks/'], ['Strategist Challenge', '../strategist/'], ['Thuppan assistant', '../thuppan/'], ['Playbook Review Desk', '../playbook/'], ['Finance Desk', '../finance/'], ['Jersey approval', '../jersey/'], ['Legion 14', '../auction/legion.html'], ['Live view', '../auction/live.html'], ['Bidcast', '../bidcast/']];
+    var L = [['Player Registration', '../'], ['Final Auction Pool', '../pool/'], ['Skill Rating', '../skill-rating/'], ['Team Draft', '../draft/'], ['Team Desk (owners)', '../team/'], ['Team Mock Auction', '../team/mock-auction.html'], ['Phase 2 live', '../p2live/'], ['FlexCard', '../awards/'], ['Strategist Challenge', '../strategist/'], ['KNPL Dream XI', '../paw-picks/'], ['Strategist Challenge', '../strategist/'], ['Thuppan assistant', '../thuppan/'], ['Playbook Review Desk', '../playbook/'], ['Finance Desk', '../finance/'], ['Jersey approval', '../jersey/'], ['Legion 14', '../auction/legion.html'], ['Live view', '../auction/live.html'], ['Bidcast', '../bidcast/']];
     m.innerHTML = '<h2>All KNPL tools</h2><div class="card"><table>' + L.map(function (l) { return '<tr><td><b>' + l[0] + '</b></td><td class="mu">' + esc(l[1]) + '</td><td style="text-align:right"><a class="btn sm" target="_blank" href="' + l[1] + '">Open ↗</a></td></tr>'; }).join('') + '</table></div>';
   }
 
