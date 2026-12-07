@@ -213,6 +213,8 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 @media(min-width:901px){.rcol>.ring{--rs:clamp(96px,15vh,132px);width:var(--rs)!important;height:var(--rs)!important;flex:none}.rcol>.ring span{width:calc(var(--rs)*.82)!important;height:calc(var(--rs)*.82)!important;font-size:calc(var(--rs)*.38)!important}}
 @media(max-width:900px){.pricerow #phase{display:inline-block!important;font-size:12px!important;padding:5px 10px!important}}
 @media(max-width:600px) and (max-height:700px){#act .sh{display:none}.four .lims{display:flex;flex-wrap:wrap;gap:3px}.four .lims em{margin:0!important}.four .f4>span{font-size:10px}.srb{width:38px;height:38px;margin-left:6px}.srb b{font-size:18px}.pr .chip{font-size:12px;padding:4px 10px}.pricerow #phase{display:none!important}#parts{display:none!important}}
+.hpchip.on{background:rgba(229,72,77,.18)!important;color:#ff8a8f!important;border-color:#e5484d!important;animation:at 1.2s infinite}
+.hpb{margin-top:12px;padding:12px;border-radius:12px;border:2px solid #e5484d;background:rgba(229,72,77,.08)}.hpt{font:800 13px Inter;letter-spacing:.06em;color:#ff8a8f;margin-bottom:4px}.hpw{font:700 16px/1.4 Inter;color:#fff;margin-bottom:10px}
 </style></head><body>
 <div class="bar">
   <img class="k" src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:26px"><div class="t" style="font-size:15px">AUCTIONEER</div><span class="modeb" id="modeB">DEMO</span>
@@ -237,7 +239,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
     <div class="zone">
       <div class="pricerow">
         <div><div class="amtl" id="amtl">Opening</div><div class="amt" id="amt">–</div></div>
-        <div class="leader" id="lead"></div><div class="sp"></div><button class="pchip" id="brChip" onclick="brLater=0;brShow()" style="cursor:pointer"></button><span class="pchip" id="pchip">📺 <span id="pchipT"></span><button onclick="setPoster(null)" title="Clear poster">✕</button></span><span class="phase" id="phase">IDLE</span><div class="ring" id="ring"><span id="secs">–</span></div>
+        <div class="leader" id="lead"></div><div class="sp"></div><button class="pchip" id="brChip" onclick="brLater=0;brShow()" style="cursor:pointer"></button><button class="pchip hpchip" id="hpChip" onclick="hpOpen()" style="cursor:pointer"></button><span class="pchip" id="pchip">📺 <span id="pchipT"></span><button onclick="setPoster(null)" title="Clear poster">✕</button></span><span class="phase" id="phase">IDLE</span><div class="ring" id="ring"><span id="secs">–</span></div>
       </div>
       <div id="act" style="min-height:0"></div>
     </div>
@@ -309,7 +311,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 <script>
 var E = KEngine, C = null, S = null, CODE = '', OFF = false, L = null, bc = new BroadcastChannel('knpl-auction'), SHOWN = null, SHEET = null, WHY = '';
 var SHORT = { DOM1: 'DOM 1', DOM2: 'DOM 2', RSE1: 'RSE 1', RSE2: 'RSE 2', RSC1: 'RSC 1', RSC2: 'RSC 2', R3: 'R 3' };
-var REASONS = ['Noise', 'Arguing', 'Out of turn', 'Remarks', 'Phone / device', 'Other'];
+var REASONS = ['Noise', 'Arguing', 'Out of turn', 'Remarks', 'Phone / device', 'Hand raised without reason', 'Other'];
 function $(i) { return document.getElementById(i); }
 function act(m) { if (OFF) return local(m); C.send(m); }
 /* in-page confirm (never blocks the browser) */
@@ -470,7 +472,7 @@ function padRender(s) {
 setInterval(function () { if (!PAD || !S || !S.cur) return; var c = S.cur, el = $('padSec'); if (S.phase === 'bidding' && c.deadline) KFX.ringNum(el, Math.max(0, Math.ceil((c.deadline - (C && C.now ? C.now() : Date.now())) / 1000))); else KFX.ring(el, S.phase); }, 250);
 
 /* ---------- standby: same rules, run in this browser */
-function pubLocal(fx) { var s = L; return Object.assign({ t: 'state', cash: s.cash || null, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, breq: s.breq || {}, last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(function (e) { return [e[0], e[1].length]; })), next: E.curPool(s).slice(0, 8), moved: s.moved || {}, results: s.results.slice(-12), online: {}, viewers: 1 }, fx ? { fx: fx } : {}); }
+function pubLocal(fx) { var s = L; return Object.assign({ t: 'state', cash: s.cash || null, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, cocAck: s.cocAck || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, breq: s.breq || {}, last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(function (e) { return [e[0], e[1].length]; })), next: E.curPool(s).slice(0, 8), moved: s.moved || {}, results: s.results.slice(-12), online: {}, viewers: 1 }, fx ? { fx: fx } : {}); }
 function local(m) {
   var s = L, P = KA.P, now = Date.now(), r = { ok: true }, fx = null;
   switch (m.t) {
@@ -589,12 +591,26 @@ function renderTeam(s) {
     (pl ? '<div style="margin-top:12px">' + KA.four(s, i, pl.id, cur.bid == null ? cur.open : nb) + '</div>' : '') +
     (pl && cur.by !== i && ['presented', 'bidding', 'going', 'paused'].indexOf(s.phase) >= 0 ? '<div class="sh" style="margin-top:12px">Can ' + KA.esc(t.n) + ' bid ' + KA.fmt(cur.bid == null ? cur.open : nb) + '?</div>' + KA.whyNot(s, i, pl.id, cur.bid == null ? cur.open : nb).html : '') +
     '<div class="row" style="margin-top:12px"><button class="b2 g" ' + (canBid ? '' : 'disabled') + ' onclick="act({t:\'bidfor\',team:' + i + ',amt:' + nb + '})">🏏 Paddle bid ' + (nb ? KA.fmt(nb) : '') + '</button><button class="b2" ' + (canTie ? '' : 'disabled') + ' onclick="act({t:\'tiefor\',team:' + i + '})">🤝 Tie</button>' +
-    (on && on.attn ? '<button class="b2" onclick="act({t:\'attnclear\',team:' + i + '})">✋ Clear help</button>' : '') +
+
     (s.teams[i].bonus ? '<span style="margin-left:auto;font:800 13px Inter;color:var(--ac)">⭐ +25 used</span>' + (s.teams[i].sr <= 560 ? '<button class="b2" style="padding:6px 10px;font-size:12px" onclick="bonusOff(' + i + ')">undo</button>' : '') : '<button class="b2 y" style="margin-left:auto" onclick="bonusGive(' + i + ')">⭐ Give +25 bonus</button>') + '</div>' +
+    (on && on.attn ? hpBox(i, on) : '') +
     '<div class="sh" style="margin-top:16px">Code of conduct</div><div class="why2" id="whyB">' + REASONS.map(function (r) { return '<button class="' + (WHY === r ? 'on' : '') + '" onclick="WHY=\'' + r + '\';renderTeam(S)">' + r + '</button>'; }).join('') + '</div>' +
     '<div class="row"><button class="b2 w" onclick="coc(' + i + ',\'warn\')">🟨 Warning</button><button class="b2 r" ' + (cc.armed ? '' : 'disabled title="Give a warning first"') + ' onclick="coc(' + i + ',\'mark\')">🟥 Marking</button>' + (hist.length ? '<button class="b2" onclick="cocDel(' + i + ')">↶ Remove last</button>' : '') + '<span style="color:var(--mu);font-size:12px">' + (cc.armed ? 'Warned – marking allowed' : 'Warning comes first') + '</span></div>' +
-    (hist.length ? '<div class="hist">' + hist.slice().reverse().map(function (h) { return '<div>' + (h.k === 'warn' ? '🟨' : '🟥') + ' ' + new Date(h.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (h.why ? ' · ' + KA.esc(h.why) : '') + '</div>'; }).join('') + '</div>' : '');
+    (hist.length ? '<div class="hist">' + hist.map(function (h, n) { h = Object.assign({ n: n }, h); return h; }).reverse().map(function (h) { return '<div>' + (h.k === 'warn' ? '🟨' : '🟥') + ' ' + new Date(h.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (h.why ? ' · ' + KA.esc(h.why) : '') + ((s.cocAck && s.cocAck[i] > h.n) ? ' · <span style="color:#7fe0b0">✔ acknowledged</span>' : ' · <span style="color:var(--am)">not yet acknowledged</span>') + '</div>'; }).join('') + '</div>' : '');
 }
+/* ---------- ✋ help requests: see the reason, reply in one tap, or warn a hand raised without reason */
+var HPSEEN = {};
+var HPQ = ['✅ Fixed – please try again', '🔄 Please refresh the page and log in again', '⏳ Checking – please wait a moment', '✔ Your bid was received', '❚❚ Paused – go ahead', 'ℹ Rule explained – please continue'];
+function hpOpen() { var hq = Object.keys(S.online || {}).filter(function (t) { return S.online[t].attn; }).map(Number).sort(function (a, b) { return S.online[a].at - S.online[b].at; }); if (hq.length) openTeam(hq[0]); }
+function hpBox(i, on) {
+  var ago = on.at ? Math.max(0, Math.round(((OFF || !C ? Date.now() : C.now()) - on.at) / 1000)) : 0;
+  return '<div class="hpb"><div class="hpt">✋ Help request · ' + (ago < 60 ? ago + ' s' : Math.round(ago / 60) + ' min') + ' ago</div><div class="hpw">' + (on.why ? KA.esc(on.why) : '<i>No reason given</i>') + '</div>' +
+    '<div class="row" style="flex-wrap:wrap;gap:6px">' + HPQ.map(function (q, n) { return '<button class="b2" style="padding:8px 10px;font-size:12.5px" onclick="hpReply(' + i + ',HPQ[' + n + '])">' + q + '</button>'; }).join('') + '</div>' +
+    '<div class="row" style="gap:6px;margin-top:6px"><input id="hpTxt" maxlength="200" placeholder="Type a reply…" style="flex:1;min-width:0"><button class="b2 g" onclick="hpReply(' + i + ',$(\'hpTxt\').value)">Send</button></div>' +
+    '<div class="row" style="gap:6px;margin-top:6px"><button class="b2 w" onclick="hpWarn(' + i + ')">🟨 No valid reason – warning</button><button class="b2" onclick="act({t:\'attnclear\',team:' + i + '})">Clear without reply</button></div></div>';
+}
+function hpReply(i, txt) { txt = String(txt || '').trim(); if (!txt) return; act({ t: 'attnreply', team: i, text: txt }); KA.toast('Reply sent to ' + KA.team(i).n); }
+function hpWarn(i) { ask('🟨 Warning for raising the hand without a valid reason?', KA.team(i).n, 'Give warning', 'w').then(function (y) { if (!y) return; act({ t: 'coc', team: i, k: 'warn', why: 'Hand raised without reason' }); act({ t: 'attnreply', team: i, text: '🟨 Warning: the hand was raised without a valid reason. Please use ✋ only for a real problem.' }); }); }
 function bonusGive(i) { ask('Give the +25 bonus?', KA.team(i).n + ' · one time in the KNPL-7 – 9 cycle · cap 560 → 585', 'Give & announce').then(function (y) { if (y) act({ t: 'bonus', team: i, on: true }); }); }
 function bonusOff(i) { ask('Take back the +25 bonus?', KA.team(i).n + ' · only for a mistake', 'Take back', 'r').then(function (y) { if (y) act({ t: 'bonus', team: i, on: false }); }); }
 function coc(i, k) { ask(k === 'warn' ? '🟨 Warning' : '🟥 Marking', KA.team(i).n + (WHY ? ' · ' + WHY : ''), k === 'warn' ? 'Give warning' : 'Give marking', k === 'warn' ? 'w' : 'r').then(function (y) { if (y) { act({ t: 'coc', team: i, k: k, why: WHY }); WHY = ''; } }); }
@@ -654,6 +670,8 @@ function render(s) { try { fixNext(s); } catch (e) {}
   if (s.real && !$('rstArea').dataset.locked) $('rstArea').dataset.locked = 1, $('rstArea').innerHTML = '<div class="rbox"><h4>🔒 Reset locked</h4><p>Auction LIVE since ' + (s.realAt ? new Date(s.realAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') + '. Every bid is real. Use Undo for a single wrong result.</p></div>';
   if (!s.real && $('liveBox')) $('liveBox').style.display = (OFF || !C ? Date.now() : C.now()) >= E.LIVE_FROM ? '' : 'none';
   if (s.ask && !s.real && !lmOpen()) lmShow(true); if ((s.real || s.mockOk) && lmOpen()) lmShow(false);
+  var hq = Object.keys(s.online || {}).filter(function (t) { return s.online[t].attn; }).map(Number); $('hpChip').className = 'pchip hpchip' + (hq.length ? ' on' : ''); $('hpChip').textContent = hq.length ? '✋ ' + (hq.length === 1 ? KA.team(hq[0]).c + ' needs help' : hq.length + ' teams need help') : '';
+  if (hq.some(function (t) { return !HPSEEN[t + '|' + s.online[t].at]; })) { hq.forEach(function (t) { HPSEEN[t + '|' + s.online[t].at] = 1; }); try { var ac = new (window.AudioContext || window.webkitAudioContext)(), o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 660; g.gain.value = .08; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .3); } catch (e) {} KA.toast('✋ ' + hq.map(function (t) { return KA.team(t).c; }).join(', ') + ' raised the hand – tap the ✋ chip'); }
   var bq = brPending(s); $('brChip').className = 'pchip' + (bq.length ? ' on' : ''); $('brChip').textContent = bq.length ? '⭐ ' + bq.length + ' bonus request' + (bq.length > 1 ? 's' : '') : '';
   var fresh = bq.filter(function (t) { return brSeen[t] !== s.breq[t]; }); bq.forEach(function (t) { brSeen[t] = s.breq[t]; });
   if (fresh.length) { brLater = 0; try { var ac = new (window.AudioContext || window.webkitAudioContext)(), o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.value = .08; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .25); } catch (e) {} }

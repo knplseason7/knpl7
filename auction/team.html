@@ -222,6 +222,20 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 @media(max-width:370px){.tst{font-size:14px!important;padding:7px 10px!important;letter-spacing:.03em!important}.pr .amt{font-size:36px!important}}
 .why:empty{display:none}
 @media(max-height:600px) and (max-width:899px){#tspot{display:none!important}}
+/* conduct card over the bid box – must be acknowledged */
+.cocack{position:fixed;z-index:88;display:none;flex-direction:column;justify-content:center;gap:8px;padding:14px 16px;border-radius:16px;box-shadow:0 0 0 100vmax rgba(4,8,18,.45),0 18px 50px rgba(0,0,0,.6);text-align:center}
+.cocack.show{display:flex;animation:whyIn .3s ease-out}.cocack.ckw{background:#3b2f05;border:3px solid #f2c94c}.cocack.ckm{background:#3a0e12;border:3px solid #e5484d}
+.cocack .ct{font:800 clamp(24px,3.6vh,32px) 'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:.05em}.cocack.ckw .ct{color:#f2c94c}.cocack.ckm .ct{color:#ff6b70}.cocack .ct small{display:block;font:700 11px Inter;letter-spacing:.12em;color:#cfd6e4;text-transform:uppercase}
+.cocack .cr{font:600 14px Inter;color:#e8ecf4}.cocack .cr b{color:#fff;display:inline;background:none;height:auto;width:auto}.cocack p{margin:0;font:600 13.5px/1.45 Inter;color:#dfe6f2}.cocack .cb{font-weight:800;color:#ffd9a8}
+.cocack button{margin-top:4px;padding:13px;border:0;border-radius:12px;font:800 16px Inter;background:#fff;color:#0b1222}
+/* help sheet */
+.helpsh{position:fixed;inset:0;z-index:89;display:none;align-items:center;justify-content:center;background:rgba(4,8,18,.7);padding:12px}.helpsh.show{display:flex}
+.helpsh .hb{width:min(480px,96vw);max-height:94vh;overflow:auto;background:#121a2e;border:2px solid #e5484d;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.helpsh .hh{display:flex;align-items:center;justify-content:space-between;font:800 21px 'Saira Condensed','Arial Narrow',sans-serif;color:#fff}.helpsh .hx{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff}
+.helpsh .hn{margin:0;padding:9px 11px;border-radius:10px;background:rgba(242,201,76,.12);border:1px solid rgba(242,201,76,.4);font:600 13px/1.45 Inter;color:#f3e3a6}
+.helpsh .hr{display:grid;gap:6px}.helpsh .hr button{text-align:left;padding:10px 12px;border-radius:10px;border:1px solid #2c3a5c;background:#182340;color:#e8ecf4;font:600 14px Inter}.helpsh .hr button.on{border-color:#2fbf71;background:rgba(47,191,113,.16);color:#9ff0c4}
+.helpsh textarea{width:100%;border-radius:10px;border:1px solid #2c3a5c;background:#0e1527;color:#fff;padding:9px 11px;font:500 14px Inter;resize:none}
+.helpsh .hs{padding:13px;border:0;border-radius:12px;background:#e5484d;color:#fff;font:800 16px Inter}.helpsh .hs:disabled{opacity:.4}
 </style></head><body>
 <div id="loginBox" class="login" style="display:none">
   <div style="display:flex;align-items:center;justify-content:center;gap:14px"><img src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:60px"></div><h2 class="big" style="font-size:28px;margin:8px 0">Team login</h2>
@@ -229,7 +243,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
   <button class="btn y" style="width:100%;margin-top:10px" id="go">Enter</button><p id="lerr" class="why" style="margin-top:8px"></p><div class="pwrt" style="justify-content:center"><small>POWERED BY</small><img src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div>
 </div>
 <div class="hd" id="hd" style="display:none"><img class="lg" id="tlogo" src="" alt=""><div style="min-width:0"><b id="tcode">–</b><small id="stepName">–</small></div><span id="cards"></span><div class="sp"></div><div class="hbrand"><img src="m/xbid-dark.png?v=2" alt="XBID" class="hx"><small>POWERED BY</small><img src="../bidcast/tenvox-logo.png" alt="TENVOX Sports" class="ht"></div><span id="conn" class="pill"><i></i>…</span><span class="pill tvw" id="tvw" title="Watching now · total views"></span><button class="bon" id="bonB" title="Ask the auctioneer for your one-time +25 Skill Rating bonus">⭐ +25</button><button class="ib" id="attn" title="Need help – the auctioneer will pause">✋</button><button class="ib" id="outB" title="Log out from this device" onclick="logoutAsk()" style="font-size:15px">⏻</button></div>
-<div id="fair" class="fair"></div><div id="starPop" class="starpop" role="status"></div><div id="whyPop" class="whypop" role="status"></div>
+<div id="fair" class="fair"></div><div id="starPop" class="starpop" role="status"></div><div id="whyPop" class="whypop" role="status"></div><div id="cocAck" class="cocack" role="alertdialog"></div><div id="helpSh" class="helpsh"></div>
 <div id="alrt" class="alrt" role="status"></div><div id="kicked" class="banner" onclick="location.reload()" style="cursor:pointer">🔒 This team is now logged in on another device (phone or laptop) – bidding is OFF here. Tap here to bid from THIS device instead (the other one will be logged out).</div>
 <main id="app" style="display:none">
   <div class="rtabs" id="rtabs"><button data-v="team" class="on">👥 My team</button><button data-v="teams">🏟 Teams</button><button data-v="players">★ Players</button><button data-v="insights">💡 Insights</button><button data-v="rules">📘 Rules</button></div>
@@ -282,13 +296,14 @@ function start(code) {
       if (m.t === 'ack' && m.k === 'bid') { busy = false; }
       if (m.t === 'nack') { busy = false; if (m.k === 'cash') CASHSENT = {}; if (m.moved) KA.toast('⚡ Another team bid first · ' + String(m.error || '').replace('Price moved to', 'next bid') + ' – tap BID again'); else KA.toast(m.error, true); if (S) render(S); }
       if (m.t === 'kicked') $('kicked').className = 'banner show';
+      if (m.t === 'attnreply') helpReply(m.text);
     },
     onState: function (s) { S = s; if (ME != null) render(s); } });
 }
 function showLogin() { $('loginBox').style.display = ''; ['app', 'hd', 'nav'].forEach(function (i) { $(i).style.display = 'none'; }); }
 $('go').onclick = function () { var raw = $('code').value.toUpperCase(), m = raw.match(/\b[A-Z]{3}-[A-Z0-9]{4}-[A-Z0-9]{4}\b/), c = m ? m[0] : raw.replace(/[^A-Z0-9-]/g, '');   /* works even if the whole WhatsApp message is pasted */ if (!c) return; $('lerr').textContent = ''; if (C && C.ws) try { C.ws.close(); } catch (e) {} start(c); };
 $('code').onkeydown = function (e) { if (e.key === 'Enter') $('go').click(); };
-$('bidBtn').onclick = function () { if (busy || !S) return; var amt = E.nextBid(S.cur); busy = true; $('bidBtn').disabled = true; C.send({ t: 'bid', amt: amt }); render(S); setTimeout(function () { busy = false; if (S) render(S); }, 1500); };
+$('bidBtn').onclick = function () { if (busy || !S || cocPending(S)) return; var amt = E.nextBid(S.cur); busy = true; $('bidBtn').disabled = true; C.send({ t: 'bid', amt: amt }); render(S); setTimeout(function () { busy = false; if (S) render(S); }, 1500); };
 $('whyBtn').onclick = function () { whyShow(true); };
 /* why this team cannot bid: a card over the Skill Rating parts graph for 10 s (tap to close) */
 var WHYK = '';
@@ -320,7 +335,7 @@ $('bonB').onclick = function () {
 };
 var confirmBon = false, skipPid = null;
 function bonusAsk() { if (!S || S.teams[ME].bonus || (S.breq && S.breq[ME])) return; C.send({ t: 'bonusreq' }); KA.toast('⭐ Request sent to the auctioneer'); }
-$('attn').onclick = function () { attn = !attn; C.send({ t: 'attn', on: attn }); $('attn').className = 'ib' + (attn ? ' on' : ''); KA.toast(attn ? 'Auctioneer alerted – tap ✋ again to clear' : 'Cleared'); };
+$('attn').onclick = function () { if (attn) return helpWithdraw(); helpOpen(); };
 [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { tab(b.dataset.v); }; });
 var RT = 'team';
 function tab(v) {
@@ -526,6 +541,7 @@ function render(s) { setTimeout(function () { try { alerts(s); } catch (e) {} },
   btn.disabled = !can || busy; btn.textContent = busy && ph === 'bidding' ? '⏳ SENDING ' + KA.fmt(amt) + '…' : can ? 'BID ' + KA.fmt(amt) : (ph === 'bidding' && cur && cur.by === ME ? '✓ YOU LEAD ' + KA.fmt(cur.bid) : 'BID');
   if (cur && s.ties && s.ties.length && !s.cash) why = s.ties.indexOf(ME) >= 0 ? '🤝 You matched ' + KA.fmt(cur.bid) + ' – waiting for the auctioneer' : '🤝 Tie at ' + KA.fmt(cur.bid) + ' – waiting for the auctioneer';
   if (s.poster && !can) { var pi = KA.PINFO[s.poster.k] || {}; why = (pi.ico || '') + ' ' + (pi.t || '') + (s.poster.note ? ' · ' + s.poster.note : '') + ' – bidding resumes soon'; }
+  if (cocPending(s)) { btn.disabled = true; btn.textContent = LANG === 'ml' ? '⚠ ആദ്യം അംഗീകരിക്കുക' : '⚠ ACKNOWLEDGE FIRST'; can = false; why = ''; }
   if (NET === 'kicked') { btn.disabled = true; btn.textContent = '🔒 OPEN ON ANOTHER DEVICE'; can = false; why = LANG === 'ml' ? 'ഈ ടീം ഇപ്പോൾ മറ്റൊരു ഫോണിലോ ലാപ്ടോപ്പിലോ ആണ് – ഇവിടെ നിന്ന് ബിഡ് ചെയ്യാൻ മുകളിലെ ചുവന്ന ബാറിൽ തൊടുക.' : 'This team is now on another phone or laptop – tap the red bar on top to bid from this device instead.'; }
   if (NET !== 'online' && NET !== 'online-http' && NET !== 'kicked') { btn.disabled = true; btn.textContent = '📶 RECONNECTING…'; can = false; why = LANG === 'ml' ? 'കണക്ഷൻ നഷ്ടപ്പെട്ടു – വീണ്ടും ബന്ധിപ്പിക്കുന്നു. വൈകിയാൽ ബാറ്റൺ ഉയർത്തുക.' : 'Connection lost – reconnecting. If it takes long, raise your baton.'; }
   $('why').textContent = can ? '' : why;
@@ -581,7 +597,7 @@ function render(s) { setTimeout(function () { try { alerts(s); } catch (e) {} },
   $('fair').className = 'fair' + (cc.m ? ' mark' : cc.w ? ' warn' : '');
   $('fair').innerHTML = cc.m || cc.w ? KA.cards(s, ME) + '<span>' + (cc.m ? 'Marking' + (cc.m > 1 ? ' ×' + cc.m : '') : 'Warning' + (cc.w > 1 ? ' ×' + cc.w : '')) + (lc && lc.why ? ' · ' + KA.esc(lc.why) : '') + ' – code of conduct</span>' : '';
   document.body.className = (KA.PRACT || !s.real ? 'pract ' : '') + (cc.m ? 'cm' : cc.w ? 'cw' : ''); KA.modeTag(s);
-  if (s.fx && s.fx.coc && s.fx.coc.team === ME) cocPop(s.fx.coc);
+  cocAckShow(s);
   if (s.fx && s.fx.sold && s.fx.sold.team === ME) KA.toast('🎉 ' + P[s.fx.sold.pid].n + ' is yours · ' + KA.fmt(s.fx.sold.amt));
   if (pkKey() !== PKK) { PKK = pkKey(); pkLoad(); planImport(); }
   extras(s);
@@ -724,6 +740,51 @@ $('sq').onclick = function (e) { if (e.target.closest('.sqr')) ruleOne('squad');
 
 /* ---------- alerts: starred player coming / on the block, points or Skill Rating room running low */
 var AL = {}, ALT = null;
+/* ---------- code of conduct: a warning (yellow) / marking (red) must be acknowledged before the team can bid again */
+var LACK = -1;
+function cocAcked(s) { var n = (s.cocAck && s.cocAck[ME]) || 0; return Math.max(n, LACK); }
+function cocPending(s) { if (!s || ME == null) return false; var h = (s.coc && s.coc[ME]) || []; return h.length > cocAcked(s); }
+function cocAckShow(s) {
+  var el = $('cocAck'), h = (s.coc && s.coc[ME]) || []; if (LACK > h.length) LACK = h.length;   // a card taken back by the auctioneer
+  if (!cocPending(s)) { el.className = 'cocack'; return; }
+  var c = h[h.length - 1], warn = c.k === 'warn', ml = LANG === 'ml', cc = E.cocCount(s, ME);
+  var box = document.querySelector('.bz'), r = box && box.offsetParent ? box.getBoundingClientRect() : null;
+  if (r) { el.style.left = r.left + 'px'; el.style.width = r.width + 'px'; el.style.top = Math.max(60, r.top) + 'px'; el.style.minHeight = r.height + 'px'; }
+  else { el.style.left = '8px'; el.style.width = (innerWidth - 16) + 'px'; el.style.top = '30%'; el.style.minHeight = ''; }
+  var key = h.length + '|' + c.k; if (el.dataset.k === key && el.className.indexOf('show') >= 0) return; el.dataset.k = key;
+  el.innerHTML = '<div class="ct">' + (warn ? '🟨 WARNING' : '🟥 MARKING') + '<small>' + (ml ? 'പെരുമാറ്റച്ചട്ടം' : 'Code of conduct') + ' · ' + (warn ? (ml ? 'മുന്നറിയിപ്പ് ' : 'warning ') + cc.w : (ml ? 'മാർക്കിംഗ് ' : 'marking ') + cc.m) + '</small></div>' +
+    (c.why ? '<div class="cr">' + (ml ? 'കാരണം: ' : 'Reason: ') + '<b>' + KA.esc(c.why) + '</b></div>' : '') +
+    '<p>' + (warn ? (ml ? 'ലേലം സുഗമമായി നടക്കാൻ നിയമങ്ങൾ പാലിക്കുക. വീണ്ടും ആവർത്തിച്ചാൽ മാർക്കിംഗ് ലഭിക്കാം.' : 'The auctioneer has warned your team. Please follow the auction rules – a repeat can lead to a marking.')
+      : (ml ? 'നിങ്ങളുടെ ടീമിനെതിരെ ഒരു മാർക്കിംഗ് രേഖപ്പെടുത്തി.' : 'A marking has been recorded against your team.')) + '</p>' +
+    '<p class="cb">' + (ml ? 'അംഗീകരിക്കുന്നത് വരെ ബിഡ് ചെയ്യാൻ കഴിയില്ല.' : 'Bidding is locked until you acknowledge.') + '</p>' +
+    '<button onclick="cocAckNow()">✔ ' + (ml ? 'ഞാൻ അംഗീകരിക്കുന്നു' : 'I acknowledge') + '</button>';
+  el.className = 'cocack show ' + (warn ? 'ckw' : 'ckm');
+}
+function cocAckNow() { var h = (S.coc && S.coc[ME]) || []; LACK = h.length; C.send({ t: 'cocack', n: h.length }); $('cocAck').className = 'cocack'; render(S); }
+
+/* ---------- ✋ help: pick a real reason (or write one); the auctioneer answers here */
+var HELPR = ['My BID button is not working', 'My bid did not go through / not shown', 'Page is not updating / frozen', 'Wrong points or Skill Rating shown for my team', 'Question on a rule for this player', 'Please pause – we need a moment'];
+var HELPML = ['എന്റെ BID ബട്ടൺ പ്രവർത്തിക്കുന്നില്ല', 'എന്റെ ബിഡ് പോയില്ല / കാണുന്നില്ല', 'പേജ് അപ്ഡേറ്റ് ആകുന്നില്ല', 'പോയിന്റ് / SR തെറ്റായി കാണിക്കുന്നു', 'ഈ കളിക്കാരനെക്കുറിച്ചുള്ള നിയമ സംശയം', 'ദയവായി ഒന്ന് നിർത്തുക'];
+function helpOpen() {
+  var ml = LANG === 'ml', el = $('helpSh');
+  el.innerHTML = '<div class="hb"><div class="hh">✋ ' + (ml ? 'ലേലക്കാരനോട് സഹായം' : 'Ask the auctioneer for help') + '<button class="hx" onclick="helpClose()">✕</button></div>' +
+    '<p class="hn">' + (ml ? 'യഥാർത്ഥ പ്രശ്നത്തിന് മാത്രം കൈ ഉയർത്തുക. കാരണമില്ലാതെ / തമാശയ്ക്ക് ഉയർത്തിയാൽ 🟨 മുന്നറിയിപ്പ് ലഭിക്കാം.' : 'Please raise your hand only for a real problem. Raising it without a valid reason, or just to check, may get a 🟨 warning.') + '</p>' +
+    '<div class="hr">' + HELPR.map(function (r, i) { return '<button data-r="' + i + '" onclick="helpPick(this)">' + (ml ? HELPML[i] : r) + '</button>'; }).join('') + '</div>' +
+    '<textarea id="helpT" maxlength="140" rows="2" placeholder="' + (ml ? 'അല്ലെങ്കിൽ നിങ്ങളുടെ പ്രശ്നം എഴുതുക…' : 'Or write your problem…') + '" oninput="helpChk()"></textarea>' +
+    '<button class="hs" id="helpS" disabled onclick="helpSend()">✋ ' + (ml ? 'ലേലക്കാരന് അയയ്ക്കുക' : 'Send to the auctioneer') + '</button></div>';
+  el.className = 'helpsh show'; HELPSEL = null;
+}
+var HELPSEL = null;
+function helpPick(b) { [].forEach.call(document.querySelectorAll('#helpSh .hr button'), function (x) { x.classList.remove('on'); }); if (HELPSEL === b.dataset.r) { HELPSEL = null; } else { HELPSEL = b.dataset.r; b.classList.add('on'); } helpChk(); }
+function helpChk() { $('helpS').disabled = HELPSEL == null && !$('helpT').value.trim(); }
+function helpClose() { $('helpSh').className = 'helpsh'; }
+function helpSend() {
+  var t = $('helpT').value.trim(), why = (HELPSEL != null ? HELPR[+HELPSEL] : '') + (t ? (HELPSEL != null ? ' – ' : '') + t : ''); if (!why) return;
+  attn = true; C.send({ t: 'attn', on: true, why: why }); $('attn').className = 'ib on'; helpClose();
+  KA.toast(LANG === 'ml' ? '✋ ലേലക്കാരനെ അറിയിച്ചു – മറുപടി ഇവിടെ വരും' : '✋ Sent to the auctioneer – the reply will show here');
+}
+function helpWithdraw() { KA.infoPop(LANG === 'ml' ? '✋ സഹായ അഭ്യർത്ഥന' : '✋ Help request sent', '<p style="font:600 14px/1.5 Inter;margin:0 0 12px">' + (LANG === 'ml' ? 'ലേലക്കാരൻ മറുപടി നൽകും. പ്രശ്നം തീർന്നോ?' : 'The auctioneer will reply here. Is the problem solved already?') + '</p><button onclick="attn=false;C.send({t:\'attn\',on:false});$(\'attn\').className=\'ib\';document.getElementById(\'kaInfo\').className=\'\'" style="width:100%;border:0;border-radius:12px;padding:12px;background:#26314d;color:#fff;font:800 15px Inter">' + (LANG === 'ml' ? 'പരിഹരിച്ചു – പിൻവലിക്കുക' : 'Solved – withdraw my request') + '</button>'); }
+function helpReply(text) { attn = false; $('attn').className = 'ib'; KA.infoPop(LANG === 'ml' ? '💬 ലേലക്കാരന്റെ മറുപടി' : '💬 Reply from the auctioneer', '<p style="font:700 17px/1.45 Inter;margin:0 0 14px">' + KA.esc(text || 'Seen') + '</p><button onclick="document.getElementById(\'kaInfo\').className=\'\'" style="width:100%;border:0;border-radius:12px;padding:12px;background:#2fbf71;color:#04140b;font:800 15px Inter">OK</button>'); }
 function starPop(t, sub) {
   var el = document.getElementById('starPop'); if (!el) return;
   var tabs = document.getElementById('rtabs'), wide = innerWidth >= 900 && tabs && tabs.offsetParent, hd = document.getElementById('hd');

@@ -42,7 +42,7 @@ export class AuctionDO extends DurableObject {
 
   pub(admin) {
     const s = this.st;
-    return { t: 'state', cash: s.cash ? (admin ? s.cash : E.cashPublic(s.cash)) : null, practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, breq: s.breq || {}, sv: this.spons ? this.spons.v : 0,
+    return { t: 'state', cash: s.cash ? (admin ? s.cash : E.cashPublic(s.cash)) : null, practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, cocAck: s.cocAck || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, breq: s.breq || {}, sv: this.spons ? this.spons.v : 0,
       last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(([k, a]) => [k, a.length])), next: E.curPool(s).slice(0, 8), moved: s.moved || {},
       results: s.results.slice(-12), online: this.onlineMap(), viewers: this.viewers(), views: this.views || 0 };
   }
@@ -62,7 +62,7 @@ export class AuctionDO extends DurableObject {
   viewers() { return this.ctx.getWebSockets().length; }
   onlineMap() {
     const m = {};
-    for (const w of this.sockets('team')) { const a = w.deserializeAttachment(); const l = this.live[a.team] || {}; m[a.team] = { rtt: l.rtt || null, attn: !!l.attn }; }
+    for (const w of this.sockets('team')) { const a = w.deserializeAttachment(); const l = this.live[a.team] || {}; m[a.team] = { rtt: l.rtt || null, attn: !!l.attn, why: l.attn ? (l.why || '') : '', at: l.attn ? (l.at || 0) : 0 }; }
     return m;
   }
   broadcast(extra) {
@@ -191,7 +191,8 @@ export class AuctionDO extends DurableObject {
         this.st.breq = this.st.breq || {}; if (!this.st.breq[a.team]) { this.st.breq[a.team] = now; this.st.v++; this.save(); this.log('team' + a.team, { bonusreq: true }); this.broadcast({ fx: { breq: a.team } }); }
         say({ t: 'ack', k: 'bonusreq' }); return out;
       }
-      else if (m.t === 'attn') { const l = this.live[a.team] = this.live[a.team] || {}; l.attn = !!m.on; this.log('team' + a.team, { attn: !!m.on }); this.broadcast(); return out; }
+      else if (m.t === 'attn') { const l = this.live[a.team] = this.live[a.team] || {}; l.attn = !!m.on; l.why = m.on ? String(m.why || '').slice(0, 160) : ''; l.at = m.on ? now : 0; this.log('team' + a.team, { attn: !!m.on, why: l.why }); this.broadcast(); return out; }
+      else if (m.t === 'cocack') { const s = this.st; s.cocAck = s.cocAck || {}; s.cocAck[a.team] = Math.max(0, Math.min(Number(m.n) || 0, ((s.coc || {})[a.team] || []).length)); s.v++; this.save(); this.log('team' + a.team, { cocack: s.cocAck[a.team] }); this.broadcast(); return out; }
       else return out;
       if (!r.ok) { say({ t: 'nack', k: m.t, error: r.err, moved: !!r.moved }); return out; }
       this.log('team' + a.team, { t: m.t, amt: m.amt, pid: this.st.cur && this.st.cur.pid });
@@ -237,6 +238,7 @@ export class AuctionDO extends DurableObject {
         case 'mockok': s.mockOk = true; s.ask = false; s.v++; break;   // auctioneer: this is a mock run
         case 'cocdel': r = E.cocDel(s, Number(m.team)); break;
         case 'attnclear': { const l = this.live[Number(m.team)]; if (l) l.attn = false; break; }
+        case 'attnreply': { const ti = Number(m.team), l = this.live[ti]; if (l) { l.attn = false; l.why = ''; } const txt = String(m.text || '').slice(0, 200); for (const w of this.sockets('team')) { const at = w.deserializeAttachment() || {}; if (at.team === ti) { try { w.send(JSON.stringify({ t: 'attnreply', text: txt })); } catch (e) {} } } this.log('admin', { attnreply: ti, text: txt }); break; }
         case 'import': {                                  // restore from standby / backup – owners and drafted players must stay with their teams
           if (!(m.state && m.state.teams && m.state.status)) { r = { ok: false, err: 'Bad backup file.' }; break; }
           const bad = E.frozenOk(m.state, DATA); if (bad.length) { r = { ok: false, err: 'Backup changes owners / drafted players (' + bad.slice(0, 3).join(', ') + ') – not loaded.' }; break; }
