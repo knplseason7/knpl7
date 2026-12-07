@@ -150,6 +150,8 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 .insx .lm{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:12.5px}.insx .lm i{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;display:block}.insx .lm i b{display:block;height:100%;background:var(--gr)}.insx .lm i b.f{background:#e06c6c}.insx .lm em{font-style:normal;font-weight:800}
 .insx table{width:100%;border-collapse:collapse;font-size:12.5px}.insx td,.insx th{padding:4px 4px;border-bottom:1px solid var(--ln);text-align:left}.insx th{color:var(--mu);font-size:11px;font-weight:700}.insx td.r,.insx th.r{text-align:right}.insx .ok{color:#a6f3c6}.insx .no{color:#ff9d9d}
 @media(max-width:380px){.insx .g4{grid-template-columns:repeat(2,1fr)}}
+/* header: the round name never runs into the connection dot on small phones */
+.hd>div{flex:1 1 auto;min-width:64px;overflow:hidden}.hd small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}@media(max-width:430px){.hd small{letter-spacing:.05em;font-size:9px}.hd .bon{font-size:0!important;padding:6px 9px!important;min-width:0}.hd .bon:before{content:'⭐';font-size:16px}.hd .sp{display:none}}@media(max-width:340px){.hd{gap:5px;padding-left:6px;padding-right:6px}.hd .ib,.hd .bon{width:32px!important;height:32px!important;padding:0!important}}
 </style></head><body>
 <div id="loginBox" class="login" style="display:none">
   <div style="display:flex;align-items:center;justify-content:center;gap:14px"><img src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:60px"></div><h2 class="big" style="font-size:28px;margin:8px 0">Team login</h2>
@@ -200,7 +202,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 <nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="teams"><i>🏟</i>Teams</button><button data-v="players"><i>★</i>Players</button><button data-v="insights"><i>💡</i>Insights</button><button data-v="rules"><i>📘</i>Rules</button></nav>
 <div class="tsh" id="tsh"><div class="tshc" id="tshc"></div></div>
 <div class="cocpop" id="cocpop"><div class="cd" id="cocCard"></div><h3 id="cocT"></h3><p id="cocP"></p></div>
-<script src="engine.js?v=14"></script><script src="common.js?v=33"></script><script src="fx.js?v=4"></script><script src="xl.js?v=3"></script>
+<script src="engine.js?v=14"></script><script src="common.js?v=33"></script><script src="fx.js?v=5"></script><script src="xl.js?v=3"></script>
 <script>
 var NET = 'online', SHOWN = null, spotPid = null, spotI = 0, E = KEngine, C = null, ME = null, S = null, busy = false, attn = false;
 function $(i) { return document.getElementById(i); }

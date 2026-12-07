@@ -198,6 +198,8 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 .netw h3{margin:0 0 6px;font:800 22px Inter,sans-serif;color:#f2c94c}.netw .nl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.netw .nl span{display:flex;align-items:center;gap:5px;background:#1c2a4d;border-radius:999px;padding:4px 10px 4px 4px;font:700 13px Inter}.netw .nl img{width:22px;height:22px;border-radius:50%;background:#fff}
 .netw .sayq{background:#f2c94c;color:#231a00;border-radius:12px;padding:10px 12px;font:800 15px/1.35 Inter,sans-serif;margin:10px 0}.netw .sayq small{display:block;font-weight:700;margin-top:4px}
 .netw p{margin:6px 0;color:#c6d0e4;font-size:14px}.netw .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.netw .row .b2{flex:1;padding:12px;min-width:150px}
+/* short phones: the after-this-bid cards fit without scrolling */
+@media(max-width:600px) and (max-height:700px){.four .f4 small{display:none}.four .f4{padding:5px 8px}.four{gap:5px}.four .f4 b{font-size:20px;line-height:1.1}.four .lims em{font-size:10px;padding:1px 5px}}
 </style></head><body>
 <div class="bar">
   <img class="k" src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:26px"><div class="t" style="font-size:15px">AUCTIONEER</div><span class="modeb" id="modeB">DEMO</span>
@@ -233,7 +235,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
       <button class="cb" id="bReopen" title="Give 10 more seconds"><small>R</small><span class="i">↺</span>+10 s</button>
       <button class="cb sell" id="bSell" title="Sold to highest bidder"><small>S</small><span class="i">🔨</span>SOLD</button>
       <button class="cb uns" id="bUnsold" title="No bid – unsold"><small>U</small><span class="i">✕</span>Unsold</button>
-      <button class="cb" id="bUndo" title="Undo last sold / unsold"><small>Z</small><span class="i">↶</span>Undo</button>
+      <button class="cb" id="bUndo" title="Undo the last step – a called player with no bid goes back to the pool, otherwise the last sold / unsold"><small>Z</small><span class="i">↶</span>Undo</button>
     </div>
   </div>
   <div class="pane side">
@@ -256,7 +258,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
       <button onclick="if(S&&S.phase==='bidding')act({t:'pause'});setPoster('tech')"><b>⏸ Hold everything</b><span>Pause the timer and show “Short pause” on all screens</span></button>
       <button onclick="act({t:'resume'})"><b>▶ Resume bidding</b><span>Timer restarts; the poster clears itself</span></button>
       <button onclick="openTools('give')"><b>✍️ Give player</b><span>Tie cash bid, Round 4 or a correction</span></button>
-      <button onclick="doUndo()"><b>↶ Undo last result</b><span>Puts the last sold / unsold player back</span></button>
+      <button onclick="doUndo()"><b>↶ Undo last result</b><span>Last step: a called player with no bid, else the last sold / unsold</span></button>
       <button onclick="pullBackup(true).catch(function(e){KA.toast(e.message,true)})"><b>⬇ Save backup to this phone</b><span>Full copy of the auction right now</span></button>
       <button onclick="openTools('safe')"><b>🛟 Standby &amp; safety</b><span>If the internet fails: continue on this device</span></button>
     </div>
@@ -290,7 +292,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 <div class="sheet" id="br" style="left:50%;top:40%;transform:translate(-50%,-50%);width:min(500px,92vw);padding:22px;text-align:center;border-color:var(--ac)"></div>
 <div class="sheet" id="ask"><h3 id="askT"></h3><p id="askP"></p><div class="row" style="justify-content:center;margin-top:16px"><button class="b2" id="askN">Cancel</button><button class="b2 y" id="askY">OK</button></div></div>
 <div class="off" id="offBar">STANDBY – running on this laptop. Tap a team for paddle bids. <a href="live.html?local=1&big=1" target="_blank" style="color:#fff">Open standby screen ↗</a></div>
-<script src="cards.js?v=3" defer></script><script src="engine.js?v=14"></script><script src="common.js?v=33"></script><script src="fx.js?v=4"></script><script src="xl.js?v=3"></script>
+<script src="cards.js?v=3" defer></script><script src="engine.js?v=14"></script><script src="common.js?v=33"></script><script src="fx.js?v=5"></script><script src="xl.js?v=3"></script>
 <script>
 var E = KEngine, C = null, S = null, CODE = '', OFF = false, L = null, bc = new BroadcastChannel('knpl-auction'), SHOWN = null, SHEET = null, WHY = '';
 var SHORT = { DOM1: 'DOM 1', DOM2: 'DOM 2', RSE1: 'RSE 1', RSE2: 'RSE 2', RSC1: 'RSC 1', RSC2: 'RSC 2', R3: 'R 3' };
@@ -507,7 +509,9 @@ $('code').onkeydown = function (e) { if (e.key === 'Enter') $('go').click(); };
 /* ---------- main controls */
 function doNext() { act({ t: 'next' }); }
 function doPause() { act({ t: S.phase === 'paused' ? 'resume' : 'pause' }); }
-function doUndo() { var r = S.results && S.results[S.results.length - 1]; ask('Undo last result?', r ? KA.P[r.pid].n + (r.r === 'sold' ? ' · ' + KA.team(r.team).n + ' · ' + KA.fmt(r.amt) : ' · unsold') : '', 'Undo', 'r').then(function (y) { if (y) act({ t: 'undo' }); }); }
+function doUndo() { var c = S && S.cur;
+  if (c && !(c.hist && c.hist.length) && ['presented', 'bidding', 'paused'].indexOf(S.phase) >= 0) return ask('Put ' + KA.P[c.pid].n + ' back in the pool?', 'No bid yet – he goes back and can be called again later.', 'Put back', 'r').then(function (y) { if (y) act({ t: 'recall' }); });   // undo the last step: a call / open with no bid
+  var r = S.results && S.results[S.results.length - 1]; ask('Undo last result?', r ? KA.P[r.pid].n + (r.r === 'sold' ? ' · ' + KA.team(r.team).n + ' · ' + KA.fmt(r.amt) : ' · unsold') : '', 'Undo', 'r').then(function (y) { if (y) act({ t: 'undo' }); }); }
 $('bNext').onclick = doNext; $('bOpen').onclick = function () { if (needAsk(S)) return lmShow(true); act({ t: 'open' }); }; $('bPause').onclick = doPause; $('bReopen').onclick = function () { act({ t: 'reopen' }); };
 function early() { return S && S.phase === 'bidding' && S.cur && S.cur.deadline && S.cur.deadline - (C && C.now ? C.now() : Date.now()) > 500; }
 $('bSell').onclick = function () { if (!early()) return act({ t: 'sell' }); var l = S.cur; ask('Timer is still running – sell now?', KA.P[l.pid].n + ' → ' + KA.team(l.by).n + ' · ' + KA.fmt(l.bid) + '. Teams can still bid until the timer ends.', 'Sell now', 'r').then(function (y) { if (y) act({ t: 'sell' }); }); };
@@ -788,8 +792,8 @@ function fixFor(m, s) {
     case 'bidfor': if (!NEW) return ['🏓', 'Bid: ' + tn(m.team) + ' · ' + f(m.amt), 'Wrong team tapped? <b>Pause</b>, tell the hall, and after the sale use Undo + ✍️ Give to the right team.', [['❚❚ Pause', function () { act({ t: 'pause' }); }]], 7000];
       return ['🏓', 'Bid: ' + tn(m.team) + ' · ' + f(m.amt), 'Wrong team tapped? <b>Remove bid</b> – the previous bid comes back and the timer restarts.', [['↶ Remove bid', function () { act({ t: 'unbid' }); }, 'r']], 7000];
     case 'tiefor': return ['🤝', 'Tie recorded: ' + tn(m.team), 'Wrong team? <b>Re-open</b> clears the tie and bidding continues.', [['🔓 Re-open', function () { act({ t: 'reopen' }); }]]];
-    case 'next': NEXTFIX = true; return null;
-    case 'open': if (!cur) return null; if (!NEW) return ['🟢', 'Bidding open · ' + pn(cur.pid), 'Opened too early? <b>Pause</b> stops the timer.', [['❚❚ Pause', function () { act({ t: 'pause' }); }]], 8000]; return ['🟢', 'Bidding open · ' + pn(cur.pid), 'Opened too early? <b>Pause</b> stops the timer. Wrong player and no bid yet? <b>Put back</b>.', [['❚❚ Pause', function () { act({ t: 'pause' }); }], ['↩ Put back', function () { act({ t: 'recall' }); }, 'r']], 8000];
+    case 'next': return null;   // no pop-up: Undo puts a wrongly called player back
+    case 'open': return null;   // no pop-up: Pause stops the timer, Undo puts the player back while there is no bid
     case 'pause': return ['❚❚', 'Timer paused', 'Paused by mistake? <b>Resume</b> – teams get the time that was left.', [['▶ Resume', function () { act({ t: 'resume' }); }, 'g']]];
     case 'undo': var r = s.results && s.results[s.results.length - 1]; if (!r) return null;
       return ['↶', 'Undone: ' + pn(r.pid) + ' is back in the pool', r.r === 'sold' ? 'Undone by mistake? <b>Give back</b> to ' + tn(r.team) + ' at ' + f(r.amt) + '.' : 'Undone by mistake? Call him again and mark Unsold.',

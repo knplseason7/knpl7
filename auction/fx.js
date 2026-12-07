@@ -1,4 +1,4 @@
-/* XBID motion – bidding paddle, auction gavel and logo shine.
+/* XBID motion – the gavel on the SOLD screen (bids keep the classic look; the paddle code stays here, unused).
    Pure CSS + inline SVG: no libraries, no downloads, no sound. Every effect is a short-lived
    node that animates only transform/opacity and removes itself, so the page stays as fast as before.
    KFX.onState(s, {
@@ -32,11 +32,8 @@
     '.kfx-gv .rp{opacity:0;transform-origin:185px 262px}.kfx-gv.go .rp{animation:kfxRip .9s cubic-bezier(.16,1,.3,1) .6s}.kfx-gv.go .rp2{animation-delay:.7s}' +
     '@keyframes kfxRip{0%{transform:scale(.5);opacity:.95}100%{transform:scale(2.6);opacity:0}}' +
     '.kfx-shake{animation:kfxShake .36s cubic-bezier(.36,.07,.19,.97) .6s both}@keyframes kfxShake{20%{transform:translate(-4px,4px)}45%{transform:translate(4px,-3px)}70%{transform:translate(-2px,2px)}100%{transform:none}}' +
-    /* light sweep across the XBID badge (idle screens, landing) */
-    '.xbadge{position:relative;overflow:hidden}.xbadge:after{content:"";position:absolute;top:-20%;left:-140%;width:55%;height:140%;pointer-events:none;' +
-    'background:linear-gradient(110deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.28) 45%,rgba(19,208,128,.22) 55%,rgba(255,255,255,0) 100%);transform:skewX(-22deg);animation:kfxShine 4.5s cubic-bezier(.25,1,.5,1) 1.2s infinite}' +
-    '@keyframes kfxShine{0%{left:-140%}40%,100%{left:180%}}' +
-    '@media (prefers-reduced-motion:reduce){.kfx,.xbadge:after{display:none!important}.kfx-gv .hm{animation:none!important}}';
+    '.tm.flash{animation:kfxFlashIn .7s ease-out}@keyframes kfxFlashIn{0%{box-shadow:inset 0 0 0 3px rgba(255,210,63,.9),inset 0 0 22px rgba(255,210,63,.45)}100%{box-shadow:inset 0 0 0 0 rgba(255,210,63,0),inset 0 0 0 rgba(255,210,63,0)}}' +
+    '@media (prefers-reduced-motion:reduce){.kfx{display:none!important}.kfx-gv .hm{animation:none!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -131,14 +128,6 @@
   function onState(s, o) {
     o = o || {}; var p = prev; prev = s ? { pid: s.cur && s.cur.pid, bid: s.cur && s.cur.bid, by: s.cur && s.cur.by, phase: s.phase, last: s.last && (s.last.pid + '|' + s.last.team) } : null;
     if (!s || !p || !window.KA) return;
-    var cur = s.cur, fresh = false;
-    if (cur && cur.by != null && cur.bid != null && cur.pid === p.pid && (cur.bid !== p.bid || cur.by !== p.by) && (s.phase === 'bidding' || s.phase === 'going')) {
-      var t = KA.team(cur.by), mine = o.mine != null && cur.by === o.mine;
-      fresh = true;
-      if (o.price) { o.price.classList.remove('kfx-pop'); void o.price.offsetWidth; o.price.classList.add('kfx-pop'); }
-      var tl = o.anchor ? o.anchor(cur.by, mine) : null; if (tl && tl.getBoundingClientRect().width) { tl.classList.remove('kfx-glow'); void tl.offsetWidth; tl.classList.add('kfx-glow'); }
-    }
-    if (o.lead && cur && cur.by != null && (s.phase === 'bidding' || s.phase === 'going' || s.phase === 'paused' || s.phase === 'sold')) decorate(o.lead, KA.team(cur.by), o.mine != null && cur.by === o.mine, !!fresh);
     if (o.gavel) {
       var host = o.gavel();
       if (s.phase === 'sold' && s.last && s.last.team != null) { if (p.phase !== 'sold' || p.last !== (s.last.pid + '|' + s.last.team)) setTimeout(function () { gavel(host, { w: o.gavelW }); }, 30); }
