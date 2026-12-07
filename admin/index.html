@@ -55,11 +55,11 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
   function start() { loadMeta().then(draw); clearInterval(TMR); TMR = setInterval(function () { if (VIEW === 'contests') refresh().then(function () { loadMeta().then(function () { if (!SEL && !document.activeElement || document.activeElement.tagName !== 'INPUT') draw(); }); }); }, 15000); }
   /* ---------- shell */
   function draw() {
-    var navs = [['home', '🏠 Home'], ['contests', '🏆 Contests'], ['launch', '🚀 Launch'], ['sponsors', '🤝 Sponsors'], ['auction', '🔨 Mega Auction'], ['links', '🧰 All Tools']];
+    var navs = [['home', '🏠 Home'], ['contests', '🏆 Contests'], ['launch', '🚀 Launch'], ['sponsors', '🤝 Sponsors'], ['finance', '💰 Finance Desk'], ['auction', '🔨 Mega Auction'], ['links', '🧰 All Tools']];
     $('root').innerHTML = '<div class="hd"><img class="l" src="../bidcast/knpl-logo.png" alt=""><b>KNPL ADMIN DESK<small>KERALA NAMBOODIRIS PREMIER LEAGUE</small></b><span class="sp"></span><span class="pill ' + (PRACT ? 'pr' : 'on') + '">' + (PRACT ? 'PRACTICE ROOM' : 'REAL ROOM') + '</span><button class="btn sm" id="lo">Lock</button></div><div class="nav">' + navs.map(function (n) { return '<button data-v="' + n[0] + '" class="' + (VIEW === n[0] ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div><main id="mn"></main>';
     [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { VIEW = b.getAttribute('data-v'); SEL = null; if (VIEW === 'contests') refresh().then(function () { loadMeta().then(draw); }); else if (VIEW === 'launch') loadLaunch().then(draw); else if (VIEW === 'sponsors') loadSp().then(draw); else draw(); }; });
     $('lo').onclick = function () { try { sessionStorage.removeItem(SK); } catch (e) {} CODE = ''; clearInterval(TMR); gate(); };
-    var m = $('mn'); ({ home: home, contests: contests, launch: launchView, sponsors: sponsorsView, auction: auction, links: links })[VIEW](m);
+    var m = $('mn'); ({ home: home, contests: contests, launch: launchView, sponsors: sponsorsView, finance: financeView, auction: auction, links: links })[VIEW](m);
   }
   function tile(i, t, d, href, chips, soon) { return '<a class="tile' + (soon ? ' soon' : '') + '" ' + (href ? 'href="' + href + '" target="_blank" rel="noopener"' : '') + '><div class="ic">' + i + '</div><b>' + t + '</b><span class="d">' + d + '</span><div class="row">' + (chips || []).map(function (c) { return '<span class="chip ' + (c[1] || '') + '">' + c[0] + '</span>'; }).join('') + '</div></a>'; }
   var pr = PRACT ? '?room=practice' : '';
@@ -123,6 +123,12 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
         '<div class="note" style="border-color:' + (same ? '#1c6b47' : '#6b5a1c') + '">' + (LC.tournament.id ? (same ? '✅ The relay is on the saved tournament.' : '⚠️ The relay is publishing a different tournament (' + esc(t.name) + ') than the saved link. Open the KNPL-7 tournament on CricHeroes and start the relay there.') : 'Save the tournament link first.') + (fresh ? '' : ' ⚠️ The relay has not published for over 2 minutes – it may not be running (normal before the tournament).') + '</div>';
       out.innerHTML = RT;
     }).catch(function (e) { RT = '<div class="note" style="border-color:#6b2c2c">❌ Could not read the relay feed: ' + esc(e.message) + '. Check the feed address.</div>'; out.innerHTML = RT; });
+  }
+  /* ---------- Finance Desk, shown inside the Admin Desk (it keeps its own finance login) */
+  function financeView(m) {
+    var u = '../finance/';
+    m.innerHTML = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0">Finance Desk</h2><span class="mu" style="flex:1;min-width:200px;font-size:12.5px">Income approvals, budget, expenses and the consolidated statement. Sign in with the finance code.</span><a class="btn" href="' + u + '" target="_blank" rel="noopener">Open in a new tab ↗</a></div>' +
+      '<iframe src="' + u + '" title="KNPL Finance Desk" style="width:100%;height:calc(100vh - 190px);min-height:520px;border:1px solid var(--ln);border-radius:14px;background:#fff"></iframe>';
   }
   /* ---------- sponsors: demo links with the sponsor's name and logo */
   var SP = null, FD = null, NEWID = '', SPE = '';
