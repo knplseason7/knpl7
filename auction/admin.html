@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>XBID · Auctioneer · KNPL-7 Mega Auction</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=11x">
+<title>XBID · Auctioneer · KNPL-7 Mega Auction</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=12x">
 <style>
 /* calm, low-glare palette for hours of use */
 :root{--bg:#0f1318;--p1:#151a21;--p2:#1b222b;--p3:#222b36;--ln:#2a3442;--tx:#d9dee5;--mu:#8995a5;--ac:#e0b84c;--gr:#3fb27f;--rd:#d9675f;--am:#d99a3f;--bl:#5b8def}
@@ -187,6 +187,17 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 @media(max-width:700px){.pgridT{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.pdt{padding:4px 2px;border-radius:10px}.pdt span{display:none}.pdt em{font-size:9px}.phd{flex-wrap:wrap;gap:8px;position:relative;padding-right:50px}.pclose{position:absolute;top:8px;right:8px}.pin{flex:1 1 55%}.pnm{white-space:normal;font-size:22px}.pbid{flex:1 1 calc(100% - 90px);display:flex;align-items:center;gap:10px;text-align:left;flex-wrap:wrap}.pbid small{width:100%}#padLd{justify-content:flex-start}.pctl .b2{flex-basis:70px;padding:10px 4px;font-size:12px}}
 @keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
 @media(max-width:900px){.bar #qPad{display:none!important}}
+.fix{position:fixed;left:12px;top:58px;transform:translateY(-12px);opacity:0;visibility:hidden;z-index:19;width:min(500px,calc(100vw - 24px));background:#13203d;border:2px solid var(--ac);border-radius:16px;padding:10px 40px 10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.55);transition:transform .2s,opacity .2s;color:#fff;pointer-events:none}
+.fix.show{transform:none;opacity:1;visibility:visible;pointer-events:auto}.fix .ft{display:flex;gap:8px;align-items:center;font:800 15px/1.2 Inter,sans-serif}.fix .ft span{font-size:20px}
+.fix .fh{font-size:13px;line-height:1.35;color:#c6d0e4;margin:4px 0 8px}.fix .fh b{color:#fff}.fix .fb{display:flex;gap:8px;flex-wrap:wrap}.fix .fb .b2{padding:8px 14px}
+.fix .fb button,.pfx button{display:inline-flex;flex-direction:row;align-items:center;gap:6px;width:auto;height:auto;min-height:0;white-space:nowrap}
+.pfx{display:none;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;font:700 13px Inter,sans-serif;color:#fff}.pfx.show{display:flex}.pfx .b2{padding:5px 12px;font-size:13px}.pfx .x{background:none;border:0;color:#aab;font-size:15px;cursor:pointer}
+.fix .fx{position:absolute;top:6px;right:8px;background:none;border:0;color:#aab;font-size:18px;cursor:pointer}
+.netw{position:fixed;inset:0;z-index:19;display:none;align-items:center;justify-content:center;background:rgba(4,8,18,.78);padding:14px}.netw.show{display:flex}
+.netw .nb{width:min(620px,96vw);background:#101a33;border:2px solid #f2994a;border-radius:20px;padding:18px 20px;color:#fff}
+.netw h3{margin:0 0 6px;font:800 22px Inter,sans-serif;color:#f2c94c}.netw .nl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.netw .nl span{display:flex;align-items:center;gap:5px;background:#1c2a4d;border-radius:999px;padding:4px 10px 4px 4px;font:700 13px Inter}.netw .nl img{width:22px;height:22px;border-radius:50%;background:#fff}
+.netw .sayq{background:#f2c94c;color:#231a00;border-radius:12px;padding:10px 12px;font:800 15px/1.35 Inter,sans-serif;margin:10px 0}.netw .sayq small{display:block;font-weight:700;margin-top:4px}
+.netw p{margin:6px 0;color:#c6d0e4;font-size:14px}.netw .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.netw .row .b2{flex:1;padding:12px;min-width:150px}
 </style></head><body>
 <div class="bar">
   <img class="k" src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:26px"><div class="t" style="font-size:15px">AUCTIONEER</div><span class="modeb" id="modeB">DEMO</span>
@@ -263,7 +274,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
     <div class="row"><select id="cTeam" style="flex:1"></select></div>
     <div class="cgal" id="cgal"></div>
     <div class="row"><button class="b2 y" id="cGo">⬇ Download PNG</button><button class="b2" id="cAll">⬇ All 16 teams</button></div><div id="cMsg" style="color:var(--mu);font-size:12px;margin-top:6px"></div></div>
-  <div class="tb" id="t-safe"><div class="sh">Backup</div><div class="row"><button class="b2" id="bExp">⬇ Backup file</button><button class="b2" id="bCsv">⬇ Results (Excel)</button></div><div id="bakInfo" style="color:var(--mu);font-size:12px;margin-top:6px"></div>
+  <div class="tb" id="t-safe"><div class="sh">Backup</div><div class="row"><button class="b2" id="bExp">⬇ Backup file</button><button class="b2" id="bCsv">⬇ Results (Excel)</button><button class="b2 y" id="bAud">📋 Rule audit</button></div><div id="bakInfo" style="color:var(--mu);font-size:12px;margin-top:6px"></div>
     <div class="sh" style="margin-top:18px">Standby</div><div class="row"><button class="b2 r" id="bOff">Switch to STANDBY</button><button class="b2" id="bUp" style="display:none">⬆ Send to server</button><label class="b2" style="cursor:pointer">⬆ Load file<input type="file" id="fBak" accept=".json" style="display:none"></label></div>
     <div class="sh" style="margin-top:18px">Reset</div><div id="rstArea">
       <div class="rbox"><h4>🔁 Reset for DEMO</h4><p>Clears all bids for another mock run. Owners and drafted players stay with their teams.</p><div class="row"><input id="rstD" placeholder="Type DEMO" style="width:130px"><button class="b2 y" id="bRstD">RESET FOR DEMO</button></div></div>
@@ -279,7 +290,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 <div class="sheet" id="br" style="left:50%;top:40%;transform:translate(-50%,-50%);width:min(500px,92vw);padding:22px;text-align:center;border-color:var(--ac)"></div>
 <div class="sheet" id="ask"><h3 id="askT"></h3><p id="askP"></p><div class="row" style="justify-content:center;margin-top:16px"><button class="b2" id="askN">Cancel</button><button class="b2 y" id="askY">OK</button></div></div>
 <div class="off" id="offBar">STANDBY – running on this laptop. Tap a team for paddle bids. <a href="live.html?local=1&big=1" target="_blank" style="color:#fff">Open standby screen ↗</a></div>
-<script src="cards.js?v=3" defer></script><script src="engine.js?v=13"></script><script src="common.js?v=25"></script>
+<script src="cards.js?v=3" defer></script><script src="engine.js?v=14"></script><script src="common.js?v=26"></script>
 <script>
 var E = KEngine, C = null, S = null, CODE = '', OFF = false, L = null, bc = new BroadcastChannel('knpl-auction'), SHOWN = null, SHEET = null, WHY = '';
 var SHORT = { DOM1: 'DOM 1', DOM2: 'DOM 2', RSE1: 'RSE 1', RSE2: 'RSE 2', RSC1: 'RSC 1', RSC2: 'RSC 2', R3: 'R 3' };
@@ -457,7 +468,7 @@ function local(m) {
     case 'sell': r = E.sell(s, P, now); if (r.ok) fx = { sold: s.last }; break;
     case 'unsold': r = E.unsold(s, P, now); if (r.ok) { fx = { unsold: s.last }; E.autoStep(s); } break;
     case 'manual': r = E.manual(s, P, m.pid, Number(m.team), Number(m.amt), { force: !!m.force, extra: !!m.extra, cash: !!m.cash }, now); if (r.ok) fx = { sold: { pid: m.pid, team: Number(m.team), amt: Number(m.amt) } }; break;
-    case 'undo': r = E.undo(s, P); break; case 'step': r = E.setStep(s, m.k); break; case 'mode': r = E.setMode(s, m.k, m.m); break;
+    case 'undo': r = E.undo(s, P); break; case 'unbid': r = E.unbid(s, now); break; case 'recall': r = E.recall(s); break; case 'step': r = E.setStep(s, m.k); break; case 'mode': r = E.setMode(s, m.k, m.m); break;
     case 'bonus': r = E.setBonus(s, Number(m.team), !!m.on); if (r.ok && m.on) fx = { bonus: Number(m.team) }; break;
     case 'bonusno': if (s.breq) delete s.breq[Number(m.team)]; s.v++; break; case 'msg': r = E.setMsg(s, m.text); break;
     case 'coc': r = E.coc(s, Number(m.team), m.k, m.why, now); if (r.ok) fx = { coc: { team: Number(m.team), k: m.k, why: m.why || '' } }; break;
@@ -466,7 +477,7 @@ function local(m) {
     case 'reset': if (L.real) r = { ok: false, err: 'The auction is LIVE – reset is locked.' }; else { var v0 = L.v; L = E.init(KA.DATA); L.v = v0 + 1; s = L; } break;
     default: return;
   }
-  if (!r.ok) return KA.toast(r.err, true);
+  if (!r.ok) { fixHide(); NEXTFIX = false; return KA.toast(r.err, true); }
   localStorage.setItem(KA.k('knplAucBackup'), JSON.stringify({ at: Date.now(), state: L }));
   var p = pubLocal(fx); S = p; render(p); bc.postMessage(p);
 }
@@ -485,7 +496,7 @@ function start(code) {
     onStatus: function (s, r) { if (!OFF) KA.connPill($('conn'), s, r); },
     onMsg: function (m) {
       if (m.t === 'auth') { if (!m.ok) { $('lerr').textContent = m.error; localStorage.removeItem(KA.k('knplAucAdmin')); $('loginBox').style.display = ''; return; } localStorage.setItem(KA.k('knplAucAdmin'), code); $('loginBox').style.display = 'none'; $('app').style.display = ''; pullBackup().catch(function () {}); }
-      if (m.t === 'nack') KA.toast(m.error, true);
+      if (m.t === 'nack') { KA.toast(m.error, true); fixHide(); NEXTFIX = false; }
     },
     onState: function (s) { if (OFF) return; S = s; render(s); if (s.fx && (s.fx.sold || s.fx.unsold)) pullBackup().catch(function () {}); } });
   setInterval(function () { if (!OFF && C.authed) pullBackup().catch(function () {}); }, 15000);
@@ -582,7 +593,7 @@ function renderPlayer(s, pl) {
   $('pn').textContent = pl.n; var st = pl.st || {}; $('pm').innerHTML = KA.esc([pl.sty, st.m ? st.m + ' matches' : '', st.runs ? KA.fmt(st.runs) + ' runs' : '', st.wk ? st.wk + ' wkts' : ''].filter(Boolean).join(' · '));
   $('parts').innerHTML = KA.parts(pl); $('form').innerHTML = KA.form(pl); $('keys').innerHTML = KA.keys(pl, 5);
 }
-function render(s) {
+function render(s) { try { fixNext(s); } catch (e) {}
   var P = KA.P, cur = s.cur, pl = cur && s.phase !== 'idle' ? P[cur.pid] : null, ph = s.phase;
   $('vw').textContent = '👁 ' + (s.viewers || '–');
   $('steps').innerHTML = E.STEPS.map(function (x) { var n = s.pools[x.k] || 0; return '<button class="' + (x.k === s.step ? 'on' : '') + (n ? '' : ' empty') + '" data-k="' + x.k + '" title="' + x.name + '">' + SHORT[x.k] + '<b>' + n + '</b></button>'; }).join('');
@@ -657,8 +668,108 @@ function renderTools(s) {
 setInterval(function () { if (!S || !S.cur || S.phase !== 'bidding' || !S.cur.deadline) { $('secs').textContent = S && S.phase === 'going' ? '🔨' : S && S.phase === 'paused' ? '❚❚' : '–'; $('ring').style.setProperty('--p', 0); return; } var now = OFF ? Date.now() : C.now(), left = Math.max(0, S.cur.deadline - now), tot = S.cur.bid == null ? E.FIRST_MS : E.NEXT_MS; $('secs').textContent = Math.ceil(left / 1000); $('ring').style.setProperty('--p', left / tot); $('ring').className = 'ring' + (left < 4000 ? ' hot' : ''); }, 200);
 setInterval(function () { if (S && !S.real && $('liveBox')) $('liveBox').style.display = (OFF || !C ? Date.now() : C.now()) >= E.LIVE_FROM ? '' : 'none'; }, 20000);
 KA.keepAlive({ backMsg: 'Console stays open', confirmLeave: function () { return !!S; } });
-KA.load().then(function () { KA.availLoad(function () { try { SHOWN = null; if (S) render(S); } catch (e) {} }); KA.spons(null, function () { if ($('t-spon').className.indexOf('on') >= 0) renderSpons(); }); var c = KA.PRACT ? 'PRACTICE' : localStorage.getItem(KA.k('knplAucAdmin')); if (c) start(c); else $('loginBox').style.display = ''; });
+
+
+/* ---------- end-of-auction rule audit (Rule Book Rev. 4A): one line per team, ✔ / ✖ for each rule, plus every sale not made by open bidding */
+function auditDoc(s) {
+  var P = KA.P, f = KA.fmt, rows = '', bad = 0, notes = '';
+  s.teams.forEach(function (tm, i) {
+    var t = KA.team(i), c = E.counts(s, P, i), cap = E.SR_CAP + (tm.bonus ? E.BONUS : 0), n = tm.squad.length;
+    var ck = [[n === E.SQUAD, n + '/14'], [tm.pts <= E.PURSE, f(tm.pts)], [tm.sr <= cap, tm.sr + ' / ' + cap], [c.C + c.D <= E.MAX_TOP, (c.C + c.D) + ' / 6'], [n < E.SQUAD ? null : c.R >= 8, c.R + (n < E.SQUAD ? ' so far' : '')]];
+    var ok = ck.every(function (x) { return x[0] !== false; }); if (!ok) bad++;
+    rows += '<tr class="' + (ok ? '' : 'bad') + '"><td><img src="' + t.logo + '"> ' + KA.esc(t.n) + '</td>' + ck.map(function (x) { return '<td class="' + (x[0] === null ? 'i' : x[0] ? 'y' : 'n') + '">' + (x[0] === null ? '' : x[0] ? '✔ ' : '✖ ') + x[1] + '</td>'; }).join('') +
+      '<td class="i">C ' + c.C + ' · DA ' + c.DA + ' · DC ' + c.DC + ' · RSE ' + c.RSE + ' · RSC ' + c.RSC + '</td><td>' + (tm.bonus ? '⭐ used' : '–') + '</td><td>' + ((s.coc && s.coc[i] || []).map(function (x) { return x.k === 'mark' ? '🟥' : '🟨'; }).join('') || '–') + '</td></tr>';
+  });
+  (s.results || []).forEach(function (r) {
+    if (r.r !== 'sold' || r.how === 'bid') return;
+    notes += '<tr><td>' + KA.esc(P[r.pid].n) + '</td><td>' + KA.esc(KA.team(r.team).n) + '</td><td>' + f(r.amt) + '</td><td>' + ({ manual: '✍️ Given by auctioneer', 'tie-cash': '💰 Tie – cash bid' + (r.cash ? ' ₹' + f(r.cash) : ''), round4: 'Round 4' }[r.how] || r.how) + '</td><td>' + KA.esc(KA.stepName(r.step)) + '</td><td>' + new Date(r.at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) + '</td></tr>';
+  });
+  var sold = (s.results || []).filter(function (r) { return r.r === 'sold'; }).length, uns = Object.keys(s.status).filter(function (id) { return s.status[id] === 'unsold' || s.status[id] === 'pool'; }).length;
+  return '<!doctype html><html><head><meta charset="utf-8"><title>KNPL-7 Auction – Rule audit</title><style>body{font:13px/1.35 Inter,Arial,sans-serif;color:#1d2340;margin:18px}h1{font-size:22px;margin:0}p{margin:4px 0 10px;color:#555}table{width:100%;border-collapse:collapse;margin-bottom:16px}th,td{border:1px solid #d8dde8;padding:5px 7px;text-align:left;vertical-align:middle}th{background:#1c2b5a;color:#fff}td img{width:20px;height:20px;border-radius:50%;vertical-align:middle}td.y{color:#127a3e}td.n{color:#c0262d;font-weight:800;background:#fdecec}td.i{color:#555;font-size:12px}tr.bad td:first-child{font-weight:800;color:#c0262d}.sum{font:800 16px Inter,Arial;padding:10px 12px;border-radius:10px;margin:8px 0 12px;background:' + (bad ? '#fdecec;color:#c0262d' : '#e8f7ee;color:#127a3e') + '}button{font:700 14px Inter,Arial;padding:8px 16px;margin-bottom:10px}@media print{button{display:none}}</style></head><body>' +
+    '<button onclick="print()">🖨 Print / Save as PDF</button><h1>KNPL-7 Mega Auction – Rule audit (Rule Book Rev. 4A)</h1><p>' + (s.real ? 'LIVE auction' : 'DEMO / mock') + ' · made ' + new Date().toLocaleString('en-IN') + ' · ' + sold + ' players sold · ' + uns + ' not sold</p>' +
+    '<div class="sum">' + (bad ? '✖ ' + bad + ' team' + (bad > 1 ? 's' : '') + ' not yet meeting every rule – see red cells' : '✔ All 16 teams meet every rule') + '</div>' +
+    '<table><tr><th>Team</th><th>Players (14)</th><th>Points used (≤ 1,00,000)</th><th>Skill Rating (≤ cap)</th><th>Con + Dom (≤ 6)</th><th>Rising Stars (≥ 8)</th><th>Categories</th><th>+25</th><th>Cards</th></tr>' + rows + '</table>' +
+    '<h1 style="font-size:17px">Sales not made by open bidding</h1><p>Every player given by the auctioneer, won by cash bid or in Round 4.</p>' + (notes ? '<table><tr><th>Player</th><th>Team</th><th>Points</th><th>How</th><th>Round</th><th>Time</th></tr>' + notes + '</table>' : '<p><b>None</b> – every player was sold by open bidding.</p>') +
+    '<p style="color:#888">Rules checked by the XBID engine during bidding: points reserve (Rule 6.3), Skill Rating cap, category and round limits, tie and cash bid (Rule 9.3).</p></body></html>';
+}
+$('bAud').onclick = function () { var s = OFF ? L : S; if (!s) return; var w = window.open('', '_blank'); if (!w) return KA.toast('Allow pop-ups to open the audit', true); w.document.open(); w.document.write(auditDoc(s)); w.document.close(); };
+
+/* ---------- correction card: after every auctioneer action, a short note and one tap to put it right */
+var FIXT = null, NEXTFIX = false;
+function fixShow(ic, title, how, btns, ms) {
+  var el = $('fix'); btns = btns || [];
+  el.innerHTML = '<button class="fx" onclick="fixHide()" aria-label="Close">✕</button><div class="ft"><span>' + ic + '</span><b>' + title + '</b></div><div class="fh">' + how + '</div>' +
+    (btns.length ? '<div class="fb">' + btns.map(function (b, i) { return '<button class="b2 ' + (b[2] || '') + '" data-i="' + i + '">' + b[0] + '</button>'; }).join('') + '</div>' : '');
+  [].forEach.call(el.querySelectorAll('.fb button'), function (b) { b.onclick = function () { var f = btns[+b.dataset.i][1]; fixHide(); f(); }; });
+  if (PAD && $('padFix')) {            // manual bidding: the note sits inside the top panel, never over a button
+    el.className = 'fix'; var pf = $('padFix');
+    pf.innerHTML = '<span>' + ic + ' ' + title + '</span>' + btns.map(function (b, i) { return '<button class="b2 ' + (b[2] || '') + '" data-i="' + i + '">' + b[0] + '</button>'; }).join('') + '<button class="x" aria-label="Close">✕</button>';
+    [].forEach.call(pf.querySelectorAll('button[data-i]'), function (b) { b.onclick = function () { var f = btns[+b.dataset.i][1]; fixHide(); f(); }; });
+    pf.querySelector('.x').onclick = fixHide; pf.className = 'pfx show'; clearTimeout(FIXT); FIXT = setTimeout(fixHide, ms || 12000); return;
+  }
+  el.className = 'fix show'; clearTimeout(FIXT); FIXT = setTimeout(fixHide, ms || 12000);
+}
+function fixHide() { clearTimeout(FIXT); var el = $('fix'); if (el) el.className = 'fix'; var pf = $('padFix'); if (pf) pf.className = 'pfx'; }
+function fixFor(m, s) {
+  var P = KA.P, cur = s && s.cur, f = KA.fmt;
+  function pn(id) { return KA.esc(P[id] ? P[id].n : ''); } function tn(i) { return KA.esc(KA.team(Number(i)).n); }
+  var UNDO = ['↶ Undo', function () { act({ t: 'undo' }); }, 'r'];
+  switch (m.t) {
+    case 'sell': if (!cur || cur.by == null) return null; return ['🔨', 'Sold: ' + pn(cur.pid) + ' → ' + tn(cur.by) + ' · ' + f(cur.bid), 'Wrong team or points? <b>Undo</b> puts him back in the pool – call him again with 📋 Call.', [UNDO]];
+    case 'unsold': if (!cur) return null; return ['✕', 'Unsold: ' + pn(cur.pid), 'Marked unsold by mistake? <b>Undo</b> puts him back in the pool – call him again with 📋 Call.', [UNDO]];
+    case 'manual': return ['✍️', 'Given: ' + pn(m.pid) + ' → ' + tn(m.team) + ' · ' + f(m.amt), 'Wrong player, team or points? <b>Undo</b> takes him out of the squad again.', [UNDO]];
+    case 'bidfor': return ['🏓', 'Bid: ' + tn(m.team) + ' · ' + f(m.amt), 'Wrong team tapped? <b>Remove bid</b> – the previous bid comes back and the timer restarts.', [['↶ Remove bid', function () { act({ t: 'unbid' }); }, 'r']], 7000];
+    case 'tiefor': return ['🤝', 'Tie recorded: ' + tn(m.team), 'Wrong team? <b>Re-open</b> clears the tie and bidding continues.', [['🔓 Re-open', function () { act({ t: 'reopen' }); }]]];
+    case 'next': NEXTFIX = true; return null;
+    case 'open': if (!cur) return null; return ['🟢', 'Bidding open · ' + pn(cur.pid), 'Opened too early? <b>Pause</b> stops the timer. Wrong player and no bid yet? <b>Put back</b>.', [['❚❚ Pause', function () { act({ t: 'pause' }); }], ['↩ Put back', function () { act({ t: 'recall' }); }, 'r']], 8000];
+    case 'pause': return ['❚❚', 'Timer paused', 'Paused by mistake? <b>Resume</b> – teams get the time that was left.', [['▶ Resume', function () { act({ t: 'resume' }); }, 'g']]];
+    case 'undo': var r = s.results && s.results[s.results.length - 1]; if (!r) return null;
+      return ['↶', 'Undone: ' + pn(r.pid) + ' is back in the pool', r.r === 'sold' ? 'Undone by mistake? <b>Give back</b> to ' + tn(r.team) + ' at ' + f(r.amt) + '.' : 'Undone by mistake? Call him again and mark Unsold.',
+        r.r === 'sold' ? [['✍️ Give back', function () { act({ t: 'manual', pid: r.pid, team: r.team, amt: r.amt, force: true, cash: r.how === 'tie-cash', extra: r.how === 'round4' }); }, 'y']] : []];
+    case 'step': if (m.k === s.step) return null; var pk = s.step; return ['⏭', 'Moved to ' + KA.esc(KA.stepName(m.k)), 'Wrong round? Go back to <b>' + KA.esc(KA.stepName(pk)) + '</b>.', [['↩ Back', function () { act({ t: 'step', k: pk }); }]]];
+    case 'mode': var pm = s.mode[m.k]; if (pm === m.m) return null; return ['⇣', 'Calling order: ' + (m.m === 'rand' ? 'Random 🎲' : 'Highest SR first ⇣'), 'Changed by mistake? <b>Switch back</b>.', [['↩ Switch back', function () { act({ t: 'mode', k: m.k, m: pm }); }]]];
+    case 'poster': var pp = s.poster; if (m.k) { var pi = KA.PINFO[m.k] || {}; return [pi.ico || '🖼', KA.esc(pi.t || 'Poster') + ' on all screens', 'Wrong poster or too early? <b>Clear</b> it.' + (s.phase === 'bidding' ? ' The timer was paused – press Resume after.' : ''), [['✕ Clear', function () { setPoster(null); }]]]; }
+      if (!pp) return null; return ['🖼', 'Poster cleared', 'Cleared by mistake? <b>Show again</b>.', [['↩ Show again', function () { act({ t: 'poster', k: pp.k, note: pp.note }); }]]];
+    case 'coc': return [m.k === 'warn' ? '🟨' : '🟥', (m.k === 'warn' ? 'Warning: ' : 'Marking: ') + tn(m.team), 'Given to the wrong team? <b>Remove</b> it.', [['↶ Remove', function () { act({ t: 'cocdel', team: m.team }); }, 'r']]];
+    case 'bonus': if (!m.on) return null; return ['⭐', '+25 bonus: ' + tn(m.team), 'Given by mistake? <b>Remove</b> it.', [['↶ Remove', function () { act({ t: 'bonus', team: m.team, on: false }); }, 'r']]];
+    case 'cashopen': return ['💰', 'Cash bid open · 3 minutes', 'Opened by mistake? <b>Cancel</b> – the tie stays and you can Re-open.', [['✕ Cancel cash bid', function () { act({ t: 'cashcancel' }); }, 'r']]];
+    case 'recall': return ['↩', 'Player put back in the pool', 'Call the right player with ▶ Next or 📋 Call.', []];
+    case 'unbid': return ['↶', 'Last bid removed', 'The bid before it stands again. Tap the right team if it bid.', [], 6000];
+  }
+  return null;
+}
+var act0 = act; act = function (m) { var f = null; try { f = fixFor(m, S); } catch (e) {} act0(m); if (f) fixShow.apply(null, f); };
+function fixNext(s) { if (!NEXTFIX || !s || s.phase !== 'presented' || !s.cur) return; NEXTFIX = false; var id = s.cur.pid;
+  fixShow('📋', 'Called: ' + KA.esc(KA.P[id].n) + ' · ' + KA.esc(KA.P[id].c), 'Wrong player? <b>Put back</b> and call the right one with 📋 Call.', [['↩ Put back', function () { act({ t: 'recall' }); }, 'r']], 8000); }
+addEventListener('keydown', function (e) { if (e.key === 'Escape') fixHide(); });
+
+/* ---------- Wi-Fi watch: when several team phones stop answering, ask the auctioneer to check with the hall and offer MANUAL */
+var NW = { good: {}, snooze: 0, on: false };
+function netHide() { NW.on = false; $('netw').className = 'netw'; }
+function netShow(lost) {
+  var k = lost.join(','); if (NW.on === k) return; NW.on = k;
+  $('netB').innerHTML = '<h3>📶 ' + lost.length + ' team phones lost connection</h3><div class="nl">' + lost.map(function (i) { var t = KA.team(i); return '<span><img src="' + t.logo + '" alt="">' + KA.esc(t.n) + '</span>'; }).join('') + '</div>' +
+    '<p>Their phones stopped answering for more than 10 seconds – the venue Wi-Fi may be weak.</p>' +
+    '<div class="sayq">Ask the hall: “Can every team bid? Is anyone facing a problem?”<small>“എല്ലാ ടീമുകൾക്കും ബിഡ് ചെയ്യാൻ കഴിയുന്നുണ്ടോ? ആർക്കെങ്കിലും പ്രശ്നമുണ്ടോ?”</small></div>' +
+    '<p>If teams cannot bid, switch to <b>MANUAL</b>: teams raise their batons and you tap their team block. Switch back to ONLINE any time.</p>' +
+    '<div class="row">' + (S && S.phase === 'bidding' ? '<button class="b2" onclick="act({t:\'pause\'});">❚❚ Pause timer while asking</button>' : '') +
+    '<button class="b2 y" onclick="netHide();if(!PAD)padToggle();">🏓 Switch to MANUAL</button><button class="b2" onclick="NW.snooze=Date.now()+5*60000;netHide();">✔ All fine – ask again in 5 min</button></div>';
+  $('netw').className = 'netw show';
+}
+setInterval(function () {
+  if (!C || !C.seen || OFF || !S || KA.PRACT && !/netw=1/.test(location.search)) return;
+  var now = Date.now(); if (now - (C.seenAt || 0) > 8000) return;          // this laptop itself is offline – the connection light shows that
+  var i, lost = [];
+  for (i = 0; i < 16; i++) { var a = C.seen[i]; if (a != null && a < 7000) NW.good[i] = now; }
+  for (i = 0; i < 16; i++) { var g = NW.good[i]; if (!g) continue; var b = C.seen[i]; if ((b == null || b > 10000) && now - g > 10000 && now - g < 15 * 60000) lost.push(i); }
+  var busy = ['presented', 'bidding', 'going', 'paused'].indexOf(S.phase) >= 0;
+  if (PAD || !busy || lost.length < 3 || now < NW.snooze) { if (NW.on && (PAD || lost.length < 2)) netHide(); return; }
+  netShow(lost);
+}, 2000);
+
+KA.load().then(function () { KA.availLoad(function () { try { SHOWN = null; if (S) render(S); } catch (e) {} }); KA.warm(function () { return S; }); KA.spons(null, function () { if ($('t-spon').className.indexOf('on') >= 0) renderSpons(); }); var c = KA.PRACT ? 'PRACTICE' : localStorage.getItem(KA.k('knplAucAdmin')); if (c) start(c); else $('loginBox').style.display = ''; });
 </script><script src="home.js?v=1"></script>
+<div id="fix" class="fix" role="status"></div><div id="netw" class="netw"><div class="nb" id="netB"></div></div>
 <div id="pop" class="pop"><div class="pbx"><button class="px" onclick="popClose()" aria-label="Close">✕</button><div id="popB"></div></div></div>
 <div id="rot"><span>📱↻</span>Please turn your phone upright<small>The auctioneer screen works in portrait on a phone – or use a laptop</small></div>
 <div id="pad" class="pad"><div class="ptop">
@@ -669,7 +780,7 @@ KA.load().then(function () { KA.availLoad(function () { try { SHOWN = null; if (
 <button class="msw man" onclick="padToggle()" title="Back to ONLINE bidding"><span>ONLINE</span><i></i><span class="on">MANUAL</span></button></div>
 <div class="pctl"><button class="b2" id="pkNext" onclick="padK('bNext')">▶ Next <kbd>N</kbd></button><button class="b2" id="pkOpen" onclick="padK('bOpen')">🟢 Open <kbd>O</kbd></button><button class="b2" id="pkPause" onclick="padK('bPause')">❚❚ Pause <kbd>P</kbd></button><button class="b2" id="pkReopen" onclick="padK('bReopen')">↻ +10 s <kbd>R</kbd></button><button class="b2 g" id="pkSell" onclick="padK('bSell')">🔨 SOLD <kbd>S</kbd></button><button class="b2 r" id="pkUnsold" onclick="padK('bUnsold')">✕ Unsold <kbd>U</kbd></button><button class="b2" id="pkUndo" onclick="padK('bUndo')">↶ Undo <kbd>Z</kbd></button>
 <span class="psep"></span><button class="b2 s" onclick="openTools('call')">📋 Call</button><button class="b2 s" onclick="openTools('give')">✍️ Give</button><button class="b2 s" id="pkLunch" onclick="$('qLunch').click()">🍛 Lunch</button><button class="b2 s" id="pkTea" onclick="$('qTea').click()">☕ Tea</button><button class="b2 s" onclick="openTools('msg')">🖼 Posters</button><button class="b2 s" onclick="openTools('safe')">🛟 Standby</button></div>
-<div class="phint" id="padHint"></div></div>
+<div class="phint" id="padHint"></div><div class="pfx" id="padFix"></div></div>
 <div class="pgridT" id="padG"></div></div>
 <div id="padNo" class="padno" onclick="this.className='padno'"><div class="nw">NOT ELIGIBLE</div><img id="padNoL" alt=""><div class="nt" id="padNoT"></div><div class="nr" id="padNoR"></div><button class="b2 y" onclick="event.stopPropagation();document.getElementById('padNo').className='padno'">OK – tell the team, continue bidding</button></div>
 </body></html>

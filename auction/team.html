@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1222">
-<title>XBID · KNPL-7 Mega Auction · Team</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=11x">
+<title>XBID · KNPL-7 Mega Auction · Team</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=12x">
 <style>
 :root{--bg:#0b1222;--p1:#121b2f;--p2:#18233b;--ln:rgba(255,255,255,.08);--tx:#eef2f8;--mu:#8e9bb3;--ac:#f0c04c;--gr:#2fbf7a;--rd:#e5544f}
 html,body{background:var(--bg);color:var(--tx);height:100%;overflow:hidden}
@@ -52,7 +52,7 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
 .wal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.wal div{background:var(--p1);border-radius:10px;padding:6px 8px}.wal span{display:block;font-size:10px;color:var(--mu)}.wal b{font:800 20px 'Saira Condensed','Arial Narrow',sans-serif}
 .nx div{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--ln);font-size:13px}.nx img{width:34px;height:43px;border-radius:8px;object-fit:cover;object-position:50% 22%}
 /* bottom tabs (phones) */
-.nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+.nav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
 .nav button{padding:10px 4px 8px;background:none;color:var(--mu);font:700 11px Inter;display:flex;flex-direction:column;align-items:center;gap:2px}.nav button i{font-style:normal;font-size:18px}.nav button.on{color:var(--ac)}
 /* teams, players, picks */
 #v-teams.on,#v-players.on{overflow:auto;overscroll-behavior:contain}
@@ -96,7 +96,7 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
   .tabv{display:none!important}.nav{display:none}
   #v-bid{display:flex!important;flex-direction:column;gap:10px;grid-column:1;grid-row:1/3;overflow:auto}
   .tabv.r{display:flex!important;flex-direction:column;gap:10px;grid-column:2;grid-row:2;overflow:auto}
-  .rtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;grid-column:2;grid-row:1;background:var(--p1);border-radius:12px;padding:4px}
+  .rtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;grid-column:2;grid-row:1;background:var(--p1);border-radius:12px;padding:4px}
   .rtabs button{padding:8px 4px;border-radius:9px;background:none;color:var(--mu);font:700 13px Inter}.rtabs button.on{background:var(--p2);color:var(--ac)}
   .sq{grid-template-columns:repeat(7,minmax(0,1fr))}
   .ph{width:clamp(110px,20vh,170px)}
@@ -138,6 +138,12 @@ main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0
 img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;object-fit:contain!important;object-position:center!important;border-radius:50%!important;background:#fff!important;padding:7%;box-sizing:border-box;align-self:center;border:0!important;box-shadow:0 0 0 3px #0b1222,0 0 0 6px #f0c04c,0 0 0 8px #13a3a0,0 0 26px rgba(240,192,76,.55)!important;margin:8px;animation:kaLogoGlow 3s ease-in-out infinite}
 @keyframes kaLogoGlow{0%,100%{box-shadow:0 0 0 3px #0b1222,0 0 0 6px #f0c04c,0 0 0 8px #13a3a0,0 0 18px rgba(240,192,76,.4)}50%{box-shadow:0 0 0 3px #0b1222,0 0 0 6px #f0c04c,0 0 0 8px #13a3a0,0 0 34px rgba(240,192,76,.75)}}
 .chip:empty{display:none!important}
+.rlg{display:flex;gap:6px;align-items:center;justify-content:space-between}.rlg .lg2{display:flex;background:var(--p1);border-radius:999px;padding:3px}.rlg .lg2 button{border:0;background:none;color:var(--mu);font:800 13px Inter;padding:6px 14px;border-radius:999px}.rlg .lg2 button.on{background:var(--ac);color:#231a00}
+.rbx{background:var(--p1);border-radius:14px;padding:10px 12px}.rbx h4{margin:0 0 6px;font:800 15px Inter}.rbx ul{margin:0;padding-left:0;list-style:none;display:grid;gap:6px}.rbx li{font-size:13px;line-height:1.4;display:flex;gap:8px}.rbx li i{font-style:normal;flex:none}
+.rbx.do{border-left:4px solid var(--gr)}.rbx.dont{border-left:4px solid var(--rd)}.rk2{display:grid;gap:6px}.rk2 button{display:block;width:100%;text-align:left;background:var(--p1);border:1px solid var(--ln);border-radius:12px;padding:9px 12px;color:var(--tx);font:700 13px Inter}.rk2 button small{display:block;color:var(--mu);font-weight:600;margin-top:2px;font-size:12px;line-height:1.35}
+.wal div{cursor:pointer}.wal span:after{content:" ⓘ";opacity:.7}.sqr{cursor:pointer}
+.rok{display:block;width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:var(--ac,#f0c04c);color:#231a00;font:800 16px Inter}
+.alrt{position:fixed;left:50%;top:64px;transform:translate(-50%,-20px);opacity:0;visibility:hidden;z-index:93;width:min(460px,94vw);background:#1b2a4f;border:2px solid var(--ac);border-radius:14px;padding:10px 14px;color:#fff;font:700 14px/1.35 Inter;box-shadow:0 10px 28px rgba(0,0,0,.5);transition:transform .25s,opacity .25s}.alrt.show{transform:translate(-50%,0);opacity:1;visibility:visible}.alrt small{display:block;font-weight:600;color:#c6d0e4;margin-top:2px}.alrt.warn{border-color:#f2994a}
 </style></head><body>
 <div id="loginBox" class="login" style="display:none">
   <div style="display:flex;align-items:center;justify-content:center;gap:14px"><img src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:60px"></div><h2 class="big" style="font-size:28px;margin:8px 0">Team login</h2>
@@ -146,9 +152,9 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 </div>
 <div class="hd" id="hd" style="display:none"><img class="lg" id="tlogo" src="" alt=""><div style="min-width:0"><b id="tcode">–</b><small id="stepName">–</small></div><span id="cards"></span><div class="sp"></div><span id="conn" class="pill"><i></i>…</span><button class="bon" id="bonB" title="Ask the auctioneer for your one-time +25 Skill Rating bonus">⭐ +25</button><button class="ib" id="attn" title="Need help – the auctioneer will pause">✋</button></div>
 <div id="fair" class="fair"></div>
-<div id="kicked" class="banner">This team is now logged in on another device.</div>
+<div id="alrt" class="alrt" role="status"></div><div id="kicked" class="banner">This team is now logged in on another device.</div>
 <main id="app" style="display:none">
-  <div class="rtabs" id="rtabs"><button data-v="team" class="on">👥 My team</button><button data-v="teams">🏟 Teams</button><button data-v="players">★ Players</button></div>
+  <div class="rtabs" id="rtabs"><button data-v="team" class="on">👥 My team</button><button data-v="teams">🏟 Teams</button><button data-v="players">★ Players</button><button data-v="rules">📘 Rules</button></div>
   <section class="tabv on" id="v-bid">
     <div class="pc"><img class="ph" id="ph" src="../bidcast/knpl-logo.png" alt=""><div style="min-width:0"><span class="chip" id="cat"></span><div class="nm" id="pname">Waiting…</div><div class="mt" id="pmeta"></div></div><div class="srx" id="srx" style="visibility:hidden"><div><span id="srv">–</span><small>SR</small></div></div></div>
     <div class="ins" id="tins" style="display:none"></div>
@@ -182,19 +188,20 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
     <a class="pill" href="net.html" target="_blank" style="align-self:start;margin-top:8px">📶 Network check</a>
     <div class="pwrt"><img src="m/xbid-dark.png?v=2" alt="XBID" class="xbw"><small>POWERED BY</small><img src="../bidcast/tenvox-logo.png" alt="TENVOX Sports"></div>
   </section>
+  <section class="tabv" id="v-rules"><div id="rulesV"></div></section>
 </main>
-<nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="teams"><i>🏟</i>Teams</button><button data-v="players"><i>★</i>Players</button></nav>
+<nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="teams"><i>🏟</i>Teams</button><button data-v="players"><i>★</i>Players</button><button data-v="rules"><i>📘</i>Rules</button></nav>
 <div class="tsh" id="tsh"><div class="tshc" id="tshc"></div></div>
 <div class="cocpop" id="cocpop"><div class="cd" id="cocCard"></div><h3 id="cocT"></h3><p id="cocP"></p></div>
-<script src="engine.js?v=13"></script><script src="common.js?v=25"></script>
+<script src="engine.js?v=14"></script><script src="common.js?v=26"></script>
 <script>
-var SHOWN = null, spotPid = null, spotI = 0, E = KEngine, C = null, ME = null, S = null, busy = false, attn = false;
+var NET = 'online', SHOWN = null, spotPid = null, spotI = 0, E = KEngine, C = null, ME = null, S = null, busy = false, attn = false;
 function $(i) { return document.getElementById(i); }
 function start(code) {
   C = new KA.Conn({ role: 'team', code: code,
-    onStatus: function (s, r, m) { KA.connPill($('conn'), s, r, m); if (s === 'kicked') $('kicked').className = 'banner show'; },
+    onStatus: function (s, r, m) { KA.connPill($('conn'), s, r, m); if (s === 'kicked') $('kicked').className = 'banner show'; var was = NET; NET = s; if ((was === 'online' || was === 'online-http') !== (s === 'online' || s === 'online-http') && S && ME != null) render(S); },
     onMsg: function (m) {
-      if (m.t === 'auth') { if (!m.ok) { $('lerr').textContent = m.error; localStorage.removeItem(KA.k('knplAucCode')); showLogin(); return; } ME = m.team; localStorage.setItem(KA.k('knplAucCode'), code); $('loginBox').style.display = 'none'; ['app', 'hd', 'nav'].forEach(function (i) { $(i).style.display = ''; }); if (S) render(S); }
+      if (m.t === 'auth') { if (!m.ok) { $('lerr').textContent = m.error; localStorage.removeItem(KA.k('knplAucCode')); showLogin(); return; } ME = m.team; localStorage.setItem(KA.k('knplAucCode'), code); setTimeout(rulesFirst, 400); $('loginBox').style.display = 'none'; ['app', 'hd', 'nav'].forEach(function (i) { $(i).style.display = ''; }); if (S) render(S); }
       if (m.t === 'ack' && m.k === 'bid') { busy = false; }
       if (m.t === 'nack') { busy = false; if (m.k === 'cash') CASHSENT = {}; if (m.moved) KA.toast('⚡ Another team bid first · ' + String(m.error || '').replace('Price moved to', 'next bid') + ' – tap BID again'); else KA.toast(m.error, true); if (S) render(S); }
       if (m.t === 'kicked') $('kicked').className = 'banner show';
@@ -204,7 +211,7 @@ function start(code) {
 function showLogin() { $('loginBox').style.display = ''; ['app', 'hd', 'nav'].forEach(function (i) { $(i).style.display = 'none'; }); }
 $('go').onclick = function () { var raw = $('code').value.toUpperCase(), m = raw.match(/\b[A-Z]{3}-[A-Z0-9]{4}-[A-Z0-9]{4}\b/), c = m ? m[0] : raw.replace(/[^A-Z0-9-]/g, '');   /* works even if the whole WhatsApp message is pasted */ if (!c) return; $('lerr').textContent = ''; if (C && C.ws) try { C.ws.close(); } catch (e) {} start(c); };
 $('code').onkeydown = function (e) { if (e.key === 'Enter') $('go').click(); };
-$('bidBtn').onclick = function () { if (busy || !S) return; var amt = E.nextBid(S.cur); busy = true; $('bidBtn').disabled = true; C.send({ t: 'bid', amt: amt }); setTimeout(function () { busy = false; if (S) render(S); }, 1500); };
+$('bidBtn').onclick = function () { if (busy || !S) return; var amt = E.nextBid(S.cur); busy = true; $('bidBtn').disabled = true; C.send({ t: 'bid', amt: amt }); render(S); setTimeout(function () { busy = false; if (S) render(S); }, 1500); };
 $('whyBtn').onclick = function () { if (!S || !S.cur) return; var w = KA.whyNot(S, ME, S.cur.pid, E.nextBid(S.cur)); KA.infoPop('Why you can\'t bid · ' + KA.P[S.cur.pid].n, w.html); };
 $('tieBtn').onclick = function () { if (confirm('Match this amount? Bidding stops and the auctioneer decides: re-open, or a closed cash bid between the tied teams.')) { C.send({ t: 'tie' }); KA.toast('🤝 Tie sent to the auctioneer'); } };
 var CASHSENT = {};
@@ -400,7 +407,7 @@ function extras(s, force) {
   EXV = s.v;
 }
 
-function render(s) {
+function render(s) { setTimeout(function () { try { alerts(s); } catch (e) {} }, 0);
   var t = KA.team(ME), tm = s.teams[ME], P = KA.P, cur = s.cur, ph = s.phase;
   var pl = cur && ph !== 'idle' ? P[cur.pid] : null, live = pl && ph !== 'sold' && ph !== 'unsold';
   $('tlogo').src = t.logo; $('tcode').innerHTML = '<span class="tl">' + KA.esc(t.n) + '</span><span class="ts">' + t.c + '</span>'; document.title = t.c + ' · XBID · KNPL-7 Auction';
@@ -425,9 +432,10 @@ function render(s) {
   var btn = $('bidBtn'), why = '', can = false, amt = cur ? E.nextBid(cur) : null;
   if (ph === 'bidding' && pl) { if (cur.by === ME && !cur.openAll) why = ''; else { var k = E.check(s, P, ME, pl.id, amt); can = k.ok; why = k.ok ? '' : k.why; } }
   else why = { idle: 'Waiting for the auctioneer', presented: 'Bidding opens soon', going: 'Going… waiting for the hammer', paused: 'Paused', sold: s.last && s.last.team === ME ? '🎉 Yours!' : 'Sold', unsold: 'Unsold' }[ph] || '';
-  btn.disabled = !can || busy; btn.textContent = can ? 'BID ' + KA.fmt(amt) : (ph === 'bidding' && cur && cur.by === ME ? '✓ YOU LEAD ' + KA.fmt(cur.bid) : 'BID');
+  btn.disabled = !can || busy; btn.textContent = busy && ph === 'bidding' ? '⏳ SENDING ' + KA.fmt(amt) + '…' : can ? 'BID ' + KA.fmt(amt) : (ph === 'bidding' && cur && cur.by === ME ? '✓ YOU LEAD ' + KA.fmt(cur.bid) : 'BID');
   if (cur && s.ties && s.ties.length && !s.cash) why = s.ties.indexOf(ME) >= 0 ? '🤝 You matched ' + KA.fmt(cur.bid) + ' – waiting for the auctioneer' : '🤝 Tie at ' + KA.fmt(cur.bid) + ' – waiting for the auctioneer';
   if (s.poster && !can) { var pi = KA.PINFO[s.poster.k] || {}; why = (pi.ico || '') + ' ' + (pi.t || '') + (s.poster.note ? ' · ' + s.poster.note : '') + ' – bidding resumes soon'; }
+  if (NET !== 'online' && NET !== 'online-http' && NET !== 'kicked') { btn.disabled = true; btn.textContent = '📶 RECONNECTING…'; can = false; why = LANG === 'ml' ? 'കണക്ഷൻ നഷ്ടപ്പെട്ടു – വീണ്ടും ബന്ധിപ്പിക്കുന്നു. വൈകിയാൽ ബാറ്റൺ ഉയർത്തുക.' : 'Connection lost – reconnecting. If it takes long, raise your baton.'; }
   $('why').textContent = can ? '' : why;
   var showWhy = ph === 'bidding' && pl && cur.by !== ME && !can && !busy && !s.poster && E.check(s, P, ME, pl.id, amt).why;
   $('whyBtn').style.display = showWhy ? 'block' : 'none';
@@ -452,7 +460,7 @@ function render(s) {
   var probe = live ? pl.id : (Object.keys(P).find(function (id) { return s.status[id] === 'pool' || s.status[id] === 'unsold'; }) || Object.keys(P)[0]);
   var chk = E.check(s, P, ME, probe, live ? (cur.bid == null ? cur.open : amt) : null);
   $('mine').innerHTML = live ? '<div class="al" style="margin-bottom:4px">For this player</div>' + KA.four(s, ME, pl.id, cur.bid == null ? cur.open : amt) : '';
-  $('wallet').style.display = live ? 'none' : ''; $('wallet').innerHTML = '<div><span>Points left</span><b>' + KA.fmt(chk.ptsLeft) + '</b></div><div><span>Max bid</span><b>' + KA.fmt(Math.max(chk.maxBid, 0)) + '</b></div><div><span>SR left</span><b>' + chk.srLeft + '</b></div>';
+  $('wallet').style.display = live ? 'none' : ''; $('wallet').innerHTML = '<div data-r="pts"><span>Points left</span><b>' + KA.fmt(chk.ptsLeft) + '</b></div><div data-r="max"><span>Max bid</span><b>' + KA.fmt(Math.max(chk.maxBid, 0)) + '</b></div><div data-r="sr"><span>SR left</span><b>' + chk.srLeft + '</b></div>';
   var h = tm.squad.map(function (id) { var p = P[id], so = s.sold[id] || {}; return '<div><img src="' + KA.photo(id) + '" alt=""><div class="nm2">' + KA.esc(p.n.split(' ')[0]) + '</div><span class="chip ' + KA.catS(p.c) + '" style="font-size:9px;padding:1px 5px">' + KA.catS(p.c) + ' ' + p.s + '</span><div style="color:var(--mu)">' + KA.fmt(so.amt) + '</div></div>'; }).join('');
   // empty places: which categories each can still take (Rule Book: max 6 Conqueror + Dominator, min 8 Rising Stars; Round 1 caps)
   var sp = slotPlan(s, ME), slots = sp.slots, cc = sp.c, top = sp.top, r1 = sp.r1;
@@ -506,6 +514,74 @@ setInterval(function () {
   $('secs').textContent = Math.ceil(left / 1000); $('ring').style.setProperty('--p', left / tot); $('ring').className = 'ring' + (left < 4000 ? ' hot' : '');
 }, 200);
 KA.keepAlive({ backMsg: 'Auction stays open – use the tabs below', confirmLeave: function () { return ME != null; } });
-KA.load().then(function () { KA.availLoad(function () { try { SHOWN = null; if (S) render(S); } catch (e) {} }); var tv = 'bid'; try { tv = sessionStorage.getItem('knplTab') || 'bid'; } catch (e) {} tab(tv); if (KA.PRACT) $('code').placeholder = 'Practice: team short code, e.g. MAM'; var c = localStorage.getItem(KA.k('knplAucCode')); if (c) { $('code').value = c; start(c); } else showLogin(); });
+
+/* ---------- Rules tab: do's, don'ts and key rules in English / Malayalam; shown once at first login */
+var LANG = 'en'; try { LANG = localStorage.getItem('knplLang') || 'en'; } catch (e) {}
+var RL = {
+  en: { h: 'Rules & tips', dh: '✅ Do', nh: '⛔ Don\'t', kh: 'Key rules · tap to read', ok: '✔ I understand – start',
+    do: [['📱', 'Keep this page open and the phone charged. The screen stays on by itself.'], ['🏏', 'One tap on BID = one bid at the amount shown on the button.'], ['☆', 'Before the auction, star the players you want in the Players tab.'], ['ⓘ', 'BID grey? Tap “ⓘ Why can\'t I bid?” to see the reason.'], ['✋', 'Any problem? Tap ✋ or raise your baton – the auctioneer will help.'], ['🏓', 'If the auctioneer says MANUAL, raise your baton to bid.'], ['📶', 'If the Wi-Fi is weak, switch to mobile data.']],
+    no: [['🔑', 'Don\'t share your team code. It works on one phone at a time – a second login pushes the first one out.'], ['🔄', 'Don\'t refresh or close the page while bidding is on.'], ['👆', 'Don\'t tap BID again and again – one tap is enough.'], ['🎬', 'Don\'t watch videos or download during the auction – your bids get slower.'], ['🤔', 'Think before you tap – every bid counts.']],
+    r: { pts: ['Points', 'Every team has 1,00,000 points for 14 players. The owner and drafted players are already counted.'],
+      max: ['Max bid · points reserve (Rule 6.3)', 'For every empty place after this player, you must keep the base point of the lowest category still in the auction. Your Max bid already allows for this.'],
+      sr: ['Skill Rating cap', 'The total Skill Rating of your 14 players can be at most 560. Once, you may ask for a +25 bonus (cap 585). “SR left” already keeps room for your empty places.'],
+      squad: ['Squad make-up', 'Maximum 6 Conqueror + Dominator. At least 8 Rising Stars (maximum 10: RS Elite 7, RS Core 4). In the 1st rounds: maximum 4 Conqueror + Dominator and only 1 Dominator Apex.'],
+      timer: ['Timer', '15 seconds for the first bid, 10 seconds after every bid. When time is up, the auctioneer sells to the highest bidder.'],
+      steps: ['Bid steps', 'Each bid adds +100 below 4,000 · +200 up to 6,000 · +250 up to 8,000 · +400 up to 10,000 · +500 above. The BID button always shows the next amount.'],
+      tie: ['Tie · cash bid (Rule 9.3)', 'If you can only match the bid, tap 🤝. The auctioneer re-opens bidding for all eligible teams, or opens a 3-minute closed cash bid for the tied teams (minimum = category base price in ₹). Highest offer wins the player at the tied points. Equal offers → one more round → draw of lots. A team that sends no offer is treated as not wanting the player.'],
+      avail: ['Partial availability', 'A player who is not available on all 4 match days (11–14 Feb) comes with a full-screen alert showing the dates. Check the dates before you bid.'] } },
+  ml: { h: 'നിയമങ്ങളും നിർദ്ദേശങ്ങളും', dh: '✅ ചെയ്യേണ്ടവ', nh: '⛔ ചെയ്യരുതാത്തവ', kh: 'പ്രധാന നിയമങ്ങൾ · തൊട്ട് വായിക്കുക', ok: '✔ മനസ്സിലായി – തുടങ്ങാം',
+    do: [['📱', 'ഈ പേജ് തുറന്നുവെക്കുക, ഫോണിൽ ചാർജ് ഉറപ്പാക്കുക. സ്ക്രീൻ തനിയെ ഓഫാകില്ല.'], ['🏏', 'BID ഒരു തവണ തൊട്ടാൽ = ബട്ടണിൽ കാണിച്ച തുകയ്ക്ക് ഒരു ബിഡ്.'], ['☆', 'ലേലത്തിന് മുമ്പ് Players ടാബിൽ നിങ്ങൾക്ക് വേണ്ട കളിക്കാരെ സ്റ്റാർ ചെയ്യുക.'], ['ⓘ', 'BID ചാരനിറമാണോ? “ⓘ Why can\'t I bid?” തൊട്ട് കാരണം നോക്കുക.'], ['✋', 'എന്തെങ്കിലും പ്രശ്നമുണ്ടോ? ✋ തൊടുക അല്ലെങ്കിൽ ബാറ്റൺ ഉയർത്തുക – ലേലക്കാരൻ സഹായിക്കും.'], ['🏓', 'ലേലക്കാരൻ MANUAL എന്ന് പറഞ്ഞാൽ, ബിഡ് ചെയ്യാൻ ബാറ്റൺ ഉയർത്തുക.'], ['📶', 'Wi-Fi ദുർബലമാണെങ്കിൽ മൊബൈൽ ഡാറ്റയിലേക്ക് മാറുക.']],
+    no: [['🔑', 'ടീം കോഡ് ആരുമായും പങ്കിടരുത്. ഒരു സമയം ഒരു ഫോണിൽ മാത്രം – മറ്റൊരു ഫോണിൽ ലോഗിൻ ചെയ്താൽ ആദ്യത്തേത് പുറത്താകും.'], ['🔄', 'ബിഡ്ഡിംഗ് നടക്കുമ്പോൾ പേജ് റിഫ്രഷ് ചെയ്യുകയോ അടയ്ക്കുകയോ ചെയ്യരുത്.'], ['👆', 'BID വീണ്ടും വീണ്ടും തൊടരുത് – ഒരു തവണ മതി.'], ['🎬', 'ലേലസമയത്ത് വീഡിയോ കാണുകയോ ഡൗൺലോഡ് ചെയ്യുകയോ ചെയ്യരുത് – ബിഡ് വൈകും.'], ['🤔', 'തൊടുന്നതിന് മുമ്പ് ആലോചിക്കുക – ഓരോ ബിഡും കണക്കിൽ വരും.']],
+    r: { pts: ['പോയിന്റ്', 'ഓരോ ടീമിനും 14 കളിക്കാർക്കായി 1,00,000 പോയിന്റ്. ഉടമയും ഡ്രാഫ്റ്റ് ചെയ്ത കളിക്കാരും ഇതിനകം കണക്കിൽ ഉണ്ട്.'],
+      max: ['Max bid · പോയിന്റ് റിസർവ് (റൂൾ 6.3)', 'ഈ കളിക്കാരന് ശേഷം ഒഴിഞ്ഞുകിടക്കുന്ന ഓരോ സ്ഥാനത്തിനും, ലേലത്തിൽ ബാക്കിയുള്ള ഏറ്റവും താഴ്ന്ന വിഭാഗത്തിന്റെ ബേസ് പോയിന്റ് മാറ്റിവെക്കണം. Max bid ഇത് കുറച്ചാണ് കാണിക്കുന്നത്.'],
+      sr: ['സ്കിൽ റേറ്റിംഗ് പരിധി', '14 കളിക്കാരുടെ ആകെ സ്കിൽ റേറ്റിംഗ് പരമാവധി 560. ഒരു തവണ +25 ബോണസ് ചോദിക്കാം (പരിധി 585). ഒഴിഞ്ഞ സ്ഥാനങ്ങൾക്കുള്ള ഇടം “SR left”-ൽ മാറ്റിവെച്ചിട്ടുണ്ട്.'],
+      squad: ['ടീം ഘടന', 'Conqueror + Dominator പരമാവധി 6. Rising Stars കുറഞ്ഞത് 8 (പരമാവധി 10: RS Elite 7, RS Core 4). ആദ്യ റൗണ്ടുകളിൽ Conqueror + Dominator പരമാവധി 4, Dominator Apex ഒന്ന് മാത്രം.'],
+      timer: ['ടൈമർ', 'ആദ്യ ബിഡിന് 15 സെക്കൻഡ്, ഓരോ ബിഡിന് ശേഷവും 10 സെക്കൻഡ്. സമയം തീർന്നാൽ ഏറ്റവും ഉയർന്ന ബിഡ് ചെയ്ത ടീമിന് ലേലക്കാരൻ വിൽക്കും.'],
+      steps: ['ബിഡ് വർധന', 'ഓരോ ബിഡിലും: 4,000 വരെ +100 · 6,000 വരെ +200 · 8,000 വരെ +250 · 10,000 വരെ +400 · അതിനു മുകളിൽ +500. അടുത്ത തുക എപ്പോഴും BID ബട്ടണിൽ കാണാം.'],
+      tie: ['ടൈ · ക്യാഷ് ബിഡ് (റൂൾ 9.3)', 'ബിഡിന് തുല്യം മാത്രം പോകാൻ കഴിയുമെങ്കിൽ 🤝 തൊടുക. ലേലക്കാരൻ യോഗ്യരായ എല്ലാ ടീമുകൾക്കുമായി ബിഡ്ഡിംഗ് വീണ്ടും തുറക്കും, അല്ലെങ്കിൽ ടൈ ആയ ടീമുകൾക്ക് 3 മിനിറ്റ് രഹസ്യ ക്യാഷ് ബിഡ് (കുറഞ്ഞ തുക = വിഭാഗത്തിന്റെ ബേസ് പ്രൈസ് ₹). ഏറ്റവും ഉയർന്ന ഓഫർ നൽകിയ ടീമിന് ടൈ പോയിന്റിൽ കളിക്കാരനെ ലഭിക്കും. തുല്യമായാൽ ഒരു റൗണ്ട് കൂടി, പിന്നെ നറുക്കെടുപ്പ്. ഓഫർ നൽകാത്ത ടീമിന് കളിക്കാരനെ വേണ്ട എന്ന് കണക്കാക്കും.'],
+      avail: ['ഭാഗിക ലഭ്യത', '4 മത്സരദിവസവും (ഫെബ്രുവരി 11–14) ലഭ്യമല്ലാത്ത കളിക്കാരൻ വരുമ്പോൾ തീയതികളോടെ മുഴുവൻ സ്ക്രീൻ അറിയിപ്പ് വരും. ബിഡ് ചെയ്യുന്നതിന് മുമ്പ് തീയതികൾ നോക്കുക.'] } }
+};
+function rulesHTML(first) {
+  var L = RL[LANG] || RL.en, li = function (a) { return '<li><i>' + a[0] + '</i><span>' + a[1] + '</span></li>'; };
+  return '<div class="rlg"><b style="font:800 16px Inter">' + L.h + '</b><div class="lg2"><button class="' + (LANG === 'en' ? 'on' : '') + '" onclick="setLang(\'en\')">English</button><button class="' + (LANG === 'ml' ? 'on' : '') + '" onclick="setLang(\'ml\')">മലയാളം</button></div></div>' +
+    '<div class="rbx do" style="margin-top:8px"><h4>' + L.dh + '</h4><ul>' + L.do.map(li).join('') + '</ul></div>' +
+    '<div class="rbx dont" style="margin-top:8px"><h4>' + L.nh + '</h4><ul>' + L.no.map(li).join('') + '</ul></div>' +
+    '<div class="al" style="margin:10px 0 4px">' + L.kh + '</div><div class="rk2">' + Object.keys(L.r).map(function (k) { return '<button onclick="ruleOne(\'' + k + '\')">' + L.r[k][0] + (first ? '' : '<small>' + L.r[k][1].split('. ')[0] + '.</small>') + '</button>'; }).join('') + '</div>' +
+    (first ? '<button class="rok" onclick="rulesOk()">' + L.ok + '</button>' : '');
+}
+var RFIRST = false;
+function rulesDraw() { var v = $('rulesV'); if (v) v.innerHTML = rulesHTML(false); if (RFIRST) KA.infoPop(LANG === 'ml' ? 'ലേലത്തിന് മുമ്പ് – 1 മിനിറ്റ്' : 'Before you start – 1 minute', rulesHTML(true)); }
+function setLang(l) { LANG = l; try { localStorage.setItem('knplLang', l); } catch (e) {} rulesDraw(); }
+function rulesOk() { RFIRST = false; try { localStorage.setItem(KA.k('knplRulesSeen'), '1'); } catch (e) {} var el = document.getElementById('kaInfo'); if (el) el.className = ''; }
+function rulesFirst() { var seen = null; try { seen = localStorage.getItem(KA.k('knplRulesSeen')); } catch (e) {} if (seen) return; RFIRST = true; rulesDraw(); }
+function ruleOne(k) { RFIRST = false; var L = RL[LANG] || RL.en, r = L.r[k]; if (!r) return; KA.infoPop(r[0], '<p style="font:600 15px/1.5 Inter;margin:0">' + r[1] + '</p><div class="rlg" style="margin-top:12px;justify-content:flex-end"><div class="lg2"><button class="' + (LANG === 'en' ? 'on' : '') + '" onclick="LANG=\'en\';try{localStorage.setItem(\'knplLang\',\'en\')}catch(e){};rulesDraw();ruleOne(\'' + k + '\')">English</button><button class="' + (LANG === 'ml' ? 'on' : '') + '" onclick="LANG=\'ml\';try{localStorage.setItem(\'knplLang\',\'ml\')}catch(e){};rulesDraw();ruleOne(\'' + k + '\')">മലയാളം</button></div></div>'); }
+rulesDraw();
+$('wallet').onclick = function (e) { var d = e.target.closest('[data-r]'); if (d) ruleOne(d.dataset.r); };
+$('sq').onclick = function (e) { if (e.target.closest('.sqr')) ruleOne('squad'); };
+
+/* ---------- alerts: starred player coming / on the block, points or Skill Rating room running low */
+var AL = {}, ALT = null;
+function alertShow(t, sub, warn) {
+  var el = $('alrt'); el.innerHTML = t + (sub ? '<small>' + sub + '</small>' : ''); el.className = 'alrt show' + (warn ? ' warn' : '');
+  el.onclick = function () { el.className = 'alrt'; }; clearTimeout(ALT); ALT = setTimeout(function () { el.className = 'alrt'; }, 7000);
+  try { if (navigator.vibrate) navigator.vibrate(warn ? [120, 80, 120] : [200, 100, 200]); } catch (e) {}
+}
+function alerts(s) {
+  if (ME == null || !s || !KA.P) return; var P = KA.P, ml = LANG === 'ml';
+  shortlist(s).forEach(function (x) {
+    var id = x.id, e = x.e, n = KA.esc(P[id].n);
+    if (e.now) { if (!AL[id + 'n']) { AL[id + 'n'] = AL[id + '2'] = 1; alertShow('★ ' + n + (ml ? ' ഇപ്പോൾ ലേലത്തിൽ' : ' is on the block now'), ml ? 'നിങ്ങൾ സ്റ്റാർ ചെയ്ത കളിക്കാരൻ' : 'Your starred player – get ready to bid'); } }
+    else if (!e.rand && e.pos <= 2 && !AL[id + '2']) { AL[id + '2'] = 1; alertShow('★ ' + n + (ml ? ' ഉടൻ വരുന്നു · ' : ' is coming · ') + KA.esc(e.t), ml ? 'നിങ്ങൾ സ്റ്റാർ ചെയ്ത കളിക്കാരൻ – തയ്യാറാകുക' : 'Your starred player – get ready'); }
+  });
+  var tm = s.teams[ME], places = E.SQUAD - tm.squad.length; if (places <= 1) return;
+  var probe = Object.keys(P).find(function (id) { return s.status[id] === 'pool' || s.status[id] === 'unsold'; }); if (!probe) return;
+  var k = E.check(s, P, ME, probe, null), pl = k.maxBid < 4000 ? 2 : k.maxBid < 8000 ? 1 : 0, sl = k.srRoom < 40 ? 2 : k.srRoom < 70 ? 1 : 0;
+  if (AL.pl == null) { AL.pl = pl; AL.sl = sl; return; }          // first look after login: no alarm for what is already known
+  if (pl > AL.pl) alertShow((ml ? '⚠ പോയിന്റ് കുറയുന്നു · max bid ' : '⚠ Points running low · max bid ') + KA.fmt(Math.max(k.maxBid, 0)), ml ? 'ഇനിയും ' + places + ' സ്ഥാനങ്ങൾ നിറയ്ക്കണം – അവയ്ക്കുള്ള പോയിന്റ് മാറ്റിവെക്കുക' : places + ' places still to fill – keep points for them', true);
+  else if (sl > AL.sl) alertShow((ml ? '⚠ സ്കിൽ റേറ്റിംഗ് ഇടം കുറയുന്നു · ' : '⚠ Skill Rating room low · room ') + Math.max(k.srRoom, 0), ml ? 'ഉയർന്ന SR ഉള്ള കളിക്കാരെ എടുക്കാൻ കഴിയില്ല' : 'Higher-SR players will not fit – plan the rest', true);
+  AL.pl = pl; AL.sl = sl;
+}
+
+KA.load().then(function () { KA.availLoad(function () { try { SHOWN = null; if (S) render(S); } catch (e) {} }); KA.warm(function () { return S; }); var tv = 'bid'; try { tv = sessionStorage.getItem('knplTab') || 'bid'; } catch (e) {} tab(tv); if (KA.PRACT) $('code').placeholder = 'Practice: team short code, e.g. MAM'; var c = localStorage.getItem(KA.k('knplAucCode')); if (c) { $('code').value = c; start(c); } else showLogin(); });
 </script><script src="home.js?v=1"></script>
 </body></html>

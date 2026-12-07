@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070d1a">
-<title>KNPL-7 Mega Auction · LIVE on XBID</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=11x">
+<title>KNPL-7 Mega Auction · LIVE on XBID</title><link rel="icon" href="../bidcast/knpl-logo.png"><link rel="stylesheet" href="auction.css?v=12x">
 <style>
 :root{--bg:#070d1a;--p1:#0e1729;--p2:#152038;--ln:rgba(255,255,255,.07);--tx:#f2f5fb;--mu:#8a98b3;--ac:#f0c04c;--gr:#2fbf7a;--rd:#e5544f;--tc:#f0c04c}
 html,body{background:var(--bg);color:var(--tx);height:100%;overflow:hidden}
@@ -144,7 +144,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 </div>
 <div id="pz" class="pbox"></div><div id="bn"></div>
 <div class="ft"><div class="ticker"><div class="run" id="tick"></div></div><div class="spons"><img src="../bidcast/lp-vaidyaratnam.jpg" alt=""><img src="../bidcast/lp-kpnamboodiris.png" alt=""></div></div>
-<script src="engine.js?v=13"></script><script src="common.js?v=25"></script>
+<script src="engine.js?v=14"></script><script src="common.js?v=26"></script>
 <script>
 var SHOWN = null, spotPid = null, spotI = 0, S = null, C = null, BIG = /big=1/.test(location.search), LOCAL = /local=1/.test(location.search), PORT = function () { return matchMedia("(orientation:portrait)").matches; };
 function $(i) { return document.getElementById(i); }
@@ -199,8 +199,8 @@ function layer(s) {
   var roundDone = (s.pools[s.step] || 0) === 0;
   if (s.poster) html = KA.poster(s, s.poster.k, s.poster.note);
   else if (s.phase === 'paused') html = KA.board(s, 'Have a tea break…', 'Bidding resumes soon');
-  else if ((s.phase === 'sold' || s.phase === 'unsold') && gap > 5000) html = roundDone ? KA.board(s, 'Round complete', (KA.nextRound(s) ? KA.nextRound(s) + ' starts soon' : 'Bidding resumes soon')) : KA.board(s, 'Next player coming up…', 'Bidding resumes soon');
-  else if (s.phase === 'idle' && (s.results || []).length) html = KA.board(s, roundDone && KA.nextRound(s) ? 'Round complete' : 'Bidding resumes soon', roundDone && KA.nextRound(s) ? KA.nextRound(s) + ' starts soon' : '');
+  else if ((s.phase === 'sold' || s.phase === 'unsold') && gap > 5000) html = KA.lastRound(s) ? KA.roundSum(s, KA.lastRound(s)) : KA.board(s, 'Next player coming up…', 'Bidding resumes soon');
+  else if (s.phase === 'idle' && (s.results || []).length) html = KA.lastRound(s) ? KA.roundSum(s, KA.lastRound(s)) : KA.board(s, 'Bidding resumes soon', '');
   var port = PORT();
   if (html && port) html = mobileLayer(s);
   if (html !== PZH) { PZH = html; $('pz').innerHTML = html; $('pz').className = (port ? 'pzm' : 'pbox') + (html ? ' show' : ''); }
@@ -276,7 +276,7 @@ setInterval(function () {
 addEventListener('resize', function () { if (S) { SHOWN = null; render(S); } });
 document.querySelector('.st').appendChild($('pz')); document.querySelector('.st').appendChild($('bn'));
 KA.keepAlive({ backMsg: 'Live view stays open' });
-KA.load().then(function () { KA.availLoad(function () { try { SHOWN = null; if (S) render(S); } catch (e) {} });
+KA.load().then(function () { KA.availLoad(function () { try { SHOWN = null; if (S) render(S); } catch (e) {} }); KA.warm(function () { return S; });
   KA.spons(null, sponsRender);
   addTalk([{ who: 'S', t: 'Welcome to XBID – exhibit bidding! 248 players, 16 teams, one trophy.' }, { who: 'T', t: 'Welcome to the KNPL-7 Mega Auction! Paddles ready, mone.' }]);
   if (LOCAL) { var bc = new BroadcastChannel('knpl-auction'); bc.onmessage = function (e) { S = e.data; render(S); fx(S); }; return; }

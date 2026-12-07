@@ -116,7 +116,9 @@ export class AuctionDO extends DurableObject {
     const say = (o) => { try { ws.send(JSON.stringify(o)); } catch (e) {} };
 
     if (m.t === 'ping') {
-      say({ t: 'pong', c: m.c, now });
+      const o = { t: 'pong', c: m.c, now, v: this.st.v };   // v: a page that missed a change notices and fetches it
+      if (a.role === 'admin') { o.seen = {}; for (const w of this.sockets('team')) { const b = w.deserializeAttachment() || {}; const l = this.live[b.team] || {}; o.seen[b.team] = l.at ? now - l.at : null; } }   // how long since each team phone last answered
+      say(o);
       if (a.role === 'team') { const l = this.live[a.team] = this.live[a.team] || {}; l.rtt = m.rtt || null; l.at = now; }
       return;
     }
@@ -184,6 +186,8 @@ export class AuctionDO extends DurableObject {
         case 'unsold': r = E.unsold(s, P, now); if (r.ok) { fx = { unsold: s.last }; E.autoStep(s); } break;
         case 'manual': r = E.manual(s, P, m.pid, Number(m.team), Number(m.amt), { force: !!m.force, extra: !!m.extra, cash: !!m.cash }, now); if (r.ok) fx = { sold: { pid: m.pid, team: Number(m.team), amt: Number(m.amt) } }; break;
         case 'undo': r = E.undo(s, P); break;
+        case 'unbid': r = E.unbid(s, now); break;
+        case 'recall': r = E.recall(s); break;
         case 'step': r = E.setStep(s, m.k); break;
         case 'mode': r = E.setMode(s, m.k, m.m); break;
         case 'bonus': { const had = s.teams[Number(m.team)] && s.teams[Number(m.team)].bonus; r = E.setBonus(s, Number(m.team), !!m.on); if (r.ok && m.on && !had) fx = { bonus: Number(m.team) }; break; }

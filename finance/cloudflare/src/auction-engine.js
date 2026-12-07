@@ -328,6 +328,21 @@ var KEngine = (function () {
     var bad = []; data.teams.forEach(function (t, i) { t.init.forEach(function (x) { var so = st.sold && st.sold[x.id]; if (!st.teams[i] || st.teams[i].squad.indexOf(x.id) < 0 || !so || so.team !== i) bad.push(x.id); }); });
     return bad;
   }
+  /* corrections: take back the last bid (wrong team tapped), or put a called player back in the pool (wrong player called, no bid yet) */
+  function unbid(st, now) {
+    var cur = st.cur; if (!cur || !cur.hist || !cur.hist.length) return { ok: false, err: 'No bid to remove.' };
+    if (st.cash) return { ok: false, err: 'Cash bid is open – cancel it first.' };
+    if (['bidding', 'going', 'paused'].indexOf(st.phase) < 0) return { ok: false, err: 'Bidding is closed.' };
+    cur.hist.pop(); var p = cur.hist[cur.hist.length - 1];
+    cur.bid = p ? p.a : null; cur.by = p ? p.t : null; st.ties = []; cur.openAll = false;
+    if (st.phase === 'paused') cur.remain = p ? NEXT_MS : FIRST_MS; else { st.phase = 'bidding'; cur.deadline = now + (p ? NEXT_MS : FIRST_MS); }
+    st.v++; return { ok: true };
+  }
+  function recall(st) {
+    if (!st.cur || ['presented', 'bidding', 'paused'].indexOf(st.phase) < 0) return { ok: false, err: 'No player on the block.' };
+    if (st.cur.hist && st.cur.hist.length) return { ok: false, err: 'Bids already made – remove them first, or mark Unsold.' };
+    st.cur = null; st.phase = 'idle'; st.ties = []; st.cash = null; st.v++; return { ok: true };
+  }
   function setMsg(st, m) { st.msg = String(m || '').slice(0, 140); st.v++; return { ok: true }; }
 
   /* Auto-advance to the next step whose pool has players */
@@ -344,7 +359,7 @@ var KEngine = (function () {
     srReserve: srReserve, ptsReserve: ptsReserve, openingBid: openingBid, pickNext: pickNext, present: present, openBidding: openBidding, bid: bid,
     cashOpen: cashOpen, cashOffer: cashOffer, cashClose: cashClose, cashCancel: cashCancel, cashPublic: cashPublic, CASH_MS: CASH_MS,
     claimTie: claimTie, timeUp: timeUp, pause: pause, resume: resume, reopen: reopen, sell: sell, unsold: unsold, manual: manual,
-    frozenOk: frozenOk, setPoster: setPoster, POSTERS: POSTERS, coc: coc, cocDel: cocDel, cocCount: cocCount, undo: undo, setStep: setStep, setMode: setMode, setBonus: setBonus, setMsg: setMsg, autoStep: autoStep, curPool: curPool, limitsApply: limitsApply
+    frozenOk: frozenOk, setPoster: setPoster, POSTERS: POSTERS, coc: coc, cocDel: cocDel, cocCount: cocCount, undo: undo, unbid: unbid, recall: recall, setStep: setStep, setMode: setMode, setBonus: setBonus, setMsg: setMsg, autoStep: autoStep, curPool: curPool, limitsApply: limitsApply
   };
 })();
 

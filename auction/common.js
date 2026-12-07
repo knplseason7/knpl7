@@ -31,7 +31,12 @@ var KA = (function () {
     var self = this; this.opts = opts; this.ws = null; this.rtt = null; this.offset = 0; this.state = null; this.fails = 0; this.mode = 'ws'; this.authed = false; this.closedByKick = false;
     this.status = function (s) { self.st = s; if (opts.onStatus) opts.onStatus(s, self.rtt, self.mode); };
     this.open();
-    setInterval(function () { self.ping(); }, 3000);
+    setInterval(function () {
+      self.ping();
+      // weak Wi-Fi often leaves a socket that looks open but carries nothing: no answer for 7 s → open a fresh link
+      if (self.mode === 'ws' && self.ws && self.ws.readyState === 1 && self.lastMsg && Date.now() - self.lastMsg > 7000) { self.lastMsg = Date.now(); self.status('reconnecting'); self.open(); }
+    }, 3000);
+    window.addEventListener('offline', function () { self.status('reconnecting'); });
     document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (self.mode === 'ws' && (!self.ws || self.ws.readyState > 1 || Date.now() - (self.lastMsg || 0) > 6000)) self.open(); });
     addEventListener('pageshow', function (e) { if (e.persisted && self.mode === 'ws') self.open(); });
     window.addEventListener('online', function () { self.fails = 0; self.mode = 'ws'; self.open(); });
@@ -80,16 +85,21 @@ var KA = (function () {
   };
   Conn.prototype.handle = function (m) {
     this.lastMsg = Date.now();
-    if (m.t === 'pong') { this.rtt = Date.now() - m.c; this.offset = m.now - (m.c + this.rtt / 2); this.status(this.mode === 'ws' ? 'online' : 'online-http'); return; }
+    if (m.t === 'pong') { if (m.seen) { this.seen = m.seen; this.seenAt = Date.now(); } if (m.v && this.state && m.v > this.state.v) this.resync(); this.rtt = Date.now() - m.c; this.offset = m.now - (m.c + this.rtt / 2); this.status(this.mode === 'ws' ? 'online' : 'online-http'); return; }
     if (m.t === 'state') { if (!this.state || m.v >= this.state.v || m.fx) { this.state = m; if (this.opts.onState) this.opts.onState(m); } return; }
     if (m.t === 'auth' && m.ok) this.authed = true;
     if (m.t === 'kicked') { this.closedByKick = true; }
     if (this.opts.onMsg) this.opts.onMsg(m);
   };
+  Conn.prototype.resync = function () {       // the server has a newer auction state than this page: fetch it (auctioneer: fresh link, so closed cash offers stay private)
+    var self = this; if (this.syncing && Date.now() - this.syncing < 4000) return; this.syncing = Date.now();
+    if (this.opts.role === 'admin') return this.open();
+    fetch(API + '/state?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (st) { self.handle(st.state || st); }).catch(function () {});
+  };
   Conn.prototype.ping = function () { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify({ t: 'ping', c: Date.now(), rtt: this.rtt })); };
   Conn.prototype.send = function (m) {
     var self = this;
-    if (this.ws && this.ws.readyState === 1) { this.ws.send(JSON.stringify(m)); return; }
+    if (this.ws && this.ws.readyState === 1 && Date.now() - (this.lastMsg || 0) < 5000) { this.ws.send(JSON.stringify(m)); return; }   // a silent link gets the backup route instead
     fetch(API + '/act', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: this.opts.role, code: this.opts.code, m: m }) })
       .then(function (r) { return r.json(); }).then(function (j) { (j.out || []).forEach(function (o) { self.handle(o); }); if (j.state) self.handle(j.state); })
       .catch(function () { toast('Not sent – check your internet.', true); });
@@ -201,9 +211,25 @@ var KA = (function () {
     }).join('');
     return '<div class="board"><div class="bcap"><img src="../bidcast/knpl-logo.png" alt=""><div><h2>' + esc(cap) + '</h2>' + (sub2 ? '<p>' + esc(sub2) + '</p>' : '') + '</div><div class="sp"></div>' + spotHTML('break', 'Break time by', 'big') + '<div class="bsum"><div><b>' + sold + '</b><span>sold</span></div><div><b>' + uns + '</b><span>unsold</span></div><div><b>' + fmt(spent) + '</b><span>points spent</span></div></div></div><div class="bg2">' + cards + '</div></div>';
   }
+
+  /* ---------- round summary poster: what every team bought in the round that just finished (1600 × 900) */
+  function roundSum(s, step) {
+    var P = KA.P, res = (s.results || []).filter(function (r) { return r.step === step; }), sold = 0, uns = 0, spent = 0, by = {};
+    res.forEach(function (r) { if (r.r === 'sold') { sold++; spent += r.amt; (by[r.team] = by[r.team] || []).push(r); } else uns++; });
+    var nx = nextRound(Object.assign({}, s, { step: step }));
+    var cards = s.teams.map(function (tm, i) {
+      var t = team(i), a = by[i] || [], sh = a.slice(0, 4);
+      return '<div class="rc' + (a.length ? '' : ' none') + '"><div class="rh"><img src="' + t.logo + '" alt=""><b>' + esc(t.n) + '</b><em>' + (a.length ? a.length : '–') + '</em></div>' +
+        (a.length ? sh.map(function (r) { return '<div class="rp"><span>' + esc(P[r.pid].n) + '</span><i>' + fmt(r.amt) + '</i></div>'; }).join('') + (a.length > 4 ? '<div class="rp more">+' + (a.length - 4) + ' more</div>' : '') : '<div class="rp more">No buy this round</div>') + '</div>';
+    }).join('');
+    return '<div class="board rsum"><div class="bcap"><img src="../bidcast/knpl-logo.png" alt=""><div><h2>ROUND COMPLETE</h2><p>' + esc(stepName(step)) + (nx ? ' · Next: ' + esc(nx) : '') + '</p></div><div class="sp"></div>' + spotHTML('break', 'Break time by', 'big') +
+      '<div class="bsum"><div><b>' + sold + '</b><span>sold</span></div><div><b>' + uns + '</b><span>unsold</span></div><div><b>' + fmt(spent) + '</b><span>points</span></div></div></div><div class="rg">' + cards + '</div></div>';
+  }
+  function lastRound(s) { var r = (s.results || [])[(s.results || []).length - 1]; return r && (s.pools[r.step] || 0) === 0 ? r.step : null; }
   function poster(s, k, note) {
     var p = PINFO[k]; if (!p) return '';
     if (k === 'stats') return board(s, note || 'Have a tea break…', 'Bidding resumes soon');
+    if (k === 'round' && lastRound(s)) return roundSum(s, lastRound(s));
     var sub2 = k === 'round' ? stepName(s.step) + ' done' + (nextRound(s) ? ' · Next: ' + nextRound(s) : '') : p.s;
     var body = '<div class="pico">' + p.ico + '</div><h1' + (p.t.length > 11 ? ' class="lg"' : '') + '>' + p.t + '</h1>' + (p.ml ? '<div class="pml">' + p.ml + '</div>' : '') + '<p>' + esc(sub2) + '</p>' + (note ? '<div class="pnote">' + esc(note) + '</div>' : '');
     if (k === 'welcome') body += '<div class="pmeta">12 December 2026 · Chola Farm Resorts, Karukutty</div>';
@@ -487,5 +513,27 @@ var KA = (function () {
     }
     el.querySelector('h3').textContent = title; el.querySelector('.bd').innerHTML = html; el.className = 'show';
   }
-  return { whyNot: whyNot, infoPop: infoPop, daysHTML: daysHTML, availDays: availDays, fitNames: fitNames, availLoad: availLoad, avail: avail, availHTML: availHTML, partial: partial, partialAlert: partialAlert, soldFx: soldFx, keepAlive: keepAlive, spons: spons, sspot: sspot, spotHTML: spotHTML, MASCOT: MASCOT, talk: talk, grade: grade, auctionBuys: auctionBuys, modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
+  /* ---------- keep pictures on the device (sw.js), saved in small batches in the background, never while a player is being bid on */
+  var WARMED = false;
+  function warm(getS) {
+    if (WARMED || !DATA || !('serviceWorker' in navigator)) return; WARMED = true;
+    navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+      var seen = {}, list = [], i = 0; function add(u) { if (u && !seen[u]) { seen[u] = 1; list.push(u); } }
+      DATA.teams.forEach(function (t) { add(t.logo); });
+      ['../bidcast/knpl-logo.png', '../bidcast/tenvox-logo.png', '../bidcast/tenvox-logo-white.png', 'm/thuppan-head.png', 'm/shankaran-head.png', 'm/xbid-dark.png?v=2'].forEach(add);
+      var s0 = getS && getS(); ((s0 && s0.next) || []).forEach(function (id) { add(photo(id)); });
+      Object.keys(P).forEach(function (id) { add(photo(id)); });
+      function step() {
+        if (i >= list.length) return;
+        var s = getS && getS(); if (s && s.phase === 'bidding') return setTimeout(step, 2500);
+        var b = list.slice(i, i + 6), ch = new MessageChannel(), done = false; i += 6;
+        function next() { if (done) return; done = true; setTimeout(step, 300); }
+        ch.port1.onmessage = next; setTimeout(next, 20000);
+        try { (reg.active || navigator.serviceWorker.controller).postMessage({ warm: b }, [ch.port2]); } catch (e) { done = true; }
+      }
+      setTimeout(step, 2000);
+    }).catch(function () {});
+  }
+
+  return { roundSum: roundSum, lastRound: lastRound, warm: warm, whyNot: whyNot, infoPop: infoPop, daysHTML: daysHTML, availDays: availDays, fitNames: fitNames, availLoad: availLoad, avail: avail, availHTML: availHTML, partial: partial, partialAlert: partialAlert, soldFx: soldFx, keepAlive: keepAlive, spons: spons, sspot: sspot, spotHTML: spotHTML, MASCOT: MASCOT, talk: talk, grade: grade, auctionBuys: auctionBuys, modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
 })();
