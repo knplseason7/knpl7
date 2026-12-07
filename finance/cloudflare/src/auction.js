@@ -90,8 +90,8 @@ export class AuctionDO extends DurableObject {
       pair[1].send(JSON.stringify(this.pub()));
       return new Response(null, { status: 101, webSocket: pair[0] });
     }
-    if (path.startsWith('/c/')) return contestRoute(this, path, req, (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: hdr(req) }), sha, HASH.admin);
-    if (path.startsWith('/sp/')) return sponsorRoute(this, path, req, (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: Object.assign(hdr(req), path === '/sp/get' ? { 'Cache-Control': 'public, max-age=30' } : {}) }), sha, HASH.admin);
+    if (path.startsWith('/c/')) return contestRoute(this, path, req, (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: hdr(req) }), sha, HASH.desk);
+    if (path.startsWith('/sp/')) return sponsorRoute(this, path, req, (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: Object.assign(hdr(req), path === '/sp/get' ? { 'Cache-Control': 'public, max-age=30' } : {}) }), sha, HASH.desk);
     if (path === '/ping') return new Response(JSON.stringify({ ok: true, now: Date.now() }), { headers: hdr(req) });
     if (path === '/launch' || path === '/launch/set') {          // KNPL launch control: tournament link + TENVOX relay + live/demo switch per app
       const DEF = { tournament: { url: '', id: '', slug: '' }, relay: { feed: 'https://raw.githubusercontent.com/sobhapremierleague2020-prog/tenvox-live/data/data/', page: 'https://sobhapremierleague2020-prog.github.io/tenvox-live/' }, apps: { fixture: { live: false, at: 0 }, dreamxi: { live: false, at: 0 }, flexcard: { live: false, at: 0 } }, v: 0, updated: 0 };
@@ -99,7 +99,7 @@ export class AuctionDO extends DurableObject {
       if (path === '/launch') return new Response(JSON.stringify({ ok: true, cfg: cur }), { headers: Object.assign(hdr(req), { 'Cache-Control': 'public, max-age=20' }) });
       if (req.method !== 'POST') return new Response(JSON.stringify({ ok: false, error: 'POST only.' }), { status: 405, headers: hdr(req) });
       const b = await req.json().catch(() => ({}));
-      if (!this.practice && (await sha(b.code)) !== HASH.admin) return new Response(JSON.stringify({ ok: false, error: 'Wrong admin code.' }), { status: 403, headers: hdr(req) });
+      if (!this.practice && (await sha(b.code)) !== HASH.desk) return new Response(JSON.stringify({ ok: false, error: 'Wrong admin code.' }), { status: 403, headers: hdr(req) });
       const bad = (m) => new Response(JSON.stringify({ ok: false, error: m }), { status: 400, headers: hdr(req) });
       const n = JSON.parse(JSON.stringify(cur));
       if (b.tournamentUrl != null) {
