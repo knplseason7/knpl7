@@ -29,7 +29,7 @@ var KA = (function () {
   /* Live connection. opts: {role, code, onState, onMsg, onStatus} */
   function Conn(opts) {
     var self = this; this.opts = opts; this.ws = null; this.rtt = null; this.offset = 0; this.state = null; this.fails = 0; this.mode = 'ws'; this.authed = false; this.closedByKick = false;
-    this.status = function (s) { self.st = s; if (opts.onStatus) opts.onStatus(s, self.rtt, self.mode); };
+    this.status = function (s) { if (self.closedByKick && s !== 'kicked') return; self.st = s; if (opts.onStatus) opts.onStatus(s, self.rtt, self.mode); };
     this.open();
     setInterval(function () {
       self.ping();
@@ -52,7 +52,7 @@ var KA = (function () {
     var t0 = Date.now(), opened = false;
     ws.onopen = function () { opened = true; self.fails = 0; self.mode = 'ws'; if (o.role && o.role !== 'view') ws.send(JSON.stringify({ t: 'hello', role: o.role, code: o.code })); self.status('online'); self.ping(); };
     ws.onmessage = function (e) { var m; try { m = JSON.parse(e.data); } catch (x) { return; } self.handle(m); };
-    ws.onclose = function (e) { if (e.code === 4000) { self.closedByKick = true; self.status('kicked'); return; } self.retry(); };
+    ws.onclose = function (e) { if (e.code === 4000 || self.closedByKick) { self.closedByKick = true; self.status('kicked'); return; } self.retry(); };
     ws.onerror = function () {};
     setTimeout(function () { if (!opened && ws.readyState !== 1) { try { ws.close(); } catch (e) {} } }, 6000);
   };
@@ -88,7 +88,7 @@ var KA = (function () {
     if (m.t === 'pong') { if (m.seen) { this.seen = m.seen; this.seenAt = Date.now(); } if (m.v && this.state && m.v > this.state.v) this.resync(); this.rtt = Date.now() - m.c; this.offset = m.now - (m.c + this.rtt / 2); this.status(this.mode === 'ws' ? 'online' : 'online-http'); return; }
     if (m.t === 'state') { if (!this.state || m.v >= this.state.v || m.fx) { this.state = m; if (this.opts.onState) this.opts.onState(m); } return; }
     if (m.t === 'auth' && m.ok) this.authed = true;
-    if (m.t === 'kicked') { this.closedByKick = true; }
+    if (m.t === 'kicked') { this.closedByKick = true; this.status('kicked'); }
     if (this.opts.onMsg) this.opts.onMsg(m);
   };
   Conn.prototype.resync = function () {       // the server has a newer auction state than this page: fetch it (auctioneer: fresh link, so closed cash offers stay private)
@@ -99,6 +99,7 @@ var KA = (function () {
   Conn.prototype.ping = function () { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify({ t: 'ping', c: Date.now(), rtt: this.rtt })); };
   Conn.prototype.send = function (m) {
     var self = this;
+    if (this.closedByKick) { toast('Not sent – this team is now logged in on another phone.', true); return; }   // a pushed-out phone never bids
     if (this.ws && this.ws.readyState === 1 && Date.now() - (this.lastMsg || 0) < 5000) { this.ws.send(JSON.stringify(m)); return; }   // a silent link gets the backup route instead
     fetch(API + '/act', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: this.opts.role, code: this.opts.code, m: m }) })
       .then(function (r) { return r.json(); }).then(function (j) { (j.out || []).forEach(function (o) { self.handle(o); }); if (j.state) self.handle(j.state); })

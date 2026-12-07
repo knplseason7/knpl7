@@ -158,7 +158,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 </div>
 <div class="hd" id="hd" style="display:none"><img class="lg" id="tlogo" src="" alt=""><div style="min-width:0"><b id="tcode">–</b><small id="stepName">–</small></div><span id="cards"></span><div class="sp"></div><span id="conn" class="pill"><i></i>…</span><button class="bon" id="bonB" title="Ask the auctioneer for your one-time +25 Skill Rating bonus">⭐ +25</button><button class="ib" id="attn" title="Need help – the auctioneer will pause">✋</button></div>
 <div id="fair" class="fair"></div>
-<div id="alrt" class="alrt" role="status"></div><div id="kicked" class="banner">This team is now logged in on another device.</div>
+<div id="alrt" class="alrt" role="status"></div><div id="kicked" class="banner" onclick="location.reload()" style="cursor:pointer">🔒 This team is now logged in on another phone – bidding is off here. Tap here to use THIS phone instead (the other phone will be logged out).</div>
 <main id="app" style="display:none">
   <div class="rtabs" id="rtabs"><button data-v="team" class="on">👥 My team</button><button data-v="teams">🏟 Teams</button><button data-v="players">★ Players</button><button data-v="insights">💡 Insights</button><button data-v="rules">📘 Rules</button></div>
   <section class="tabv on" id="v-bid">
@@ -200,7 +200,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 <nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="teams"><i>🏟</i>Teams</button><button data-v="players"><i>★</i>Players</button><button data-v="insights"><i>💡</i>Insights</button><button data-v="rules"><i>📘</i>Rules</button></nav>
 <div class="tsh" id="tsh"><div class="tshc" id="tshc"></div></div>
 <div class="cocpop" id="cocpop"><div class="cd" id="cocCard"></div><h3 id="cocT"></h3><p id="cocP"></p></div>
-<script src="engine.js?v=14"></script><script src="common.js?v=32"></script><script src="xl.js?v=3"></script>
+<script src="engine.js?v=14"></script><script src="common.js?v=33"></script><script src="xl.js?v=3"></script>
 <script>
 var NET = 'online', SHOWN = null, spotPid = null, spotI = 0, E = KEngine, C = null, ME = null, S = null, busy = false, attn = false;
 function $(i) { return document.getElementById(i); }
@@ -443,6 +443,7 @@ function render(s) { setTimeout(function () { try { alerts(s); } catch (e) {} },
   btn.disabled = !can || busy; btn.textContent = busy && ph === 'bidding' ? '⏳ SENDING ' + KA.fmt(amt) + '…' : can ? 'BID ' + KA.fmt(amt) : (ph === 'bidding' && cur && cur.by === ME ? '✓ YOU LEAD ' + KA.fmt(cur.bid) : 'BID');
   if (cur && s.ties && s.ties.length && !s.cash) why = s.ties.indexOf(ME) >= 0 ? '🤝 You matched ' + KA.fmt(cur.bid) + ' – waiting for the auctioneer' : '🤝 Tie at ' + KA.fmt(cur.bid) + ' – waiting for the auctioneer';
   if (s.poster && !can) { var pi = KA.PINFO[s.poster.k] || {}; why = (pi.ico || '') + ' ' + (pi.t || '') + (s.poster.note ? ' · ' + s.poster.note : '') + ' – bidding resumes soon'; }
+  if (NET === 'kicked') { btn.disabled = true; btn.textContent = '🔒 OPEN ON ANOTHER PHONE'; can = false; why = LANG === 'ml' ? 'ഈ ടീം ഇപ്പോൾ മറ്റൊരു ഫോണിലാണ് – ഈ ഫോൺ ഉപയോഗിക്കാൻ മുകളിലെ ചുവന്ന ബാറിൽ തൊടുക.' : 'This team is now on another phone – tap the red bar on top to use this phone instead.'; }
   if (NET !== 'online' && NET !== 'online-http' && NET !== 'kicked') { btn.disabled = true; btn.textContent = '📶 RECONNECTING…'; can = false; why = LANG === 'ml' ? 'കണക്ഷൻ നഷ്ടപ്പെട്ടു – വീണ്ടും ബന്ധിപ്പിക്കുന്നു. വൈകിയാൽ ബാറ്റൺ ഉയർത്തുക.' : 'Connection lost – reconnecting. If it takes long, raise your baton.'; }
   $('why').textContent = can ? '' : why;
   var showWhy = ph === 'bidding' && pl && cur.by !== ME && !can && !busy && !s.poster && E.check(s, P, ME, pl.id, amt).why;
