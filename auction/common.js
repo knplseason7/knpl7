@@ -22,7 +22,7 @@ var KA = (function () {
     document.body.appendChild(b);
     document.querySelectorAll('a[href$=".html"],a[href*=".html?"]').forEach(function (a) { a.setAttribute('href', link(a.getAttribute('href'))); });
   });
-  var WS = API.replace(/^https/, 'wss') + '/ws';
+  var WS = API.replace(/^https/, 'wss') + '/ws?d=1';   // d=1: this page can take change-only updates
   var DATA = null, P = {};
   function fmt(n) { return n == null ? '–' : Number(n).toLocaleString('en-IN'); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -59,7 +59,7 @@ var KA = (function () {
     if (this.closedByKick) return;
     try { if (this.ws) { this.ws.onclose = null; this.ws.close(); } } catch (e) {}
     this.status('connecting');
-    var ws; try { ws = new WebSocket(WS + (this.opened1 ? (WS.indexOf('?') < 0 ? '?' : '&') + 're=1' : '')); this.opened1 = true; } catch (e) { return this.retry(); }
+    var ws; try { ws = new WebSocket(WS + (this.opened1 ? '&re=1' : '')); this.opened1 = true; } catch (e) { return this.retry(); }
     this.ws = ws;
     var t0 = Date.now(), opened = false;
     ws.onopen = function () { opened = true; self.fails = 0; self.mode = 'ws'; if (o.role && o.role !== 'view') ws.send(JSON.stringify({ t: 'hello', role: o.role, code: o.code })); self.status('online'); self.ping(); };
@@ -90,7 +90,7 @@ var KA = (function () {
       });
   };
   Conn.prototype.tryWs = function () {         // back from HTTP fallback to WebSocket when the network allows it
-    var self = this, ws; try { ws = new WebSocket(WS + (WS.indexOf('?') < 0 ? '?' : '&') + 're=1'); } catch (e) { return; }
+    var self = this, ws; try { ws = new WebSocket(WS + '&re=1'); } catch (e) { return; }
     var t = setTimeout(function () { try { ws.close(); } catch (e) {} }, 5000);
     ws.onopen = function () { clearTimeout(t); try { ws.close(); } catch (e) {} self.mode = 'ws'; self.fails = 0; self.open(); };
     ws.onerror = function () {};
@@ -98,15 +98,21 @@ var KA = (function () {
   Conn.prototype.handle = function (m) {
     this.lastMsg = Date.now();
     if (m.t === 'pong') { if (m.seen) { this.seen = m.seen; this.seenAt = Date.now(); } if (m.v && this.state && m.v > this.state.v) this.resync(); this.rtt = Date.now() - m.c; this.offset = m.now - (m.c + this.rtt / 2); this.status(this.mode === 'ws' ? 'online' : 'online-http'); return; }
+    if (m.t === 'state' && m.d) {   // only what changed: add it to the state this page already has
+      if (!this.state || this.state.bs !== m.pb) { this.resync(true); return; }
+      var full = Object.assign({}, this.state, m); delete full.d; delete full.pb; full.fx = m.fx || null;
+      ['status', 'sold'].forEach(function (k) { var p = m[k + '~']; if (!p) return; var o = Object.assign({}, full[k] || {}); Object.keys(p.set || {}).forEach(function (id) { o[id] = p.set[id]; }); (p.del || []).forEach(function (id) { delete o[id]; }); full[k] = o; delete full[k + '~']; });
+      m = full;
+    }
     if (m.t === 'state') { if (!this.state || m.v >= this.state.v || m.fx) { this.state = m; if (this.opts.onState) this.opts.onState(m); } return; }
     if (m.t === 'auth' && m.ok) this.authed = true;
     if (m.t === 'kicked') { this.closedByKick = true; this.status('kicked'); }
     if (this.opts.onMsg) this.opts.onMsg(m);
   };
-  Conn.prototype.resync = function () {       // the server has a newer auction state than this page: fetch it (auctioneer: fresh link, so closed cash offers stay private)
-    var self = this; if (this.syncing && Date.now() - this.syncing < 4000) return; this.syncing = Date.now();
+  Conn.prototype.resync = function (gap) {       // the server has a newer auction state than this page: fetch it (auctioneer: fresh link, so closed cash offers stay private)
+    var self = this; if (this.syncing && Date.now() - this.syncing < (gap ? 800 : 4000)) return; this.syncing = Date.now();
     if (this.opts.role === 'admin') return this.open();
-    fetch(API + '/state?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (st) { self.handle(st.state || st); }).catch(function () {});
+    fetch(API + '/state?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (st) { st = st.state || st; if (self.state && st.v < self.state.v) return; self.state = null; self.handle(st); }).catch(function () {});
   };
   Conn.prototype.ping = function () { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify({ t: 'ping', c: Date.now(), rtt: this.rtt })); };
   Conn.prototype.send = function (m) {

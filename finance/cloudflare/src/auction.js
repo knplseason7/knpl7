@@ -22,6 +22,8 @@ async function sha(s) {
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 
+const PATCH = new Set(['status', 'sold']);   // maps keyed by player: sent as changed entries only
+const HEAVY = new Set(['status', 'sold', 'teams', 'next', 'pools', 'mode', 'moved', 'coc', 'cocAck', 'breq', 'results', 'online']);   // sent only when changed
 export class AuctionDO extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -45,7 +47,7 @@ export class AuctionDO extends DurableObject {
     const s = this.st;
     return { t: 'state', cash: s.cash ? (admin ? s.cash : E.cashPublic(s.cash)) : null, practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, cocAck: s.cocAck || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, breq: s.breq || {}, sv: this.spons ? this.spons.v : 0,
       last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(([k, a]) => [k, a.length])), next: E.curPool(s).slice(0, 8), moved: s.moved || {},
-      results: s.results.slice(-12), online: this.onlineMap(), viewers: this.viewers(), views: this.views || 0 };
+      results: s.results.slice(-12), online: this.onlineMap(), viewers: this.viewers(), views: this.views || 0, bs: this.bseq || 0 };
   }
   /* real room: team code hash; practice room: the team's short code (e.g. MAM) is enough */
   teamOf(code, h) {
@@ -66,10 +68,28 @@ export class AuctionDO extends DurableObject {
     for (const w of this.sockets('team')) { const a = w.deserializeAttachment(); const l = this.live[a.team] || {}; m[a.team] = { rtt: l.rtt || null, attn: !!l.attn, why: l.attn ? (l.why || '') : '', at: l.attn ? (l.at || 0) : 0 }; }
     return m;
   }
+  /* Team phones and viewers get only what changed since the last update (the big player lists change only on SOLD / UNSOLD).
+     Each update carries bs (this update) and pb (the one before); a page that missed one fetches the full state. Auctioneer screens always get the full state. */
   broadcast(extra) {
-    const msg = JSON.stringify(Object.assign(this.pub(), extra || {}));
-    const adm = this.st.cash ? JSON.stringify(Object.assign(this.pub(true), extra || {})) : msg;   // closed cash offers: amounts only to the auctioneer
-    for (const w of this.ctx.getWebSockets()) { try { const a = w.deserializeAttachment() || {}; w.send(a.role === 'admin' ? adm : msg); } catch (e) {} }
+    const full = Object.assign(this.pub(), extra || {});
+    const pb = this.bseq || 0; this.bseq = pb + 1; full.bs = this.bseq;
+    const prev = this.lastSec, sec = {}, delta = { d: 1, pb };
+    const pobj = this.lastObj || {}, obj = {};
+    for (const k of Object.keys(full)) {
+      if (!HEAVY.has(k)) { delta[k] = full[k]; continue; }
+      const js = JSON.stringify(full[k]); sec[k] = js; obj[k] = full[k];
+      if (prev && prev[k] === js) continue;
+      if (PATCH.has(k) && prev && pobj[k] && full[k] && typeof full[k] === 'object') {   // big player maps: only the entries that changed
+        const set = {}, del = [], a0 = pobj[k], a1 = full[k];
+        for (const id of Object.keys(a1)) if (JSON.stringify(a1[id]) !== JSON.stringify(a0[id])) set[id] = a1[id];
+        for (const id of Object.keys(a0)) if (!(id in a1)) del.push(id);
+        delta[k + '~'] = { set, del };
+      } else delta[k] = full[k];
+    }
+    this.lastSec = sec; this.lastObj = JSON.parse(JSON.stringify(obj));
+    const msgF = JSON.stringify(full), msgD = prev ? JSON.stringify(delta) : msgF;   // first update after a restart: everyone gets the full state
+    const adm = this.st.cash ? JSON.stringify(Object.assign(this.pub(true), extra || {}, { bs: this.bseq })) : msgF;   // closed cash offers: amounts only to the auctioneer
+    for (const w of this.ctx.getWebSockets()) { try { const a = w.deserializeAttachment() || {}; w.send(a.role === 'admin' ? adm : a.dz ? msgD : msgF); /* older pages still get the full state */ } catch (e) {} }
   }
   async armTimer() {
     const c = this.st.cur;
@@ -88,7 +108,7 @@ export class AuctionDO extends DurableObject {
     if (req.headers.get('Upgrade') === 'websocket') {
       const pair = new WebSocketPair();
       this.ctx.acceptWebSocket(pair[1]);
-      pair[1].serializeAttachment({ role: 'view' });
+      pair[1].serializeAttachment({ role: 'view', dz: /[?&]d=1/.test(req.url) });   // dz: this page understands change-only updates
       if (!/[?&]re=1/.test(req.url)) { this.views = (this.views || 0) + 1; this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('views', ?)", String(this.views)); }   // reconnects (?re=1) are not new views
       pair[1].send(JSON.stringify(this.pub()));
       return new Response(null, { status: 101, webSocket: pair[0] });
@@ -158,7 +178,7 @@ export class AuctionDO extends DurableObject {
       const h = await sha(m.code);
       if (m.role === 'admin') {
         if (h !== HASH.admin && !this.practice) return say({ t: 'auth', ok: false, error: 'Wrong admin code.' });
-        ws.serializeAttachment({ role: 'admin' }); say({ t: 'auth', ok: true, role: 'admin' }); say({ t: 'netsaved', net: this.net }); return say(this.pub(true));
+        ws.serializeAttachment({ role: 'admin', dz: a.dz }); say({ t: 'auth', ok: true, role: 'admin' }); say({ t: 'netsaved', net: this.net }); return say(this.pub(true));
       }
       if (m.role === 'team') {
         const t = this.teamOf(m.code, h);
@@ -167,7 +187,7 @@ export class AuctionDO extends DurableObject {
           const b = w.deserializeAttachment();
           if (b.team === t && w !== ws) { try { w.send(JSON.stringify({ t: 'kicked', error: 'Your team logged in on another device.' })); w.close(4000, 'replaced'); } catch (e) {} }
         }
-        ws.serializeAttachment({ role: 'team', team: t }); this.log('team' + t, { login: true });
+        ws.serializeAttachment({ role: 'team', team: t, dz: a.dz }); this.log('team' + t, { login: true });
         say({ t: 'auth', ok: true, role: 'team', team: t }); this.broadcast(); return;
       }
       return;
