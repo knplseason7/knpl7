@@ -64,7 +64,7 @@ var FinCore = (function () {
   var KINDS = { INCOME: 'Income', EXPENSE: 'Expense', DEPOSIT: 'Deposit (refundable)' };
   var PAY_MODES = ['UPI', 'NEFT', 'IMPS', 'RTGS', 'Cheque', 'Cash'];
   var DEFAULT_HEADS = [
-    ['INC-REG', 'Player Registration Fee', 'INCOME', 232000, '232 players × ₹1,000 (248 completed Phase 2; 16 franchise owners exempted)'],
+    ['INC-REG', 'Player Registration Fee', 'INCOME', 208000, '208 players × ₹1,000 (target set 7 Dec 2026)'],
     ['INC-OWN', 'Franchise Ownership Fee (KNPL-7 instalment)', 'INCOME', 80000, '16 franchises × ₹5,000'],
     ['INC-DRAFT', 'Draft Fee', 'INCOME', 192030, 'KNPL-7 share of the final draft (frozen 27 Nov 2026, all 16 teams): owner 100% + drafted players 50%; paid 10 Dec 2026 and 10 Feb 2027'],
     ['INC-JERSEY', 'Team Jersey Fee (at actuals)', 'INCOME', 0, 'Teams without a jersey sponsor'],
@@ -1092,6 +1092,18 @@ var FinCore = (function () {
     state.log(null, 'BUDGET_UPDATE', label, 'Sponsorship target set to ' + inr(d[3]) + ' (six-route plan)');
     return { updated: 1 };
   }
+  /* One-time: copy name, budget and note of the given INCOME heads from DEFAULT_HEADS into the live heads. */
+  function applyIncomeHeads(state, label, codes) {
+    var n = 0;
+    codes.forEach(function (c) {
+      var h = findBy(state.t('Heads'), 'code', c), d = DEFAULT_HEADS.filter(function (x) { return x[0] === c; })[0];
+      if (!h || !d) return;
+      h.budget = d[3]; h.note = d[4]; n++;
+      state.log(null, 'BUDGET_UPDATE', label, h.name + ' target set to ' + inr(d[3]));
+    });
+    state.touch('Heads');
+    return { updated: n };
+  }
   function headSave(state, ctx, user, h) {
     need(user, 'admin');
     var code = String(h.code || '').toUpperCase().trim(), heads = state.t('Heads'), ex = findBy(heads, 'code', code);
@@ -1275,6 +1287,7 @@ var FinCore = (function () {
     addUser: function (store, ctx, d) { var st = new State(store); st.now = stamp(ctx.now || new Date()); if (st.t('Users').some(function (x) { return x.name.toLowerCase() === String(d.name).toLowerCase(); })) return null; var u = makeUser(st, { mobile: mobile10(d.mobile), name: d.name, role: d.role }); st.t('Users').push(u); var c = giveCode(st, ctx, u, d.code); st.log(null, 'USER_SAVE', u.id, u.name + ' · ' + u.role + ' · added from the script editor'); st.flush(); return c; },
     normCode: normCode, sponsorCat: sponsorCat,
     applySponsorTarget: function (store, ctx, label) { var st = new State(store); st.now = stamp(ctx.now || new Date()); st.ctx = ctx; var r = applySponsorTarget(st, label); st.flush(); return r; },
+    applyIncomeHeads: function (store, ctx, label, codes) { var st = new State(store); st.now = stamp(ctx.now || new Date()); st.ctx = ctx; var r = applyIncomeHeads(st, label, codes); st.flush(); return r; },
     applyBudget: function (store, ctx, label, only) { var st = new State(store); st.now = stamp(ctx.now || new Date()); st.ctx = ctx; var r = applyBudget(st, label, only); st.flush(); return r; },
     /* Used by the web endpoint to do the slow outside reads before it takes the script lock (speed). */
     requireSync: function (store, ctx, token) { var st = new State(store); st.now = stamp(ctx.now || new Date()); need(session(st, ctx, token), 'sync'); return true; },

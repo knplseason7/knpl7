@@ -149,6 +149,14 @@ export class FinanceDO extends DurableObject {
       this.sql.exec("INSERT OR REPLACE INTO kv (k, v, exp) VALUES ('tbaV4', '1', 9007199254740991)");
     });
   }
+  applyRegOnce() {
+    if (this.sql.exec("SELECT 1 FROM kv WHERE k = 'regV5'").toArray().length) return;
+    if (!this.sql.exec("SELECT 1 FROM rows WHERE tbl = 'Heads' LIMIT 1").toArray().length) return;
+    this.ctx.storage.transactionSync(() => {
+      FinCore.applyIncomeHeads(this.makeStore(), this.makeCtx([]), 'registration-7Dec2026', ['INC-REG']);
+      this.sql.exec("INSERT OR REPLACE INTO kv (k, v, exp) VALUES ('regV5', '1', 9007199254740991)");
+    });
+  }
   async run(req) {
     const fn = req.fn, args = req.args;
     try {
@@ -156,6 +164,7 @@ export class FinanceDO extends DurableObject {
       this.applyBudgetOnce();
       this.applySponsorOnce();
       this.applyTbaOnce();
+      this.applyRegOnce();
       if (fn === '__import') return await this.importAll(req);
       if (fn === '__status') { this.guard(req); return { ok: true, result: { tables: this.sql.exec('SELECT tbl, COUNT(*) AS n FROM rows GROUP BY tbl').toArray() } }; }
       const results = [];
