@@ -227,6 +227,8 @@ footer{text-align:center;color:var(--mut);font-size:12px;margin-top:30px;line-he
 <footer>KNPL FlexCard · Kerala Namboodiris Premier League<br>Stats from the official CricHeroes scorecards</footer>
 </div>
 
+<script src="../launch.js?v=1"></script>
+<script>try{KL.get().then(function(c){if(c&&KL.isLive('flexcard')&&c.tournament.url)window.KL_TURL=c.tournament.url;});}catch(e){}</script>
 <script>
 /* ======================= CONFIG ======================= */
 /* Apps Script web app URL (Deploy → Manage deployments → Web app URL). Leave empty to run in preview mode. */
@@ -607,7 +609,7 @@ function renderS3(){
       ${m.link ? `<a class="chlink" href="${esc(m.link)}" target="_blank" rel="noopener">View full scorecard on CricHeroes ↗</a>` : ''}`;
   } else {
     $('matchCard').innerHTML = `<div class="mcard"><div class="t" style="font-size:44px">${ICON[d.type] || '🏆'}</div></div><div class="res" style="color:var(--gd)">${esc(d.type)} · KNPL-7</div>
-      <div class="meta">Across ${(d.season || []).length} matches of KNPL-7</div>${TOURNAMENT_URL ? `<a class="chlink" href="${TOURNAMENT_URL}" target="_blank" rel="noopener">View KNPL-7 on CricHeroes ↗</a>` : ''}`;
+      <div class="meta">Across ${(d.season || []).length} matches of KNPL-7</div>${(window.KL_TURL||TOURNAMENT_URL) ? `<a class="chlink" href="${window.KL_TURL||TOURNAMENT_URL}" target="_blank" rel="noopener">View KNPL-7 on CricHeroes ↗</a>` : ''}`;
   }
   $('tiles').innerHTML = v.tiles.map(t => `<div class="tile"><b>${esc(t[0])}</b><span>${esc(t[1])}</span></div>`).join('');
   $('ins').innerHTML = v.ins.map(x => `<li>${esc(x)}</li>`).join('');

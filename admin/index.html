@@ -55,11 +55,11 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
   function start() { loadMeta().then(draw); clearInterval(TMR); TMR = setInterval(function () { if (VIEW === 'contests') refresh().then(function () { loadMeta().then(function () { if (!SEL && !document.activeElement || document.activeElement.tagName !== 'INPUT') draw(); }); }); }, 15000); }
   /* ---------- shell */
   function draw() {
-    var navs = [['home', '🏠 Home'], ['contests', '🏆 Contests'], ['auction', '🔨 Mega Auction'], ['links', '🧰 All Tools']];
+    var navs = [['home', '🏠 Home'], ['contests', '🏆 Contests'], ['launch', '🚀 Launch'], ['auction', '🔨 Mega Auction'], ['links', '🧰 All Tools']];
     $('root').innerHTML = '<div class="hd"><img class="l" src="../bidcast/knpl-logo.png" alt=""><b>KNPL ADMIN DESK<small>KERALA NAMBOODIRIS PREMIER LEAGUE</small></b><span class="sp"></span><span class="pill ' + (PRACT ? 'pr' : 'on') + '">' + (PRACT ? 'PRACTICE ROOM' : 'REAL ROOM') + '</span><button class="btn sm" id="lo">Lock</button></div><div class="nav">' + navs.map(function (n) { return '<button data-v="' + n[0] + '" class="' + (VIEW === n[0] ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div><main id="mn"></main>';
-    [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { VIEW = b.getAttribute('data-v'); SEL = null; if (VIEW === 'contests') refresh().then(function () { loadMeta().then(draw); }); else draw(); }; });
+    [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { VIEW = b.getAttribute('data-v'); SEL = null; if (VIEW === 'contests') refresh().then(function () { loadMeta().then(draw); }); else if (VIEW === 'launch') loadLaunch().then(draw); else draw(); }; });
     $('lo').onclick = function () { try { sessionStorage.removeItem(SK); } catch (e) {} CODE = ''; clearInterval(TMR); gate(); };
-    var m = $('mn'); ({ home: home, contests: contests, auction: auction, links: links })[VIEW](m);
+    var m = $('mn'); ({ home: home, contests: contests, launch: launchView, auction: auction, links: links })[VIEW](m);
   }
   function tile(i, t, d, href, chips, soon) { return '<a class="tile' + (soon ? ' soon' : '') + '" ' + (href ? 'href="' + href + '" target="_blank" rel="noopener"' : '') + '><div class="ic">' + i + '</div><b>' + t + '</b><span class="d">' + d + '</span><div class="row">' + (chips || []).map(function (c) { return '<span class="chip ' + (c[1] || '') + '">' + c[0] + '</span>'; }).join('') + '</div></a>'; }
   var pr = PRACT ? '?room=practice' : '';
@@ -74,11 +74,12 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
       tile('🏏', 'Team Desk (committee)', 'Franchise payments approval, receipts, jersey details, food.', '../team/admin/', [['LIVE', 'g']]) +
       tile('👕', 'Jersey Admin', 'Jersey designs and approvals.', '../jersey/admin/', [['LIVE', 'g']]) +
       tile('📘', 'Playbook responses', 'Consolidated presenter reviews.', '../playbook/admin.html', [['LIVE', 'g']]) +
-      '</div><h2>Coming next</h2><div class="grid">' +
-      tile('🪜', 'Dynamic Ladder fixture engine', 'Round pairing by points and NRR. Not built yet.', '', [['PLANNED', 'y']], true) +
-      tile('🪪', 'FlexCard admin', 'The public FlexCard page is live; its admin controls are not built yet.', '', [['PLANNED', 'y']], true) +
-      tile('🎯', 'KNPL Dream XI admin', 'The public Dream XI page is live; admin controls are not built yet.', '', [['PLANNED', 'y']], true) + '</div>';
+      '</div><h2>Tournament launch</h2><div class="grid"><a class="tile" id="tl"><div class="ic">🚀</div><b>Launch Control</b><span class="d">Set the CricHeroes tournament link and TENVOX Relay, test the feed, and take Fixture Centre, Dream XI and FlexCards from demo to live.</span><div class="row"><span class="chip y">BEFORE 11 FEB</span></div></a>' +
+      tile('🪜', 'Fixture Centre', 'Dynamic Ladder engine: draw, rounds, fixtures, thumbnails, results.', 'https://knplseason7.github.io/knpl7-fixture/#/admin', [['DEMO', 'y']]) +
+      tile('🎯', 'KNPL Dream XI', 'Free Dream XI contest for each match.', '../paw-picks/', [['PRACTICE', 'y']]) +
+      tile('🪪', 'KNPL FlexCards', 'Award poster cards from CricHeroes stats.', '../awards/', [['PREVIEW', 'y']]) + '</div>';
     $('tc').onclick = function () { VIEW = 'contests'; refresh().then(function () { loadMeta().then(draw); }); };
+    $('tl').onclick = function () { VIEW = 'launch'; loadLaunch().then(draw); };
   }
   function auction(m) {
     m.innerHTML = '<h2>Mega Auction</h2><div class="grid">' +
@@ -91,6 +92,35 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
   function links(m) {
     var L = [['Player Registration', '../'], ['Final Auction Pool', '../pool/'], ['Skill Rating', '../skill-rating/'], ['Team Draft', '../draft/'], ['Team Desk (owners)', '../team/'], ['Team Mock Auction', '../team/mock-auction.html'], ['Phase 2 live', '../p2live/'], ['FlexCard', '../awards/'], ['KNPL Dream XI', '../paw-picks/'], ['Strategist Challenge', '../strategist/'], ['Thuppan assistant', '../thuppan/'], ['Playbook Review Desk', '../playbook/'], ['Finance Desk', '../finance/'], ['Jersey approval', '../jersey/'], ['Legion 14', '../auction/legion.html'], ['Live view', '../auction/live.html'], ['Bidcast', '../bidcast/']];
     m.innerHTML = '<h2>All KNPL tools</h2><div class="card"><table>' + L.map(function (l) { return '<tr><td><b>' + l[0] + '</b></td><td class="mu">' + esc(l[1]) + '</td><td style="text-align:right"><a class="btn sm" target="_blank" href="' + l[1] + '">Open ↗</a></td></tr>'; }).join('') + '</table></div>';
+  }
+
+  /* ---------- launch control: tournament link + TENVOX relay + demo/live per app */
+  var LC = null, RT = null;
+  function loadLaunch() { return fetch(API + '/launch?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) { if (j.ok) LC = j.cfg; }).catch(function () {}); }
+  function age(t) { var s = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 1000)); return s < 90 ? s + ' sec ago' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 172800 ? Math.round(s / 3600) + ' hours ago' : Math.round(s / 86400) + ' days ago'; }
+  function launchView(m) {
+    if (!LC) { m.innerHTML = '<p class="mu">Loading…</p>'; return; }
+    var apps = [['fixture', '🪜 Fixture Centre', 'https://knplseason7.github.io/knpl7-fixture/#/admin', 'Dynamic Ladder: groups, rounds, fixtures and results. Its own committee login and the CricHeroes link in its Settings stay as they are; results come from the relay.'], ['dreamxi', '🎯 KNPL Dream XI', '../paw-picks/', 'Fans build an XI per match; points from the CricHeroes match MVP list (Captain 2x).'], ['flexcard', '🪪 KNPL FlexCards', '../awards/', 'Award cards from CricHeroes stats. Shows the tournament link when live.']];
+    m.innerHTML = '<h2>Launch Control</h2><div class="note">Use this before the tournament (11–14 Feb 2027). Step 1: save the CricHeroes tournament link. Step 2: start the <b>TENVOX Relay</b> on the tournament page and test it here. Step 3: launch each app.</div>' +
+      '<div class="card"><b>1 · CricHeroes tournament link</b><div class="mu" style="margin:4px 0 8px">Example: https://cricheroes.com/tournament/2236309/united-cousins-cricket-fest-season-2</div><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="tu" style="flex:1;min-width:240px" placeholder="https://cricheroes.com/tournament/…" value="' + esc(LC.tournament.url) + '"><button class="btn pri" id="ts">Save link</button></div><div class="err" id="te"></div>' + (LC.tournament.id ? '<div class="mu">Saved: tournament id <b>' + LC.tournament.id + '</b></div>' : '<div class="mu">No tournament link saved yet.</div>') + '</div>' +
+      '<div class="card"><b>2 · TENVOX Relay</b><div class="mu" style="margin:4px 0 8px">The relay runs in a browser tab on the CricHeroes tournament page (TENVOX Relay bookmark) and publishes the feed every 30 seconds.</div><label class="mu">Feed address</label><input type="text" id="rf" style="width:100%;margin:4px 0 8px" value="' + esc(LC.relay.feed) + '"><label class="mu">Relay page</label><input type="text" id="rp" style="width:100%;margin:4px 0 8px" value="' + esc(LC.relay.page) + '"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="rs">Save relay</button><button class="btn pri" id="rt">Test the relay now</button><a class="btn" target="_blank" href="' + esc((LC.relay.page || '').replace(/\/?$/, '/') + 'start.html') + '">Relay setup page ↗</a></div><div class="err" id="re"></div><div id="rr"></div></div>' +
+      '<div class="card"><b>3 · Launch</b><div class="tw" style="max-height:none"><table><tr><th>App</th><th>Status</th><th></th></tr>' + apps.map(function (a) { var st = LC.apps[a[0]] || {}; return '<tr><td><b>' + a[1] + '</b><div class="mu" style="font-size:12px;max-width:520px">' + a[3] + '</div></td><td>' + (st.live ? '<span class="chip g">LIVE since ' + ist(st.at) + '</span>' : '<span class="chip y">DEMO</span>') + '</td><td style="text-align:right;white-space:nowrap"><a class="btn sm" target="_blank" href="' + a[2] + '">Open ↗</a> ' + (st.live ? '<button class="btn sm red" data-l="' + a[0] + '" data-v="0">Back to demo</button>' : '<button class="btn sm pri" data-l="' + a[0] + '" data-v="1">🚀 Launch</button>') + '</td></tr>'; }).join('') + '</table></div><div class="err" id="le"></div></div>' +
+      '<div class="note">What launch does today: it records the live switch, shares the tournament link and relay with each app, and the FlexCard page shows the tournament link. Live scoring and fixture results from the relay are connected app by app next.</div>';
+    var save = function (b, ok) { post('/launch/set', b).then(function (r) { if (!r.ok) { $(ok).textContent = r.error; return; } LC = r.cfg; draw(); }); };
+    $('ts').onclick = function () { save({ tournamentUrl: $('tu').value }, 'te'); };
+    $('rs').onclick = function () { save({ relayFeed: $('rf').value, relayPage: $('rp').value }, 're'); };
+    $('rt').onclick = testRelay;
+    [].forEach.call(m.querySelectorAll('[data-l]'), function (b) { b.onclick = function () { var live = b.getAttribute('data-v') === '1'; if (live && !confirm('Launch this app for the tournament? Fans will see it as live.')) return; save({ app: b.getAttribute('data-l'), live: live }, 'le'); }; });
+    if (RT) $('rr').innerHTML = RT;
+  }
+  function testRelay() {
+    var out = $('rr'); out.innerHTML = '<p class="mu">Testing…</p>'; var f = LC.relay.feed, T = function (n) { return fetch(f + n + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(n + ' not found'); return r.json(); }); };
+    Promise.all([T('live.json'), T('results.json')]).then(function (a) {
+      var l = a[0], r = a[1], t = r.tournament || l.tournament || {}, same = LC.tournament.id && String(t.id) === String(LC.tournament.id), fresh = (Date.now() - new Date(l.updated).getTime()) < 120000;
+      RT = '<div class="kp" style="margin-top:8px"><div><b style="font-size:18px">' + esc(t.name || '–') + '</b><span>tournament on the relay (id ' + esc(t.id) + ')</span></div><div><b>' + age(l.updated) + '</b><span>last published</span></div><div><b>' + (r.results || []).length + '</b><span>results</span></div><div><b>' + (l.live || []).length + ' / ' + (l.upcoming || []).length + '</b><span>live / upcoming</span></div><div><b>' + (r.teams || []).length + '</b><span>teams</span></div></div>' +
+        '<div class="note" style="border-color:' + (same ? '#1c6b47' : '#6b5a1c') + '">' + (LC.tournament.id ? (same ? '✅ The relay is on the saved tournament.' : '⚠️ The relay is publishing a different tournament (' + esc(t.name) + ') than the saved link. Open the KNPL-7 tournament on CricHeroes and start the relay there.') : 'Save the tournament link first.') + (fresh ? '' : ' ⚠️ The relay has not published for over 2 minutes – it may not be running (normal before the tournament).') + '</div>';
+      out.innerHTML = RT;
+    }).catch(function (e) { RT = '<div class="note" style="border-color:#6b2c2c">❌ Could not read the relay feed: ' + esc(e.message) + '. Check the feed address.</div>'; out.innerHTML = RT; });
   }
   /* ---------- contests */
   function csv(name, rows) { var t = rows.map(function (r) { return r.map(function (c) { return '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n'), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + t], { type: 'text/csv' })); a.download = name; a.click(); }

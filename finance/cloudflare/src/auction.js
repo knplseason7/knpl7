@@ -91,6 +91,30 @@ export class AuctionDO extends DurableObject {
     }
     if (path.startsWith('/c/')) return contestRoute(this, path, req, (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: hdr(req) }), sha, HASH.admin);
     if (path === '/ping') return new Response(JSON.stringify({ ok: true, now: Date.now() }), { headers: hdr(req) });
+    if (path === '/launch' || path === '/launch/set') {          // KNPL launch control: tournament link + TENVOX relay + live/demo switch per app
+      const DEF = { tournament: { url: '', id: '', slug: '' }, relay: { feed: 'https://raw.githubusercontent.com/sobhapremierleague2020-prog/tenvox-live/data/data/', page: 'https://sobhapremierleague2020-prog.github.io/tenvox-live/' }, apps: { fixture: { live: false, at: 0 }, dreamxi: { live: false, at: 0 }, flexcard: { live: false, at: 0 } }, v: 0, updated: 0 };
+      const row = this.sql.exec("SELECT v FROM kv WHERE k = 'launch'").toArray()[0], cur = row ? Object.assign({}, DEF, JSON.parse(row.v)) : DEF;
+      if (path === '/launch') return new Response(JSON.stringify({ ok: true, cfg: cur }), { headers: Object.assign(hdr(req), { 'Cache-Control': 'public, max-age=20' }) });
+      if (req.method !== 'POST') return new Response(JSON.stringify({ ok: false, error: 'POST only.' }), { status: 405, headers: hdr(req) });
+      const b = await req.json().catch(() => ({}));
+      if (!this.practice && (await sha(b.code)) !== HASH.admin) return new Response(JSON.stringify({ ok: false, error: 'Wrong admin code.' }), { status: 403, headers: hdr(req) });
+      const bad = (m) => new Response(JSON.stringify({ ok: false, error: m }), { status: 400, headers: hdr(req) });
+      const n = JSON.parse(JSON.stringify(cur));
+      if (b.tournamentUrl != null) {
+        const u = String(b.tournamentUrl).trim();
+        if (u === '') n.tournament = { url: '', id: '', slug: '' };
+        else { const m = u.match(/^https:\/\/(?:www\.)?cricheroes\.com\/tournament\/(\d+)\/([A-Za-z0-9-]+)/); if (!m) return bad('Tournament link must look like https://cricheroes.com/tournament/<id>/<name>'); n.tournament = { url: 'https://cricheroes.com/tournament/' + m[1] + '/' + m[2], id: m[1], slug: m[2] }; }
+      }
+      if (b.relayFeed != null) { const f = String(b.relayFeed).trim(); if (!/^https:\/\/[^\s]+\/$/.test(f)) return bad('Relay feed must be an https address ending with /'); n.relay.feed = f; }
+      if (b.relayPage != null) { const f = String(b.relayPage).trim(); if (f && !/^https:\/\/[^\s]+$/.test(f)) return bad('Relay page must be an https address.'); n.relay.page = f; }
+      if (b.app && n.apps[b.app] && typeof b.live === 'boolean') {
+        if (b.live && !n.tournament.id) return bad('Add the CricHeroes tournament link before launching.');
+        n.apps[b.app] = { live: b.live, at: b.live ? Date.now() : 0 };
+      }
+      n.v = (cur.v || 0) + 1; n.updated = Date.now();
+      this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('launch', ?)", JSON.stringify(n)); this.log('admin', { launch: n });
+      return new Response(JSON.stringify({ ok: true, cfg: n }), { headers: hdr(req) });
+    }
     if (path === '/spons') return new Response(JSON.stringify(this.spons), { headers: Object.assign(hdr(req), { 'Cache-Control': 'public, max-age=30' }) });
     if (path === '/state') return new Response(JSON.stringify(this.pub()), { headers: hdr(req) });
     if (path === '/export' && req.method === 'POST') {
