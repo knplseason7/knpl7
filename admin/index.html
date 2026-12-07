@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KNPL Admin Desk</title><meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f1a;--p:#121a2b;--p2:#182238;--ln:#26324d;--tx:#eaf0fb;--mu:#8fa0bf;--ac:#f0c04c;--gr:#19d27a;--rd:#ff6b6b;--bl:#4aa3ff;--pk:#ff4d8d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 Inter,system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+.hd{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#0d1424ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+.hd img.l{height:38px;background:#fff;border-radius:50%;padding:2px}.hd b{font:800 20px "Barlow Condensed",sans-serif;letter-spacing:.1em}.hd b small{display:block;font:600 10px Inter;color:var(--ac);letter-spacing:.14em}
+.hd .sp{flex:1}.pill{background:var(--p2);border:1px solid var(--ln);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;color:var(--mu)}.pill.on{color:#04210f;background:var(--gr);border-color:var(--gr)}.pill.pr{background:var(--ac);color:#241a00;border-color:var(--ac)}
+.btn{background:var(--p2);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:8px 13px;font:700 13px Inter;cursor:pointer}.btn:hover{border-color:var(--ac)}.btn.pri{background:var(--ac);color:#241a00;border-color:var(--ac)}.btn.red{border-color:#7a3a3a;color:#ffb3b3}.btn.sm{padding:5px 9px;font-size:12px}
+.nav{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;border-bottom:1px solid var(--ln)}.nav button{flex:none;background:none;border:1px solid transparent;color:var(--mu);padding:8px 14px;border-radius:999px;font:700 13px Inter;cursor:pointer}.nav button.on{background:var(--ac);color:#241a00}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h2{font:800 22px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:22px 0 10px;color:var(--ac)}h2:first-child{margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;gap:6px;background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:14px;transition:.15s}.tile:hover{border-color:var(--ac);transform:translateY(-2px)}
+.tile .ic{font-size:26px}.tile b{font-size:15px}.tile span.d{color:var(--mu);font-size:12.5px}.tile .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.chip{font:700 10px Inter;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:var(--p2);color:var(--mu);border:1px solid var(--ln)}.chip.g{color:#7dffb8;border-color:#1c6b47}.chip.y{color:var(--ac);border-color:#6b5a1c}.chip.r{color:#ffb3b3;border-color:#6b2c2c}
+.tile.soon{opacity:.6;border-style:dashed}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:14px;margin:12px 0}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kp div{background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}.kp b{display:block;font:800 26px "Barlow Condensed";color:var(--ac)}.kp span{color:var(--mu);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th{color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.06em;text-align:left;padding:8px 6px;border-bottom:1px solid var(--ln);position:sticky;top:0;background:var(--p)}td{padding:8px 6px;border-bottom:1px solid #1b2641;vertical-align:top}tr:hover td{background:#16203a}
+.tw{overflow:auto;max-height:62vh;border-radius:10px}
+input[type=text],input[type=password],input[type=search]{background:#0b1220;color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font:14px Inter;outline:0}input:focus{border-color:var(--ac)}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}.sub button{background:var(--p2);border:1px solid var(--ln);color:var(--mu);border-radius:999px;padding:7px 13px;font:700 12px Inter;cursor:pointer}.sub button.on{background:#fff;color:#111;border-color:#fff}
+.gate{max-width:380px;margin:12vh auto;text-align:center;padding:0 16px}.gate img{height:150px}.gate .card{text-align:left}
+.err{color:var(--rd);font-weight:600;min-height:18px;font-size:13px}.mu{color:var(--mu)}.win{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#3a2f0a,#1c1608);border:1px solid #6b5a1c;border-radius:12px;padding:10px 12px;margin:8px 0}.win .m{font:800 30px "Barlow Condensed";color:var(--ac);min-width:36px;text-align:center}.win div.n{flex:1}.win small{display:block;color:var(--mu)}
+.sq{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin-top:8px}.sq div{background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:6px 8px;font-size:12px}.sq .h{border-color:#1c6b47}.sq .x{border-color:#6b2c2c;opacity:.7}
+.note{background:#1a2238;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;color:var(--mu);font-size:12.5px;margin:10px 0}
+@media(max-width:600px){main{padding:10px}.hd b{font-size:17px}}
+</style></head><body>
+<div id="root"></div>
+<script>
+(function () {
+  var PRACT = /[?&]room=practice\b/.test(location.search), API = 'https://knpl7-finance-api.sobhapremierleague2020.workers.dev/auction' + (PRACT ? '-practice' : '');
+  var SK = 'knplAdminCode' + (PRACT ? 'P' : ''), CODE = '', D = null, DATA = null, SOLD = null, VIEW = 'home', SUB = 'part', Q = '', SEL = null, TMR = null;
+  try { CODE = sessionStorage.getItem(SK) || ''; } catch (e) {}
+  var $ = function (i) { return document.getElementById(i); }, esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var ist = function (t) { return t ? new Date(t).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true }) : '–'; };
+  var tn = function (i) { return DATA ? DATA.teams[i].n : 'Team ' + i; }, pn = function (id) { return DATA && DATA.pm[id] ? DATA.pm[id] : id; };
+  function post(path, body) { return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ code: CODE }, body || {})) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'No connection.' }; }); }
+  function loadMeta() {
+    return Promise.all([fetch('../auction/data.json?v=' + Date.now()).then(function (r) { return r.json(); }), fetch(API + '/state?t=' + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; })]).then(function (r) {
+      DATA = r[0]; DATA.pm = {}; DATA.players.forEach(function (p) { DATA.pm[p.id] = p.n; }); var s = r[1]; s = s && (s.state || s); SOLD = s ? s.sold || {} : {}; DATA.real = !!(s && s.real);
+    });
+  }
+  function refresh() { return post('/c/admin').then(function (r) { if (r.ok) D = r; return r; }); }
+  /* ---------- gate */
+  function gate(msg) {
+    $('root').innerHTML = '<div class="gate"><img src="../auction/m/thuppan.png" alt=""><h2 style="margin-top:0">KNPL Admin Desk</h2><div class="card"><p class="mu" style="margin-top:0">Committee only. Enter the admin code.</p><input type="password" id="gc" placeholder="Admin code" style="width:100%" autocomplete="off"><div class="err" id="ge">' + esc(msg || '') + '</div><button class="btn pri" id="gb" style="width:100%;margin-top:6px">Open the Desk</button>' + (PRACT ? '<p class="mu" style="font-size:12px">Practice room: any code works.</p>' : '') + '</div></div>';
+    var go = function () { CODE = $('gc').value; $('gb').disabled = true; post('/c/admin').then(function (r) { if (!r.ok) { $('gb').disabled = false; return gate(r.error || 'Wrong code.'); } try { sessionStorage.setItem(SK, CODE); } catch (e) {} D = r; start(); }); };
+    $('gb').onclick = go; $('gc').onkeydown = function (e) { if (e.key === 'Enter') go(); }; $('gc').focus();
+  }
+  function start() { loadMeta().then(draw); clearInterval(TMR); TMR = setInterval(function () { if (VIEW === 'contests') refresh().then(function () { loadMeta().then(function () { if (!SEL && !document.activeElement || document.activeElement.tagName !== 'INPUT') draw(); }); }); }, 15000); }
+  /* ---------- shell */
+  function draw() {
+    var navs = [['home', '🏠 Home'], ['contests', '🏆 Contests'], ['auction', '🔨 Mega Auction'], ['links', '🧰 All Tools']];
+    $('root').innerHTML = '<div class="hd"><img class="l" src="../bidcast/knpl-logo.png" alt=""><b>KNPL ADMIN DESK<small>KERALA NAMBOODIRIS PREMIER LEAGUE</small></b><span class="sp"></span><span class="pill ' + (PRACT ? 'pr' : 'on') + '">' + (PRACT ? 'PRACTICE ROOM' : 'REAL ROOM') + '</span><button class="btn sm" id="lo">Lock</button></div><div class="nav">' + navs.map(function (n) { return '<button data-v="' + n[0] + '" class="' + (VIEW === n[0] ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div><main id="mn"></main>';
+    [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { VIEW = b.getAttribute('data-v'); SEL = null; if (VIEW === 'contests') refresh().then(function () { loadMeta().then(draw); }); else draw(); }; });
+    $('lo').onclick = function () { try { sessionStorage.removeItem(SK); } catch (e) {} CODE = ''; clearInterval(TMR); gate(); };
+    var m = $('mn'); ({ home: home, contests: contests, auction: auction, links: links })[VIEW](m);
+  }
+  function tile(i, t, d, href, chips, soon) { return '<a class="tile' + (soon ? ' soon' : '') + '" ' + (href ? 'href="' + href + '" target="_blank" rel="noopener"' : '') + '><div class="ic">' + i + '</div><b>' + t + '</b><span class="d">' + d + '</span><div class="row">' + (chips || []).map(function (c) { return '<span class="chip ' + (c[1] || '') + '">' + c[0] + '</span>'; }).join('') + '</div></a>'; }
+  var pr = PRACT ? '?room=practice' : '';
+  function home(m) {
+    m.innerHTML = '<h2>Auction day, 12 Dec 2026</h2><div class="grid">' +
+      tile('🔨', 'Auctioneer console', 'Run the Mega Auction: call players, bids, tie, cash bid, reset for LIVE.', '../auction/admin.html' + pr, [['LIVE', 'g'], ['auctioneer code']]) +
+      tile('📺', 'Public live view', 'The link fans watch. Bid Prophet &amp; Pavilion Pick appear here at 8:00 AM.', '../auction/live.html' + pr, [['PUBLIC', 'g']]) +
+      tile('🛡', 'Legion 14 page', 'Public contest page. Share it now; closes 8:00 AM on 12 Dec.', '../auction/legion.html' + pr, [['PUBLIC', 'g']]) +
+      '</div><h2>Contest results &amp; participants</h2><div class="grid"><a class="tile" id="tc"><div class="ic">🏆</div><b>Contest Admin</b><span class="d">Participants, leaderboards, winners and CSV for Legion 14, Bid Prophet and Pavilion Pick.</span><div class="row"><span class="chip g">BUILT-IN</span></div></a></div>' +
+      '<h2>Season operations</h2><div class="grid">' +
+      tile('💰', 'Finance Desk', 'Income, budget, Team Building Allowance, consolidated statement.', '../finance/', [['LIVE', 'g'], ['finance code']]) +
+      tile('🏏', 'Team Desk (committee)', 'Franchise payments approval, receipts, jersey details, food.', '../team/admin/', [['LIVE', 'g']]) +
+      tile('👕', 'Jersey Admin', 'Jersey designs and approvals.', '../jersey/admin/', [['LIVE', 'g']]) +
+      tile('📘', 'Playbook responses', 'Consolidated presenter reviews.', '../playbook/admin.html', [['LIVE', 'g']]) +
+      '</div><h2>Coming next</h2><div class="grid">' +
+      tile('🪜', 'Dynamic Ladder fixture engine', 'Round pairing by points and NRR. Not built yet.', '', [['PLANNED', 'y']], true) +
+      tile('🪪', 'FlexCard admin', 'The public FlexCard page is live; its admin controls are not built yet.', '', [['PLANNED', 'y']], true) +
+      tile('🎯', 'KNPL Dream XI admin', 'The public Dream XI page is live; admin controls are not built yet.', '', [['PLANNED', 'y']], true) + '</div>';
+    $('tc').onclick = function () { VIEW = 'contests'; refresh().then(function () { loadMeta().then(draw); }); };
+  }
+  function auction(m) {
+    m.innerHTML = '<h2>Mega Auction</h2><div class="grid">' +
+      tile('🔨', 'Auctioneer console', 'Present players, open bidding, sell / unsold, cash bid, tie, undo, RESET FOR LIVE.', '../auction/admin.html' + pr, [['auctioneer code']]) +
+      tile('📺', 'Public live view', 'What fans see.', '../auction/live.html' + pr) + tile('🖥', 'Venue big screen', 'Full-screen view for the hall projector.', '../auction/live.html?big=1' + (PRACT ? '&room=practice' : '')) +
+      tile('🎙', 'TENVOX Bidcast', 'Branded live page with sponsors.', '../bidcast/') + tile('👥', 'Team bidding page', 'Owners log in here with their team codes.', '../auction/team.html' + pr) +
+      tile('🧪', 'Practice room', 'Separate room. Nothing here touches the real auction.', '../auction/admin.html?room=practice', [['PRACTICE', 'y']]) + tile('📡', 'Network check', 'Check venue connection.', '../auction/net.html' + pr) + tile('🎲', 'XBID simulator', 'Simulate a full auction offline.', '../auction/sim.html') + '</div>' +
+      '<div class="note">Before the auction: press <b>RESET FOR LIVE</b> in the auctioneer console. Bid Prophet, Pavilion Pick and Legion 14 results count only after that. Mock auctions in the real room never score.</div>';
+  }
+  function links(m) {
+    var L = [['Player Registration', '../'], ['Final Auction Pool', '../pool/'], ['Skill Rating', '../skill-rating/'], ['Team Draft', '../draft/'], ['Team Desk (owners)', '../team/'], ['Team Mock Auction', '../team/mock-auction.html'], ['Phase 2 live', '../p2live/'], ['FlexCard', '../awards/'], ['KNPL Dream XI', '../paw-picks/'], ['Strategist Challenge', '../strategist/'], ['Thuppan assistant', '../thuppan/'], ['Playbook Review Desk', '../playbook/'], ['Finance Desk', '../finance/'], ['Jersey approval', '../jersey/'], ['Legion 14', '../auction/legion.html'], ['Live view', '../auction/live.html'], ['Bidcast', '../bidcast/']];
+    m.innerHTML = '<h2>All KNPL tools</h2><div class="card"><table>' + L.map(function (l) { return '<tr><td><b>' + l[0] + '</b></td><td class="mu">' + esc(l[1]) + '</td><td style="text-align:right"><a class="btn sm" target="_blank" href="' + l[1] + '">Open ↗</a></td></tr>'; }).join('') + '</table></div>';
+  }
+  /* ---------- contests */
+  function csv(name, rows) { var t = rows.map(function (r) { return r.map(function (c) { return '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n'), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + t], { type: 'text/csv' })); a.download = name; a.click(); }
+  function contests(m) {
+    if (!D) { m.innerHTML = '<p class="mu">Loading…</p>'; return; }
+    var subs = [['part', '👥 Participants'], ['leg', '🛡 Legion 14'], ['pred', '🎯 Bid Prophet & 🏏 Pavilion'], ['win', '🏅 Winners']];
+    m.innerHTML = '<h2>Contest Admin</h2><div class="kp"><div><b>' + D.people + '</b><span>fans joined</span></div><div><b>' + D.legion.length + '</b><span>Legion 14 entries</span></div><div><b>' + D.all.filter(function (p) { return p.bidN || p.teamN; }).length + '</b><span>playing predictions</span></div><div><b>' + (D.counting ? 'LIVE' : 'WAITING') + '</b><span>' + (D.counting ? 'results are counting' : 'counts after RESET FOR LIVE') + '</span></div></div>' +
+      '<div class="card"><b>Legion 14 entries:</b> <span class="chip ' + (D.legionOpen ? 'g' : 'r') + '">' + (D.legionOpen ? 'OPEN' : 'CLOSED') + '</span> <span class="mu">mode: ' + (D.legionMode === 'auto' ? 'automatic (closes ' + ist(D.closeAt) + ')' : 'manual ' + D.legionMode) + '</span> &nbsp; <button class="btn sm red" id="lc">Close now</button> <button class="btn sm" id="lo2">Reopen</button> <button class="btn sm" id="la">Back to automatic</button></div>' +
+      '<div class="sub">' + subs.map(function (s) { return '<button data-s="' + s[0] + '" class="' + (SUB === s[0] ? 'on' : '') + '">' + s[1] + '</button>'; }).join('') + '</div><div id="sc"></div>';
+    var ctl = function (v) { post('/c/ctl', { legion: v }).then(function (r) { if (r.ok) D = r; draw(); }); };
+    $('lc').onclick = function () { if (confirm('Close Legion 14 entries now?')) ctl('closed'); }; $('lo2').onclick = function () { ctl('open'); }; $('la').onclick = function () { ctl('auto'); };
+    [].forEach.call(m.querySelectorAll('.sub button'), function (b) { b.onclick = function () { SUB = b.getAttribute('data-s'); SEL = null; draw(); }; });
+    ({ part: part, leg: leg, pred: pred, win: win })[SUB]($('sc'));
+  }
+  function part(c) {
+    var rows = D.all.filter(function (p) { return !Q || (p.name + p.m).toLowerCase().indexOf(Q.toLowerCase()) >= 0; }).sort(function (a, b) { return b.at - a.at; });
+    c.innerHTML = '<div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><input type="search" id="q" placeholder="Search name or mobile" value="' + esc(Q) + '" style="flex:1;min-width:200px"><button class="btn" id="cv">⬇ Download CSV</button></div><div class="tw"><table><tr><th>#</th><th>Name</th><th>Mobile</th><th>Joined (IST)</th><th>Legion 14</th><th>Bid pts</th><th>Team pts</th><th></th></tr>' + rows.map(function (p, i) {
+      return '<tr><td>' + (rows.length - i) + '</td><td><b>' + esc(p.name) + '</b></td><td><a href="tel:+91' + p.m + '">' + p.m + '</a> <a class="chip g" target="_blank" href="https://wa.me/91' + p.m + '">WhatsApp</a></td><td>' + ist(p.at) + '</td><td>' + (p.legion ? esc(tn(p.legion.team)) + ' · ' + p.legion.hit + '/11' : '<span class="mu">–</span>') + '</td><td>' + (p.bidN ? p.bid + ' <span class="mu">(' + p.bidN + ')</span>' : '–') + '</td><td>' + (p.teamN ? p.team + ' <span class="mu">(' + p.teamN + ')</span>' : '–') + '</td><td><button class="btn sm red" data-d="' + p.m + '">Remove</button></td></tr>';
+    }).join('') + '</table></div>';
+    $('q').oninput = function () { Q = this.value; var pos = this.selectionStart; draw(); var q = $('q'); q.focus(); q.setSelectionRange(pos, pos); };
+    $('cv').onclick = function () { csv('knpl-contest-participants.csv', [['Name', 'Mobile', 'Joined (IST)', 'Legion team', 'Legion match /11', 'Bid pts', 'Bid predictions', 'Pavilion pts', 'Pavilion predictions']].concat(D.all.map(function (p) { return [p.name, p.m, ist(p.at), p.legion ? tn(p.legion.team) : '', p.legion ? p.legion.hit : '', p.bid, p.bidN, p.team, p.teamN]; }))); };
+    [].forEach.call(c.querySelectorAll('[data-d]'), function (b) { b.onclick = function () { if (confirm('Remove this participant and all their entries? This cannot be undone.')) post('/c/ctl', { del: b.getAttribute('data-d') }).then(function (r) { if (r.ok) D = r; draw(); }); }; });
+  }
+  function leg(c) {
+    var rows = D.legion;
+    c.innerHTML = '<div style="margin-bottom:8px"><button class="btn" id="cv">⬇ Download CSV (with squads)</button> <span class="mu">Ranked by picks matched (of 11); tie → earlier entry.</span></div><div class="tw"><table><tr><th>Rank</th><th>Name</th><th>Mobile</th><th>Team</th><th>Matched</th><th>Settled</th><th>Entered</th><th></th></tr>' + rows.map(function (r, i) {
+      return '<tr><td><b>' + (i + 1) + '</b></td><td>' + esc(r.name) + '</td><td>' + r.m + '</td><td>' + esc(tn(r.team)) + '</td><td><b>' + r.hit + '</b>/11</td><td>' + r.done + '/11</td><td>' + ist(r.at) + '</td><td><button class="btn sm" data-sq="' + r.m + '">Squad</button></td></tr>' + (SEL === r.m ? '<tr><td colspan="8">' + squad(r) + '</td></tr>' : '');
+    }).join('') + (rows.length ? '' : '<tr><td colspan="8" class="mu">No entries yet.</td></tr>') + '</table></div>';
+    $('cv').onclick = function () { csv('knpl-legion14.csv', [['Rank', 'Name', 'Mobile', 'Team', 'Matched', 'Entered (IST)', 'Picks']].concat(D.legion.map(function (r, i) { var p = D.all.filter(function (x) { return x.m === r.m; })[0]; return [i + 1, r.name, r.m, tn(r.team), r.hit, ist(r.at), p && p.legion ? p.legion.picks.map(pn).join('; ') : '']; }))); };
+    [].forEach.call(c.querySelectorAll('[data-sq]'), function (b) { b.onclick = function () { SEL = SEL === b.getAttribute('data-sq') ? null : b.getAttribute('data-sq'); draw(); }; });
+  }
+  function squad(r) {
+    var p = D.all.filter(function (x) { return x.m === r.m; })[0]; if (!p || !p.legion) return '';
+    return '<div class="sq">' + p.legion.picks.map(function (id) { var s = SOLD[id], ok = D.counting && s && s.step !== 'OWNER' && s.step !== 'DRAFT', h = ok && s.team === r.team; return '<div class="' + (h ? 'h' : ok ? 'x' : '') + '">' + (h ? '✓ ' : ok ? '✗ ' : '⏳ ') + esc(pn(id)) + (ok ? '<br><span class="mu">→ ' + esc(tn(s.team)) + '</span>' : '') + '</div>'; }).join('') + '</div>';
+  }
+  function pred(c) {
+    var T = function (rows, cols) { return '<div class="tw"><table><tr><th>#</th><th>Name</th><th>Mobile</th>' + cols.map(function (x) { return '<th>' + x[0] + '</th>'; }).join('') + '</tr>' + rows.map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) + '</td><td>' + r.m + '</td>' + cols.map(function (x) { return '<td>' + x[1](r) + '</td>'; }).join('') + '</tr>'; }).join('') + (rows.length ? '' : '<tr><td colspan="9" class="mu">No predictions yet.</td></tr>') + '</table></div>'; };
+    c.innerHTML = '<div style="margin-bottom:8px"><button class="btn" id="cv">⬇ Download CSV</button> <span class="mu">Bid: exact 10 · within 5% 6 · within 10% 3. Team: 5. Tie → most exact bids, then earlier entry.</span></div><h2 style="font-size:18px">Combined ranking</h2>' + T(D.comb, [['Points', function (r) { return '<b>' + r.pts + '</b>'; }], ['Exact bids', function (r) { return r.exact; }]]) + '<h2 style="font-size:18px">🎯 Bid Prophet</h2>' + T(D.bid, [['Points', function (r) { return '<b>' + r.bid + '</b>'; }], ['Exact', function (r) { return r.bidExact; }], ['Predictions', function (r) { return r.bidN; }]]) + '<h2 style="font-size:18px">🏏 Pavilion Pick</h2>' + T(D.team, [['Points', function (r) { return '<b>' + r.team + '</b>'; }], ['Predictions', function (r) { return r.teamN; }]]);
+    $('cv').onclick = function () { csv('knpl-predictions.csv', [['Rank', 'Name', 'Mobile', 'Combined pts', 'Exact bids', 'Bid pts', 'Pavilion pts']].concat(D.comb.map(function (r, i) { var p = D.all.filter(function (x) { return x.m === r.m; })[0] || {}; return [i + 1, r.name, r.m, r.pts, r.exact, p.bid, p.team]; }))); };
+  }
+  function win(c) {
+    var w = function (i, n, sub, m) { return '<div class="win"><div class="m">' + i + '</div><div class="n"><b>' + esc(n) + '</b><small>' + sub + '</small></div><a class="btn sm" href="tel:+91' + m + '">📞 ' + m + '</a> <a class="btn sm" target="_blank" href="https://wa.me/91' + m + '">WhatsApp</a></div>'; };
+    var L = D.legion, ties = L.length ? L.filter(function (r) { return r.hit === L[0].hit; }) : [];
+    var sharp = D.comb.slice().sort(function (a, b) { return b.exact - a.exact || a.at - b.at; })[0];
+    c.innerHTML = '<div class="note">' + (D.counting ? 'Results are counting live. Wait until the last player is sold, then confirm the winners below by phone before announcing.' : 'Nothing counts yet. Scores start after RESET FOR LIVE on auction day.') + '</div>' +
+      '<h2 style="font-size:18px">🛡 Legion 14 winner</h2>' + (L.length ? L.slice(0, 3).map(function (r, i) { return w(i + 1, r.name, esc(tn(r.team)) + ' · matched ' + r.hit + '/11 · entered ' + ist(r.at), r.m); }).join('') + (ties.length > 1 ? '<div class="note">' + ties.length + ' entries are tied on ' + L[0].hit + '/11. The earliest entry is ranked first (tie-break rule).</div>' : '') : '<p class="mu">No entries.</p>') +
+      '<h2 style="font-size:18px">🎯 + 🏏 Prediction winners (combined)</h2>' + (D.comb.length ? D.comb.slice(0, 3).map(function (r, i) { return w(i + 1, r.name, r.pts + ' pts · ' + r.exact + ' exact bids', r.m); }).join('') : '<p class="mu">No predictions yet.</p>') +
+      '<h2 style="font-size:18px">🦅 Sharp Eye (most exact bids)</h2>' + (sharp && sharp.exact ? w('🦅', sharp.name, sharp.exact + ' exact bids', sharp.m) : '<p class="mu">None yet.</p>') +
+      '<div style="margin-top:14px"><button class="btn pri" id="cp">📋 Copy announcement text</button></div>';
+    $('cp').onclick = function () {
+      var t = '🏆 KNPL-7 Mega Auction contests – Winners\n\n🛡 KNPL Legion 14\n' + L.slice(0, 3).map(function (r, i) { return (i + 1) + '. ' + r.name + ' (' + tn(r.team) + ', ' + r.hit + '/11)'; }).join('\n') + '\n\n🎯 Bid Prophet + 🏏 Pavilion Pick\n' + D.comb.slice(0, 3).map(function (r, i) { return (i + 1) + '. ' + r.name + ' (' + r.pts + ' pts)'; }).join('\n') + (sharp && sharp.exact ? '\n\n🦅 Sharp Eye: ' + sharp.name + ' (' + sharp.exact + ' exact bids)' : '');
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $('cp').textContent = '✅ Copied'; }).catch(function () { prompt('Copy:', t); });
+    };
+  }
+  if (CODE) post('/c/admin').then(function (r) { if (r.ok) { D = r; start(); } else gate(); }); else gate();
+})();
+</script></body></html>

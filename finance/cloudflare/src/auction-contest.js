@@ -29,7 +29,11 @@ function squadRules(team, picks) {
 
 /* Legion 14 is separate from the auction: entries stay open until 8:00 AM IST on 12 Dec 2026 (practice room: always open),
  * so mock auctions in the main room never close it. */
-function legionOpen(self) { return self.practice || Date.now() < E.LIVE_FROM; }
+function legionOpen(self) {
+  const o = (self.sql.exec("SELECT v FROM kv WHERE k = 'c_legion'").toArray()[0] || {}).v;   // admin override: 'open' | 'closed' | none = automatic
+  if (o === 'closed') return false; if (o === 'open') return true;
+  return self.practice || Date.now() < E.LIVE_FROM;
+}
 /* Only the real auction counts: the room must be switched to LIVE (RESET FOR LIVE) – mock sales never score */
 function counts(self) { return self.practice || !!self.st.real; }
 
@@ -70,7 +74,7 @@ function board(self) {
     const picks = JSON.parse(r.picks), p = people[r.mobile]; if (!p) continue;
     const hit = picks.filter((id) => R[id] && R[id].team === r.team).length;
     const done = picks.filter((id) => R[id] || self.st.status[id] === 'unsold').length;
-    p.legion = { team: r.team, hit, done, at: r.at };
+    p.legion = { team: r.team, hit, done, at: r.at, picks };
     legion.push({ m: r.mobile, name: p.name, team: r.team, hit, done, at: r.at });
   }
   legion.sort((a, b) => b.hit - a.hit || a.at - b.at);
@@ -78,7 +82,7 @@ function board(self) {
   const bid = list.filter((p) => p.bidN).sort((a, b) => b.bid - a.bid || b.bidExact - a.bidExact || a.at - b.at);
   const team = list.filter((p) => p.teamN).sort((a, b) => b.team - a.team || a.at - b.at);
   const comb = list.filter((p) => p.bidN || p.teamN).map((p) => ({ m: p.m, name: p.name, pts: p.bid + p.team, exact: p.bidExact, at: p.at })).sort((a, b) => b.pts - a.pts || b.exact - a.exact || a.at - b.at);
-  return { legion, bid, team, comb, people: list.length };
+  return { legion, bid, team, comb, people: list.length, all: list };
 }
 const pubRow = (r) => ({ name: r.name, m: mask(r.m), team: r.team, hit: r.hit, done: r.done, bid: r.bid, bidExact: r.bidExact, pts: r.pts, exact: r.exact });
 
@@ -147,10 +151,15 @@ export async function contestRoute(self, path, req, ok, sha, HASHADMIN) {
     const b = board(self);
     return J({ ok: true, people: b.people, legion: b.legion.slice(0, 20).map(pubRow), bid: b.bid.slice(0, 20).map(pubRow), team: b.team.slice(0, 20).map(pubRow), comb: b.comb.slice(0, 20).map(pubRow) });
   }
-  if (path === '/c/admin' && req.method === 'POST') {          // full numbers for winners, auctioneer / admin code only
+  if ((path === '/c/admin' || path === '/c/ctl') && req.method === 'POST') {   // full numbers + controls, admin code only
     if (!self.practice && (await sha(body.code)) !== HASHADMIN) return J({ ok: false, error: 'Wrong admin code.' }, 403);
-    const b = board(self);
-    return J({ ok: true, people: b.people, legion: b.legion, bid: b.bid, team: b.team, comb: b.comb });
+    if (path === '/c/ctl') {
+      if (body.legion === 'open' || body.legion === 'closed') sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('c_legion', ?)", body.legion);
+      if (body.legion === 'auto') sql.exec("DELETE FROM kv WHERE k = 'c_legion'");
+      if (body.del) { const m = cleanMobile(body.del); sql.exec('DELETE FROM cpred WHERE mobile = ?', m); sql.exec('DELETE FROM cl WHERE mobile = ?', m); sql.exec('DELETE FROM cp WHERE mobile = ?', m); }
+    }
+    const b = board(self), o = (sql.exec("SELECT v FROM kv WHERE k = 'c_legion'").toArray()[0] || {}).v || 'auto';
+    return J({ ok: true, people: b.people, legion: b.legion, bid: b.bid, team: b.team, comb: b.comb, all: b.all, legionOpen: legionOpen(self), legionMode: o, counting: counts(self), now: Date.now(), closeAt: E.LIVE_FROM, practice: self.practice });
   }
   return J({ ok: false, error: 'Unknown contest request.' }, 404);
 }
