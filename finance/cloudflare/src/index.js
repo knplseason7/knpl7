@@ -29,7 +29,8 @@ export default {
   async fetch(req, env) {
     const ap = new URL(req.url).pathname;                                                // KNPL-7 Mega Auction room (own Durable Object)
     if (ap === '/auction' || ap.startsWith('/auction/')) return env.AUCTION.get(env.AUCTION.idFromName('knpl7'), { locationHint: 'apac' }).fetch(req);
-    if (ap === '/auction-practice' || ap.startsWith('/auction-practice/')) {            // separate practice room: no codes, never touches the real auction
+    if (ap === '/auction-practice' || ap.startsWith('/auction-practice/')) {
+      if (Date.now() >= Date.UTC(2026, 11, 11, 12, 30)) return reply(env, req, { ok: false, error: 'The practice room has closed (11 Dec 2026, 6:00 PM). The real auction is on 12 Dec from 8:00 AM.' }, 410);   // practice ends the evening before            // separate practice room: no codes, never touches the real auction
       const u = new URL(req.url); u.pathname = ap.replace(/^\/auction-practice/, '/auction');
       const r2 = new Request(u.toString(), req); r2.headers.set('X-Room', 'practice');
       return env.AUCTION.get(env.AUCTION.idFromName('practice'), { locationHint: 'apac' }).fetch(r2);
