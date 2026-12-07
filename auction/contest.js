@@ -65,13 +65,13 @@
   /* ---------- DEMO mode (predict-demo.html): simulated players and fans, nothing is sent to the server or saved */
   var DEMO = !window.KC_DEMO ? null : (function () {
     var D = { me: { bid: 0, team: 0 }, preds: [], live: null, cur: null, sold: {}, left: 0, n: 0, fans: [['Anand K', 41], ['Sreejith M', 37], ['Vishnu P', 33], ['Hari R', 29], ['Mohan T', 24], ['Gopan S', 18], ['Ravi V', 12]].map(function (f, i) { return { name: f[0], m: '98470' + (10000 + i * 1111), pts: f[1], exact: Math.round(f[1] / 9) }; }), pool: null, timer: null };
-    function pickPool() {   // only the auction pool: owners and drafted players (each team's init squad) are excluded, so 200 players, in random order
-      var out = {}; KA.DATA.teams.forEach(function (t) { t.init.forEach(function (x) { out[x.id] = 1; }); });
-      var ids = Object.keys(KA.P).filter(function (id) { return !out[id]; });
-      for (var i = ids.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = ids[i]; ids[i] = ids[k]; ids[k] = t; }
-      return ids;
+    function pickPool() {   // the REAL auction order: Dominators highest Skill Rating first, then Rising Star Elite highest first, then Rising Star Core in random order (owners and drafted players are not in the pool)
+      var st = KEngine.init(KA.DATA), core = st.pools.RSC1.slice();
+      for (var i = core.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = core[i]; core[i] = core[k]; core[k] = t; }
+      return st.pools.DOM1.concat(st.pools.RSE1, core);
     }
-    function openOf(id) { var s = KA.P[id].s; return s >= 75 ? 5000 : s >= 50 ? 3000 : 2000; }
+    function openOf(id) { return KEngine.CAT[KA.P[id].c].bp; }
+    function label(id) { var c = KA.P[id].c; return KEngine.CAT[c].g !== 'R' ? 'Dominator round' : c === 'Rising Star Elite' ? 'Rising Star Elite round' : 'Rising Star Core round (random pick)'; }
     function nextPlayer() {
       if (!D.pool) D.pool = pickPool();
       var id = D.pool[D.n % D.pool.length]; D.n++;
@@ -100,6 +100,7 @@
       return { ok: true, people: all.length, comb: by('pts'), bid: by('bid'), team: by('team'), legion: [], _r: { bid: by('bid').findIndex(function (x) { return x.me; }) + 1, team: by('team').findIndex(function (x) { return x.me; }) + 1 } };
     }
     return {
+      label: label,
       start: function () { clearInterval(D.timer); D.timer = setInterval(tick, 1000); if (!D.live && U) nextPlayer(); },
       api: function (path, body) {
         var res = function (o) { return Promise.resolve(o); };
@@ -249,7 +250,7 @@
     ME.preds.forEach(function (x) { mine[x.pid + x.k] = x.val; });
     if (pid !== LASTPID) { LASTPID = pid; PRED = { bid: pid ? (mine[pid + 'bid'] || cur.open) : null, team: pid ? (mine[pid + 'team'] != null ? mine[pid + 'team'] : null) : null }; }
     var h = '<div class="kzp"><div class="kz-sc"><div class="a"><small>Your points</small><b>' + (ME.me.bid + ME.me.team) + '</b></div><div class="b"><small>🎯 Bid Prophet</small><b>' + ME.me.bid + '</b>' + (ME.me.rankBid ? '<small>rank ' + ME.me.rankBid + '</small>' : '') + '</div><div class="c"><small>🏏 Pavilion Pick</small><b>' + ME.me.team + '</b>' + (ME.me.rankTeam ? '<small>rank ' + ME.me.rankTeam + '</small>' : '') + '</div></div>' +
-      (p ? '<div class="kz-live on"><i>🔴</i> LIVE NOW: predict before the first bid!' + (window.KC_DEMO ? ' <span class="mu" style="float:right">closes in <b id="kcd"></b></span>' : '') + '</div>' : '') + '<div class="kzcols">';
+      (p ? '<div class="kz-live on"><i>🔴</i> LIVE NOW: predict before the first bid!' + (window.KC_DEMO ? ' <span class="mu" style="float:right">' + DEMO.label(pid) + ' · closes in <b id="kcd"></b></span>' : '') + '</div>' : '') + '<div class="kzcols">';
     if (p) {
       h += '<div class="kzl"><div class="card"><div class="pl fix" style="border:0;padding:0 0 4px"><img src="' + KA.photo(pid) + '" alt=""><div class="n"><span style="font-size:17px">' + esc(p.n) + '</span><i>' + esc(p.c) + ' · SR ' + p.s + ' · opening bid ' + fmt(cur.open) + '</i></div></div>' +
         '<div class="mu">🎯 Bid Prophet: final bid (points)</div><div class="kz-bid" id="kbv">' + fmt(PRED.bid) + '</div><div class="step"><button data-d="-500">−500</button><button data-d="-100">−100</button><button data-d="100">+100</button><button data-d="500">+500</button><button data-d="2000">+2000</button></div></div></div>' +
