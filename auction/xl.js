@@ -4,7 +4,7 @@
    Works without the internet once the template has been fetched (the page keeps it in memory and on the device). */
 var KXL = (function () {
   'use strict';
-  var TPL = 'xl/KNPL7-auction-backup.xlsx?v=1', N0 = 8, N1 = 407, buf = null;
+  var TPL = 'xl/KNPL7-auction-backup.xlsx?v=2', N0 = 8, N1 = 407, buf = null;
 
   /* ---------- zip */
   var CRC = (function () { var t = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -56,36 +56,55 @@ var KXL = (function () {
       return '<c r="' + ref + '"' + s + ' t="inlineStr"><is><t xml:space="preserve">' + esc(v) + '</t></is></c>';
     });
   }
-  var HOW = { bid: 'Bid', 'tie-cash': 'Tie-cash', manual: 'Given', round4: 'Round 4' };
-  function label(p) { return p.n + ' (' + p.id.slice(-4) + ')'; }
-  /* rows from the auction state: the full history if this copy has it (auctioneer backup), else every sale in time order (team page) */
-  function rowsOf(s) {
-    var P = KA.P, res = s.results || [], sold = s.sold || {};
-    var nSold = Object.keys(sold).filter(function (id) { return sold[id].step !== 'OWNER' && sold[id].step !== 'DRAFT'; }).length;
+  var HOW = { bid: 'Bid', 'tie-cash': 'Tie-cash', manual: 'Given', round4: 'Round 4' }, MAP = null;
+  function map() { if (MAP) return Promise.resolve(MAP); return fetch('xl/map.json?v=2').then(function (r) { return r.json(); }).then(function (m) { MAP = m; return m; }); }
+  function isRSC(id) { return KA.P[id].c === 'Rising Star Core'; }
+  function sheetOfAttempt(id, n) { return isRSC(id) ? ({ 1: 1, 2: 2, 3: 5 })[n] : n; }   // n-th time the player is called → round sheet
+  function sheetOfStep(id, step) { var r = isRSC(id); return ({ DOM1: 1, RSE1: 1, DOM2: 2, RSE2: 2, RSC1: r ? 1 : 3, RSC2: r ? 2 : 4, R3: 5 })[step]; }
+  /* each pool player's entry in each round sheet, from the auction state */
+  function entriesOf(s) {
+    var P = KA.P, res = s.results || [], sold = s.sold || {}, E = {}, n = {};
+    var pool = function (id) { return sold[id] ? sold[id].step !== 'OWNER' && sold[id].step !== 'DRAFT' : true; };
+    var nSold = Object.keys(sold).filter(function (id) { return pool(id); }).length;
     var full = res.filter(function (r) { return r.r === 'sold'; }).length >= nSold;
-    var list = full ? res : Object.keys(sold).filter(function (id) { return sold[id].step !== 'OWNER' && sold[id].step !== 'DRAFT'; }).map(function (id) { var o = sold[id]; return { pid: id, r: 'sold', team: o.team, amt: o.amt, step: o.step, how: o.how, cash: o.cash, at: o.at || 0 }; }).sort(function (a, b) { return a.at - b.at; });
-    return { full: full, rows: list.filter(function (r) { return P[r.pid]; }).map(function (r) { var o = sold[r.pid] || {}; return { step: r.step, label: label(P[r.pid]), res: r.r === 'sold' ? 'SOLD' : 'UNSOLD', team: r.r === 'sold' ? KA.team(r.team).n : '', amt: r.r === 'sold' ? r.amt : '', how: r.r === 'sold' ? (HOW[r.how || o.how] || '') : '', cash: r.r === 'sold' ? (r.cash || o.cash || '') : '' }; }) };
+    var put = function (id, k, e) { E[id + '|' + k] = e; };
+    if (full) res.forEach(function (r) { if (!P[r.pid]) return; n[r.pid] = (n[r.pid] || 0) + 1; var k = sheetOfAttempt(r.pid, n[r.pid]); if (!k) return;
+      var o = sold[r.pid] || {}; put(r.pid, k, r.r === 'sold' ? { res: 'SOLD', team: KA.team(r.team).n, amt: r.amt, how: HOW[r.how || o.how] || '', cash: r.cash || o.cash || '' } : { res: 'UNSOLD' }); });
+    else Object.keys(P).forEach(function (id) {
+      var o = sold[id], st = s.status[id];
+      if (o && pool(id)) { var k = sheetOfStep(id, o.step) || 1; for (var j = 1; j < k; j++) if (!(isRSC(id) && (j === 3 || j === 4))) put(id, j, { res: 'UNSOLD' }); put(id, k, { res: 'SOLD', team: KA.team(o.team).n, amt: o.amt, how: HOW[o.how] || '', cash: o.cash || '' }); }
+      else if (st === 'unsold') { put(id, 1, { res: 'UNSOLD' }); if (!isRSC(id) && s.moved && s.moved[id]) put(id, 2, { res: 'UNSOLD' }); }
+    });
+    return { E: E, full: full, count: Object.keys(E).length };
   }
+  function elig(id, k, R) { var g = function (j) { var e = R[id + '|' + j]; return e && e.res; }, r = isRSC(id);
+    if (k === 1) return true; if (k === 2) return g(1) === 'UNSOLD'; if (k === 3) return !r && g(2) === 'UNSOLD'; if (k === 4) return g(3) === 'UNSOLD'; return (!r && g(4) === 'UNSOLD') || (r && g(2) === 'UNSOLD'); }
+  /* row of every player in every round sheet (sheet 1 fixed; later sheets list the eligible players in order) */
+  function rowsFor(m, R) { var row = {};
+    Object.keys(m.s1row).forEach(function (id) { row[id + '|1'] = m.s1row[id]; });
+    for (var k = 2; k <= 5; k++) { var n = 0; m.order.forEach(function (id) { if (elig(id, k, R)) row[id + '|' + k] = m.r0 + n++; }); }
+    return row; }
   function fill(s, opt) {
     opt = opt || {};
-    return load().then(unzip).then(function (f) {
-      var A = 'xl/worksheets/sheet1.xml', T = 'xl/worksheets/sheet2.xml', M = 'xl/worksheets/sheet3.xml', dec = new TextDecoder(), enc = new TextEncoder();
-      var ro = rowsOf(s), mA = {}, mT = {}, mM = {}, team = opt.team != null ? KA.team(opt.team).n : null;
-      ro.rows.slice(0, N1 - N0 + 1).forEach(function (r, i) { var x = N0 + i; mA['B' + x] = r.step; mA['C' + x] = r.label; mA['G' + x] = r.res; mA['H' + x] = r.team; mA['I' + x] = r.amt === '' ? '' : Number(r.amt); mA['J' + x] = r.how; mA['K' + x] = r.cash === '' ? '' : Number(r.cash); });
+    return Promise.all([load().then(unzip), map()]).then(function (a) {
+      var f = a[0], m = a[1], dec = new TextDecoder(), enc = new TextEncoder(), en = entriesOf(s), row = rowsFor(m, en.E), mm = { 1: {}, 2: {}, 3: {}, 4: {}, 5: {}, 6: {}, 7: {} };
+      var team = opt.team != null ? KA.team(opt.team).n : null;
+      Object.keys(en.E).forEach(function (key) { var e = en.E[key], k = +key.split('|')[1], r = row[key]; if (!r) return; var x = mm[k];
+        x['H' + r] = e.res; if (e.res === 'SOLD') { x['I' + r] = e.team; x['J' + r] = Number(e.amt); x['K' + r] = e.how === 'Bid' ? '' : e.how; x['L' + r] = e.cash === '' ? '' : Number(e.cash); } });
       var when = new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-      mA.A2 = 'Prepared from XBID on ' + when + ' · ' + (s.real ? 'LIVE auction' : 'DEMO / mock') + ' · round now: ' + KA.stepName(s.step) + ' · ' + ro.rows.length + ' results' + (ro.full ? '' : ' (sales only)') + (team ? ' · for ' + team : '');
-      if (team) { mA.C3 = team; mM.C3 = team; }
-      s.teams.forEach(function (tm, i) { mT['R' + (5 + i)] = tm.bonus ? 'Y' : 'N'; });
-      f[A] = enc.encode(setCells(dec.decode(f[A]), mA)); f[T] = enc.encode(setCells(dec.decode(f[T]), mT)); if (team) f[M] = enc.encode(setCells(dec.decode(f[M]), mM));
-      return zip(f).then(function (blob) { return { blob: blob, rows: ro.rows.length, full: ro.full }; });
+      mm[1].A2 = 'Prepared from XBID on ' + when + ' · ' + (s.real ? 'LIVE auction' : 'DEMO / mock') + ' · XBID round now: ' + KA.stepName(s.step) + (en.full ? '' : ' · sales and unsold from this phone') + (team ? ' · for ' + team : '') + '. Fill Result, Team and Points against each player; UNSOLD players move to ROUND 2.';
+      if (team) { for (var k = 1; k <= 5; k++) mm[k].C3 = team; mm[7].C3 = team; }
+      s.teams.forEach(function (tm, i) { mm[6]['R' + (5 + i)] = tm.bonus ? 'Y' : 'N'; });
+      Object.keys(mm).forEach(function (k) { if (!Object.keys(mm[k]).length) return; var nm = 'xl/worksheets/sheet' + k + '.xml'; f[nm] = enc.encode(setCells(dec.decode(f[nm]), mm[k])); });
+      return zip(f).then(function (blob) { return { blob: blob, rows: Object.keys(en.E).length, full: en.full }; });
     });
   }
   function save(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
 
   /* ---------- read a saved sheet */
   function read(ab) {
-    return unzip(ab).then(function (f) {
-      var dec = new TextDecoder(), X = function (n) { return f[n] ? new DOMParser().parseFromString(dec.decode(f[n]), 'application/xml') : null; };
+    return Promise.all([unzip(ab), map()]).then(function (a) {
+      var f = a[0], m = a[1], dec = new TextDecoder(), X = function (n) { return f[n] ? new DOMParser().parseFromString(dec.decode(f[n]), 'application/xml') : null; };
       var ss = [], sx = X('xl/sharedStrings.xml');
       if (sx) [].forEach.call(sx.getElementsByTagName('si'), function (si) { ss.push([].map.call(si.getElementsByTagName('t'), function (t) { return t.textContent; }).join('')); });
       var wbx = X('xl/workbook.xml'), rel = X('xl/_rels/workbook.xml.rels'), tgt = {};
@@ -98,42 +117,43 @@ var KXL = (function () {
           var ty = c.getAttribute('t'), v = c.getElementsByTagName('v')[0], val = null;
           if (ty === 's') val = v ? ss[+v.textContent] : null; else if (ty === 'inlineStr') val = [].map.call(c.getElementsByTagName('t'), function (t) { return t.textContent; }).join('');
           else if (v) val = ty === 'str' || ty === 'b' ? v.textContent : +v.textContent;
-          if (val !== null && val !== '') cells[c.getAttribute('r')] = val;
+          if (val !== null && val !== '') cells[c.getAttribute('r')] = typeof val === 'string' ? val.trim() : val;
         });
         return cells;
       };
-      var A = sheet('AUCTION'), T = sheet('TEAMS'); if (!A || !T) throw new Error('This is not the KNPL-7 backup sheet (AUCTION / TEAMS sheets missing).');
-      var rows = [];
-      for (var r = N0; r <= N1; r++) { var g = function (c) { var v = A[c + r]; return v == null ? '' : typeof v === 'string' ? v.trim() : v; };
-        if (g('C') === '' && g('G') === '' && g('H') === '') continue;
-        rows.push({ n: r, step: String(g('B')).toUpperCase(), label: String(g('C')), res: String(g('G')).toUpperCase(), team: String(g('H')), amt: g('I') === '' ? null : Number(g('I')), how: String(g('J')), cash: g('K') === '' ? 0 : Number(g('K')) }); }
-      var bonus = {}; for (var i = 5; i <= 20; i++) if (T['A' + i]) bonus[String(T['A' + i]).trim()] = String(T['R' + i] || '').trim().toUpperCase() === 'Y';
-      return { rows: rows, bonus: bonus };
+      var S = m.sheets.map(sheet), T = sheet('TEAMS'); if (!S[0] || !T) throw new Error('This is not the KNPL-7 backup sheet (ROUND 1 / TEAMS sheets missing).');
+      var R = {}, bad = [], byRow = {};
+      for (var k = 1; k <= 5; k++) {
+        var c = S[k - 1]; if (!c) continue;
+        var exp = {}; if (k === 1) Object.keys(m.s1row).forEach(function (id) { exp[m.s1row[id]] = id; }); else { var n = 0; m.order.forEach(function (id) { if (elig(id, k, R)) exp[m.r0 + n++] = id; }); }
+        Object.keys(exp).forEach(function (r) {
+          var res = String(c['H' + r] || '').toUpperCase(); if (!res) return;
+          var id = (k > 1 && c['B' + r]) ? String(c['B' + r]) : exp[r];
+          if (k > 1 && c['B' + r] && String(c['B' + r]) !== exp[r]) bad.push(m.sheets[k - 1] + ' row ' + r + ': player list changed – check this row');
+          R[id + '|' + k] = { n: m.sheets[k - 1] + ' row ' + r, res: res, team: String(c['I' + r] || ''), amt: c['J' + r] == null ? null : Number(c['J' + r]), how: String(c['K' + r] || ''), cash: c['L' + r] == null ? 0 : Number(c['L' + r]) };
+        });
+      }
+      var bonus = {}; for (var i = 5; i <= 20; i++) if (T['A' + i]) bonus[String(T['A' + i])] = String(T['R' + i] || '').toUpperCase() === 'Y';
+      return { R: R, bonus: bonus, warn: bad, slots: m.slots };
     });
   }
 
-  /* ---------- replay the rows into a fresh auction state with the XBID engine (only rows the rules accept count – the green rows) */
+  /* ---------- replay the entries into a fresh auction state with the XBID engine, in auction order (only rows the rules accept count – the green rows) */
   function replay(x, keep) {
-    var E = KEngine, P = KA.P, st = E.init(KA.DATA), now = Date.now(), ok = 0, uns = 0, bad = [], names = {}, last = null;
+    var E = KEngine, P = KA.P, st = E.init(KA.DATA), now = Date.now(), ok = 0, uns = 0, bad = x.warn.slice(), names = {}, last = null, rows = 0;
     KA.DATA.teams.forEach(function (t, i) { names[t.n.trim().toLowerCase()] = i; });
     Object.keys(x.bonus).forEach(function (n) { var t = names[n.toLowerCase()]; if (t != null && x.bonus[n]) st.teams[t].bonus = true; });
     if (keep && keep.coc) st.coc = JSON.parse(JSON.stringify(keep.coc));
-    var byLabel = {}; Object.keys(P).forEach(function (id) { byLabel[label(P[id]).toLowerCase()] = id; byLabel[P[id].n.toLowerCase()] = byLabel[P[id].n.toLowerCase()] || id; });
-    x.rows.forEach(function (r) {
-      var no = function (w) { bad.push('Row ' + r.n + ': ' + w); };
-      if (!E.STEP[r.step]) return no('round "' + r.step + '" not known');
-      var m = r.label.match(/\((\d{4})\)\s*$/), pid = m ? 'KNPL7-' + m[1] : byLabel[r.label.toLowerCase()];
-      if (!pid || !P[pid]) return no('player "' + r.label + '" not found');
-      st.step = r.step; last = r.step;
-      if (r.res === 'UNSOLD') {
-        if (st.status[pid] !== 'pool' && st.status[pid] !== 'unsold') return no(P[pid].n + ' is already in a squad');
-        if ((st.pools[r.step] || []).indexOf(pid) < 0) return no(P[pid].n + ' is not in the ' + r.step + ' pool');
-        E.present(st, P, pid, now); E.unsold(st, P, now); uns++; return;
-      }
-      if (r.res !== 'SOLD') return no('SOLD or UNSOLD missing');
+    x.slots.forEach(function (sl) {
+      var pid = sl[0], k = sl[1], step = sl[2], r = x.R[pid + '|' + k]; if (!r) return; rows++;
+      var no = function (w) { bad.push(r.n + ': ' + w); };
+      if (st.status[pid] !== 'pool' && st.status[pid] !== 'unsold') return no(P[pid].n + ' is already in a squad');
+      if ((st.pools[step] || []).indexOf(pid) < 0) return no(P[pid].n + ' is not in this round');
+      st.step = step; last = step;
+      if (r.res === 'UNSOLD') { E.present(st, P, pid, now); E.unsold(st, P, now); uns++; return; }
+      if (r.res !== 'SOLD') return no('write SOLD or UNSOLD');
       var t = names[r.team.trim().toLowerCase()]; if (t == null) return no('team "' + r.team + '" not found');
       if (!(r.amt >= 0)) return no('points missing');
-      if (st.status[pid] === 'sold' || st.status[pid] === 'squad') return no(P[pid].n + ' is already in a squad');
       var how = r.how === 'Round 4' ? 'round4' : r.how === 'Tie-cash' ? 'tie-cash' : r.how === 'Given' ? 'manual' : 'bid';
       if (how !== 'round4') {
         if (how !== 'manual' && r.amt < E.openingBid(st, P, pid)) return no(P[pid].n + ' below the opening bid');
@@ -145,7 +165,7 @@ var KXL = (function () {
       ok++;
     });
     st.cur = null; st.phase = 'idle'; st.ties = []; st.cash = null; st.last = null; st.poster = null; if (last) { st.step = last; E.autoStep(st); }
-    return { state: st, sold: ok, unsold: uns, bad: bad };
+    return { state: st, sold: ok, unsold: uns, bad: bad, rows: rows };
   }
-  return { fill: fill, save: save, read: read, replay: replay, load: load, rowsOf: rowsOf, TPL: TPL };
+  return { fill: fill, save: save, read: read, replay: replay, load: function () { return Promise.all([load(), map()]); }, entriesOf: entriesOf, TPL: TPL };
 })();

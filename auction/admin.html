@@ -290,7 +290,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 <div class="sheet" id="br" style="left:50%;top:40%;transform:translate(-50%,-50%);width:min(500px,92vw);padding:22px;text-align:center;border-color:var(--ac)"></div>
 <div class="sheet" id="ask"><h3 id="askT"></h3><p id="askP"></p><div class="row" style="justify-content:center;margin-top:16px"><button class="b2" id="askN">Cancel</button><button class="b2 y" id="askY">OK</button></div></div>
 <div class="off" id="offBar">STANDBY – running on this laptop. Tap a team for paddle bids. <a href="live.html?local=1&big=1" target="_blank" style="color:#fff">Open standby screen ↗</a></div>
-<script src="cards.js?v=3" defer></script><script src="engine.js?v=14"></script><script src="common.js?v=31"></script><script src="xl.js?v=1"></script>
+<script src="cards.js?v=3" defer></script><script src="engine.js?v=14"></script><script src="common.js?v=32"></script><script src="xl.js?v=2"></script>
 <script>
 var E = KEngine, C = null, S = null, CODE = '', OFF = false, L = null, bc = new BroadcastChannel('knpl-auction'), SHOWN = null, SHEET = null, WHY = '';
 var SHORT = { DOM1: 'DOM 1', DOM2: 'DOM 2', RSE1: 'RSE 1', RSE2: 'RSE 2', RSC1: 'RSC 1', RSC2: 'RSC 2', R3: 'R 3' };
@@ -704,14 +704,14 @@ $('bXl').onclick = function () {
   KA.toast('Preparing the Excel…');
   xlSource().then(function (st) { return KXL.fill(st); }).then(function (o) {
     KXL.save(o.blob, 'KNPL7-auction-backup-' + new Date().toTimeString().slice(0, 5).replace(':', '') + '.xlsx');
-    KA.toast('Excel ready · ' + o.rows + ' results' + (o.full ? '' : ' (sales only – unsold rows not in this copy)'));
+    KA.toast('Excel ready · ' + o.rows + ' results');
   }).catch(function (e) { KA.toast('Excel not ready: ' + e.message, true); });
 };
 $('fXl').onchange = function (e) {
   var f = e.target.files[0]; e.target.value = ''; if (!f) return;
   f.arrayBuffer().then(KXL.read).then(function (x) {
     var r = KXL.replay(x, OFF ? L : S), st = r.state;
-    var sum = x.rows.length + ' rows read · ✔ ' + r.sold + ' sold · ○ ' + r.unsold + ' unsold' + (r.bad.length ? ' · ✖ ' + r.bad.length + ' not accepted (left out): ' + r.bad.slice(0, 4).join(' | ') + (r.bad.length > 4 ? ' …' : '') : '') + ' · round now: ' + KA.stepName(st.step) + '.';
+    var sum = r.rows + ' rows read · ✔ ' + r.sold + ' sold · ○ ' + r.unsold + ' unsold' + (r.bad.length ? ' · ✖ ' + r.bad.length + ' not accepted (left out): ' + r.bad.slice(0, 4).join(' | ') + (r.bad.length > 4 ? ' …' : '') : '') + ' · round now: ' + KA.stepName(st.step) + '.';
     return ask('Load this Excel into XBID?', sum + ' This replaces the auction state' + (OFF ? ' on this laptop.' : ' on the server for every screen.'), 'Load Excel', 'r').then(function (y) {
       if (!y) return;
       if (OFF) { L = st; localStorage.setItem(KA.k('knplAucBackup'), JSON.stringify({ at: Date.now(), state: L })); local({ t: 'msg', text: L.msg || '' }); KA.toast('Loaded into this laptop – send to server when XBID is back'); }
