@@ -237,6 +237,9 @@ export class AuctionDO extends DurableObject {
         }
         case 'mockok': s.mockOk = true; s.ask = false; s.v++; break;   // auctioneer: this is a mock run
         case 'cocdel': r = E.cocDel(s, Number(m.team)); break;
+        case 'logout': { const all = !!m.all, set = new Set((m.teams || []).map(Number)); let n = 0;
+          for (const w of this.sockets('team')) { const at = w.deserializeAttachment() || {}; if (all || set.has(at.team)) { try { w.send(JSON.stringify({ t: 'kicked', by: 'admin', error: 'Logged out by the auctioneer.' })); w.close(4001, 'logged out'); n++; } catch (e) {} } }
+          this.log('admin', { logout: all ? 'all' : [...set], devices: n }); r = { ok: true, n }; break; }
         case 'attnclear': { const l = this.live[Number(m.team)]; if (l) l.attn = false; break; }
         case 'attnreply': { const ti = Number(m.team), l = this.live[ti]; if (l) { l.attn = false; l.why = ''; } const txt = String(m.text || '').slice(0, 200); for (const w of this.sockets('team')) { const at = w.deserializeAttachment() || {}; if (at.team === ti) { try { w.send(JSON.stringify({ t: 'attnreply', text: txt })); } catch (e) {} } } this.log('admin', { attnreply: ti, text: txt }); break; }
         case 'import': {                                  // restore from standby / backup – owners and drafted players must stay with their teams

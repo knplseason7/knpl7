@@ -295,12 +295,13 @@ function start(code) {
       if (m.t === 'auth') { if (!m.ok) { $('lerr').textContent = m.error; localStorage.removeItem(KA.k('knplAucCode')); showLogin(); return; } ME = m.team; localStorage.setItem(KA.k('knplAucCode'), code); setTimeout(rulesFirst, 400); $('loginBox').style.display = 'none'; ['app', 'hd', 'nav'].forEach(function (i) { $(i).style.display = ''; }); if (S) render(S); }
       if (m.t === 'ack' && m.k === 'bid') { busy = false; }
       if (m.t === 'nack') { busy = false; if (m.k === 'cash') CASHSENT = {}; if (m.moved) KA.toast('⚡ Another team bid first · ' + String(m.error || '').replace('Price moved to', 'next bid') + ' – tap BID again'); else KA.toast(m.error, true); if (S) render(S); }
+      if (m.t === 'kicked' && m.by === 'admin') { try { localStorage.removeItem(KA.k('knplAucCode')); sessionStorage.setItem('knplOut', '1'); } catch (e) {} location.replace(location.pathname + location.search); return; }
       if (m.t === 'kicked') $('kicked').className = 'banner show';
       if (m.t === 'attnreply') helpReply(m.text);
     },
     onState: function (s) { S = s; if (ME != null) render(s); } });
 }
-function showLogin() { $('loginBox').style.display = ''; ['app', 'hd', 'nav'].forEach(function (i) { $(i).style.display = 'none'; }); }
+function showLogin() { try { if (sessionStorage.getItem('knplOut')) { sessionStorage.removeItem('knplOut'); $('lerr').textContent = (LANG === 'ml' ? 'ലേലക്കാരൻ ഈ ഉപകരണം ലോഗ് ഔട്ട് ചെയ്തു. ' : 'This device was logged out by the auctioneer. ') + (LANG === 'ml' ? 'ടീം കോഡ് നൽകി വീണ്ടും ലോഗിൻ ചെയ്യുക.' : 'Log in again with your team code.'); } } catch (e) {} $('loginBox').style.display = ''; ['app', 'hd', 'nav'].forEach(function (i) { $(i).style.display = 'none'; }); }
 $('go').onclick = function () { var raw = $('code').value.toUpperCase(), m = raw.match(/\b[A-Z]{3}-[A-Z0-9]{4}-[A-Z0-9]{4}\b/), c = m ? m[0] : raw.replace(/[^A-Z0-9-]/g, '');   /* works even if the whole WhatsApp message is pasted */ if (!c) return; $('lerr').textContent = ''; if (C && C.ws) try { C.ws.close(); } catch (e) {} start(c); };
 $('code').onkeydown = function (e) { if (e.key === 'Enter') $('go').click(); };
 $('bidBtn').onclick = function () { if (busy || !S || cocPending(S)) return; var amt = E.nextBid(S.cur); busy = true; $('bidBtn').disabled = true; C.send({ t: 'bid', amt: amt }); render(S); setTimeout(function () { busy = false; if (S) render(S); }, 1500); };
