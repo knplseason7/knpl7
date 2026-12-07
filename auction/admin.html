@@ -274,7 +274,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
     <div class="row"><select id="cTeam" style="flex:1"></select></div>
     <div class="cgal" id="cgal"></div>
     <div class="row"><button class="b2 y" id="cGo">⬇ Download PNG</button><button class="b2" id="cAll">⬇ All 16 teams</button></div><div id="cMsg" style="color:var(--mu);font-size:12px;margin-top:6px"></div></div>
-  <div class="tb" id="t-safe"><div class="sh">Backup</div><div class="row"><button class="b2" id="bExp">⬇ Backup file</button><button class="b2" id="bCsv">⬇ Results (Excel)</button><button class="b2 y" id="bAud">📋 Rule audit</button></div><div class="sh" style="margin-top:14px">Excel backup sheet · if Wi-Fi or XBID fails</div><div class="row"><button class="b2 g" id="bXl">⬇ Backup Excel</button><label class="b2" style="cursor:pointer">⬆ Load Excel into XBID<input type="file" id="fXl" accept=".xlsx" style="display:none"></label></div><div style="color:var(--mu);font-size:12px;margin-top:4px">The sheet checks every result by Rule Book 4A (green = accepted, red = not). Continue on it with paddles; when XBID is back, load it here.</div><div id="bakInfo" style="color:var(--mu);font-size:12px;margin-top:6px"></div>
+  <div class="tb" id="t-safe"><div class="sh">Backup</div><div class="row"><button class="b2" id="bExp">⬇ Backup file</button><button class="b2" id="bCsv">⬇ Results (Excel)</button><button class="b2 y" id="bAud">📋 Rule audit</button></div><div class="sh" style="margin-top:14px">Excel backup sheet · if Wi-Fi or XBID fails</div><div class="row"><button class="b2 g" id="bXl">⬇ Backup Excel</button><label class="b2" style="cursor:pointer">⬆ Load Excel into XBID<input type="file" id="fXl" accept=".xlsx" style="display:none"></label></div><div class="row" style="margin-top:6px"><button class="b2 y" id="bXlAuto">💾 Keep Excel updated on this laptop</button></div><div id="xlAutoInfo" style="color:var(--mu);font-size:12px;margin-top:4px">XBID can rewrite one Excel file on this laptop after every sale – it is always ready, even without internet.</div><div style="color:var(--mu);font-size:12px;margin-top:4px">The sheet checks every result by Rule Book 4A (green = accepted, red = not). Continue on it with paddles; when XBID is back, load it here.</div><div id="bakInfo" style="color:var(--mu);font-size:12px;margin-top:6px"></div>
     <div class="sh" style="margin-top:18px">Standby</div><div class="row"><button class="b2 r" id="bOff">Switch to STANDBY</button><button class="b2" id="bUp" style="display:none">⬆ Send to server</button><label class="b2" style="cursor:pointer">⬆ Load file<input type="file" id="fBak" accept=".json" style="display:none"></label></div>
     <div class="sh" style="margin-top:18px">Reset</div><div id="rstArea">
       <div class="rbox"><h4>🔁 Reset for DEMO</h4><p>Clears all bids for another mock run. Owners and drafted players stay with their teams.</p><div class="row"><input id="rstD" placeholder="Type DEMO" style="width:130px"><button class="b2 y" id="bRstD">RESET FOR DEMO</button></div></div>
@@ -478,14 +478,14 @@ function local(m) {
     default: return;
   }
   if (!r.ok) { fixHide(); NEXTFIX = false; return KA.toast(r.err, true); }
-  localStorage.setItem(KA.k('knplAucBackup'), JSON.stringify({ at: Date.now(), state: L }));
+  localStorage.setItem(KA.k('knplAucBackup'), JSON.stringify({ at: Date.now(), state: L })); try { xlAuto(L); } catch (e) {}
   var p = pubLocal(fx); S = p; render(p); bc.postMessage(p);
 }
 setInterval(function () { if (OFF && L && E.timeUp(L, Date.now())) { var p = pubLocal(); S = p; render(p); bc.postMessage(p); localStorage.setItem(KA.k('knplAucBackup'), JSON.stringify({ at: Date.now(), state: L })); } }, 250);
 /* ---------- backup pulled from the server every 15 s and after each result */
 function pullBackup(save) {
   return fetch(KA.API + '/export', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: CODE }) }).then(function (r) { return r.json(); }).then(function (j) {
-    if (!j.ok) throw new Error(j.error); localStorage.setItem(KA.k('knplAucBackup'), JSON.stringify({ at: Date.now(), state: j.state })); $('bakInfo').textContent = 'Laptop copy saved ' + new Date().toLocaleTimeString() + ' · ' + j.log.length + ' log entries';
+    if (!j.ok) throw new Error(j.error); localStorage.setItem(KA.k('knplAucBackup'), JSON.stringify({ at: Date.now(), state: j.state })); try { xlAuto(j.state); } catch (e) {} $('bakInfo').textContent = 'Laptop copy saved ' + new Date().toLocaleTimeString() + ' · ' + j.log.length + ' log entries';
     if (save) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(j)], { type: 'application/json' })); a.download = 'KNPL7-auction-backup-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json'; a.click(); }
     return j;
   });
@@ -720,6 +720,36 @@ $('fXl').onchange = function (e) {
   }).catch(function (err) { KA.toast(err.message || 'Could not read the Excel', true); });
 };
 setTimeout(function () { try { KXL.load(); } catch (e) {} }, 6000);   // keep the template ready in memory, in case the internet goes
+
+
+/* ---------- auto-save: XBID rewrites one Excel file on this laptop after every sale / unsold (Chrome or Edge on a laptop) */
+var XH = null, XSIG = '', XT = null, XBUSY = false;
+function xlInfo(t, bad) { var el = $('xlAutoInfo'); if (el) { el.textContent = t; el.style.color = bad ? '#ff9d9d' : ''; } }
+function xlSig(st) { return (st.results || []).length + '|' + Object.keys(st.sold || {}).length + '|' + (st.teams || []).map(function (t) { return t.bonus ? 1 : 0; }).join(''); }
+function xlAuto(st, force) {
+  if (!XH || !st || ($('bXlAuto') && $('bXlAuto').dataset.resume)) return; var sig = xlSig(st); if (!force && sig === XSIG) return;
+  clearTimeout(XT); XT = setTimeout(function () {
+    if (XBUSY) return xlAuto(st, true); XBUSY = true;
+    KXL.fill(st).then(function (o) { return XH.createWritable().then(function (w) { return w.write(o.blob).then(function () { return w.close(); }); }).then(function () { XSIG = sig;
+      xlInfo('💾 Auto-saving to ' + XH.name + ' · last saved ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', second: '2-digit' }) + ' · ' + o.rows + ' results'); }); })
+      .catch(function (e) { xlInfo('⚠ Could not update ' + (XH ? XH.name : 'the file') + ' – close it in Excel (open a copy to look at it). Trying again at the next sale.', true); })
+      .then(function () { XBUSY = false; });
+  }, 1500);
+}
+function idbHandle(h) {   // remember the chosen file, so a reload can resume with one tap
+  return new Promise(function (res) { try { var q = indexedDB.open('knplXl', 1); q.onupgradeneeded = function () { q.result.createObjectStore('h'); };
+    q.onsuccess = function () { var tx = q.result.transaction('h', h ? 'readwrite' : 'readonly'), os = tx.objectStore('h'); if (h) { try { os.put(h, 'file'); } catch (e) { return res(h); } tx.oncomplete = function () { res(h); }; } else { var g = os.get('file'); g.onsuccess = function () { res(g.result || null); }; g.onerror = function () { res(null); }; } };
+    q.onerror = function () { res(null); }; } catch (e) { res(null); } });
+}
+function xlStart(h) { XH = h; XSIG = ''; $('bXlAuto').textContent = '💾 Auto-save is ON'; xlSource().then(function (st) { xlAuto(st, true); }); }
+$('bXlAuto').onclick = function () {
+  if (XH && !$('bXlAuto').dataset.resume) return KA.toast('Auto-save is on – the file updates after every sale');
+  if (!window.showSaveFilePicker) return KA.toast('Open the Auctioneer page in Chrome or Edge on the laptop for auto-save', true);
+  if ($('bXlAuto').dataset.resume && XH) { XH.requestPermission({ mode: 'readwrite' }).then(function (p) { if (p === 'granted') { delete $('bXlAuto').dataset.resume; xlStart(XH); } }); return; }
+  window.showSaveFilePicker({ suggestedName: 'KNPL7-auction-LIVE.xlsx', types: [{ description: 'Excel', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } }] })
+    .then(function (h) { idbHandle(h); xlStart(h); }).catch(function () {});
+};
+idbHandle().then(function (h) { if (!h || !$('bXlAuto')) return; XH = h; $('bXlAuto').dataset.resume = '1'; $('bXlAuto').textContent = '▶ Resume Excel auto-save (' + h.name + ')'; xlInfo('Tap to keep ' + h.name + ' updated again after this reload.'); });
 
 /* ---------- correction card: after every auctioneer action, a short note and one tap to put it right */
 var FIXT = null, NEXTFIX = false;
