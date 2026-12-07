@@ -133,11 +133,20 @@ export class FinanceDO extends DurableObject {
       this.sql.exec("INSERT OR REPLACE INTO kv (k, v, exp) VALUES ('budgetV2', '1', 9007199254740991)");
     });
   }
+  applySponsorOnce() {
+    if (this.sql.exec("SELECT 1 FROM kv WHERE k = 'sponsV3'").toArray().length) return;
+    if (!this.sql.exec("SELECT 1 FROM rows WHERE tbl = 'Heads' LIMIT 1").toArray().length) return;
+    this.ctx.storage.transactionSync(() => {
+      FinCore.applySponsorTarget(this.makeStore(), this.makeCtx([]), 'sponsorship-5Dec2026');
+      this.sql.exec("INSERT OR REPLACE INTO kv (k, v, exp) VALUES ('sponsV3', '1', 9007199254740991)");
+    });
+  }
   async run(req) {
     const fn = req.fn, args = req.args;
     try {
       if (this.env.RESET_ADMIN_CODE) await this.applyAdminReset();
       this.applyBudgetOnce();
+      this.applySponsorOnce();
       if (fn === '__import') return await this.importAll(req);
       if (fn === '__status') { this.guard(req); return { ok: true, result: { tables: this.sql.exec('SELECT tbl, COUNT(*) AS n FROM rows GROUP BY tbl').toArray() } }; }
       const results = [];

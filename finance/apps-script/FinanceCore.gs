@@ -68,7 +68,7 @@ var FinCore = (function () {
     ['INC-OWN', 'Franchise Ownership Fee (KNPL-7 instalment)', 'INCOME', 80000, '16 franchises × ₹5,000'],
     ['INC-DRAFT', 'Draft Fee', 'INCOME', 192030, 'KNPL-7 share of the final draft (frozen 27 Nov 2026, all 16 teams): owner 100% + drafted players 50%; paid 10 Dec 2026 and 10 Feb 2027'],
     ['INC-JERSEY', 'Team Jersey Fee (at actuals)', 'INCOME', 0, 'Teams without a jersey sponsor'],
-    ['INC-SPONS', 'Sponsorship', 'INCOME', 800000, '16 franchises × ₹50,000 target'],
+    ['INC-SPONS', 'Sponsorship', 'INCOME', 1040000, 'Plan of six routes: franchise 4.5L · patron families 2.5L · trusts & community 1.5L · business 1.0L · award & match 0.5L · Annadanam Mithra 0.4L'],
     ['INC-OTHER', 'Other / Outbound Income', 'INCOME', 0, 'Unbudgeted income'],
     ['DEP-CD', 'Sponsorship Caution Deposit', 'DEPOSIT', 240000, '16 × ₹15,000 – refundable, shown as a liability'],
     ['EXP-GROUND', 'Ground & Venue', 'EXPENSE', 339606, 'Ground hire 2,12,000 · GST 18% 38,160 · panthal & chairs 44,676 · generator 19,250 · mike & sound 14,740 · scaffolding 10,780'],
@@ -1083,6 +1083,14 @@ var FinCore = (function () {
     state.log(null, 'BUDGET_UPDATE', label, n + ' expense heads set from the budget deck (' + add + ' new)');
     return { heads: n, added: add };
   }
+  /* One-time: Sponsorship income target set to the deck's six-route plan (10,40,000). */
+  function applySponsorTarget(state, label) {
+    var h = findBy(state.t('Heads'), 'code', 'INC-SPONS'), d = DEFAULT_HEADS.filter(function (x) { return x[0] === 'INC-SPONS'; })[0];
+    if (!h) return { updated: 0 };
+    h.budget = d[3]; h.note = d[4]; state.touch('Heads');
+    state.log(null, 'BUDGET_UPDATE', label, 'Sponsorship target set to ' + inr(d[3]) + ' (six-route plan)');
+    return { updated: 1 };
+  }
   function headSave(state, ctx, user, h) {
     need(user, 'admin');
     var code = String(h.code || '').toUpperCase().trim(), heads = state.t('Heads'), ex = findBy(heads, 'code', code);
@@ -1265,6 +1273,7 @@ var FinCore = (function () {
     issueCode: function (store, ctx, match, fixed) { var st = new State(store); st.now = stamp(ctx.now || new Date()); var u = st.t('Users').filter(function (x) { return x.id === match || x.name === match; })[0] || st.t('Users').filter(function (x) { return x.role === match && x.active; })[0]; if (!u) throw new Error('No user ' + match); var c = giveCode(st, ctx, u, fixed); st.log(null, 'USER_NEW_CODE', u.id, u.name + ' – code issued from the script editor'); st.flush(); return c; },
     addUser: function (store, ctx, d) { var st = new State(store); st.now = stamp(ctx.now || new Date()); if (st.t('Users').some(function (x) { return x.name.toLowerCase() === String(d.name).toLowerCase(); })) return null; var u = makeUser(st, { mobile: mobile10(d.mobile), name: d.name, role: d.role }); st.t('Users').push(u); var c = giveCode(st, ctx, u, d.code); st.log(null, 'USER_SAVE', u.id, u.name + ' · ' + u.role + ' · added from the script editor'); st.flush(); return c; },
     normCode: normCode, sponsorCat: sponsorCat,
+    applySponsorTarget: function (store, ctx, label) { var st = new State(store); st.now = stamp(ctx.now || new Date()); st.ctx = ctx; var r = applySponsorTarget(st, label); st.flush(); return r; },
     applyBudget: function (store, ctx, label) { var st = new State(store); st.now = stamp(ctx.now || new Date()); st.ctx = ctx; var r = applyBudget(st, label); st.flush(); return r; },
     /* Used by the web endpoint to do the slow outside reads before it takes the script lock (speed). */
     requireSync: function (store, ctx, token) { var st = new State(store); st.now = stamp(ctx.now || new Date()); need(session(st, ctx, token), 'sync'); return true; },
