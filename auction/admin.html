@@ -203,6 +203,15 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 /* bonus request: always fully on screen with the buttons visible */
 @media(max-height:760px){#br{padding:14px 16px!important}#br img{width:46px!important;height:46px!important}#br h3{font-size:22px!important;margin:4px 0 0!important}#br .four{margin:8px 0!important}#br .f4 b{font-size:20px}#br p{margin:4px 0}}
 @media(max-height:600px){#br>p:nth-of-type(2){display:none}}
+/* key parts for the auctioneer: SR circle beside the category, bold bid status, big timer under the Form graph (laptops) */
+.pr .chip{font-size:14px;padding:6px 13px;vertical-align:middle}
+.srb{display:inline-flex;flex-direction:column-reverse;align-items:center;justify-content:center;width:50px;height:50px;border-radius:50%;margin-left:10px;vertical-align:middle;background:radial-gradient(circle at 35% 30%,#ffe066,#f0a92c);box-shadow:0 0 0 3px rgba(255,210,31,.25);font:800 8px Inter;letter-spacing:.12em;color:#0b1222;line-height:1}
+.srb b{font:800 24px 'Saira Condensed','Arial Narrow',sans-serif;color:#0b1222;line-height:.95}
+.phase{font:800 15px Inter!important;letter-spacing:.1em;padding:8px 14px!important;border-radius:10px!important}
+.phase.bidding{background:rgba(61,220,132,.16);color:#7fe0b0}.phase.going{background:rgba(240,192,76,.18)}.phase.paused{background:rgba(245,166,35,.16)}.phase.sold{background:rgba(61,220,132,.16)}.phase.unsold{background:rgba(229,72,77,.16)}
+.rcol{display:flex;flex-direction:column;align-items:center;gap:12px}
+@media(min-width:901px){.rcol>.ring{--rs:clamp(96px,15vh,132px);width:var(--rs)!important;height:var(--rs)!important;flex:none}.rcol>.ring span{width:calc(var(--rs)*.82)!important;height:calc(var(--rs)*.82)!important;font-size:calc(var(--rs)*.38)!important}}
+@media(max-width:900px){.pricerow #phase{display:inline-block!important;font-size:12px!important;padding:5px 10px!important}}
 </style></head><body>
 <div class="bar">
   <img class="k" src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:26px"><div class="t" style="font-size:15px">AUCTIONEER</div><span class="modeb" id="modeB">DEMO</span>
@@ -221,7 +230,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
       <img class="ph" id="ph" src="../bidcast/knpl-logo.png" alt="">
       <div style="min-width:0"><span class="chip" id="cat"></span><span class="srb" id="srb" style="visibility:hidden">SR <b id="sr">–</b></span><span id="avc"></span>
         <div class="nm" id="pn">Ready</div><div class="sub" id="pm">Press ▶ Next to call the first player</div><div id="parts"></div></div>
-      <div class="fbox"><div class="k">Form · MVP pts / match</div><div id="form"></div></div>
+      <div class="rcol"><div class="fbox"><div class="k">Form · MVP pts / match</div><div id="form"></div></div></div>
     </div>
     <div class="keys" id="keys"></div>
     <div class="zone">
@@ -844,6 +853,14 @@ setInterval(function () {
 }, 2000);
 
 KA.load().then(function () { KA.availLoad(function () { try { SHOWN = null; if (S) render(S); } catch (e) {} }); KA.warm(function () { return S; }); KA.spons(null, function () { if ($('t-spon').className.indexOf('on') >= 0) renderSpons(); }); var c = KA.PRACT ? 'PRACTICE' : localStorage.getItem(KA.k('knplAucAdmin')); if (c) start(c); else $('loginBox').style.display = ''; });
+
+/* timer: under the Form graph on laptops (big), in the price row on phones */
+(function () {
+  var mq = window.matchMedia('(min-width:901px)');
+  function place() { var r = document.getElementById('ring'), col = document.querySelector('.rcol'), row = document.querySelector('.pricerow'); if (!r || !col || !row) return;
+    if (mq.matches) { if (r.parentNode !== col) col.appendChild(r); } else if (r.parentNode !== row) row.appendChild(r); }
+  place(); if (mq.addEventListener) mq.addEventListener('change', place); else mq.addListener(place);
+})();
 </script><script src="home.js?v=1"></script>
 <div id="fix" class="fix" role="status"></div><div id="netw" class="netw"><div class="nb" id="netB"></div></div>
 <div id="pop" class="pop"><div class="pbx"><button class="px" onclick="popClose()" aria-label="Close">✕</button><div id="popB"></div></div></div>
