@@ -179,6 +179,7 @@ function render(s) {
   else if (cur && ph === 'going' && (s.cash || (s.ties && s.ties.length))) { var tt = s.cash ? s.cash.teams : [cur.by].concat(s.ties); $('ovw').textContent = s.cash ? 'CASH BID' : 'TIE'; $('ovw').style.color = 'var(--ac)'; $('ovl').style.display = 'none'; $('ovt').textContent = tt.map(function (t) { return KA.team(t).n; }).join(' · ') + ' at ' + KA.fmt(cur.bid) + (s.cash ? (s.cash.round2 ? ' · round 2' : ' · closed offers') : ' · auctioneer deciding'); ov.className = 'ov show'; }
   else if (ph === 'unsold' && s.last) { $('ovw').textContent = 'UNSOLD'; $('ovw').style.color = 'var(--mu)'; $('ovl').style.display = 'none'; $('ovt').textContent = P[s.last.pid].n + ' · comes back later'; ov.className = 'ov show'; }
   else ov.className = 'ov';
+  try { window.KContest && KContest.onState(s); } catch (e) {}
   layer(s); KA.modeTag(s); KA.spons(s); KA.catPop(s); KA.partialAlert(s);
   try { speakState(PREV, s); } catch (e) {}
   addTalk(KA.talk(PREV, s)); PREV = s;
@@ -330,5 +331,6 @@ if (BIG) document.addEventListener('click', function () { beep(440, .05, .01); }
  g.addEventListener('click',enter);document.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')enter();});
 })();
 </script>
+<script src="contest.js?v=1"></script>
 <script src="home.js?v=1"></script>
 </body></html>

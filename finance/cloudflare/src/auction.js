@@ -7,6 +7,7 @@ import { DurableObject } from 'cloudflare:workers';
 import E from './auction-engine.js';
 import DATA from './auction-data.js';
 import HASH from './auction-hash.js';
+import { contestInit, contestRoute } from './auction-contest.js';
 
 const P = E.idx(DATA);
 const ORIGIN_OK = /^https:\/\/knplseason7\.github\.io$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
@@ -26,6 +27,7 @@ export class AuctionDO extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS log (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, who TEXT, ev TEXT NOT NULL)');
+    contestInit(this.sql);
     const row = this.sql.exec("SELECT v FROM kv WHERE k = 'state'").toArray()[0];
     this.st = row ? JSON.parse(row.v) : E.init(DATA);
     this.live = {};   // team index -> {rtt, at, attn}
@@ -87,6 +89,7 @@ export class AuctionDO extends DurableObject {
       pair[1].send(JSON.stringify(this.pub()));
       return new Response(null, { status: 101, webSocket: pair[0] });
     }
+    if (path.startsWith('/c/')) return contestRoute(this, path, req, (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: hdr(req) }), sha, HASH.admin);
     if (path === '/ping') return new Response(JSON.stringify({ ok: true, now: Date.now() }), { headers: hdr(req) });
     if (path === '/spons') return new Response(JSON.stringify(this.spons), { headers: Object.assign(hdr(req), { 'Cache-Control': 'public, max-age=30' }) });
     if (path === '/state') return new Response(JSON.stringify(this.pub()), { headers: hdr(req) });
