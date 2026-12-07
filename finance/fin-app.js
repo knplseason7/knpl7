@@ -204,6 +204,7 @@
   function tabs() {
     if (is('FOOD')) return [['food', 'Food']];
     var t = [['overview', 'Overview'], ['income', 'Income'], ['expenses', 'Expenses'], ['budget', 'Budget']];
+    if (can('viewAll')) t.push(['consol', 'Consolidated']);
     if (can('viewAll')) t.push(['sponsors', 'Sponsorships'], ['regs', 'Registrations']);
     if (can('teamView')) t.push(['teams', 'Team accounts']);
     if (can('viewAll')) t.push(['bank', 'Bank & Reconcile'], ['reports', 'Ledger & Statements'], ['audit', 'Audit trail']);
@@ -219,7 +220,7 @@
     list.forEach(function (x) { nav.appendChild(h('button', { role: 'tab', 'aria-selected': TAB === x[0] ? 'true' : 'false', onclick: function () { TAB = x[0]; render(); window.scrollTo({ top: 0 }); } }, x[1], c[x[0]] ? h('span', { class: 'cnt' }, c[x[0]]) : null)); });
     if (CFG.TEAM_DESK_ADMIN && is('ADMIN', 'FEES')) nav.appendChild(h('a', { class: 'btn ghost sm', style: 'margin:auto 0 6px auto', href: CFG.TEAM_DESK_ADMIN, target: '_blank', rel: 'noopener' }, 'Team Desk ↗'));
     var v = $('view'), keep = window.scrollY; v.replaceChildren();
-    ({ overview: vOverview, income: vIncome, expenses: vExpenses, budget: vBudget, sponsors: vSponsors, regs: vRegs, teams: vTeams, bank: vBank, reports: vReports, audit: vAudit, settings: vSettings, jersey: vJersey, food: vFood })[TAB](v);
+    ({ overview: vOverview, income: vIncome, expenses: vExpenses, budget: vBudget, consol: vConsol, sponsors: vSponsors, regs: vRegs, teams: vTeams, bank: vBank, reports: vReports, audit: vAudit, settings: vSettings, jersey: vJersey, food: vFood })[TAB](v);
     window.scrollTo({ top: keep });
   }
   function vJersey(v) {
@@ -288,8 +289,8 @@
         kpi('Still to collect', money(Math.max(0, T.incTarget - T.incReceived)), money(T.incPending) + ' awaiting approval')),
       (function () { var B = tbaCalc(); return h('div', { class: 'grid g3', style: 'margin-top:10px' },
         kpi('Team Building Allowance (earned so far)', money(B.earned), Math.round(B.rate * 100) + '% of each team\'s confirmed sponsorship above ' + money(B.free) + ' · ' + money(B.ifAll) + ' if all awaiting are approved'),
-        kpi('Allowance if every team reaches target', money(B.atTarget), 'To be reimbursed on or before 25 Feb 2027'),
-        kpi('Planned surplus after allowance', money(T.projectedSurplus - B.atTarget), 'Planned surplus − allowance at target · target ' + money(D.settings.targetSurplus), T.projectedSurplus - B.atTarget < D.settings.targetSurplus)); })());
+        kpi('Allowance if every team reaches target', money(B.atTarget), 'Budgeted in the expense heads · reimbursed on or before 25 Feb 2027'),
+        kpi('Expected income (all heads)', money(consolData().t.expInc), 'Collected ' + money(T.incReceived) + ' · see the Consolidated tab')); })());
     var tb = h('table', { class: 't' }, h('tr', null, h('th', null, 'Expense head'), h('th', { class: 'num' }, 'Budget'), h('th', { class: 'num' }, 'Spent'), h('th', { class: 'num' }, 'Committed'), h('th', { style: 'min-width:140px' }, 'Utilisation'), h('th', { class: 'num' }, 'Available')));
     D.summary.heads.filter(function (r) { return r.kind === 'EXPENSE' && (r.budget || r.actual || r.committed); }).forEach(function (r) {
       tb.appendChild(h('tr', null, h('td', null, r.name), h('td', { class: 'num' }, money(r.budget)), h('td', { class: 'num' }, money(r.actual)), h('td', { class: 'num' }, money(r.committed)),
@@ -687,6 +688,48 @@
       h('div', { class: 'row', style: 'margin-top:8px' }, btn));
   }
 
+  /* ------------------------------------------------------- consolidated */
+  function consolData() {
+    var S = D.summary, T = S.totals, B = tbaCalc(), income = [], expense = [], tot = { expInc: 0, colInc: 0, awaitInc: 0, toCollect: 0, budExp: 0, paidExp: 0, comExp: 0 };
+    S.heads.forEach(function (r) {
+      var head = D.heads.filter(function (x) { return x.code === r.code; })[0] || {};
+      if (r.kind === 'INCOME') {
+        var exp = Math.max(r.budget, r.actual + r.pending), to = Math.max(0, exp - r.actual - r.pending);
+        if (!(exp || r.actual || r.pending)) return;
+        income.push({ name: r.name, expected: exp, collected: r.actual, awaiting: r.pending, toCollect: to });
+        tot.expInc += exp; tot.colInc += r.actual; tot.awaitInc += r.pending; tot.toCollect += to;
+      } else if (r.kind === 'EXPENSE') {
+        if (!(r.budget || r.actual || r.committed)) return;
+        expense.push({ name: r.name, note: r.code === 'EXP-TBA' ? 'Earned so far ' + money(B.earned) + ' · ' + money(B.ifAll) + ' if all awaiting are approved' : '', budget: r.budget, paid: r.actual, committed: r.committed, available: r.available });
+        tot.budExp += r.budget; tot.paidExp += r.actual; tot.comExp += r.committed;
+      }
+    });
+    Object.keys(tot).forEach(function (k) { tot[k] = FinCore.r2(tot[k]); });
+    tot.expSurplus = FinCore.r2(tot.expInc - tot.budExp);
+    var dep = S.heads.filter(function (r) { return r.kind === 'DEPOSIT'; });
+    return { income: income, expense: expense, t: tot, target: Number(D.settings.targetSurplus) || 0, today: today(), depHeld: T.depHeld, depTarget: T.depTarget,
+      tba: { budget: (S.heads.filter(function (r) { return r.code === 'EXP-TBA'; })[0] || {}).budget || B.atTarget, target: Number(D.settings.sponsorTarget) || 50000, free: B.free, earned: B.earned, ifAll: B.ifAll } };
+  }
+  function vConsol(v) {
+    var C = consolData(), t = C.t;
+    v.appendChild(h('div', { class: 'card' }, h('div', { class: 'row sp-b' }, h('h2', { style: 'margin:0' }, 'Consolidated statement'),
+        h('div', { class: 'row' }, h('button', { class: 'btn sf', onclick: function () { docPreview('Consolidated statement', FinDocs.consolidated(D, C), 'KNPL-7 Consolidated Statement ' + today()); } }, 'Print / save as PDF'),
+          h('button', { class: 'btn ghost', onclick: function () { download('KNPL-7 Consolidated Statement ' + today() + '.csv', FinDocs.consolidatedCsv(C), 'text/csv'); } }, 'Download CSV (Excel)'))),
+      h('p', { class: 'small muted' }, 'Expected income, collected income and budgeted expense on one page. The budgeted expense includes the Team Building Allowance if every team brings the sponsorship target.'),
+      h('div', { class: 'grid g4' },
+        kpi('Expected income', money(t.expInc), 'All income heads (target, or booked if higher)'),
+        kpi('Collected income', money(t.colInc), money(t.awaitInc) + ' awaiting approval · ' + money(t.toCollect) + ' still to collect'),
+        kpi('Budgeted expense', money(t.budExp), 'Includes Team Building Allowance ' + money(C.tba.budget) + ' · paid ' + money(t.paidExp)),
+        kpi('Expected surplus', money(t.expSurplus), 'Target ' + money(C.target) + ' · gap ' + money(t.expSurplus - C.target), t.expSurplus < C.target))));
+    var it = h('table', { class: 't' }, h('tr', null, h('th', null, 'Income head'), ['Expected', 'Collected', 'Awaiting approval', 'Still to collect'].map(function (x) { return h('th', { class: 'num' }, x); })));
+    C.income.forEach(function (x) { it.appendChild(h('tr', null, h('td', null, x.name), [x.expected, x.collected, x.awaiting, x.toCollect].map(function (n) { return h('td', { class: 'num' }, money(n)); }))); });
+    it.appendChild(h('tr', { style: 'font-weight:800' }, h('td', null, 'Total income'), [t.expInc, t.colInc, t.awaitInc, t.toCollect].map(function (n) { return h('td', { class: 'num' }, money(n)); })));
+    v.appendChild(h('div', { class: 'card' }, h('h3', null, 'Income'), h('div', { class: 'tw' }, it), h('p', { class: 'small muted' }, 'Refundable caution deposits are not income: ' + money(C.depHeld) + ' held of ' + money(C.depTarget) + ' expected.')));
+    var et = h('table', { class: 't' }, h('tr', null, h('th', null, 'Expense head'), ['Budget', 'Paid', 'Committed', 'Available'].map(function (x) { return h('th', { class: 'num' }, x); })));
+    C.expense.forEach(function (x) { et.appendChild(h('tr', null, h('td', null, x.name, x.note ? h('div', { class: 'small muted' }, x.note) : null), [x.budget, x.paid, x.committed].map(function (n) { return h('td', { class: 'num' }, money(n)); }), h('td', { class: 'num', style: x.available < 0 ? 'color:var(--red);font-weight:700' : '' }, money(x.available)))); });
+    et.appendChild(h('tr', { style: 'font-weight:800' }, h('td', null, 'Total budgeted expense'), [t.budExp, t.paidExp, t.comExp, t.budExp - t.paidExp - t.comExp].map(function (n) { return h('td', { class: 'num' }, money(n)); })));
+    v.appendChild(h('div', { class: 'card' }, h('h3', null, 'Expense'), h('div', { class: 'tw' }, et)));
+  }
   /* --------------------------------------------------------------- budget */
   function vBudget(v) {
     var T = D.summary.totals, S = D.settings;

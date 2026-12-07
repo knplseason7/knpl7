@@ -130,5 +130,37 @@ var FinDocs = (function () {
     var lines = D.ledger.map(function (l) { return cols.map(function (c) { var v = c === 'head' ? [l.head, headName(D, l.head)] : [l[c]]; return v.map(function (x) { return '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"'; }).join(','); }).join(','); });
     return '﻿' + [head].concat(lines).join('\r\n');
   }
-  return { receipt: receipt, voucher: voucher, statement: statement, ledgerCsv: ledgerCsv, esc: esc, dmy: dmy };
+  function consolidated(D, C) {
+    var s = D.settings;
+    function r(cols, row, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '>' + cols.map(function (c, i) { return '<td' + (i ? ' class="n"' : '') + '>' + (i ? money(c) : esc(c)) + '</td>'; }).join('') + '</tr>'; }
+    var inc = C.income.map(function (x) { return '<tr><td>' + esc(x.name) + '</td><td class="n">' + money(x.expected) + '</td><td class="n">' + money(x.collected) + '</td><td class="n">' + money(x.awaiting) + '</td><td class="n">' + money(x.toCollect) + '</td></tr>'; }).join('');
+    var exp = C.expense.map(function (x) { return '<tr><td>' + esc(x.name) + (x.note ? '<br><span class="muted small">' + esc(x.note) + '</span>' : '') + '</td><td class="n">' + money(x.budget) + '</td><td class="n">' + money(x.paid) + '</td><td class="n">' + money(x.committed) + '</td><td class="n' + (x.available < 0 ? ' neg' : '') + '">' + money(x.available) + '</td></tr>'; }).join('');
+    var T = C.t, body =
+      '<div style="margin:14px 0 4px"><b style="font:800 15pt \'Saira Condensed\',Arial">Consolidated Statement</b><br><span class="muted">Expected income, collected income and budgeted expense · as on ' + dmy(C.today) + '</span></div>' +
+      '<div class="tiles"><div><span>Expected income</span><b>' + money(T.expInc) + '</b></div><div><span>Collected income</span><b>' + money(T.colInc) + '</b></div><div><span>Budgeted expense (with allowance)</span><b>' + money(T.budExp) + '</b></div><div><span>Expected surplus</span><b>' + money(T.expSurplus) + '</b></div></div>' +
+      '<h2>1. Income – expected and collected</h2><table><tr><th>Head</th><th class="n">Expected</th><th class="n">Collected</th><th class="n">Awaiting approval</th><th class="n">Still to collect</th></tr>' + inc +
+      '<tr class="t"><td>Total income</td><td class="n">' + money(T.expInc) + '</td><td class="n">' + money(T.colInc) + '</td><td class="n">' + money(T.awaitInc) + '</td><td class="n">' + money(T.toCollect) + '</td></tr></table>' +
+      '<p class="muted small">Expected = the budget target of each head (or the amount already booked, if higher). Refundable deposits are not income: ' + money(C.depHeld) + ' held of ' + money(C.depTarget) + ' expected.</p>' +
+      '<h2>2. Expense – budgeted, paid and committed</h2><table><tr><th>Head</th><th class="n">Budget</th><th class="n">Paid</th><th class="n">Committed</th><th class="n">Available</th></tr>' + exp +
+      '<tr class="t"><td>Total budgeted expense</td><td class="n">' + money(T.budExp) + '</td><td class="n">' + money(T.paidExp) + '</td><td class="n">' + money(T.comExp) + '</td><td class="n">' + money(T.budExp - T.paidExp - T.comExp) + '</td></tr></table>' +
+      '<div class="note"><b>Team Building Allowance:</b> ' + money(C.tba.budget) + ' is budgeted, as if all 16 teams bring ' + money(C.tba.target) + ' of sponsorship (20% of the amount above ' + money(C.tba.free) + ' for each team). Earned so far on confirmed sponsorship: ' + money(C.tba.earned) + '; ' + money(C.tba.ifAll) + ' if all awaiting sponsorships are approved. Reimbursed on or before 25 Feb 2027.</div>' +
+      '<h2>3. Summary</h2><table><tr><th>Position</th><th class="n">Amount</th></tr>' +
+      r(['Expected income (all heads)', T.expInc]) + r(['Less: budgeted expense incl. Team Building Allowance', -T.budExp]) +
+      r(['Expected surplus', T.expSurplus], 0, 's') + r(['Target surplus for the season', C.target]) + r(['Gap to target', T.expSurplus - C.target], 0, 's') +
+      r(['Collected income so far', T.colInc]) + r(['Less: expense paid so far', -T.paidExp]) + r(['Net position so far', T.colInc - T.paidExp], 0, 't') + '</table>' +
+      '<div class="sig"><div>Prepared by</div><div>Finance – Vineeth Kannath</div><div>Admin – Krishnadas M N</div></div>';
+    return page('Consolidated Statement', 'Consolidated Statement', '', body, s, { at: dmy(C.today) });
+  }
+  function consolidatedCsv(C) {
+    function q(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+    var out = [['Section', 'Head', 'Expected / Budget', 'Collected / Paid', 'Awaiting / Committed', 'Still to collect / Available']];
+    C.income.forEach(function (x) { out.push(['Income', x.name, x.expected, x.collected, x.awaiting, x.toCollect]); });
+    out.push(['Income', 'TOTAL', C.t.expInc, C.t.colInc, C.t.awaitInc, C.t.toCollect]);
+    C.expense.forEach(function (x) { out.push(['Expense', x.name, x.budget, x.paid, x.committed, x.available]); });
+    out.push(['Expense', 'TOTAL', C.t.budExp, C.t.paidExp, C.t.comExp, C.t.budExp - C.t.paidExp - C.t.comExp]);
+    out.push(['Summary', 'Expected surplus', C.t.expSurplus, '', '', '']);
+    out.push(['Summary', 'Target surplus', C.target, '', '', '']);
+    return '\ufeff' + out.map(function (r) { return r.map(q).join(','); }).join('\r\n');
+  }
+  return { receipt: receipt, voucher: voucher, statement: statement, ledgerCsv: ledgerCsv, consolidated: consolidated, consolidatedCsv: consolidatedCsv, esc: esc, dmy: dmy };
 })();

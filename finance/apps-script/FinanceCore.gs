@@ -86,6 +86,7 @@ var FinCore = (function () {
     ['EXP-FARMRISE', 'Farmrise', 'EXPENSE', 30000, "KNPL's giving to the community"],
     ['EXP-LAUREL', 'Pavilion Laurels Reward', 'EXPENSE', 40000, 'Gratitude token: 4 pillar tournaments (SPL, CBL, NPL, YPL) × 10,000'],
     ['EXP-LEGION', 'KNPL Legion Boards', 'EXPENSE', 20000, '16 boards for franchise owners, about 1,250 each'],
+    ['EXP-TBA', 'Team Building Allowance (reimbursement)', 'EXPENSE', 112000, '20% of each team\'s confirmed sponsorship above 15,000; 112,000 if all 16 teams bring 50,000; reimbursed on or before 25 Feb 2027'],
     ['EXP-REFUND', 'Registration Fee Refunds', 'EXPENSE', 0, 'Season replacement / unsold refunds'],
     ['EXP-BANK', 'Bank Charges', 'EXPENSE', 0, ''],
     ['EXP-UNB', 'Unbudgeted / Outbound Expense', 'EXPENSE', 0, 'Any expense not in the budget – explanation always needed']
@@ -1071,10 +1072,10 @@ var FinCore = (function () {
   /* ------------------------------------------------------- heads & admin */
   /* One-time budget update from the KNPL-7 Budget deck (5 Dec 2026): sets name, budget and note of every EXPENSE head in DEFAULT_HEADS,
      adds the missing ones, and leaves income / deposit heads, other heads and all entries untouched. Recorded in the audit trail. */
-  function applyBudget(state, label) {
+  function applyBudget(state, label, only) {
     var heads = state.t('Heads'), n = 0, add = 0;
     DEFAULT_HEADS.forEach(function (d) {
-      if (d[2] !== 'EXPENSE') return;
+      if (d[2] !== 'EXPENSE' || (only && only.indexOf(d[0]) < 0)) return;
       var ex = findBy(heads, 'code', d[0]);
       if (!ex) { ex = { code: d[0], owner: '', active: true, sort: (heads.length + 1) * 10 }; heads.push(ex); add++; }
       ex.name = d[1]; ex.kind = 'EXPENSE'; ex.budget = d[3]; ex.note = d[4]; ex.active = true; n++;
@@ -1274,7 +1275,7 @@ var FinCore = (function () {
     addUser: function (store, ctx, d) { var st = new State(store); st.now = stamp(ctx.now || new Date()); if (st.t('Users').some(function (x) { return x.name.toLowerCase() === String(d.name).toLowerCase(); })) return null; var u = makeUser(st, { mobile: mobile10(d.mobile), name: d.name, role: d.role }); st.t('Users').push(u); var c = giveCode(st, ctx, u, d.code); st.log(null, 'USER_SAVE', u.id, u.name + ' · ' + u.role + ' · added from the script editor'); st.flush(); return c; },
     normCode: normCode, sponsorCat: sponsorCat,
     applySponsorTarget: function (store, ctx, label) { var st = new State(store); st.now = stamp(ctx.now || new Date()); st.ctx = ctx; var r = applySponsorTarget(st, label); st.flush(); return r; },
-    applyBudget: function (store, ctx, label) { var st = new State(store); st.now = stamp(ctx.now || new Date()); st.ctx = ctx; var r = applyBudget(st, label); st.flush(); return r; },
+    applyBudget: function (store, ctx, label, only) { var st = new State(store); st.now = stamp(ctx.now || new Date()); st.ctx = ctx; var r = applyBudget(st, label, only); st.flush(); return r; },
     /* Used by the web endpoint to do the slow outside reads before it takes the script lock (speed). */
     requireSync: function (store, ctx, token) { var st = new State(store); st.now = stamp(ctx.now || new Date()); need(session(st, ctx, token), 'sync'); return true; },
     settingsOf: function (store) { return new State(store).settings(); },
