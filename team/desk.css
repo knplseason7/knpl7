@@ -203,9 +203,12 @@ body.ml .pq li.pqh{font:700 13px "Noto Sans Malayalam",var(--body);letter-spacin
 .livebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#061028;color:#eef5ff;border-radius:12px;padding:10px 12px;margin-bottom:8px;border:1px solid #27d07e}
 .livebar .lvt{flex:1;min-width:180px;line-height:1.2}.livebar .lvt b{display:block;font:800 18px var(--display);letter-spacing:.08em;color:#27d07e}.livebar .lvt span{font-size:12.5px;color:#b9cbe8}
 .lvbtns{display:flex;gap:6px;flex-wrap:wrap}
+.xbidc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(120deg,#0b1222,#1c2b5a 65%,#13a3a0);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;border:1px solid #f0c04c}
+.xbidc .xbt{flex:1;min-width:200px;line-height:1.3}.xbidc .xbt b{display:block;font:800 17px var(--display);letter-spacing:.04em;color:#ffd21f}.xbidc .xbt span{font-size:12.5px;color:#dfe8fa}
 #livefr{display:block;width:100%;height:calc(100vh - 92px);height:calc(100dvh - 92px);min-height:480px;border:0;border-radius:12px;background:#061028}
 @media (max-width:600px){
   .tabs:not(.mini) .livetab{grid-column:1/-1}
+  .xbidc{padding:8px;gap:6px;margin-bottom:6px}.xbidc .xbt b{font-size:15px}.xbidc .xbt span{font-size:11.5px}.xbidc .lvbtns{width:100%;flex-wrap:nowrap}.xbidc .lvbtns .btn{flex:1;padding:9px 6px;font-size:13px;text-align:center}
   .livebar{padding:6px 8px;gap:6px;margin-bottom:6px}.livebar .lvt{display:none}.lvbtns{width:100%;flex-wrap:nowrap}.lvbtns .btn{flex:1;padding:9px 6px;font-size:13px;text-align:center}
   body.livemode #livefr{height:calc(100vh - 124px);height:calc(100svh - 124px);min-height:0;border-radius:10px}
 }
