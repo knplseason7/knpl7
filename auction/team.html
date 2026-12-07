@@ -24,7 +24,7 @@ body.cw main{box-shadow:inset 0 0 0 2px #f2c94c}body.cm main{box-shadow:inset 0 
 main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:4px 12px 10px;overflow:hidden}
 .tabv{display:none;min-height:0}.tabv.on{display:flex;flex-direction:column;gap:8px}
 /* player */
-.pc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.pc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .ph{width:clamp(70px,22vw,118px);aspect-ratio:.79;border-radius:14px;object-fit:cover;object-position:50% 22%;background:var(--p2)}
 .nm{font:800 clamp(22px,6.2vw,32px) 'Saira Condensed','Arial Narrow',sans-serif;line-height:1;margin:3px 0}
 .mt{font-size:12px;color:var(--mu)}.mt b{color:var(--tx)}
@@ -152,6 +152,13 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 @media(max-width:380px){.insx .g4{grid-template-columns:repeat(2,1fr)}}
 /* header: the round name never runs into the connection dot on small phones */
 .hd>div{flex:1 1 auto;min-width:64px;overflow:hidden}.hd small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}@media(max-width:430px){.hd small{letter-spacing:.05em;font-size:9px}.hd .bon{font-size:0!important;padding:6px 9px!important;min-width:0}.hd .bon:before{content:'⭐';font-size:16px}.hd .sp{display:none}}@media(max-width:340px){.hd{gap:5px;padding-left:6px;padding-right:6px}.hd .ib,.hd .bon{width:32px!important;height:32px!important;padding:0!important}}
+/* category + Skill Rating: one bold badge row right above the name – nobody can miss it */
+.idr{display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap}
+.idr .chip{font:800 clamp(13px,3.6vw,17px) Inter,sans-serif;padding:6px 14px;letter-spacing:.04em;box-shadow:0 0 0 2px rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.35)}
+.idr .srx{width:clamp(46px,12vw,58px);height:auto;aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe066,#f0a92c);color:#0b1222;box-shadow:0 0 0 3px rgba(255,210,31,.28),0 4px 14px rgba(0,0,0,.35)}
+.idr .srx>div{display:flex;flex-direction:column;align-items:center;line-height:1}
+.idr .srx span{font:800 clamp(20px,6vw,28px) 'Saira Condensed','Arial Narrow',sans-serif;line-height:.95}
+.idr .srx small{display:block;font:800 clamp(7px,2vw,9px) Inter,sans-serif;color:#0b1222;letter-spacing:.12em;opacity:.8;margin-top:1px}
 </style></head><body>
 <div id="loginBox" class="login" style="display:none">
   <div style="display:flex;align-items:center;justify-content:center;gap:14px"><img src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:60px"></div><h2 class="big" style="font-size:28px;margin:8px 0">Team login</h2>
@@ -164,7 +171,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 <main id="app" style="display:none">
   <div class="rtabs" id="rtabs"><button data-v="team" class="on">👥 My team</button><button data-v="teams">🏟 Teams</button><button data-v="players">★ Players</button><button data-v="insights">💡 Insights</button><button data-v="rules">📘 Rules</button></div>
   <section class="tabv on" id="v-bid">
-    <div class="pc"><img class="ph" id="ph" src="../bidcast/knpl-logo.png" alt=""><div style="min-width:0"><span class="chip" id="cat"></span><div class="nm" id="pname">Waiting…</div><div class="mt" id="pmeta"></div></div><div class="srx" id="srx" style="visibility:hidden"><div><span id="srv">–</span><small>SR</small></div></div></div>
+    <div class="pc"><img class="ph" id="ph" src="../bidcast/knpl-logo.png" alt=""><div style="min-width:0"><div class="idr"><span class="chip" id="cat"></span><div class="srx" id="srx" style="visibility:hidden"><div><span id="srv">–</span><small>SR</small></div></div></div><div class="nm" id="pname">Waiting…</div><div class="mt" id="pmeta"></div></div></div>
     <div class="ins" id="tins" style="display:none"></div>
     <div class="spot" id="tspot"></div>
     <div class="bz">
