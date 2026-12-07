@@ -163,7 +163,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 .pbid,.pnext{text-align:right;flex:none}.pbid small,.pnext small{display:block;font:700 11px Inter;letter-spacing:.12em;color:var(--mu);text-transform:uppercase}.pbid b{font:800 clamp(34px,6.5vh,60px)/1 'Saira Condensed','Arial Narrow',sans-serif}
 .pnext{padding-left:14px;border-left:1px solid var(--ln)}.pnext b{display:block;font:800 clamp(24px,4.4vh,40px)/1 'Saira Condensed','Arial Narrow',sans-serif;color:#3ddc84}.pnext span{font:700 12px Inter;color:var(--mu)}
 #padLd{display:flex;align-items:center;justify-content:flex-end;gap:6px;font:800 17px 'Saira Condensed','Arial Narrow',sans-serif;color:var(--ac)}#padLd img{width:24px;height:24px;border-radius:50%;background:#fff}
-.pring{width:clamp(52px,8vh,72px);height:clamp(52px,8vh,72px);border-radius:50%;border:4px solid var(--ac);display:grid;place-items:center;font:800 clamp(22px,4vh,32px) 'Saira Condensed','Arial Narrow',sans-serif;flex:none}
+.pring{position:relative;width:clamp(52px,8vh,72px);height:clamp(52px,8vh,72px);border-radius:50%;border:4px solid var(--ac);display:grid;place-items:center;font:800 clamp(22px,4vh,32px) 'Saira Condensed','Arial Narrow',sans-serif;flex:none}
 .pctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pctl .b2{padding:9px 12px;font-size:14px}.pctl .b2:disabled{opacity:.35}.pctl .b2.go{box-shadow:0 0 0 2px var(--ac);}.pctl kbd{font:700 9px Inter;opacity:.55;margin-left:3px}
 .pctl .b2.s{padding:8px 10px;font-size:13px;background:rgba(255,255,255,.06)}.pctl .b2.s.on{background:var(--ac);color:#1a1300}.psep{flex:1}
 .phint{text-align:center;font-size:13px;color:var(--mu)}.phint b{color:#3ddc84}
@@ -292,7 +292,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 <div class="sheet" id="br" style="left:50%;top:40%;transform:translate(-50%,-50%);width:min(500px,92vw);padding:22px;text-align:center;border-color:var(--ac)"></div>
 <div class="sheet" id="ask"><h3 id="askT"></h3><p id="askP"></p><div class="row" style="justify-content:center;margin-top:16px"><button class="b2" id="askN">Cancel</button><button class="b2 y" id="askY">OK</button></div></div>
 <div class="off" id="offBar">STANDBY – running on this laptop. Tap a team for paddle bids. <a href="live.html?local=1&big=1" target="_blank" style="color:#fff">Open standby screen ↗</a></div>
-<script src="cards.js?v=3" defer></script><script src="engine.js?v=14"></script><script src="common.js?v=33"></script><script src="fx.js?v=7"></script><script src="xl.js?v=3"></script>
+<script src="cards.js?v=3" defer></script><script src="engine.js?v=14"></script><script src="common.js?v=33"></script><script src="fx.js?v=9"></script><script src="xl.js?v=3"></script>
 <script>
 var E = KEngine, C = null, S = null, CODE = '', OFF = false, L = null, bc = new BroadcastChannel('knpl-auction'), SHOWN = null, SHEET = null, WHY = '';
 var SHORT = { DOM1: 'DOM 1', DOM2: 'DOM 2', RSE1: 'RSE 1', RSE2: 'RSE 2', RSC1: 'RSC 1', RSC2: 'RSC 2', R3: 'R 3' };
@@ -454,7 +454,7 @@ function padRender(s) {
   }).join('');
   KA.fitNames('.pdt b', innerWidth > 900 ? 18 : 12, 8);
 }
-setInterval(function () { if (!PAD || !S || !S.cur) return; var c = S.cur, el = $('padSec'); if (S.phase === 'bidding' && c.deadline) el.textContent = Math.max(0, Math.ceil((c.deadline - (C && C.now ? C.now() : Date.now())) / 1000)); else el.textContent = S.phase === 'going' ? '🔨' : S.phase === 'paused' ? '❚❚' : '–'; }, 250);
+setInterval(function () { if (!PAD || !S || !S.cur) return; var c = S.cur, el = $('padSec'); if (S.phase === 'bidding' && c.deadline) KFX.ringNum(el, Math.max(0, Math.ceil((c.deadline - (C && C.now ? C.now() : Date.now())) / 1000))); else KFX.ring(el, S.phase); }, 250);
 
 /* ---------- standby: same rules, run in this browser */
 function pubLocal(fx) { var s = L; return Object.assign({ t: 'state', cash: s.cash || null, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, breq: s.breq || {}, last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(function (e) { return [e[0], e[1].length]; })), next: E.curPool(s).slice(0, 8), moved: s.moved || {}, results: s.results.slice(-12), online: {}, viewers: 1 }, fx ? { fx: fx } : {}); }
