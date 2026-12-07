@@ -200,6 +200,9 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 .netw p{margin:6px 0;color:#c6d0e4;font-size:14px}.netw .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.netw .row .b2{flex:1;padding:12px;min-width:150px}
 /* short phones: the after-this-bid cards fit without scrolling */
 @media(max-width:600px) and (max-height:700px){.four .f4 small{display:none}.four .f4{padding:5px 8px}.four{gap:5px}.four .f4 b{font-size:20px;line-height:1.1}.four .lims em{font-size:10px;padding:1px 5px}}
+/* bonus request: always fully on screen with the buttons visible */
+@media(max-height:760px){#br{padding:14px 16px!important}#br img{width:46px!important;height:46px!important}#br h3{font-size:22px!important;margin:4px 0 0!important}#br .four{margin:8px 0!important}#br .f4 b{font-size:20px}#br p{margin:4px 0}}
+@media(max-height:600px){#br>p:nth-of-type(2){display:none}}
 </style></head><body>
 <div class="bar">
   <img class="k" src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:26px"><div class="t" style="font-size:15px">AUCTIONEER</div><span class="modeb" id="modeB">DEMO</span>
@@ -289,10 +292,10 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
   <p style="color:var(--mu);font-size:14px">It is past 8:10 AM on 12 December and RESET FOR LIVE has not been done. Bids are on hold.</p>
   <div class="row" style="justify-content:center;margin-top:16px"><button class="b2 r" id="lmLive" style="padding:14px 18px">🔴 LIVE auction – reset for LIVE</button><button class="b2" id="lmMock" style="padding:14px 18px">Mock / demo</button></div>
   <p style="color:var(--mu);font-size:12px;margin-top:10px">LIVE clears all demo bids and starts the real auction (owners and drafted players stay). Call the player again after it.</p></div>
-<div class="sheet" id="br" style="left:50%;top:40%;transform:translate(-50%,-50%);width:min(500px,92vw);padding:22px;text-align:center;border-color:var(--ac)"></div>
+<div class="sheet" id="br" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(500px,94vw);max-height:calc(100vh - 16px);overflow:auto;padding:22px;text-align:center;border-color:var(--ac)"></div>
 <div class="sheet" id="ask"><h3 id="askT"></h3><p id="askP"></p><div class="row" style="justify-content:center;margin-top:16px"><button class="b2" id="askN">Cancel</button><button class="b2 y" id="askY">OK</button></div></div>
 <div class="off" id="offBar">STANDBY – running on this laptop. Tap a team for paddle bids. <a href="live.html?local=1&big=1" target="_blank" style="color:#fff">Open standby screen ↗</a></div>
-<script src="cards.js?v=3" defer></script><script src="engine.js?v=14"></script><script src="common.js?v=33"></script><script src="fx.js?v=9"></script><script src="xl.js?v=3"></script>
+<script src="cards.js?v=3" defer></script><script src="engine.js?v=14"></script><script src="common.js?v=33"></script><script src="fx.js?v=11"></script><script src="xl.js?v=3"></script>
 <script>
 var E = KEngine, C = null, S = null, CODE = '', OFF = false, L = null, bc = new BroadcastChannel('knpl-auction'), SHOWN = null, SHEET = null, WHY = '';
 var SHORT = { DOM1: 'DOM 1', DOM2: 'DOM 2', RSE1: 'RSE 1', RSE2: 'RSE 2', RSC1: 'RSC 1', RSC2: 'RSC 2', R3: 'R 3' };

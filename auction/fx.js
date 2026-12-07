@@ -40,7 +40,9 @@
     '@keyframes kxPulse{0%,100%{transform:scale(1)}22%{transform:scale(1.08)}42%{transform:scale(.98)}60%{transform:scale(1.02)}}' +
     '@keyframes kxWave{0%{transform:translate(-50%,-50%) scale(.55);opacity:.85}60%,100%{transform:translate(-50%,-50%) scale(1.45);opacity:0}}' +
     '.kxr.still img{animation:none;opacity:.5;filter:none;width:62%;transform:translateY(-28%)}.kxr.still i{display:none}.kxr b{position:absolute;top:56%;left:0;right:0;text-align:center;font:800 clamp(7px,1.1vh,10px) Inter,sans-serif;letter-spacing:.08em;color:#ffd21f;line-height:1}' +
-    '@media (prefers-reduced-motion:reduce){.kxr img,.kxr i{animation:none!important}.kxr i{display:none}}' +
+    '.kxg{width:86%;height:86%;overflow:visible}.kxgh{transform-origin:86px 50px;animation:kxTap 1.1s cubic-bezier(.36,0,.66,-.4) infinite}.kxgf{animation:kxFl 1.1s ease-out infinite}' +
+    '@keyframes kxTap{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(-24deg)}62%{transform:rotate(2deg)}72%{transform:rotate(-6deg)}}@keyframes kxFl{0%,58%{opacity:0}63%{opacity:.9}90%,100%{opacity:0}}' +
+    '@media (prefers-reduced-motion:reduce){.kxr img,.kxr i,.kxgh,.kxgf{animation:none!important}.kxr i{display:none}}' +
     '@media (prefers-reduced-motion:reduce){.kfx{display:none!important}.kfx-gv .hm{animation:none!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -142,10 +144,16 @@
       else gavelHide(host);
     }
   }
+  /* small XBID gavel for the ring while "going" – taps its block */
+  var MINIGAVEL = '<svg class="kxg" viewBox="10 14 84 76" xmlns="http://www.w3.org/2000/svg" aria-label="Going">' +
+    '<ellipse cx="38" cy="80" rx="27" ry="7" fill="#0A2240" stroke="#19DF82" stroke-width="2.5"/><ellipse class="kxgf" cx="38" cy="78" rx="20" ry="4.5" fill="#19DF82" opacity="0"/>' +
+    '<g class="kxgh"><rect x="40" y="44.5" width="50" height="10" rx="5" fill="#1E3A5F" stroke="#0A2240" stroke-width="1"/><rect x="68" y="46.5" width="18" height="6" rx="3" fill="#12B86A"/>' +
+    '<rect x="22" y="26" width="26" height="46" rx="6" fill="#0A2240" stroke="#19DF82" stroke-width="2.5"/><rect x="19" y="22" width="32" height="7" rx="3" fill="#E2E8F0"/><rect x="19" y="69" width="32" height="7" rx="3" fill="#E2E8F0"/>' +
+    '<rect x="24" y="40" width="22" height="16" fill="#F8FAFC"/><text x="35" y="52" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="11" fill="#0A2240">X<tspan fill="#12B86A">B</tspan></text></g></svg>';
   /* timer ring when no countdown runs: XBID mark pulses (still + PAUSED when paused, hammer while going) */
   function ring(el, phase) {
     if (!el) return;
-    if (phase === 'going') { if (el.dataset.kx !== 'going') { el.dataset.kx = 'going'; el.classList.remove('kx'); el.textContent = '🔨'; } return; }
+    if (phase === 'going') { if (el.dataset.kx === 'going' && el.querySelector('.kxg')) return; el.dataset.kx = 'going'; el.classList.add('kx'); el.innerHTML = '<span class="kxr">' + MINIGAVEL + '</span>'; return; }
     var k = phase === 'paused' ? 'paused' : 'idle';
     if (el.dataset.kx === k && el.querySelector('.kxr')) return;   // already showing – never restart the animation every tick
     el.dataset.kx = k; el.classList.add('kx');
