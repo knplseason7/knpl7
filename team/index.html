@@ -12,7 +12,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="desk.css?v=26">
+<link rel="stylesheet" href="desk.css?v=27">
 <link rel="stylesheet" href="food/food.css?v=4">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script src="receipt.js?v=5" defer></script>
@@ -184,6 +184,7 @@
   </div>
 
   <div id="pg-spo" hidden>
+    <!-- 1. where the team stands -->
     <div class="card target">
       <div class="kick2" data-t="tgKick"></div>
       <div class="tgrow"><div><span class="small muted" data-t="tgReceived"></span><div class="big2" id="tgGot">–</div></div><div class="r"><span class="small muted" data-t="tgTarget"></span><div class="big2" id="tgTarget">–</div></div></div>
@@ -191,26 +192,28 @@
       <div class="small muted" id="tgSplit"></div>
       <p class="cheer" id="tgCheer"></p>
       <div class="small" id="tgRank"></div>
+      <div class="spgo"><button class="btn or big" id="spStart"></button><span class="small muted" id="spStartNote"></span></div>
     </div>
+
+    <!-- 2. start a sponsorship request (price range → suggestions → WhatsApp) -->
+    <div class="card spw" id="spWiz" hidden></div>
+
+    <!-- 3. follow up -->
     <div class="card">
-      <h3 data-t="shTitle"></h3>
-      <p class="small muted" data-t="shNote"></p>
-      <p class="small contact" data-ct="fund"></p>
-      <div class="linkrow"><input id="spLink" type="text" readonly><button class="btn sm" id="spCopy" data-t="copy"></button></div>
-      <label class="fl" for="spMsg" data-t="shMsg"></label>
-      <textarea id="spMsg" style="min-height:190px;font-size:14px"></textarea>
-      <div class="row"><a class="btn ok" id="spWa" target="_blank" rel="noopener" data-t="shWa"></a><button class="btn ghost" id="spMsgCopy" data-t="shCopyMsg"></button><a class="btn or" id="spOpen" target="_blank" rel="noopener" data-t="catOpenBtn"></a></div>
+      <div class="cardhead"><h3 id="fuTitle"></h3><button class="btn sm ghost" id="fuRefresh"></button></div>
+      <p class="small muted" id="fuNote"></p>
+      <div id="fuList"></div>
     </div>
+
+    <!-- 4. confirmed and pending sponsorships -->
     <div class="card">
-      <div class="cardhead"><h3 data-t="avTitle"></h3><span class="small muted" id="spolive"></span></div>
-      <div class="cats" id="cats"></div>
-      <div id="avail"></div>
-    </div>
-    <div class="card">
-      <h3 data-t="spoMine"></h3>
+      <div class="cardhead"><h3 data-t="spoMine"></h3><span class="small muted" id="spolive"></span></div>
       <ul class="hist" id="spolist"></ul>
       <p class="small muted" data-t="spoRule"></p>
+      <p class="small"><span id="spLinkLbl"></span> <a id="spOpen" target="_blank" rel="noopener"></a> <button class="btn sm ghost" id="spCopy" data-t="copy"></button></p>
     </div>
+
+    <!-- 5. all teams -->
     <div class="card">
       <h3 data-t="lbTitle"></h3>
       <p class="small muted" data-t="lbNote"></p>
@@ -231,7 +234,8 @@
 </main>
 <footer data-t="footer2"></footer>
 <script src="ocr.js?v=1"></script>
-<script src="desk.js?v=36"></script>
+<script src="desk.js?v=37"></script>
+<script src="spo.js?v=1"></script>
 <script src="points.js?v=2"></script>
 <script src="apool.js?v=1"></script>
 <script src="tabnav.js?v=2"></script>

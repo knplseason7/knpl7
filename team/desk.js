@@ -3,7 +3,7 @@ window.TX = {
  tabSpo:['Sponsorship','Sponsorship'],
  tgKick:['Your team\'s sponsorship target','നിങ്ങളുടെ ടീമിന്റെ Sponsorship ലക്ഷ്യം'],tgReceived:['Received so far (confirmed)','ഇതുവരെ ലഭിച്ചത് (ഉറപ്പായത്)'],tgTarget:['Target','ലക്ഷ്യം'],
  tgSplitT:['{c} confirmed · {w} under approval','{c} ഉറപ്പായി · {w} Approval-ന്'],
- cheer0:['Start today – one sponsor is all it takes to get going. Share your link below.','ഇന്നുതന്നെ തുടങ്ങൂ – ഒരു Sponsor മതി തുടക്കത്തിന്. താഴെയുള്ള Link അയയ്ക്കൂ.'],
+ cheer0:['Start today – one sponsor is all it takes to get going. Tap “Start a sponsorship request” below.','ഇന്നുതന്നെ തുടങ്ങൂ – ഒരു Sponsor മതി തുടക്കത്തിന്. താഴെ “Sponsorship അഭ്യർത്ഥന തുടങ്ങുക” അമർത്തൂ.'],
  cheer1:['{a} more and your full ₹15,000 caution deposit comes back. Keep going!','ഇനി {a} കൂടി – ₹15,000 Caution Deposit മുഴുവൻ തിരികെ ലഭിക്കും. തുടരൂ!'],
  cheer2:['Deposit covered! {a} more to reach your team target. Every rupee above ₹15,000 also earns 20% for your team.','Deposit ഉറപ്പായി! ലക്ഷ്യത്തിലെത്താൻ ഇനി {a} കൂടി. ₹15,000-ന് മുകളിലുള്ള ഓരോ രൂപയ്ക്കും 20% ടീമിന് ലഭിക്കും.'],
  cheer3:['Target achieved – thank you! Team Building Allowance earned so far: {a}. Keep raising KNPL higher!','ലക്ഷ്യം നേടി – നന്ദി! ഇതുവരെ നേടിയ Team Building Allowance: {a}. KNPL-നെ ഇനിയും ഉയർത്തൂ!'],
@@ -447,7 +447,7 @@ async function loadSpo() {
       if (!d.ok) throw new Error(d.error);
       d.items.forEach(i => {
         const left = Math.max(0, i.slots - i.taken);
-        if (left) av.push({cat: c.name, name: i.name, rate: i.rate, left: left});
+        if (left && !i.closed) av.push({cat: c.name, key: c.key, code: i.code, name: i.name, rate: i.rate, left: left, slots: i.slots, perTeam: !!i.perTeam});
         i.sponsors.forEach(s => all.push({cat: c.name, item: i.name, jersey: /jersey/i.test(i.name), sponsor: s.name, jerseyTeam: s.jerseyTeam, team: keyOf(s.team), value: (s.qty || 1) * i.rate, confirmed: s.confirmed}));
       });
       ok = true;
@@ -466,34 +466,8 @@ function renderSpo() {
   if (!S) return;
   if (!S.sponsor) S.sponsor = {target: 50000, splits: [], teams: PORTAL_TEAMS.map(n => sNorm(n) === sNorm(S.team) ? S.team : n.toUpperCase())};
   const link = spoLink();
-  $('spLink').value = link;
-  if (!$('spMsg').dataset.edited) $('spMsg').value = spoMsg();
-  $('spWa').href = 'https://wa.me/?text=' + encodeURIComponent($('spMsg').value);
-  $('spOpen').href = link;
-  // categories + available slots
-  const cats = $('cats'); cats.replaceChildren();
-  SPONSOR_CATS.forEach(c => {
-    const live = catLive(c), sched = !!c.url && !live;
-    const d = el('div', 'cat' + (live ? ' open' : sched ? ' sched' : '')), h = el('div', 'cathead');
-    h.append(el('h3', null, c.name), el('span', 'pill ' + (live ? 'APPROVED' : sched ? 'PENDING' : 'none'), live ? t('catOpen') : sched ? t('catOpens', {d: c.opensLabel[LANG === 'ml' ? 1 : 0]}) : t('catSoon')));
-    d.append(h, el('p', 'small muted', c.desc[LANG === 'ml' ? 1 : 0]));
-    if (sched) d.append(el('p', 'small catwait', t('catIn', {w: catWait(c)})));
-    if (c.url && SPO) { const L = SPO.av.filter(a => a.cat === c.name); if (L.length) d.append(el('p', 'small', t('slotsOpen', {n: L.reduce((a, x) => a + x.left, 0), v: inr(L.reduce((a, x) => a + x.left * x.rate, 0))}))); }
-    if (c.url) {
-      const r = el('div', 'row'), o = el('a', 'btn sm or', live ? t('catOpenBtn') : t('catPreview')), w = el('a', 'btn sm ok', t('catShare')), st = el('a', 'btn sm ghost', t('catStatus'));
-      o.href = catLink(c); o.target = '_blank'; o.rel = 'noopener';
-      w.href = 'https://wa.me/?text=' + encodeURIComponent(catMsg(c)); w.target = '_blank'; w.rel = 'noopener';
-      st.href = c.url + 'status.html'; st.target = '_blank'; st.rel = 'noopener';
-      r.append(o, w, st); d.append(r);
-    }
-    cats.append(d);
-  });
-  const av = $('avail'); av.replaceChildren();
-  if (SPO && SPO.av.length) {
-    const tb = el('table', 'avt'), hr = el('tr'); [t('avItem'), t('avRate'), t('avLeft')].forEach(x => hr.append(el('th', null, x))); tb.append(hr);
-    SPO.av.slice().sort((a, b) => b.rate - a.rate).forEach(a => { const tr = el('tr'); tr.append(el('td', null, a.name.replace(/^KNPL-7\s+/, '')), el('td', null, inr(a.rate)), el('td', null, String(a.left))); tb.append(tr); });
-    av.append(tb);
-  }
+  $('spOpen').href = link; $('spOpen').textContent = link.replace('https://', ''); $('spLinkLbl').textContent = LANG === 'ml' ? 'ടീം Link:' : 'Team link:';
+  if (window.spoExtra) window.spoExtra();
   // target + rank
   const T = teamTotals(), me = T[S.team] || {got: 0, conf: 0, counted: 0}, target = 50000;
   const wait = me.got - me.conf;
@@ -668,9 +642,7 @@ $('jsave').onclick = saveJersey;
 $('jcopy').onclick = async () => { try { await navigator.clipboard.writeText($('jlink').value); } catch (e) { $('jlink').select(); document.execCommand('copy'); } $('jcopy').textContent = t('copied'); setTimeout(() => $('jcopy').textContent = t('copy'), 1500); };
 $('rout').onchange = fillIn; $('ffile').onchange = () => readReceipt('f'); $('rsend').onclick = sendRepl;
 $('tb-live').onclick = () => tab('live'); $('xbCopy').onclick = async () => { try { await navigator.clipboard.writeText('https://knplseason7.github.io/knpl7/auction/'); } catch (e) {} $('xbCopy').textContent = t('copied'); setTimeout(() => $('xbCopy').textContent = t('copy'), 1500); }; $('lvCopy').onclick = async () => { try { await navigator.clipboard.writeText(LIVE_URL); } catch (e) {} $('lvCopy').textContent = t('copied'); setTimeout(() => $('lvCopy').textContent = t('copy'), 1500); }; $('tb-pay').onclick = () => tab('pay'); $('tb-pts').onclick = () => tab('pts'); $('tb-pool').onclick = () => tab('pool'); $('tb-fix').onclick = () => tab('fix'); $('tb-jer').onclick = () => tab('jer'); $('tb-rep').onclick = () => tab('rep'); $('tb-spo').onclick = () => tab('spo'); $('tb-food').onclick = () => tab('food'); $('tb-help').onclick = () => tab('help'); $('tb-mock').onclick = () => { location.href = 'mock-auction.html'; };
-$('spCopy').onclick = async () => { try { await navigator.clipboard.writeText($('spLink').value); } catch (e) { $('spLink').select(); document.execCommand('copy'); } $('spCopy').textContent = t('copied'); setTimeout(() => $('spCopy').textContent = t('copy'), 1500); };
-$('spMsgCopy').onclick = async () => { try { await navigator.clipboard.writeText($('spMsg').value); } catch (e) { $('spMsg').select(); document.execCommand('copy'); } $('spMsgCopy').textContent = t('copied'); setTimeout(() => $('spMsgCopy').textContent = t('shCopyMsg'), 1500); };
-$('spMsg').oninput = () => { $('spMsg').dataset.edited = '1'; $('spWa').href = 'https://wa.me/?text=' + encodeURIComponent($('spMsg').value); };
+$('spCopy').onclick = async () => { try { await navigator.clipboard.writeText($('spOpen').href); } catch (e) { document.execCommand('copy'); } $('spCopy').textContent = t('copied'); setTimeout(() => $('spCopy').textContent = t('copy'), 1500); };
 $('out').onclick = () => { try { sessionStorage.removeItem('knpl_td'); } catch (e) {} location.reload(); };
 applyStatic(); renderContacts(); paintSizeChart();
 (async () => {
