@@ -385,13 +385,18 @@ async function sendRepl() {
   finally { $('rsend').disabled = false; }
 }
 /* ---------- sponsorship (categories open one by one) ---------- */
+const SPONSOR_HUB = 'https://knplseason7.github.io/knpl7-cover-drive/';   // common page: all five categories, team pages, brochures
 const SPONSOR_CATS = [
-  {key: 'cover', name: 'Cover Drive', url: 'https://knplseason7.github.io/knpl7-cover-drive/', api: 'https://script.google.com/macros/s/AKfycbzhb0N02RyK_lLfsMxQCooY_BRN1MtGhnVCVc7Wn4w6RtdVdPc30k3QaJs4gzgSkEOF/exec',
-   desc: ['Trophies, awards, team jerseys and match-day sponsorships.', 'Trophies, Awards, Team Jersey, Match-day Sponsorships.']},
+  {key: 'cover', name: 'Cover Drive', url: 'https://knplseason7.github.io/knpl7-cover-drive/cover-drive/', api: 'https://script.google.com/macros/s/AKfycbzhb0N02RyK_lLfsMxQCooY_BRN1MtGhnVCVc7Wn4w6RtdVdPc30k3QaJs4gzgSkEOF/exec',
+   desc: ['Trophies, title prizes, CSR, team jerseys, lunch and season awards – ₹4,000 to ₹1,50,000.', 'Trophies, Title Prizes, CSR, Team Jersey, Lunch, Season Awards – ₹4,000 മുതൽ ₹1,50,000 വരെ.']},
   {key: 'flick', name: 'The Flick', url: 'https://knplseason7.github.io/knpl7-cover-drive/flick/', api: 'https://script.google.com/macros/s/AKfycby1VzRbBVcU8t_I7YYQqL1E8Hskmt9ZgBZDSpMDOAwudSc0bIzQBlsmZ592Xzc_iSkgyQ/exec',
-   opens: '2026-12-01T08:00:00+05:30', opensLabel: ['Tue 1 Dec 2026, 8:00 AM', 'ചൊവ്വ 1 ഡിസംബർ 2026, രാവിലെ 8:00'],
-   desc: ['Knockout match sponsors, telecast, breakfast, awards and match officials – 14 sponsorships from ₹1,000.', 'Knockout Match Sponsors, Telecast, Breakfast, Awards, Match Officials – ₹1,000 മുതൽ 14 Sponsorships.']},
-  {key: 'straight', name: 'Straight Drive', url: '', api: '', desc: ['Opens soon.', 'ഉടൻ തുറക്കും.']}
+   desc: ['Match sponsors for all 47 matches, breakfast and special season awards – ₹1,000 to ₹3,000.', 'എല്ലാ 47 Match Sponsors, Breakfast, Special Awards – ₹1,000 മുതൽ ₹3,000 വരെ.']},
+  {key: 'straight', name: 'Straight Drive', url: 'https://knplseason7.github.io/knpl7-cover-drive/straight-drive/', api: 'https://script.google.com/macros/s/AKfycbzIXS5l4ne_7SlZZnJcRdCENAayBASFSYH6sMzr0hBCto30iGjs1qUxXb6ykdfC1Ds/exec?cat=SD',
+   desc: ['Star of the Match, Game Changer, Salute, Russet Cap, balls and match officials – ₹500 to ₹750.', 'Star of the Match, Game Changer, Salute, Russet Cap, Balls, Match Officials – ₹500 മുതൽ ₹750 വരെ.']},
+  {key: 'poster', name: 'The KNPL Poster Boy', url: 'https://knplseason7.github.io/knpl7-cover-drive/poster-boy/', api: 'https://script.google.com/macros/s/AKfycbzIXS5l4ne_7SlZZnJcRdCENAayBASFSYH6sMzr0hBCto30iGjs1qUxXb6ykdfC1Ds/exec?cat=PB',
+   desc: ['Auction, Legion Board, digital contests, Dream XI, FlexCard, Thuppan, selfie wall and live telecast – ₹1,000 to ₹25,000.', 'Auction, Legion Board, Digital Contests, Dream XI, FlexCard, Thuppan, Selfie Wall, Live Telecast – ₹1,000 മുതൽ ₹25,000 വരെ.']},
+  {key: 'annadanam', name: 'Annadanam Mithra', url: 'https://knplseason7.github.io/knpl7-cover-drive/annadanam-mithra/', api: 'https://script.google.com/macros/s/AKfycbzIXS5l4ne_7SlZZnJcRdCENAayBASFSYH6sMzr0hBCto30iGjs1qUxXb6ykdfC1Ds/exec?cat=AM',
+   desc: ['Provisions for breakfast, lunch and tea – give from a single unit, ₹32 upwards.', 'Breakfast, Lunch, Tea-ക്കുള്ള സാധനങ്ങൾ – ₹32 മുതൽ ഒരു യൂണിറ്റ് പോലും നൽകാം.']}
 ];
 const catLive = c => !!c.url && (!c.opens || Date.now() >= new Date(c.opens).getTime());
 function catWait(c) {   // "2d 14h 05m" until a scheduled category opens
@@ -407,7 +412,7 @@ function SPO_TEAM() { return PORTAL_TEAMS.find(n => sNorm(n) === sNorm(S.team)) 
 function keyOf(name) { return (S.sponsor.teams || []).find(k => sNorm(k) === sNorm(name)) || ''; }
 function openCat() { return SPONSOR_CATS.find(catLive); }
 function catLink(c) { return c && c.url ? c.url + '?team=' + encodeURIComponent(SPO_TEAM()) : ''; }
-function spoLink() { return catLink(openCat()); }
+function spoLink() { return SPONSOR_HUB + '?team=' + encodeURIComponent(SPO_TEAM()); }
 function spoMsg() {
   const live = SPONSOR_CATS.filter(catLive), soon = SPONSOR_CATS.filter(c => c.url && !catLive(c));
   const open = live.map(c => c.name).join(', ');
@@ -416,7 +421,7 @@ function spoMsg() {
     'കേരള നമ്പൂതിരീസ് പ്രീമിയർ ലീഗ് സീസൺ 7 – 16 ടീമുകൾ, 248 കളിക്കാർ, 11–14 ഫെബ്രുവരി 2027, FISAT & Boundary Grounds, അങ്കമാലി, YouTube-ൽ തത്സമയം.\n\n' +
     'Please support us as a sponsor through ' + title(S.team) + '. ' + open + ' sponsorships are open now – pick a slot and sponsor in a few taps.\n' +
     title(S.team) + ' വഴി Sponsor ആയി ഞങ്ങളെ പിന്തുണയ്ക്കൂ. ' + open + ' Sponsorships ഇപ്പോൾ തുറന്നിരിക്കുന്നു – Slot തിരഞ്ഞെടുത്ത് എളുപ്പത്തിൽ Sponsor ചെയ്യാം.\n\n' +
-    live.map(c => '👉 *' + c.name + '*: ' + catLink(c)).join('\n') + '\n\n' +
+    '👉 *All categories & brochures*: ' + spoLink() + '\n' + live.map(c => '• ' + c.name + ': ' + catLink(c)).join('\n') + '\n\n' +
     soon.map(c => '🗓️ *' + c.name + '* opens on ' + c.opensLabel[0] + ' – ' + catLink(c) + '\n' +
       '🗓️ *' + c.name + '* ' + c.opensLabel[1] + '-ന് തുറക്കും.\n\n').join('') +
     'Your brand reaches every Namboodiri household that follows KNPL. Thank you!\n' +
@@ -438,7 +443,7 @@ async function loadSpo() {
   let ok = false;
   for (const c of SPONSOR_CATS.filter(x => x.api)) {
     try {
-      const d = await (await fetch(c.api + '?action=status&t=' + Date.now())).json();
+      const d = await (await fetch(c.api + (c.api.includes('?') ? '&' : '?') + 'action=status&t=' + Date.now())).json();
       if (!d.ok) throw new Error(d.error);
       d.items.forEach(i => {
         const left = Math.max(0, i.slots - i.taken);
