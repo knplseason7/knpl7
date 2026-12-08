@@ -117,12 +117,18 @@ var FinCore = (function () {
     sponsorTarget: 50000,
     sponsorCats: [
       { id: 'SPONSOR', code: 'CD', cat: 'Cover Drive', enabled: true, sheetId: '1PO6rCjwjbmRhkXb6i68rGwx7H4RNc0w3woLQQ9IVtGY', tab: 'Sponsorships',
-        portal: 'https://knplseason7.github.io/knpl7-cover-drive/',
+        portal: 'https://knplseason7.github.io/knpl7-cover-drive/cover-drive/',
         api: 'https://script.google.com/macros/s/AKfycbzhb0N02RyK_lLfsMxQCooY_BRN1MtGhnVCVc7Wn4w6RtdVdPc30k3QaJs4gzgSkEOF/exec' },
       { id: 'SPONSOR_FL', code: 'FL', cat: 'The Flick', enabled: true, sheetId: '1FstBAF5vUaw2GkVDefuSqc8GigWchYcBWO3TQ1N1EZY', tab: 'Sponsorships',
         portal: 'https://knplseason7.github.io/knpl7-cover-drive/flick/', opensAt: '2026-12-01T08:00:00+05:30',
         api: 'https://script.google.com/macros/s/AKfycby1VzRbBVcU8t_I7YYQqL1E8Hskmt9ZgBZDSpMDOAwudSc0bIzQBlsmZ592Xzc_iSkgyQ/exec' },
-      { id: 'SPONSOR_SD', code: 'SD', cat: 'Straight Drive', enabled: true, sheetId: '', tab: 'Sponsorships', portal: '', api: '' }
+      /* Straight Drive, The KNPL Poster Boy and Annadanam Mithra share one register sheet (knplone), one tab each */
+      { id: 'SPONSOR_SD', code: 'SD', cat: 'Straight Drive', enabled: true, sheetId: '1DYDp4dQ0rvsCMSJl1TdzIWsM3_BGkOs8c1DRXvhQBDM', tab: 'Straight Drive',
+        portal: 'https://knplseason7.github.io/knpl7-cover-drive/straight-drive/', api: 'https://script.google.com/macros/s/AKfycbzIXS5l4ne_7SlZZnJcRdCENAayBASFSYH6sMzr0hBCto30iGjs1qUxXb6ykdfC1Ds/exec?cat=SD' },
+      { id: 'SPONSOR_PB', code: 'PB', cat: 'The KNPL Poster Boy', enabled: true, sheetId: '1DYDp4dQ0rvsCMSJl1TdzIWsM3_BGkOs8c1DRXvhQBDM', tab: 'Poster Boy',
+        portal: 'https://knplseason7.github.io/knpl7-cover-drive/poster-boy/', api: 'https://script.google.com/macros/s/AKfycbzIXS5l4ne_7SlZZnJcRdCENAayBASFSYH6sMzr0hBCto30iGjs1qUxXb6ykdfC1Ds/exec?cat=PB' },
+      { id: 'SPONSOR_AM', code: 'AM', cat: 'Annadanam Mithra', enabled: true, sheetId: '1DYDp4dQ0rvsCMSJl1TdzIWsM3_BGkOs8c1DRXvhQBDM', tab: 'Annadanam Mithra',
+        portal: 'https://knplseason7.github.io/knpl7-cover-drive/annadanam-mithra/', api: 'https://script.google.com/macros/s/AKfycbzIXS5l4ne_7SlZZnJcRdCENAayBASFSYH6sMzr0hBCto30iGjs1qUxXb6ykdfC1Ds/exec?cat=AM' }
     ]
   };
   var SETTING_KEYS = Object.keys(DEFAULT_SETTINGS);
@@ -387,6 +393,8 @@ var FinCore = (function () {
       var c = s.sponsorCats.filter(function (x) { return x && x.id === d0.id; })[0];
       if (!c) return JSON.parse(JSON.stringify(d0));
       ['sheetId', 'portal', 'api', 'opensAt'].forEach(function (k) { if (!c[k] && d0[k]) c[k] = d0[k]; });
+      if (d0.tab && d0.tab !== 'Sponsorships' && (!c.tab || c.tab === 'Sponsorships')) c.tab = d0.tab;   // shared register: one tab per category
+      if (d0.id === 'SPONSOR' && c.portal === 'https://knplseason7.github.io/knpl7-cover-drive/') c.portal = d0.portal;
       if (c.cat === 'Flick' && d0.cat === 'The Flick') c.cat = d0.cat;
       return c;
     });
@@ -1163,7 +1171,7 @@ var FinCore = (function () {
           o.id = d0.id; o.code = d0.code; o.cat = str(o.cat, 40) || d0.cat; o.enabled = o.enabled !== false && o.enabled !== 'false';
           var m = String(o.sheetId || '').match(/\/d\/([\w-]{20,})/); o.sheetId = m ? m[1] : str(o.sheetId, 80).replace(/[^\w-]/g, '');
           o.tab = str(o.tab, 60) || 'Sponsorships'; o.portal = str(o.portal, 300); o.api = str(o.api, 300);
-          if (o.api && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(o.api)) throw E(o.cat + ': the portal API must be an Apps Script web app address ending in /exec.');
+          if (o.api && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec(\?cat=[A-Z]{2})?$/.test(o.api)) throw E(o.cat + ': the portal API must be an Apps Script web app address ending in /exec.');
           return o;
         });
       }
