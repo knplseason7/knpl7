@@ -98,6 +98,7 @@ export class AuctionDO extends DurableObject {
   async armTimer() {
     const c = this.st.cur;
     if (this.st.cash && this.st.cash.stage === 'open') await this.ctx.storage.setAlarm(this.st.cash.deadline + 3500);   // the system closes the sealed cash bid window
+    else if (this.st.cash && this.st.cash.stage === 'lot' && this.st.cash.spin) await this.ctx.storage.setAlarm(this.st.cash.spin.at + this.st.cash.spin.ms + 150);   // the wheel stops → the player is given
     else if (this.st.phase === 'bidding' && c && c.deadline) await this.ctx.storage.setAlarm(c.deadline);
     else await this.ctx.storage.deleteAlarm();
   }
@@ -110,6 +111,7 @@ export class AuctionDO extends DurableObject {
     return { cashreview: 1 };
   }
   async alarm() {
+    if (this.st.cash && this.st.cash.stage === 'lot') { const r = E.cashSpinDone(this.st, P, Date.now()); if (r.ok) { this.log('lot', { team: this.st.last.team }); this.save(); this.broadcast({ fx: { sold: this.st.last } }); } else await this.armTimer(); return; }
     if (this.st.cash) { const fx = this.cashCheck(Date.now()); if (fx) { this.save(); this.broadcast({ fx }); } if (this.st.cash && this.st.cash.stage === 'open') await this.armTimer(); return; }
     if (E.timeUp(this.st, Date.now() + 30)) { this.log('timer', { phase: 'going', pid: this.st.cur.pid }); this.save(); this.broadcast(); }
     else if (this.st.phase === 'bidding') await this.armTimer();
@@ -256,6 +258,7 @@ export class AuctionDO extends DurableObject {
         case 'cashok': r = E.cashConfirm(s, P, now); if (r.ok) fx = r.sold ? { sold: s.last } : r.equal ? { casheq: r.equal } : { cashnone: 1 }; break;   // "no offer is missing"
         case 'cashwd': r = E.cashWithdraw(s, P, Number(m.team), now, !!m.undo); if (r.ok && r.sold) fx = { sold: s.last }; break;   // a team said "withdraw" aloud
         case 'cashreopen': r = E.cashReopen(s, now); break;
+        case 'cashspin': r = E.cashSpin(s, now); break;                                      // draw of lots: the auctioneer spins the wheel
         case 'sell': r = E.sell(s, P, now); if (r.ok) fx = { sold: s.last }; break;
         case 'unsold': r = E.unsold(s, P, now); if (r.ok) { fx = { unsold: s.last }; E.autoStep(s); } break;
         case 'manual': r = E.manual(s, P, m.pid, Number(m.team), Number(m.amt), { force: !!m.force, extra: !!m.extra, cash: !!m.cash }, now); if (r.ok) fx = { sold: { pid: m.pid, team: Number(m.team), amt: Number(m.amt) } }; break;

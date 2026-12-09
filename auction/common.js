@@ -579,6 +579,60 @@ var KA = (function () {
     ov.className = 'show'; clearTimeout(soldFx.tm); soldFx.tm = setTimeout(function () { ov.className = ''; }, opt.ms || 4000);
   }
 
+  /* draw of lots: one wheel of the teams in the lot, the same spin on every screen (server clock); the auctioneer spins */
+  function lotWheel(s, opt) {
+    opt = opt || {};
+    var c = s && s.cash, ov = document.getElementById('kaLot');
+    if (!c || c.stage !== 'lot' || !c.lot || s.phase === 'sold') { if (ov) ov.className = ''; lotWheel.k = ''; return; }
+    if (!ov) {
+      var css = document.createElement('style');
+      css.textContent = '#kaLot{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;flex-direction:column;gap:2vh;background:rgba(7,13,26,.92);text-align:center;color:#fff;padding:16px}' +
+        '#kaLot.show{display:flex;animation:kaPop .35s ease-out}#kaLot .h{white-space:nowrap;font:800 clamp(20px,min(4.4vh,7.5vw),40px) "Saira Condensed","Arial Narrow",sans-serif;letter-spacing:.08em;color:#ffd21f}' +
+        '#kaLot .sb{font-size:clamp(12px,1.9vh,16px);opacity:.8;max-width:520px}#kaLot .wb{position:relative;width:min(78vw,58vh,460px);aspect-ratio:1}' +
+        '#kaLot svg{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 40px rgba(0,0,0,.6))}#kaLot .pt{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid #ffd21f;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));z-index:2}' +
+        '#kaLot .hub{position:absolute;left:50%;top:50%;width:16%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#0b1330;border:4px solid #ffd21f;display:grid;place-items:center;font-size:clamp(16px,3vh,26px)}' +
+        '#kaLot .go{padding:14px 30px;border:0;border-radius:14px;background:#ffd21f;color:#111;font:800 clamp(16px,2.4vh,20px) Inter,system-ui,sans-serif;cursor:pointer}#kaLot .go:disabled{opacity:.5}' +
+        '#kaLot .res{font:800 clamp(24px,5vh,46px) "Saira Condensed","Arial Narrow",sans-serif;min-height:1.1em}';
+      document.head.appendChild(css);
+      ov = document.createElement('div'); ov.id = 'kaLot';
+      ov.innerHTML = '<div class="h">🎡 DRAW OF LOTS</div><div class="sb"></div><div class="wb"><div class="pt"></div><svg viewBox="-100 -100 200 200"><g class="rot"></g></svg><div class="hub">🏏</div></div><div class="res"></div><div class="act"></div>';
+      document.body.appendChild(ov);
+    }
+    var key = (s.cur ? s.cur.pid : '') + '|' + c.lot.join(',');
+    var g = ov.querySelector('.rot'), n = c.lot.length, seg = 360 / n;
+    if (lotWheel.k !== key) {                        // draw the wheel once per lot
+      lotWheel.k = key; lotWheel.spinKey = ''; cancelAnimationFrame(lotWheel.raf); g.setAttribute('transform', 'rotate(0)');
+      var pal = ['#1f6feb', '#e2552b', '#12a67a', '#9b4dff', '#d6336c', '#f0a500', '#0ea5b7', '#6f7f99'], h = '';
+      c.lot.forEach(function (t, i) {
+        var a0 = (i * seg - 90) * Math.PI / 180, a1 = ((i + 1) * seg - 90) * Math.PI / 180, tm = team(t), col = pal[i % pal.length];
+        var x0 = 96 * Math.cos(a0), y0 = 96 * Math.sin(a0), x1 = 96 * Math.cos(a1), y1 = 96 * Math.sin(a1), mid = (i + 0.5) * seg - 90, mr = mid * Math.PI / 180;
+        h += n === 1 ? '<circle r="96" fill="' + col + '" stroke="#ffd21f" stroke-width="1.5"/>' : '<path d="M0 0L' + x0.toFixed(2) + ' ' + y0.toFixed(2) + 'A96 96 0 ' + (seg > 180 ? 1 : 0) + ' 1 ' + x1.toFixed(2) + ' ' + y1.toFixed(2) + 'Z" fill="' + col + '" stroke="#0b1330" stroke-width="1.2"/>';
+        var lx = 62 * Math.cos(mr), ly = 62 * Math.sin(mr), sz = Math.max(16, Math.min(40, 260 / n));
+        h += '<g transform="translate(' + lx.toFixed(2) + ' ' + ly.toFixed(2) + ') rotate(' + (mid + 90) + ')"><circle r="' + (sz / 2 + 2) + '" fill="#fff"/><image href="' + tm.logo + '" x="' + (-sz / 2) + '" y="' + (-sz / 2) + '" width="' + sz + '" height="' + sz + '"/>' +
+          (n <= 8 ? '<text y="' + (sz / 2 + 11) + '" text-anchor="middle" fill="#fff" font-size="' + (n <= 4 ? 7.5 : 6) + '" font-weight="800" font-family="Inter,system-ui,sans-serif">' + esc(tm.c || tm.n) + '</text>' : '') + '</g>';
+      });
+      g.innerHTML = h + '<circle r="97" fill="none" stroke="#ffd21f" stroke-width="2"/>';
+      ov.querySelector('.res').textContent = '';
+    }
+    ov.querySelector('.sb').textContent = c.lot.map(function (t) { return team(t).n; }).join(' · ');
+    var act = ov.querySelector('.act'), now = opt.now ? opt.now() : Date.now();
+    if (!c.spin) {
+      act.innerHTML = opt.admin ? '<button class="go">🎡 Spin the wheel</button>' : '<div class="sb">Waiting for the auctioneer to spin the wheel…</div>';
+      if (opt.admin) act.querySelector('button').onclick = function () { this.disabled = true; opt.spin && opt.spin(); };
+    } else if (lotWheel.spinKey !== key + '|' + c.spin.at) {
+      lotWheel.spinKey = key + '|' + c.spin.at; act.innerHTML = '<div class="sb">Spinning…</div>';
+      var wi = c.lot.indexOf(c.spin.win), end = (c.spin.turns || 6) * 360 + (360 - (wi + 0.5) * seg), ms = c.spin.ms, t0 = c.spin.at;
+      var ease = function (p) { return 1 - Math.pow(1 - p, 4); };
+      (function frame() {
+        var p = Math.min(1, Math.max(0, ((opt.now ? opt.now() : Date.now()) - t0) / ms));
+        g.setAttribute('transform', 'rotate(' + (end * ease(p)).toFixed(2) + ')');
+        if (p < 1) lotWheel.raf = requestAnimationFrame(frame);
+        else { var tm = team(c.spin.win); ov.querySelector('.res').innerHTML = '🎉 ' + esc(tm.n) + (opt.mine === c.spin.win ? ' – YOURS!' : ''); act.innerHTML = ''; }
+      })();
+    }
+    ov.className = 'show';
+  }
+
   /* full team names in small tiles: shrink each name just enough to fit in two lines – nothing is cut */
   var FITC = {};
   function fitNames(sel, max, min, lines) {
@@ -659,5 +713,5 @@ var KA = (function () {
     }).catch(function () {});
   }
 
-  return { catPop: catPop, roundSum: roundSum, lastRound: lastRound, warm: warm, whyNot: whyNot, infoPop: infoPop, daysHTML: daysHTML, availDays: availDays, fitNames: fitNames, availLoad: availLoad, avail: avail, availHTML: availHTML, partial: partial, partialAlert: partialAlert, soldFx: soldFx, keepAlive: keepAlive, spons: spons, sspot: sspot, spotHTML: spotHTML, MASCOT: MASCOT, talk: talk, grade: grade, auctionBuys: auctionBuys, modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
+  return { catPop: catPop, roundSum: roundSum, lastRound: lastRound, warm: warm, whyNot: whyNot, infoPop: infoPop, daysHTML: daysHTML, availDays: availDays, fitNames: fitNames, availLoad: availLoad, avail: avail, availHTML: availHTML, partial: partial, partialAlert: partialAlert, soldFx: soldFx, lotWheel: lotWheel, keepAlive: keepAlive, spons: spons, sspot: sspot, spotHTML: spotHTML, MASCOT: MASCOT, talk: talk, grade: grade, auctionBuys: auctionBuys, modeTag: modeTag, PINFO: PINFO, poster: poster, board: board, fit: fit, nextRound: nextRound, parts: parts, form: form, trend: trend, keys: keys, spot: spot, four: four, cards: cards, API: API, PRACT: PRACT, k: k, link: link, load: load, fmt: fmt, esc: esc, photo: photo, team: team, catS: catS, toast: toast, Conn: Conn, connPill: connPill, stepName: stepName };
 })();

@@ -450,6 +450,9 @@ function cashPanel(s, cur) {
       c.eq.map(function (t) { var x = ew.indexOf(t) >= 0; return row(t, x ? '<b style="color:var(--mu)">🏳 Withdrawn</b>' : '<b style="color:var(--ac)">equal offer · still in</b><button class="b2" style="padding:3px 8px;font-size:11px" onclick="act({t:\'cashwd\',team:' + t + '})" title="Only if the team says it aloud and cannot tap on its phone">🏳 Withdraw</button>'); }).join('') +
       '<div class="psay" style="margin-top:8px">Say: “<b>' + c.eq.map(tn).join(' and ') + '</b> have made the same offer. Is any team withdrawing (tap Withdraw on your phone), or shall we re-open the window for these teams?” One team left gets the player; if all withdraw, the system draws lots.</div>' +
       '<div class="row" style="margin-top:8px"><button class="b2 y" onclick="act({t:\'cashreopen\'})">🔁 Re-open window for ' + stay.length + ' teams · 3 min</button>' + cancel + '</div>'); }
+  if (st === 'lot') return box('<div style="font:800 16px var(--fh);color:var(--ac)">🎡 Draw of lots</div>' + c.lot.map(function (t) { return row(t, '<span style="color:var(--mu)">in the draw</span>'); }).join('') +
+    '<div class="psay" style="margin-top:8px">Say: “We go to a draw of lots between <b>' + c.lot.map(tn).join(' and ') + '</b>.” Then spin the wheel – every screen shows it.</div>' +
+    (c.spin ? '' : '<div class="row" style="margin-top:8px"><button class="b2 y" onclick="act({t:\'cashspin\'})">🎡 Spin the wheel</button></div>'));
   return '';
 }
 /* ---------- PADDLE MODE: manual bidding backup (owners raise their baton, the auctioneer taps the team) */
@@ -506,7 +509,8 @@ function local(m) {
     case 'cashopen': r = E.cashOpen(s, P, now, Number(m.ms) || E.CASH_MS); break;
     case 'cashauto': E.cashAuto(s, P, now); break; case 'cashext': r = E.cashExtend(s, now); break;
     case 'cashok': r = E.cashConfirm(s, P, now); if (r.ok && r.sold) fx = { sold: s.last }; break; case 'cashwd': r = E.cashWithdraw(s, P, Number(m.team), now, !!m.undo); if (r.ok && r.sold) fx = { sold: s.last }; break;
-    case 'cashreopen': r = E.cashReopen(s, now); break;
+    case 'cashreopen': r = E.cashReopen(s, now); break; case 'cashspin': r = E.cashSpin(s, now); break;
+    case 'cashlotdone': { var lz = E.cashSpinDone(s, P, now); if (lz.ok) fx = { sold: s.last }; break; }
     case 'cashcancel': r = E.cashCancel(s); break;
     case 'sell': r = E.sell(s, P, now); if (r.ok) fx = { sold: s.last }; break;
     case 'unsold': r = E.unsold(s, P, now); if (r.ok) { fx = { unsold: s.last }; E.autoStep(s); } break;
@@ -829,7 +833,7 @@ function render(s) { try { fixNext(s); } catch (e) {} try { if (blIsOpen() && do
   $('pchip').className = 'pchip' + (pk ? ' on' : ''); $('pchipT').textContent = pk ? ((KA.PINFO[pk].t || '').split(' ')[0] || 'Poster') : ''; $('pchip').title = pk ? KA.PINFO[pk].t + ' is on all screens – ✕ to clear' : '';
   renderTeam(s); if (SHEET === 'tools') renderTools(s);
   if (!PAD && !padRender.init) { padRender.init = 1; try { if (localStorage.getItem(KA.k('knplManual'))) padOpen(); } catch (e) {} }
-  padRender(s); popRender(s); KA.soldFx(s, { ms: 3000 }); try { KFX.onState(s, { anchor: function (i) { var t = document.getElementById('tg'); return t && t.children[i]; }, lead: document.getElementById('lead'), price: document.getElementById('amt'), gavel: function () { return document.getElementById('kaOv'); }, size: 72, gavelW: 'clamp(90px,14vh,150px)' }); } catch (e) {} KA.catPop(s); KA.partialAlert(s, { stay: true }); KA.fitNames('.tl .tfn', innerWidth > 900 ? 12.5 : 10.5, 7.5);
+  padRender(s); popRender(s); KA.soldFx(s, { ms: 3000 }); try { KA.lotWheel(s, { admin: true, now: function () { return C && C.now ? C.now() : Date.now(); }, spin: function () { act({ t: 'cashspin' }); } }); } catch (e) {} try { KFX.onState(s, { anchor: function (i) { var t = document.getElementById('tg'); return t && t.children[i]; }, lead: document.getElementById('lead'), price: document.getElementById('amt'), gavel: function () { return document.getElementById('kaOv'); }, size: 72, gavelW: 'clamp(90px,14vh,150px)' }); } catch (e) {} KA.catPop(s); KA.partialAlert(s, { stay: true }); KA.fitNames('.tl .tfn', innerWidth > 900 ? 12.5 : 10.5, 7.5);
 }
 function showSpot() {
   if (!spotPid || !S || !S.cur || S.cur.by != null) return; var a = KA.spot(KA.P[spotPid]); spotI = spotI % a.length;
@@ -837,7 +841,7 @@ function showSpot() {
 }
 setInterval(function () { if (spotPid) { spotI++; showSpot(); } }, 3500);
 var CASHPOKE = 0;
-setInterval(function () { if (!S || !S.cash) return; var nw = (C && C.now ? C.now() : Date.now()), left = Math.max(0, Math.ceil((S.cash.deadline - nw) / 1000)); var el = document.getElementById('cashT'); if (el) { el.textContent = left ? Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) : 'Time over'; el.style.color = left ? 'var(--ac)' : '#ff5c5c'; } if ((S.cash.stage || 'open') === 'open' && nw > S.cash.deadline + 4000 && nw - CASHPOKE > 5000) { CASHPOKE = nw; act({ t: 'cashauto' }); } }, 1000);
+setInterval(function () { if (!S || !S.cash) return; var nw = (C && C.now ? C.now() : Date.now()), left = Math.max(0, Math.ceil((S.cash.deadline - nw) / 1000)); var el = document.getElementById('cashT'); if (el) { el.textContent = left ? Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) : 'Time over'; el.style.color = left ? 'var(--ac)' : '#ff5c5c'; } if ((S.cash.stage || 'open') === 'open' && nw > S.cash.deadline + 4000 && nw - CASHPOKE > 5000) { CASHPOKE = nw; act({ t: 'cashauto' }); } if (S.cash.stage === 'lot' && S.cash.spin && nw > S.cash.spin.at + S.cash.spin.ms + 1500 && nw - CASHPOKE > 3000 && OFF) { CASHPOKE = nw; act({ t: 'cashlotdone' }); } }, 1000);
 function renderTools(s) {
   var P = KA.P, dis = $('bNext').disabled;
   $('pool').innerHTML = (s.next || []).map(function (id, j) { var p = P[id]; return '<div><img src="' + KA.photo(id) + '"><b>' + KA.esc(p.n) + '</b><span class="chip ' + KA.catS(p.c) + '">' + KA.catS(p.c) + ' ' + p.s + '</span><button class="b2" style="padding:5px 10px" ' + (dis ? 'disabled' : '') + ' onclick="act({t:\'next\',pid:\'' + id + '\'});closeAll()">Call</button></div>'; }).join('') + ((s.pools[s.step] || 0) > (s.next || []).length ? '<div style="color:var(--mu)">+ ' + ((s.pools[s.step] || 0) - (s.next || []).length) + ' more</div>' : '') || '<div style="color:var(--mu)">No players left in this round</div>';

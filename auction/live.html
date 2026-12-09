@@ -196,6 +196,7 @@ function render(s) {
   try { window.KContest && KContest.onState(s); } catch (e) {}
   try { $('lvw').innerHTML = s.viewers ? '👁 <b>' + s.viewers + '</b><span class="vl"> watching' + (s.views ? ' · ' + Number(s.views).toLocaleString('en-IN') + ' views' : '') + '</span>' : ''; } catch (e) {}
   layer(s); KA.modeTag(s); KA.spons(s); KA.catPop(s); KA.partialAlert(s);
+  try { KA.lotWheel(s, { now: function () { return C && C.now ? C.now() : Date.now(); } }); } catch (e) {}
   try { KFX.onState(s, { anchor: function (i) { return $('tm' + i); }, lead: $('lead'), price: $('amt'), gavel: function () { return $('ov'); }, size: Math.round(Math.min(130, Math.max(70, innerHeight * .12))), gavelW: 'clamp(130px,24vh,300px)' }); } catch (e) {}
   try { speakState(PREV, s); } catch (e) {}
   addTalk(KA.talk(PREV, s)); PREV = s;

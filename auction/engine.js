@@ -286,7 +286,19 @@ var KEngine = (function () {
     st.ties = []; st.cash = null; st.v++;
     return { ok: true, sold: true };
   }
-  function lot(st, P, among, now, rnd) { var w = among[Math.floor((rnd == null ? Math.random() : rnd) * among.length) % among.length]; return award(st, P, w, now, among.slice()); }
+  /* draw of lots: the auctioneer spins a wheel of the teams in the lot; every screen shows the same spin; the system picks the winner */
+  var SPIN_MS = 7000;
+  function lot(st, P, among, now) { var c = st.cash; c.stage = 'lot'; c.lot = among.slice(); c.spin = null; st.v++; return { ok: true, lot: among.slice() }; }
+  function cashSpin(st, now, rnd) {
+    var c = st.cash; if (!c || c.stage !== 'lot') return { ok: false, err: 'No draw of lots now.' };
+    if (c.spin) return { ok: false, err: 'The wheel is already spinning.' };
+    var i = Math.floor((rnd == null ? Math.random() : rnd) * c.lot.length) % c.lot.length;
+    c.spin = { win: c.lot[i], at: now, ms: SPIN_MS, turns: 5 + Math.floor((rnd == null ? Math.random() : rnd) * 3) }; st.v++; return { ok: true };
+  }
+  function cashSpinDone(st, P, now) {
+    var c = st.cash; if (!c || c.stage !== 'lot' || !c.spin || now < c.spin.at + c.spin.ms) return { ok: false, wait: true };
+    return award(st, P, c.spin.win, now, c.lot);
+  }
   /* auctioneer: "nothing is missing" → the system finds the result */
   function cashConfirm(st, P, now, rnd) {
     var c = st.cash; if (!c || c.stage !== 'review') return { ok: false, err: 'Nothing to confirm.' };
@@ -327,9 +339,9 @@ var KEngine = (function () {
     st.cash = { teams: left, min: c.top, base: c.base, at: c.at, deadline: now + (ms || CASH_MS), offers: {}, wd: [], last: c.last, stage: 'open', round2: true };
     st.v++; return { ok: true };
   }
-  function cashCancel(st) { if (!st.cash) return { ok: false, err: 'No cash bid is open.' }; st.cash = null; st.v++; return { ok: true }; }
+  function cashCancel(st) { if (!st.cash) return { ok: false, err: 'No cash bid is open.' }; if (st.cash.spin) return { ok: false, err: 'The wheel is spinning.' }; st.cash = null; st.v++; return { ok: true }; }
   /* what everyone – the auctioneer too – may see: who sent / withdrew, never the amounts (sealed bid) */
-  function cashPublic(c) { return c ? { teams: c.teams, min: c.round2 ? null : c.min, at: c.at, deadline: c.deadline, round2: !!c.round2, stage: c.stage || 'open', done: Object.keys(c.offers).map(Number), wd: c.wd || [], eq: c.eq || null, ewd: c.ewd || null } : null; }
+  function cashPublic(c) { return c ? { teams: c.teams, min: c.round2 ? null : c.min, at: c.at, deadline: c.deadline, round2: !!c.round2, stage: c.stage || 'open', done: Object.keys(c.offers).map(Number), wd: c.wd || [], eq: c.eq || null, ewd: c.ewd || null, lot: c.lot || null, spin: c.spin || null } : null; }
 
   function undo(st, P) {
     var r = st.results.pop(); if (!r) return { ok: false, err: 'Nothing to undo.' };
@@ -407,7 +419,7 @@ var KEngine = (function () {
     LIVE_FROM: LIVE_FROM, MAX_TOP: MAX_TOP, PURSE: PURSE, SQUAD: SQUAD, SR_CAP: SR_CAP, BONUS: BONUS, PTS_RES: PTS_RES, FIRST_MS: FIRST_MS, NEXT_MS: NEXT_MS,
     CAT: CAT, STEPS: STEPS, STEP: STEP, inc: inc, nextBid: nextBid, init: init, idx: idx, check: check, counts: counts,
     srReserve: srReserve, ptsReserve: ptsReserve, openingBid: openingBid, pickNext: pickNext, present: present, openBidding: openBidding, bid: bid,
-    cashOpen: cashOpen, cashOffer: cashOffer, cashAuto: cashAuto, cashExtend: cashExtend, cashConfirm: cashConfirm, cashWithdraw: cashWithdraw, cashReopen: cashReopen, cashCancel: cashCancel, cashPublic: cashPublic, CASH_MS: CASH_MS,
+    cashOpen: cashOpen, cashOffer: cashOffer, cashAuto: cashAuto, cashSpin: cashSpin, cashSpinDone: cashSpinDone, cashExtend: cashExtend, cashConfirm: cashConfirm, cashWithdraw: cashWithdraw, cashReopen: cashReopen, cashCancel: cashCancel, cashPublic: cashPublic, CASH_MS: CASH_MS,
     claimTie: claimTie, timeUp: timeUp, pause: pause, resume: resume, reopen: reopen, sell: sell, unsold: unsold, manual: manual,
     frozenOk: frozenOk, setPoster: setPoster, POSTERS: POSTERS, coc: coc, cocDel: cocDel, cocCount: cocCount, undo: undo, unbid: unbid, recall: recall, setStep: setStep, setMode: setMode, setBonus: setBonus, setMsg: setMsg, autoStep: autoStep, curPool: curPool, limitsApply: limitsApply
   };
