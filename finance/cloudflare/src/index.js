@@ -8,6 +8,7 @@ import { DurableObject } from 'cloudflare:workers';
 import FinCore from './core.js';
 export { FoodDO } from './food.js';
 export { AuctionDO } from './auction.js';
+export { GoingDO } from './going.js';
 
 const SYNC_GAP_MS = 120000;
 const BRIDGE_FNS = { saveFile: 1, fetchSources: 1, teamDeskDecide: 1, sponsorDecide: 1, regList: 1, teamDesk: 1, jersey: 1 };
@@ -40,6 +41,9 @@ export default {
     if (req.method !== 'POST') return reply(env, req, { ok: false, error: 'Bad request.' }, 405);
     let text; try { text = await req.text(); } catch (e) { return reply(env, req, { ok: false, error: 'Bad request.' }, 400); }
     let body; try { body = JSON.parse(text || '{}'); } catch (e) { return reply(env, req, { ok: false, error: 'Bad request.' }); }
+    if (new URL(req.url).pathname.replace(/\/+$/, '') === '/going') {                     // KNPL-7 Auction Pass (own Durable Object)
+      return reply(env, req, await env.GOING.get(env.GOING.idFromName('knpl7'), { locationHint: 'apac' }).run(body));
+    }
     if (new URL(req.url).pathname.replace(/\/+$/, '') === '/food') {                      // Food Arrangement (same Worker, its own Durable Object)
       const f = env.FOOD.get(env.FOOD.idFromName('main'), { locationHint: 'apac' });
       return reply(env, req, await f.run({ fn: String(body.fn || ''), args: body.args, adminSecret: req.headers.get('X-Admin-Secret') || String(body.adminSecret || '') }));

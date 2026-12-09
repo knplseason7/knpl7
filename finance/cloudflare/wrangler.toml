@@ -17,6 +17,11 @@ class_name = "FoodDO"
 name = "AUCTION"
 class_name = "AuctionDO"
 
+# KNPL-7 Auction Pass (who is going, pledge, ride sharing)
+[[durable_objects.bindings]]
+name = "GOING"
+class_name = "GoingDO"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["FinanceDO"]
@@ -28,6 +33,10 @@ new_sqlite_classes = ["FoodDO"]
 [[migrations]]
 tag = "v3"
 new_sqlite_classes = ["AuctionDO"]
+
+[[migrations]]
+tag = "v4"
+new_sqlite_classes = ["GoingDO"]
 
 # Food meal timer (7:30 / 12:00 / 3:00 allotment): runs every minute
 [triggers]

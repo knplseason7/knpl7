@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KNPL-7 Auction Pass · Claim your seat</title>
+<meta name="description" content="KNPL-7 Mega Auction · 12 Dec 2026 · Chola Farm Resorts. Confirm you are coming, take the pledge and get your Auction Pass.">
+<meta property="og:title" content="KNPL-7 Auction Pass · Claim your seat">
+<meta property="og:description" content="Mega Auction · Sat 12 Dec 2026 · Chola Farm Resorts · 7.15 AM onwards">
+<meta property="og:image" content="https://knplseason7.github.io/knpl7/going/blazer.jpg">
+<meta name="theme-color" content="#0a1124">
+<link rel="icon" href="../bidcast/knpl-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a1124;--bg2:#101a35;--card:rgba(255,255,255,.045);--line:rgba(185,196,220,.16);--ink:#fff;--soft:#c9d2e6;--mute:#8f9bb8;--gold:#f0c04c;--gold2:#f6d47c;--green:#12cc7e;--red:#ff6b5e;--amber:#ffb84d;--disp:'Space Grotesk',Inter,system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(90% 40% at 50% 0%,#1f3270 0%,rgba(10,17,36,0) 70%) no-repeat,var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,sans-serif;min-height:100vh}
+a{color:var(--gold2)}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left))}
+button{font:inherit;cursor:pointer;color:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0 4px}
+.top img.k{height:54px;width:54px;border-radius:50%;background:#fff;object-fit:contain}
+.top img.x{height:32px}
+.hero{text-align:center;padding:18px 0 8px}
+.kick{font-size:12px;font-weight:800;letter-spacing:.32em;color:var(--gold)}
+h1{font:700 clamp(52px,13vw,92px)/.92 var(--disp);letter-spacing:-.03em;margin:10px 0 0}
+.sub{font:700 clamp(18px,4.6vw,26px)/1.2 var(--disp);margin-top:10px;color:var(--soft)}
+.sub b{color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.chip{padding:7px 14px;border-radius:99px;background:rgba(240,192,76,.12);border:1px solid rgba(240,192,76,.45);color:var(--gold2);font-weight:700;font-size:13px}
+.cd{display:flex;justify-content:center;gap:10px;margin-top:22px}
+.cd div{min-width:70px;padding:10px 6px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.cd b{display:block;font:700 30px/1 var(--disp)}
+.cd span{font-size:11px;letter-spacing:.18em;color:var(--mute);font-weight:700}
+.cta{display:block;width:100%;margin:24px 0 8px;padding:18px;border:0;border-radius:16px;background:linear-gradient(180deg,#f6d47c,#e9b53a);color:#0a1124;font:800 19px/1 Inter;letter-spacing:.02em;box-shadow:0 12px 30px rgba(240,192,76,.25)}
+.cta small{display:block;font-weight:600;font-size:12px;margin-top:6px;opacity:.75}
+.note{text-align:center;color:var(--mute);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 6px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center}
+.stat b{font:700 30px/1 var(--disp);display:block}
+.stat span{font-size:12px;color:var(--mute);font-weight:600}
+h2{font:700 26px/1.1 var(--disp);margin:34px 0 4px;letter-spacing:-.01em}
+.h2s{color:var(--mute);font-size:14px;margin-bottom:14px}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.tm{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;position:relative}
+.tm img{width:38px;height:38px;object-fit:contain;flex:none}
+.tm .n{font-weight:700;font-size:13px;line-height:1.2}
+.tm .bar{height:6px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}
+.tm .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--green));border-radius:9px;transition:width .6s}
+.tm .c{font-size:11px;color:var(--mute);margin-top:3px;font-weight:600}
+.tm.full{border-color:rgba(18,204,126,.6);background:rgba(18,204,126,.08)}
+.tm.full .c{color:var(--green)}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px 8px;position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 80%,rgba(10,17,36,0))}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:13px;color:var(--soft)}
+.tab[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#0a1124}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:6px}
+.row{display:flex;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row .t{width:84px;flex:none;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.row .w{font-weight:600}.row .w.hi{font-weight:800}.row .w.mu{color:var(--mute);font-weight:500}
+.row .by{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.pill{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.14em;padding:4px 9px;border-radius:99px;background:var(--gold);color:#0a1124}
+.sec{font-size:12px;font-weight:800;letter-spacing:.24em;color:var(--gold);margin:22px 0 4px}
+.sec:first-child{margin-top:0}
+.rule{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rule:last-child{border:0}
+.rule .no{width:34px;height:34px;flex:none;border-radius:10px;background:rgba(240,192,76,.14);color:var(--gold);display:grid;place-items:center;font:700 17px var(--disp)}
+.rule b{display:block}.rule span{color:var(--soft);font-size:14px}
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.mini{border-radius:14px;padding:12px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.mini b{display:block;font-size:12px;letter-spacing:.16em}
+.mini span{font-size:13px;color:var(--soft)}
+.pledge{margin-top:16px;border-radius:16px;padding:16px;text-align:center;background:linear-gradient(180deg,rgba(240,192,76,.16),rgba(240,192,76,.05));border:1px solid rgba(240,192,76,.5);font:700 18px/1.35 var(--disp)}
+.pledge small{display:block;font:800 11px Inter;letter-spacing:.24em;color:var(--gold);margin-bottom:6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:700;font-size:14px;text-decoration:none;color:#fff}
+.btn.g{background:var(--gold);color:#0a1124;border-color:var(--gold)}
+.btn.wa{background:#1fa855;border-color:#1fa855}
+.fac{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.fac div{border-radius:14px;padding:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:13px;color:var(--soft)}
+.fac b{display:block;color:#fff;font-size:14px;margin-bottom:2px}
+.blz{border-radius:18px;overflow:hidden;box-shadow:0 0 0 3px rgba(240,192,76,.8),0 20px 50px rgba(0,0,0,.5)}
+.blz img{display:block;width:100%}
+.big{font:700 34px/1.05 var(--disp);text-align:center;margin:18px 0 4px}
+.big span{color:var(--gold)}
+ul.pts{margin:0;padding:0;list-style:none}
+ul.pts li{position:relative;padding:9px 0 9px 26px;border-bottom:1px solid var(--line);color:var(--soft)}
+ul.pts li:last-child{border:0}
+ul.pts li:before{content:"";position:absolute;left:4px;top:17px;width:8px;height:8px;border-radius:2px;background:var(--gold);transform:rotate(45deg)}
+ul.pts b{color:#fff}
+.ct{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ct:last-child{border:0}
+.ct .who{flex:1}.ct .who b{display:block}.ct .who span{font-size:13px;color:var(--mute)}
+footer{text-align:center;color:var(--mute);font-size:12px;padding:40px 0 50px}
+footer b{color:var(--gold)}
+/* sheet (the flow) */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(5,9,20,.82);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
+.sheet .box{width:100%;max-width:560px;max-height:94vh;overflow:auto;background:linear-gradient(180deg,#14214a,#0c1430);border:1px solid var(--line);border-radius:26px 26px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom))}
+@media(min-width:620px){.sheet{align-items:center}.sheet .box{border-radius:26px}}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sh .stp{font-size:11px;font-weight:800;letter-spacing:.22em;color:var(--gold)}
+.sh .xb{margin-left:auto;background:rgba(255,255,255,.08);border:0;width:34px;height:34px;border-radius:50%;font-size:18px}
+.dots{display:flex;gap:5px}.dots i{width:22px;height:4px;border-radius:4px;background:rgba(255,255,255,.15)}.dots i.on{background:var(--gold)}
+.q{font:700 26px/1.12 var(--disp);margin:2px 0 14px}
+.q small{display:block;font:500 14px Inter;color:var(--mute);margin-top:6px}
+.roles{display:flex;flex-wrap:wrap;gap:8px}
+.rl{padding:9px 13px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:700;font-size:13px}
+.rl[aria-pressed=true]{background:var(--gold);color:#0a1124;border-color:var(--gold)}
+input.in,select.in{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font:600 16px Inter;outline:none}
+input.in:focus,select.in:focus{border-color:var(--gold)}
+select.in option{color:#000}
+.names{max-height:40vh;overflow:auto;margin-top:10px;border-radius:14px;border:1px solid var(--line)}
+.nm{display:flex;width:100%;text-align:left;gap:10px;align-items:center;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:transparent}
+.nm:last-child{border:0}
+.nm img{width:28px;height:28px;object-fit:contain}
+.nm b{display:block;font-size:15px}.nm span{font-size:12px;color:var(--mute)}
+.nm .ok{margin-left:auto;font-size:11px;font-weight:800;color:var(--green)}
+.pin{display:flex;gap:10px;justify-content:center;margin:8px 0 4px}
+.pin input{width:58px;height:64px;text-align:center;font:700 28px var(--disp);border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;outline:none}
+.pin input:focus{border-color:var(--gold)}
+.err{color:var(--red);font-weight:600;font-size:14px;margin-top:10px;text-align:center;min-height:20px}
+.go{display:block;width:100%;margin-top:16px;padding:16px;border:0;border-radius:14px;background:var(--gold);color:#0a1124;font:800 17px Inter}
+.go:disabled{opacity:.4}
+.go.ghost{background:rgba(255,255,255,.07);color:#fff;border:1px solid var(--line);font-weight:700;font-size:15px;padding:13px}
+.choice{display:grid;gap:10px}
+.ch{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);text-align:left;width:100%}
+.ch .e{font-size:28px;width:40px;text-align:center}
+.ch b{display:block;font-size:17px}.ch span{font-size:13px;color:var(--mute)}
+.ch[aria-pressed=true]{border-color:var(--gold);background:rgba(240,192,76,.12);box-shadow:inset 0 0 0 1px var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lbl{font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--mute);margin:16px 0 6px}
+.step{display:flex;align-items:center;gap:12px}
+.step button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:22px}
+.step b{font:700 28px var(--disp);min-width:30px;text-align:center}
+.tog{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);margin-top:12px;width:100%;text-align:left}
+.tog i{width:44px;height:26px;border-radius:99px;background:rgba(255,255,255,.15);position:relative;flex:none;transition:.2s}
+.tog i:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.tog[aria-pressed=true] i{background:var(--green)}.tog[aria-pressed=true] i:after{left:21px}
+.rc{border-radius:20px;padding:22px 20px;min-height:190px;background:linear-gradient(160deg,#1b2b5c,#0f1838);border:1px solid rgba(240,192,76,.4);display:flex;flex-direction:column;justify-content:center;text-align:center}
+.rc .no{font:700 14px var(--disp);color:var(--gold);letter-spacing:.2em}
+.rc b{display:block;font:700 26px/1.15 var(--disp);margin:10px 0 8px}
+.rc span{color:var(--soft)}
+.rprog{display:flex;gap:4px;justify-content:center;margin-top:12px}
+.rprog i{width:18px;height:4px;border-radius:4px;background:rgba(255,255,255,.15)}.rprog i.on{background:var(--gold)}
+/* the pass */
+.pass{border-radius:24px;overflow:hidden;background:linear-gradient(165deg,#22367a 0%,#111c40 55%,#0b1330 100%);border:1px solid rgba(240,192,76,.6);box-shadow:0 24px 60px rgba(0,0,0,.5);position:relative}
+.pass:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 85% 0%,rgba(240,192,76,.22),transparent 70%);pointer-events:none}
+.pass .ph{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 0}
+.pass .ph img.k{height:40px;width:40px;border-radius:50%;background:#fff;object-fit:contain}
+.pass .ph img.x{height:24px}
+.pass .pk{font-size:11px;font-weight:800;letter-spacing:.3em;color:var(--gold);text-align:center;margin-top:14px}
+.pass .pt{font:700 34px/1 var(--disp);text-align:center;letter-spacing:-.02em;margin-top:4px}
+.pass .who{display:flex;gap:14px;align-items:center;padding:18px;margin:16px 14px 0;border-radius:18px;background:rgba(0,0,0,.25)}
+.pass .who img{width:58px;height:58px;object-fit:contain;flex:none}
+.pass .who b{display:block;font:700 22px/1.1 var(--disp)}
+.pass .who span{font-size:13px;color:var(--soft)}
+.pass .meta{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:14px 14px 0;border-radius:14px;overflow:hidden;background:var(--line)}
+.pass .meta div{background:#121c40;padding:10px 12px}
+.pass .meta small{display:block;font-size:10px;font-weight:800;letter-spacing:.18em;color:var(--mute)}
+.pass .meta b{font-size:14px}
+.pass .tear{border-top:2px dashed rgba(240,192,76,.4);margin:18px 0 0;position:relative}
+.pass .tear:before,.pass .tear:after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:#0c1430}
+.pass .tear:before{left:-12px}.pass .tear:after{right:-12px}
+.pass .pf{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 18px}
+.pass .pf .num{font:700 22px var(--disp);letter-spacing:.06em}
+.pass .pf small{display:block;font-size:10px;font-weight:800;letter-spacing:.2em;color:var(--mute)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;font-size:12px;font-weight:800}
+.badge.in{background:rgba(18,204,126,.16);color:var(--green)}
+.badge.maybe{background:rgba(255,184,77,.16);color:var(--amber)}
+.badge.no{background:rgba(255,107,94,.16);color:var(--red)}
+.ride{margin:14px 14px 0;padding:12px 14px;border-radius:14px;background:rgba(18,204,126,.1);border:1px solid rgba(18,204,126,.35);font-size:14px}
+/* ride board */
+.area{margin-top:18px}
+.area h4{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.2em;color:var(--gold)}
+.drv{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);margin-bottom:8px}
+.drv .e{font-size:24px}
+.drv .i{flex:1;min-width:0}.drv .i b{display:block}.drv .i span{font-size:12px;color:var(--mute)}
+.seats{display:flex;gap:4px;margin-top:5px}.seats i{width:14px;height:14px;border-radius:4px;background:var(--green)}.seats i.t{background:rgba(255,255,255,.18)}
+.drv button{padding:9px 12px;border-radius:10px;border:0;background:var(--gold);color:#0a1124;font-weight:800;font-size:13px}
+.drv button:disabled{background:rgba(255,255,255,.1);color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#0a1124;padding:12px 18px;border-radius:12px;font-weight:700;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:60}
+@media(max-width:420px){.cards2,.fac{grid-template-columns:1fr}.stat b{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><img class="k" src="../bidcast/knpl-logo.png" alt="KNPL"><img class="x" src="../auction/m/xbid-dark.png" alt="XBID"></div>
+
+  <section class="hero">
+    <div class="kick">KNPL-7 MEGA AUCTION</div>
+    <h1>AUCTION<br>PASS</h1>
+    <div class="sub">Claim your seat at the table. <b>Bid bold.</b></div>
+    <div class="chips"><span class="chip">SAT · 12 DEC 2026</span><span class="chip">CHOLA FARM RESORTS</span><span class="chip">7.15 AM ONWARDS</span></div>
+    <div class="cd" id="cd"><div><b id="cdD">–</b><span>DAYS</span></div><div><b id="cdH">–</b><span>HRS</span></div><div><b id="cdM">–</b><span>MIN</span></div><div><b id="cdS">–</b><span>SEC</span></div></div>
+    <button class="cta" id="ctaBtn">Claim my Auction Pass<small id="ctaSub">Takes 1 minute · Reply by Thu 10 Dec, 8.30 PM</small></button>
+    <div class="note" id="forNote">For Franchise Owners, Drafted Players, Core &amp; Sub Committee and approved Auction Assistants.</div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><b id="sIn">–</b><span>confirmed</span></div>
+    <div class="stat"><b id="sFull">–</b><span>teams full house</span></div>
+    <div class="stat"><b id="sPend">–</b><span>yet to reply</span></div>
+  </div>
+
+  <h2>The Full House Race</h2>
+  <div class="h2s">Every member of a franchise confirmed = 🏆 Full House. Get your table complete.</div>
+  <div class="teams" id="teams"></div>
+  <div id="cttee" style="margin-top:10px"></div>
+
+  <h2>Everything for the day</h2>
+  <div class="h2s">Read once. You'll know exactly what to expect.</div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="panel" id="panel"></div>
+
+  <footer>Kerala Namboodiris Premier League · Season 7<br><b>Bid Bold. Play Fair.</b> · Powered by XBID</footer>
+</div>
+
+<div class="sheet" id="sheet" hidden><div class="box" id="box"></div></div>
+<canvas class="conf" id="conf" hidden></canvas>
+
+<script>
+const API = 'https://knpl7-finance-api.sobhapremierleague2020.workers.dev/going';
+const TEAMS = {"Devils of Chithrakoot":"t01","Ayodhya Warriors":"t02","Spartans of Nalanda":"t03","Mighty Mithilas":"t04","Kalinga United":"t05","Kurukshetra Yodhas":"t06","Jaguars of Jhansi":"t07","Knights of Kanchi":"t08","Kombans of Pataleeputhra":"t09","Kaaliyanz of Dwaraka":"t10","Madhura Mavericks":"t11","Panchaala Panthers":"t12","Gandhara Giants":"t13","Vamos Vrindavan":"t14","Guardians of Kamboja":"t15","Varahas of Vijayanagara":"t16"};
+const logo = (t) => TEAMS[t] ? '../spa/t/' + TEAMS[t] + '.png' : '../bidcast/knpl-logo.png';
+const MAPS = 'https://maps.app.goo.gl/QgsLkGdtNEej8SJWA';
+const AREAS = ['Kochi / Ernakulam','Aluva / Angamaly','Perumbavoor / Kalady','Muvattupuzha / Thodupuzha','Kottayam','Thrissur','Chalakudy / Irinjalakuda','Guruvayur / Kunnamkulam','Palakkad','Ottapalam / Shoranur','Malappuram / Perinthalmanna','Kozhikode','Alappuzha','Thiruvananthapuram','Kannur','Bengaluru','Other'];
+const DATES = ['Fri, 11 Dec','Sat, 12 Dec'];
+const TIMES = { 'Fri, 11 Dec': ['12.00 PM','2.00 PM','4.00 PM','5.00 PM','6.00 PM','7.00 PM','8.00 PM','9.00 PM','10.00 PM'], 'Sat, 12 Dec': ['4.30 AM','5.00 AM','5.15 AM','5.30 AM','5.45 AM','6.00 AM','6.15 AM','6.30 AM','6.45 AM','7.00 AM','7.15 AM'] };
+const when = (t) => [t.date, t.time].filter(Boolean).join(' · ');
+const ROLES = [['Owner','Franchise Owner'],['Drafted','Drafted Player'],['Core Committee','Core Committee'],['Sub Committee','Sub Committee'],['Auction Assistant','Auction Assistant']];
+const RULES = [
+ ['Wear The Bid Blazer','Owners, drafted players and committee members – one auction uniform.'],
+ ['One team, one device','Bid only from your team’s logged-in device.'],
+ ['Bid in turn','No out-of-turn bids or calls from the floor.'],
+ ['Raise your hand, not your voice','Use the hand-raise button, with a valid reason.'],
+ ['The auctioneer’s call is final','Decisions on the floor are not argued.'],
+ ['Acknowledge every card','A Warning or Marking locks bidding until you acknowledge it.'],
+ ['Respect every player','No remarks on players, prices or other teams.'],
+ ['Phones on silent','Keep the hall calm while bidding is on.']];
+const PLEDGE = 'I bid with honour, accept every call and respect every player.';
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = (id) => document.getElementById(id);
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+async function api(body) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Something went wrong.'); return j.result;
+}
+function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+const roleText = (rs) => (rs || []).map((r) => r === 'Owner' ? 'Franchise Owner' : r === 'Drafted' ? 'Drafted Player' : r).join(' · ');
+const waLink = (ph, txt) => 'https://wa.me/91' + String(ph).slice(-10) + '?text=' + encodeURIComponent(txt);
+
+let INFO = null, ME = store.get('knplPassTok') ? { token: store.get('knplPassTok') } : null, VIEW = null;
+
+/* ---------- countdown */
+let EVENT = Date.UTC(2026, 11, 12, 1, 45), DEADLINE = Date.UTC(2026, 11, 10, 15, 0), skew = 0;
+function tick() {
+  let d = Math.max(0, EVENT - (Date.now() + skew)); const D = Math.floor(d / 864e5); d -= D * 864e5; const H = Math.floor(d / 36e5); d -= H * 36e5; const M = Math.floor(d / 6e4); const S = Math.floor((d - M * 6e4) / 1000);
+  $('cdD').textContent = D; $('cdH').textContent = String(H).padStart(2, '0'); $('cdM').textContent = String(M).padStart(2, '0'); $('cdS').textContent = String(S).padStart(2, '0');
+}
+setInterval(tick, 1000); tick();
+
+/* ---------- live summary */
+async function loadInfo() {
+  try {
+    INFO = await api({ fn: 'info' }); skew = INFO.now - Date.now(); EVENT = INFO.event; DEADLINE = INFO.deadline;
+    renderTeams(); if (curTab === 'rides') renderTab();
+    const closed = Date.now() + skew > DEADLINE;
+    if (closed && !(VIEW && VIEW.resp)) $('ctaSub').textContent = 'Replies closed on 10 Dec, 8.30 PM';
+  } catch (e) { $('teams').innerHTML = '<div class="note">Could not load the live list. Pull to refresh.</div>'; }
+}
+function renderTeams() {
+  const L = INFO.list; const by = {};
+  for (const p of L) { const k = p.team || '__c'; (by[k] = by[k] || []).push(p); }
+  let full = 0;
+  const html = Object.keys(TEAMS).map((t) => {
+    const m = by[t] || []; const n = m.filter((p) => p.st === 'in').length; const f = m.length && n === m.length; if (f) full++;
+    return `<div class="tm${f ? ' full' : ''}"><img src="${logo(t)}" alt=""><div style="flex:1;min-width:0"><div class="n">${esc(t)}</div><div class="bar"><i style="width:${m.length ? Math.round(n / m.length * 100) : 0}%"></i></div><div class="c">${f ? '🏆 FULL HOUSE' : n + ' / ' + m.length + ' confirmed'}</div></div></div>`;
+  }).join('');
+  $('teams').innerHTML = html;
+  const c = by.__c || []; const cn = c.filter((p) => p.st === 'in').length;
+  $('cttee').innerHTML = c.length ? `<div class="tm${cn === c.length ? ' full' : ''}"><img src="../bidcast/knpl-logo.png" alt="" style="border-radius:50%;background:#fff"><div style="flex:1"><div class="n">KNPL Committee &amp; Auction Assistants</div><div class="bar"><i style="width:${Math.round(cn / c.length * 100)}%"></i></div><div class="c">${cn === c.length ? '🏆 FULL HOUSE' : cn + ' / ' + c.length + ' confirmed'}</div></div></div>` : '';
+  $('sIn').textContent = L.filter((p) => p.st === 'in').length; $('sFull').textContent = full; $('sPend').textContent = L.filter((p) => !p.st).length;
+}
+
+/* ---------- info tabs */
+const TABS = [['agenda', '📅 Agenda'], ['conduct', '📜 Code of Conduct'], ['venue', '📍 Venue'], ['uniform', '🧥 Uniform'], ['auction', '🔨 The Auction'], ['rides', '🚗 Ride Board'], ['contacts', '📞 Contacts']];
+let curTab = 'agenda';
+$('tabs').innerHTML = TABS.map(([k, n]) => `<button class="tab" role="tab" data-k="${k}" aria-selected="${k === curTab}">${n}</button>`).join('');
+$('tabs').onclick = (e) => { const b = e.target.closest('.tab'); if (!b) return; curTab = b.dataset.k; [...$('tabs').children].forEach((x) => x.setAttribute('aria-selected', x === b)); renderTab(); };
+function renderTab() {
+  const P = $('panel');
+  if (curTab === 'agenda') {
+    const day = [['7.30 AM', 'Team Registration'], ['7.45 AM', 'Breakfast', 'mu'], ['8.00 AM', 'Opening Meeting', 'hi'], ['8.45 AM', 'Auction Begins', 'hi', 'LIVE'], ['11.00 AM', 'Tea Break', 'mu'], ['11.15 AM', 'Auction Resumes'], ['1.00 PM', 'Lunch', 'mu'], ['1.45 PM', 'Auction Resumes'], ['3.30 PM', 'Tea Break', 'mu'], ['3.45 PM', 'Auction Resumes'], ['5.30 PM', 'Closing Meeting', 'hi'], ['6.00 PM', 'Group Photo']];
+    const op = [['Introduction', 'Ajaya Ghosh CI'], ['Welcome Speech', 'Unnikrishnan S'], ['Introducing the Owners', 'Anish Indira Vasudev'], ['Jersey Unveiling', 'Team Owners'], ['Welcoming the Chief Guest', 'Shri Ajay Thampy · by Sooraj Mullanezhy'], ['Welcoming Mr. Jolly', 'Takshan Creations · our Trophy craftsman'], ['Felicitation of Mr. Jolly', 'by Shri Ajay Thampy'], ['Unveiling of the KNPL Ever-Rolling Trophy', ''], ['Presenting the KNPL Journey', ''], ['Pledge by the KNPL Family', ''], ['A Few Words', 'Shri Ajay Thampy · Mr. Jolly']];
+    P.innerHTML = `<div class="sec">SATURDAY · 12 DECEMBER 2026</div>` + day.map(([t, w, c, p]) => `<div class="row"><div class="t">${t}</div><div class="w ${c || ''}">${w}</div>${p ? `<span class="pill">${p}</span>` : ''}</div>`).join('') +
+      `<div class="sec">OPENING MEETING · 8.00 AM</div>` + op.map(([w, b], i) => `<div class="row"><div class="t" style="width:34px">${String(i + 1).padStart(2, '0')}</div><div class="w">${w}${b ? `<span class="by">${b}</span>` : ''}</div></div>`).join('') +
+      `<div class="btns"><a class="btn" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('KNPL-7 Mega Auction')}&dates=20261212T014500Z/20261212T123000Z&location=${encodeURIComponent('Chola Farm Resorts, Karukutty, Angamaly')}&details=${encodeURIComponent('Team Registration 7.30 AM. Wear The Bid Blazer. ' + location.href)}" target="_blank" rel="noopener">📆 Add to Google Calendar</a></div>`;
+  } else if (curTab === 'conduct') {
+    P.innerHTML = `<div class="big" style="margin-top:0">Bid Bold. <span>Play Fair.</span></div><div class="note" style="margin-bottom:10px">Discipline is the first bid we all make.</div>` +
+      RULES.map(([b, s], i) => `<div class="rule"><div class="no">${i + 1}</div><div><b>${b}</b><span>${s}</span></div></div>`).join('') +
+      `<div class="cards2"><div class="mini" style="border-color:rgba(255,184,77,.5)"><b style="color:var(--amber)">WARNING</b><span>First breach · acknowledge to bid again</span></div><div class="mini" style="border-color:rgba(255,107,94,.5)"><b style="color:var(--red)">MARKING</b><span>Repeat breach · recorded against the team</span></div></div>` +
+      `<div class="pledge"><small>THE KNPL PLEDGE</small>${PLEDGE}</div>`;
+  } else if (curTab === 'venue') {
+    P.innerHTML = `<div class="sec">THE VENUE</div><div style="font:700 26px/1.1 var(--disp);margin-top:6px">Chola Farm Resorts</div><div style="color:var(--soft);margin-top:4px">Karukutty, Angamaly · Ernakulam</div>
+      <div class="btns"><a class="btn g" href="${MAPS}" target="_blank" rel="noopener">📍 Open in Google Maps</a><a class="btn" href="https://keralafarmtourism.com/farms/chola-farm-resorts-kochi-city" target="_blank" rel="noopener">🌿 Resort website</a></div>
+      <div class="sec">GOOD TO KNOW</div>
+      <div class="fac">
+        <div><b>🕢 Reach by 7.30 AM</b>Team Registration opens at 7.30. Show your Auction Pass at the desk.</div>
+        <div><b>🍽️ Food</b>Breakfast, lunch and two tea breaks are served at the venue.</div>
+        <div><b>📶 Wi-Fi</b>Venue Wi-Fi is arranged. Owners, keep your mobile hotspot ready as standby.</div>
+        <div><b>🔋 Power</b>Come with your bidding device fully charged. Bring a charger and power bank.</div>
+        <div><b>🚗 Parking</b>Please car-pool. Fewer vehicles, easier parking. Use the Ride Board.</div>
+        <div><b>🔇 Hall</b>Closed-door hall. Phones on silent during bidding.</div>
+      </div>
+      <div class="sec">PROPERTY CONTACT</div>
+      <div class="ct"><div class="who"><b>Mijon</b><span>Chola Farm Resorts · directions</span></div><a class="btn" href="tel:+918078480431">📞 Call</a></div>`;
+  } else if (curTab === 'uniform') {
+    P.innerHTML = `<div class="sec" style="text-align:center">INTRODUCING</div><div class="big" style="margin-top:4px">THE BID BLAZER</div><div class="note" style="margin-bottom:16px">One auction uniform for Owners, Drafted Players and Committee.</div>
+      <div class="blz"><img src="blazer.jpg" alt="The Bid Blazer – navy polo with white yoke and orange trims, XBID logo on the back"></div>
+      <div class="big">Suit up. <span>Bid big.</span></div><div class="note">#WearTheBlazer</div>`;
+  } else if (curTab === 'auction') {
+    P.innerHTML = `<div class="sec">HOW THE DAY RUNS</div><ul class="pts">
+      <li><b>Closed-door auction.</b> Only Owners, Drafted Players, Committee and approved Auction Assistants are inside. Everyone else watches live on <b>TENVOX Bidcast</b>.</li>
+      <li><b>Max 3 at each team table</b> – owner, drafted players and the auction assistant, if any.</li>
+      <li><b>Bidding is on XBID.</b> Each team bids only from its own logged-in device. Your team's login is shared with you privately – never share it.</li>
+      <li><b>Players are called category-wise</b>, Conquerors first, highest Skill Rating first; random pick in the later rounds.</li>
+      <li><b>Each team builds a 14-player squad</b> (including owner and drafted players) within the point purse, squad cap and category limits of the Rule Book.</li>
+      <li><b>Tied bids</b> go to a 3-minute closed cash bid among the tied teams (Rule 9.3).</li>
+      <li><b>Need help?</b> Use the hand-raise button in XBID; volunteers will come to your table.</li>
+      <li><b>Stay till the end.</b> Teams stay at the table until the full auction ends, even if the squad is complete.</li>
+      <li><b>Practice:</b> the XBID practice room is open until 11 Dec, 6.00 PM.</li></ul>`;
+  } else if (curTab === 'rides') renderRides();
+  else if (curTab === 'contacts') {
+    P.innerHTML = `<div class="ct"><div class="who"><b>KNPL Committee</b><span>General help on the day</span></div><a class="btn wa" href="https://wa.me/919995117684" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="tel:+919995117684">📞</a></div>
+      <div class="ct"><div class="who"><b>Krishnadas M N</b><span>Auction queries</span></div><a class="btn wa" href="https://wa.me/919986218725" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="tel:+919986218725">📞</a></div>
+      <div class="ct"><div class="who"><b>Mijon · Chola Farm Resorts</b><span>Venue &amp; directions</span></div><a class="btn" href="tel:+918078480431">📞 Call</a></div>`;
+  }
+}
+
+/* ---------- ride board */
+let BOARD = null;
+async function renderRides() {
+  const P = $('panel');
+  const sum = INFO ? `<div class="cards2" style="margin-top:0"><div class="mini"><b style="color:var(--green)">${INFO.seats}</b><span>seats free</span></div><div class="mini"><b style="color:var(--amber)">${INFO.needing}</b><span>still need a ride</span></div></div>` : '';
+  if (!INFO || !INFO.board) { P.innerHTML = `<div class="sec">RIDE BOARD</div><div style="font:700 22px/1.2 var(--disp);margin:6px 0 10px">Opens after replies close · 10 Dec, 8.30 PM</div>${sum}<p style="color:var(--soft)">Tell us in your Auction Pass if you are driving (car or bike) or need a ride. When the board opens, everyone who needs a ride picks a free seat – first come, first served – and you'll get a WhatsApp button to talk to each other.</p><ul class="pts"><li>🏍️ Pillion riders: two helmets, please.</li><li>Carry your licence. Start early – registration is at 7.30 AM.</li></ul>`; return; }
+  if (!ME) { P.innerHTML = `<div class="sec">RIDE BOARD · OPEN</div>${sum}<p style="color:var(--soft)">Sign in with your Auction Pass to see the rides and take a seat.</p><button class="go" onclick="openFlow()">Sign in</button>`; return; }
+  P.innerHTML = '<div class="note">Loading rides…</div>';
+  try { BOARD = await api({ fn: 'board', token: ME.token }); } catch (e) { P.innerHTML = `<div class="err">${esc(e.message)}</div>`; if (/sign in/i.test(e.message)) signOut(); return; }
+  const mine = BOARD.resp && BOARD.resp.travel ? BOARD.resp.travel.mode : '';
+  const areas = {}; for (const d of BOARD.drivers) (areas[d.area] = areas[d.area] || { d: [], n: [] }).d.push(d); for (const n of BOARD.needs) (areas[n.area] = areas[n.area] || { d: [], n: [] }).n.push(n);
+  let h = `<div class="sec">RIDE BOARD · LIVE</div>${sum}`;
+  if (BOARD.ride && BOARD.ride.role === 'rider') h += `<div class="ride" style="margin:14px 0 0">✅ You're riding with <b>${esc(BOARD.ride.name)}</b> ${BOARD.ride.mode === 'bike' ? '🏍️' : '🚗'} · ${esc(BOARD.ride.area)} · ${esc(when(BOARD.ride))}<div class="btns" style="margin-top:8px"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(BOARD.ride.ph, 'Hi ' + BOARD.ride.name + ', I am riding with you to the KNPL-7 Mega Auction on 12 Dec. Where and when shall we meet?')}">WhatsApp ${esc(BOARD.ride.name.split(' ')[0])}</a><button class="btn" onclick="leaveSeat()">Release seat</button></div></div>`;
+  if (BOARD.ride && BOARD.ride.role === 'driver') h += `<div class="ride" style="margin:14px 0 0">🚗 Riding with you: ${BOARD.ride.riders.map((r) => `<a class="btn wa" style="margin:6px 6px 0 0" target="_blank" rel="noopener" href="${waLink(r.ph, 'Hi ' + r.name + ', you are riding with me to the KNPL-7 Mega Auction on 12 Dec. Let us fix the pickup point and time.')}">${esc(r.name)}</a>`).join('')}</div>`;
+  if (mine !== 'need' && !(BOARD.ride && BOARD.ride.role === 'driver')) h += `<p class="note" style="text-align:left;margin-top:12px">To take a seat, your travel plan must say "Need a ride". <a href="#" onclick="openFlow(2);return false">Change my plan</a></p>`;
+  const keys = Object.keys(areas).sort((a, b) => (areas[b].d.length - areas[a].d.length));
+  if (!keys.length) h += '<p class="note">No rides offered yet.</p>';
+  for (const a of keys) {
+    h += `<div class="area"><h4>${esc(a || 'OTHER').toUpperCase()} → VENUE</h4>`;
+    for (const d of areas[a].d) {
+      const free = d.cap - d.riders.length, isMine = BOARD.ride && BOARD.ride.role === 'rider' && BOARD.ride.name === d.name;
+      h += `<div class="drv"><div class="e">${d.mode === 'bike' ? '🏍️' : '🚗'}</div><div class="i"><b>${esc(d.name)}</b><span>${esc(when(d) || 'time flexible')}${d.ret ? ' · return too' : ''}${d.team ? ' · ' + esc(d.team) : ''}${d.note ? ' · ' + esc(d.note) : ''}</span><div class="seats">${Array.from({ length: d.cap }, (_, i) => `<i class="${i < d.riders.length ? 't' : ''}"></i>`).join('')}</div>${d.riders.length ? `<span>With: ${d.riders.map(esc).join(', ')}</span>` : ''}</div>${mine === 'need' && d.id !== VIEW?.me?.id ? `<button ${free <= 0 || isMine ? 'disabled' : ''} onclick="takeSeat('${esc(d.id)}')">${isMine ? 'Yours ✓' : free <= 0 ? 'Full' : 'Take seat'}</button>` : ''}</div>`;
+    }
+    const wait = areas[a].n.filter((n) => !n.with); if (wait.length) h += `<div class="note" style="text-align:left">🙋 Need a ride: ${wait.map((n) => esc(n.name) + (when(n) ? ' (' + esc(when(n)) + ')' : '')).join(', ')}</div>`;
+    h += '</div>';
+  }
+  P.innerHTML = h;
+}
+async function takeSeat(id) { try { await api({ fn: 'take', token: ME.token, driver: id }); toast('Seat taken! Say hi on WhatsApp.'); await loadInfo(); await refreshMe(); renderRides(); } catch (e) { toast(e.message); renderRides(); } }
+async function leaveSeat() { try { await api({ fn: 'leave', token: ME.token }); toast('Seat released.'); await loadInfo(); await refreshMe(); renderRides(); } catch (e) { toast(e.message); } }
+
+/* ---------- the flow */
+let F = {};
+function openFlow(step) { $('sheet').hidden = false; document.body.style.overflow = 'hidden'; if (ME && VIEW) { F = { status: VIEW.resp?.status || '', travel: Object.assign({ mode: '', seats: 3, area: '', date: 'Sat, 12 Dec', time: '', ret: true, note: '' }, VIEW.resp?.travel || {}), pledge: !!VIEW.resp?.pledge }; step == null ? (VIEW.resp ? showPass() : stepReply()) : step === 2 ? stepTravel() : stepReply(); } else { F = { role: '' }; stepWho(); } }
+function closeFlow() { $('sheet').hidden = true; document.body.style.overflow = ''; }
+$('sheet').onclick = (e) => { if (e.target === $('sheet')) closeFlow(); };
+$('ctaBtn').onclick = () => openFlow();
+function head(n, total, label) { return `<div class="sh"><div><div class="stp">${label}</div>${total ? `<div class="dots" style="margin-top:6px">${Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div><button class="xb" onclick="closeFlow()" aria-label="Close">✕</button></div>`; }
+
+function stepWho() {
+  const L = INFO ? INFO.list : [];
+  const box = $('box');
+  if (!INFO || !INFO.ready) { box.innerHTML = head(0, 0, 'AUCTION PASS') + `<div class="q">Almost ready…<small>The list is being loaded by the committee. Please try again in a little while.</small></div><button class="go" onclick="closeFlow()">OK</button>`; return; }
+  box.innerHTML = head(1, 5, 'STEP 1 · WHO ARE YOU?') + `<div class="q">Find your name</div><div class="roles" id="rls">${ROLES.map(([k, n]) => `<button class="rl" data-k="${k}" aria-pressed="${F.role === k}">${n}</button>`).join('')}</div><input class="in" id="srch" placeholder="Search your name or team" style="margin-top:12px" autocomplete="off"><div class="names" id="nms"></div>`;
+  const draw = () => {
+    const q = $('srch').value.trim().toLowerCase();
+    const rows = L.filter((p) => (!F.role || (p.roles || []).includes(F.role)) && (!q || (p.name + ' ' + p.team).toLowerCase().includes(q))).sort((a, b) => a.name.localeCompare(b.name));
+    $('nms').innerHTML = rows.map((p) => `<button class="nm" data-id="${esc(p.id)}"><img src="${logo(p.team)}" alt=""><div><b>${esc(p.name)}</b><span>${esc(roleText(p.roles))}${p.team ? ' · ' + esc(p.team) : ''}</span></div>${p.st === 'in' ? '<span class="ok">✓ IN</span>' : ''}</button>`).join('') || '<div class="note" style="padding:14px">No match. If your name is missing, call the committee.</div>';
+  };
+  $('rls').onclick = (e) => { const b = e.target.closest('.rl'); if (!b) return; F.role = F.role === b.dataset.k ? '' : b.dataset.k; [...$('rls').children].forEach((x) => x.setAttribute('aria-pressed', x.dataset.k === F.role)); draw(); };
+  $('srch').oninput = draw; $('nms').onclick = (e) => { const b = e.target.closest('.nm'); if (b) { F.id = b.dataset.id; stepPin(); } };
+  draw();
+}
+function stepPin() {
+  const p = INFO.list.find((x) => x.id === F.id);
+  $('box').innerHTML = head(1, 5, 'STEP 1 · CONFIRM IT\'S YOU') + `<div style="display:flex;gap:12px;align-items:center;margin-bottom:14px"><img src="${logo(p.team)}" style="width:46px;height:46px;object-fit:contain" alt=""><div><b style="font-size:18px">${esc(p.name)}</b><div style="font-size:13px;color:var(--mute)">${esc(roleText(p.roles))}${p.team ? ' · ' + esc(p.team) : ''}</div></div></div><div class="q" style="font-size:20px">Last 4 digits of your mobile number<small>The number registered with KNPL. Checked privately – never shown.</small></div><div class="pin" id="pin">${'<input inputmode="numeric" maxlength="1" autocomplete="off">'.repeat(4)}</div><div class="err" id="err"></div><button class="go" id="goPin">Continue</button><button class="go ghost" onclick="stepWho()">← Not me</button>`;
+  const ins = [...$('pin').children]; ins[0].focus();
+  ins.forEach((el, i) => { el.oninput = () => { el.value = el.value.replace(/\D/g, '').slice(-1); if (el.value && ins[i + 1]) ins[i + 1].focus(); if (ins.every((x) => x.value)) $('goPin').click(); }; el.onkeydown = (e) => { if (e.key === 'Backspace' && !el.value && ins[i - 1]) ins[i - 1].focus(); }; });
+  $('goPin').onclick = async () => {
+    const pin = ins.map((x) => x.value).join(''); if (pin.length < 4) return;
+    $('goPin').disabled = true; $('err').textContent = '';
+    try { const r = await api({ fn: 'login', id: F.id, pin }); ME = { token: r.token }; store.set('knplPassTok', r.token); VIEW = r; F = { status: r.resp?.status || '', travel: Object.assign({ mode: '', seats: 3, area: '', date: 'Sat, 12 Dec', time: '', ret: true, note: '' }, r.resp?.travel || {}), pledge: !!r.resp?.pledge }; r.resp ? showPass() : stepReply(); updateCta(); }
+    catch (e) { $('err').textContent = e.message; ins.forEach((x) => (x.value = '')); ins[0].focus(); $('goPin').disabled = false; }
+  };
+}
+function stepReply() {
+  const first = VIEW.me.name.split(' ')[0];
+  $('box').innerHTML = head(2, 5, 'STEP 2 · ARE YOU IN?') + `<div class="q">${esc(first)}, are you joining us on 12 Dec?</div><div class="choice" id="ch">
+    <button class="ch" data-v="in" aria-pressed="${F.status === 'in'}"><span class="e">✅</span><div><b>I'm In</b><span>See you at the table at 7.30 AM</span></div></button>
+    <button class="ch" data-v="maybe" aria-pressed="${F.status === 'maybe'}"><span class="e">🤔</span><div><b>Maybe</b><span>I'll confirm before 10 Dec, 8.30 PM</span></div></button>
+    <button class="ch" data-v="no" aria-pressed="${F.status === 'no'}"><span class="e">❌</span><div><b>Can't make it</b><span>My team will be informed</span></div></button></div><div class="err" id="err"></div>`;
+  $('ch').onclick = async (e) => { const b = e.target.closest('.ch'); if (!b) return; F.status = b.dataset.v; if (F.status === 'in') return stepTravel(); await doSave(); };
+}
+function stepTravel() {
+  const t = F.travel;
+  $('box').innerHTML = head(3, 5, 'STEP 3 · HOW ARE YOU COMING?') + `<div class="q">Travel plan<small>Helps us pool rides. Fewer vehicles, easier parking.</small></div><div class="choice grid2" id="md">
+    <button class="ch" data-v="car" aria-pressed="${t.mode === 'car'}"><span class="e">🚗</span><div><b>Car</b><span>I have seats</span></div></button>
+    <button class="ch" data-v="bike" aria-pressed="${t.mode === 'bike'}"><span class="e">🏍️</span><div><b>Bike</b><span>Pillion free</span></div></button>
+    <button class="ch" data-v="need" aria-pressed="${t.mode === 'need'}"><span class="e">🙋</span><div><b>Need a ride</b><span>Car or bike OK</span></div></button>
+    <button class="ch" data-v="own" aria-pressed="${t.mode === 'own'}"><span class="e">👍</span><div><b>Own way</b><span>All sorted</span></div></button></div>
+    <div id="more"></div><div class="err" id="err"></div><button class="go" id="nx">Next · Take the pledge</button><button class="go ghost" onclick="stepReply()">← Back</button>`;
+  const more = () => {
+    const m = t.mode; if (!m || m === 'own') { $('more').innerHTML = ''; return; }
+    $('more').innerHTML = (m === 'car' ? `<div class="lbl">FREE SEATS</div><div class="step"><button id="sm">−</button><b id="sv">${t.seats}</b><button id="sp">+</button></div>` : '') +
+      `<div class="lbl">STARTING FROM</div><select class="in" id="ar"><option value="">Choose area</option>${AREAS.map((a) => `<option ${t.area === a ? 'selected' : ''}>${a}</option>`).join('')}</select>
+      <div class="lbl">DEPARTURE DATE</div><div class="choice grid2" id="dt">${DATES.map((d) => `<button class="ch" style="padding:12px" data-v="${d}" aria-pressed="${t.date === d}"><span class="e" style="font-size:20px">📅</span><div><b style="font-size:15px">${d}</b><span>${d.startsWith('Fri') ? 'Day before' : 'Auction day'}</span></div></button>`).join('')}</div>
+      <div class="lbl">${m === 'need' ? 'PREFERRED DEPARTURE TIME' : 'LEAVING AT'}</div><select class="in" id="tm"><option value="">Choose time</option>${(TIMES[t.date] || TIMES['Sat, 12 Dec']).map((a) => `<option ${t.time === a ? 'selected' : ''}>${a}</option>`).join('')}</select>
+      <div class="lbl">${m === 'need' ? 'PICKUP POINT / NOTE' : 'ROUTE / PICKUP NOTE'}</div><input class="in" id="nt" maxlength="80" placeholder="${m === 'need' ? 'e.g. near Aluva bus stand' : 'e.g. via Aluva, NH 544'}" value="${esc(t.note)}">
+      <button class="tog" id="rt" aria-pressed="${!!t.ret}"><i></i><div><b>Return trip too</b><div style="font-size:12px;color:var(--mute)">After the 6 PM group photo</div></div></button>`;
+    if (m === 'car') { $('sm').onclick = () => { t.seats = Math.max(1, t.seats - 1); $('sv').textContent = t.seats; }; $('sp').onclick = () => { t.seats = Math.min(6, t.seats + 1); $('sv').textContent = t.seats; }; }
+    $('dt').onclick = (e) => { const b = e.target.closest('.ch'); if (!b) return; if (t.date !== b.dataset.v) t.time = ''; t.date = b.dataset.v; more(); };
+    $('ar').onchange = (e) => (t.area = e.target.value); $('tm').onchange = (e) => (t.time = e.target.value); $('nt').oninput = (e) => (t.note = e.target.value);
+    $('rt').onclick = () => { t.ret = !t.ret; $('rt').setAttribute('aria-pressed', t.ret); };
+  };
+  $('md').onclick = (e) => { const b = e.target.closest('.ch'); if (!b) return; t.mode = b.dataset.v; [...$('md').children].forEach((x) => x.setAttribute('aria-pressed', x === b)); more(); };
+  more();
+  $('nx').onclick = () => { if (!t.mode) return ($('err').textContent = 'Please choose how you are coming.'); if (t.mode !== 'own' && !t.area) return ($('err').textContent = 'Please choose where you start from.'); if (t.mode !== 'own' && !t.date) return ($('err').textContent = 'Please choose your departure date.'); F.pledge ? doSave() : stepPledge(0); };
+}
+function stepPledge(i) {
+  if (i < RULES.length) {
+    $('box').innerHTML = head(4, 5, 'STEP 4 · THE CODE OF CONDUCT') + `<div class="q" style="font-size:20px">Bid Bold. Play Fair.<small>Tap through all 8 – it takes 20 seconds.</small></div><div class="rc"><div class="no">RULE ${i + 1} OF 8</div><b>${RULES[i][0]}</b><span>${RULES[i][1]}</span><div class="rprog">${RULES.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div></div><button class="go" id="nx">${i === RULES.length - 1 ? 'Got it' : 'Got it · Next rule'}</button>${i ? `<button class="go ghost" onclick="stepPledge(${i - 1})">← Back</button>` : `<button class="go ghost" onclick="stepTravel()">← Back</button>`}`;
+    $('nx').onclick = () => stepPledge(i + 1); return;
+  }
+  $('box').innerHTML = head(4, 5, 'STEP 4 · THE KNPL PLEDGE') + `<div class="cards2" style="margin-top:0"><div class="mini" style="border-color:rgba(255,184,77,.5)"><b style="color:var(--amber)">WARNING</b><span>First breach · acknowledge to bid again</span></div><div class="mini" style="border-color:rgba(255,107,94,.5)"><b style="color:var(--red)">MARKING</b><span>Repeat breach · recorded against the team</span></div></div><div class="pledge" style="font-size:22px;padding:22px"><small>THE KNPL PLEDGE</small>${PLEDGE}</div><div class="err" id="err"></div><button class="go" id="pl">✋ I Pledge</button><button class="go ghost" onclick="stepPledge(7)">← Back</button>`;
+  $('pl').onclick = () => { F.pledge = true; doSave(); };
+}
+async function doSave() {
+  const b = document.querySelector('#box .go'); if (b) b.disabled = true;
+  try { VIEW = await api({ fn: 'save', token: ME.token, status: F.status, pledge: F.pledge, travel: F.travel }); await loadInfo(); updateCta(); showPass(F.status === 'in'); }
+  catch (e) { const er = $('err'); if (er) er.textContent = e.message; else toast(e.message); if (b) b.disabled = false; if (/sign in/i.test(e.message)) signOut(); }
+}
+function showPass(celebrate) {
+  const v = VIEW, r = v.resp || {}, me = v.me, t = r.travel || {};
+  const st = r.status === 'in' ? '<span class="badge in">✅ CONFIRMED</span>' : r.status === 'maybe' ? '<span class="badge maybe">🤔 MAYBE</span>' : '<span class="badge no">❌ NOT COMING</span>';
+  const tv = { car: '🚗 Driving' + (t.seats ? ' · ' + t.seats + ' seat' + (t.seats > 1 ? 's' : '') + ' free' : ''), bike: '🏍️ Bike · pillion free', need: '🙋 Needs a ride', own: '👍 Own way' }[t.mode] || '–';
+  const green = r.status === 'in' && (t.mode === 'car' || t.mode === 'bike' || (t.mode === 'need' && r.with));
+  let ride = '';
+  if (v.ride && v.ride.role === 'rider') ride = `<div class="ride">🌱 Riding with <b>${esc(v.ride.name)}</b> ${v.ride.mode === 'bike' ? '🏍️' : '🚗'} · ${esc(v.ride.area)} · ${esc(when(v.ride))}</div>`;
+  if (v.ride && v.ride.role === 'driver') ride = `<div class="ride">🌱 Riding with you: <b>${v.ride.riders.map((x) => esc(x.name)).join(', ')}</b></div>`;
+  $('box').innerHTML = head(5, 5, r.status === 'in' ? 'STEP 5 · YOUR AUCTION PASS' : 'YOUR REPLY') +
+    (r.status === 'in' ? `<div class="pass"><div class="ph"><img class="k" src="../bidcast/knpl-logo.png" alt=""><img class="x" src="../auction/m/xbid-dark.png" alt=""></div><div class="pk">KNPL-7 MEGA AUCTION</div><div class="pt">AUCTION PASS</div>
+      <div class="who"><img src="${logo(me.team)}" alt=""><div><b>${esc(me.name)}</b><span>${esc(roleText(me.roles))}${me.team ? '<br>' + esc(me.team) : ''}</span></div></div>
+      <div class="meta"><div><small>DATE</small><b>Sat, 12 Dec 2026</b></div><div><small>REPORT BY</small><b>7.30 AM</b></div><div><small>VENUE</small><b>Chola Farm Resorts</b></div><div><small>DRESS</small><b>The Bid Blazer</b></div><div style="grid-column:1/-1"><small>TRAVEL</small><b>${tv}${t.area ? ' · from ' + esc(t.area) : ''}${when(t) ? ' · ' + esc(when(t)) : ''}</b></div></div>${ride}
+      <div class="tear"></div><div class="pf"><div><small>PASS NO.</small><div class="num">${esc(me.pass)}</div></div><div style="text-align:right">${st}${green ? '<div style="margin-top:6px"><span class="badge in">🌱 GREEN BIDDER</span></div>' : ''}</div></div></div>
+      <p class="note" style="margin-top:12px">✋ Pledge taken. Show this pass at the registration desk.</p>`
+    : `<div class="q">${r.status === 'maybe' ? 'Noted – please confirm before 10 Dec, 8.30 PM.' : 'We\'ll miss you at the table.'}<small>${r.status === 'maybe' ? 'Your team is counting on you for the Full House.' : 'Thanks for letting us know. You can change this until 10 Dec, 8.30 PM.'}</small></div>${st}`) +
+    `<div class="btns">${r.status === 'in' ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('I\'m IN for the KNPL-7 Mega Auction 🔨 · Sat 12 Dec · Chola Farm Resorts. Bid Bold. Play Fair. Claim your Auction Pass: ' + location.href.split('#')[0])}">Share on WhatsApp</a><a class="btn" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('KNPL-7 Mega Auction')}&dates=20261212T014500Z/20261212T123000Z&location=${encodeURIComponent('Chola Farm Resorts, Karukutty, Angamaly')}&details=${encodeURIComponent('Report by 7.30 AM. Wear The Bid Blazer.')}">📆 Calendar</a>` : ''}${v.locked ? '' : '<button class="btn" onclick="stepReply()">✏️ Change reply</button>'}<button class="btn" onclick="signOut();closeFlow()">Sign out</button></div>`;
+  if (celebrate) confetti();
+}
+function updateCta() { if (VIEW && VIEW.resp) { $('ctaBtn').firstChild.textContent = VIEW.resp.status === 'in' ? 'View my Auction Pass' : 'View / change my reply'; } else $('ctaBtn').firstChild.textContent = 'Claim my Auction Pass'; }
+function signOut() { ME = null; VIEW = null; store.set('knplPassTok', null); updateCta(); }
+async function refreshMe() { if (!ME) return; try { VIEW = await api({ fn: 'me', token: ME.token }); updateCta(); } catch (e) { if (/sign in/i.test(e.message)) signOut(); } }
+
+function confetti() {
+  const c = $('conf'); c.hidden = false; c.width = innerWidth; c.height = innerHeight; const x = c.getContext('2d');
+  const cols = ['#f0c04c', '#12cc7e', '#ffffff', '#f6d47c', '#e2552b']; const P = Array.from({ length: 140 }, () => ({ x: innerWidth / 2, y: innerHeight * 0.35, vx: (Math.random() - 0.5) * 14, vy: Math.random() * -14 - 4, s: 4 + Math.random() * 6, c: cols[(Math.random() * cols.length) | 0], r: Math.random() * 6 }));
+  let f = 0; (function loop() { x.clearRect(0, 0, c.width, c.height); for (const p of P) { p.vy += 0.4; p.x += p.vx; p.y += p.vy; p.r += 0.2; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6); x.restore(); } if (++f < 120) requestAnimationFrame(loop); else c.hidden = true; })();
+}
+
+renderTab();
+loadInfo().then(refreshMe);
+setInterval(loadInfo, 30000);
+</script>
+</body>
+</html>

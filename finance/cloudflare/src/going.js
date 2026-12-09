@@ -1,0 +1,192 @@
+/* KNPL-7 Mega Auction – Auction Pass (who is going, the pledge, and ride sharing).
+ * One Durable Object (SQLite). The people list (with mobile numbers) is never in the public site: the admin imports it once.
+ * A person signs in with his name + the last 4 digits of his own mobile, which is checked here only. */
+import { DurableObject } from 'cloudflare:workers';
+import { createHash, randomBytes } from 'node:crypto';
+
+const ADMIN_HASH = 'cdfad534b39f9cf89bbd7f29164bd57179472c70df9f4ddd827c40eb8737276c';  // sha256('knpl7-going:' + admin code)
+const DEADLINE = Date.UTC(2026, 11, 10, 15, 0);      // 10 Dec 2026, 8:30 PM IST: replies close
+const EVENT = Date.UTC(2026, 11, 12, 1, 45);         // 12 Dec 2026, 7:15 AM IST
+const STATUS = { in: 1, maybe: 1, no: 1 };
+const MODES = { car: 1, bike: 1, need: 1, own: 1 };
+
+function err(msg) { const e = new Error(msg); e.user = true; return e; }
+const sha = (s) => createHash('sha256').update(String(s)).digest('hex');
+const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n || 80);
+
+export class GoingDO extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec('CREATE TABLE IF NOT EXISTS g (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
+  }
+  get(k, d) { const r = this.sql.exec('SELECT v FROM g WHERE k = ?', k).toArray()[0]; return r ? JSON.parse(r.v) : d; }
+  put(k, v) { this.sql.exec('INSERT OR REPLACE INTO g (k, v) VALUES (?, ?)', k, JSON.stringify(v)); }
+  del(k) { this.sql.exec('DELETE FROM g WHERE k = ?', k); }
+  people() { return this.get('roster', []); }
+  resp(id) { return this.get('r:' + id, null); }
+  allResp() { const o = {}; for (const r of this.sql.exec("SELECT k, v FROM g WHERE k LIKE 'r:%'").toArray()) o[r.k.slice(2)] = JSON.parse(r.v); return o; }
+  settings() { return this.get('set', { board: false, lockAfter: DEADLINE }); }
+
+  async run(body) {
+    try { return { ok: true, result: this.call(body || {}) }; }
+    catch (e) { return { ok: false, error: e.user ? e.message : 'Something went wrong. Please try again.' }; }
+  }
+
+  call(b) {
+    const fn = String(b.fn || '');
+    if (fn.startsWith('a')) {
+      if (sha('knpl7-going:' + String(b.admin || '')) !== ADMIN_HASH) throw err('Admin code is not correct.');
+      return this.admin(fn, b);
+    }
+    if (fn === 'info') return this.info();
+    if (fn === 'login') return this.login(b);
+    const me = this.who(b.token);
+    if (fn === 'me') return this.view(me);
+    if (fn === 'save') return this.save(me, b);
+    if (fn === 'board') return this.board(me);
+    if (fn === 'take') return this.take(me, String(b.driver || ''));
+    if (fn === 'leave') return this.leave(me);
+    throw err('Bad request.');
+  }
+
+  /* ---------- public summary: names, roles, teams and who is in (never mobile numbers) */
+  info() {
+    const ppl = this.people(), rs = this.allResp(), s = this.settings();
+    const list = ppl.map((p) => { const r = rs[p.id]; return { id: p.id, name: p.name, roles: p.roles, team: p.team || '', st: r ? r.status : '', pledged: !!(r && r.pledge), green: !!(r && r.travel && r.travel.mode !== 'own' && r.status === 'in' && (r.travel.mode !== 'need' || r.with)) }; });
+    let seats = 0, needing = 0;
+    for (const p of ppl) { const r = rs[p.id]; if (!r || r.status !== 'in' || !r.travel) continue;
+      if (r.travel.mode === 'car' || r.travel.mode === 'bike') seats += Math.max(0, this.cap(r) - (r.riders || []).length);
+      if (r.travel.mode === 'need' && !r.with) needing++; }
+    return { now: Date.now(), deadline: s.lockAfter, event: EVENT, board: !!s.board, list, seats, needing, ready: ppl.length > 0 };
+  }
+
+  /* ---------- sign in: name + last 4 digits of own mobile (rate limited) */
+  login(b) {
+    const id = String(b.id || ''), pin = String(b.pin || '').replace(/\D/g, '');
+    const p = this.people().find((x) => x.id === id);
+    if (!p) throw err('Please pick your name from the list.');
+    const lk = 'lim:' + id, lim = this.get(lk, { n: 0, t: 0 });
+    if (lim.n >= 6 && Date.now() - lim.t < 30 * 60000) throw err('Too many wrong tries. Please try again after 30 minutes, or call the committee.');
+    if (pin.length !== 4 || !p.ph.endsWith(pin)) { this.put(lk, { n: (Date.now() - lim.t < 30 * 60000 ? lim.n : 0) + 1, t: Date.now() }); throw err('Those 4 digits do not match the mobile number we have for you.'); }
+    this.del(lk);
+    const token = randomBytes(18).toString('hex');
+    this.put('t:' + token, id);
+    return Object.assign({ token }, this.view(p));
+  }
+  who(token) {
+    const id = token ? this.get('t:' + String(token), null) : null;
+    const p = id && this.people().find((x) => x.id === id);
+    if (!p) throw err('Please sign in again.');
+    return p;
+  }
+  view(p) {
+    const r = this.resp(p.id); const s = this.settings();
+    const out = { me: { id: p.id, name: p.name, roles: p.roles, team: p.team || '', pass: p.pass || p.id }, resp: r, locked: Date.now() > s.lockAfter, board: !!s.board };
+    if (r && r.with) { const d = this.people().find((x) => x.id === r.with), dr = this.resp(r.with); if (d && dr) out.ride = { role: 'rider', name: d.name, ph: d.ph, mode: dr.travel.mode, area: dr.travel.area, date: dr.travel.date, time: dr.travel.time }; }
+    if (r && r.riders && r.riders.length) out.ride = { role: 'driver', riders: r.riders.map((i) => { const q = this.people().find((x) => x.id === i); return q ? { name: q.name, ph: q.ph } : null; }).filter(Boolean) };
+    return out;
+  }
+
+  /* ---------- save my reply */
+  save(p, b) {
+    if (Date.now() > this.settings().lockAfter) throw err('Replies closed on 10 Dec, 8:30 PM. Please call the committee for any change.');
+    const status = String(b.status || ''); if (!STATUS[status]) throw err('Please choose In, Maybe or Can\'t make it.');
+    const old = this.resp(p.id) || {};
+    const r = { status, pledge: !!b.pledge || !!old.pledge, at: Date.now(), first: old.first || Date.now(), riders: old.riders || [], with: old.with || '' };
+    if (status === 'in') {
+      if (!r.pledge) throw err('Please take the pledge to get your Auction Pass.');
+      const t = b.travel || {}, mode = String(t.mode || '');
+      if (!MODES[mode]) throw err('Please tell us how you are coming.');
+      r.travel = { mode, seats: mode === 'car' ? Math.max(1, Math.min(6, parseInt(t.seats, 10) || 1)) : mode === 'bike' ? 1 : 0,
+        area: clean(t.area, 40), date: clean(t.date, 16), time: clean(t.time, 10), ret: !!t.ret, note: clean(t.note, 80) };
+      if (mode !== 'own' && !r.travel.area) throw err('Please choose where you start from.');
+      if (mode !== 'own' && !r.travel.date) throw err('Please choose your departure date.');
+    }
+    // a changed plan releases ride links that no longer fit
+    const isDriver = r.status === 'in' && r.travel && (r.travel.mode === 'car' || r.travel.mode === 'bike');
+    if (!isDriver && r.riders.length) { for (const i of r.riders) { const q = this.resp(i); if (q) { q.with = ''; this.put('r:' + i, q); } } r.riders = []; }
+    if (isDriver && r.riders.length > this.cap(r)) { for (const i of r.riders.slice(this.cap(r))) { const q = this.resp(i); if (q) { q.with = ''; this.put('r:' + i, q); } } r.riders = r.riders.slice(0, this.cap(r)); }
+    if (r.with && !(r.status === 'in' && r.travel && r.travel.mode === 'need')) { this.unlink(r.with, p.id); r.with = ''; }
+    this.put('r:' + p.id, r);
+    return this.view(p);
+  }
+  cap(r) { return r.travel ? (r.travel.mode === 'bike' ? 1 : r.travel.seats || 0) : 0; }
+  unlink(driverId, riderId) { const d = this.resp(driverId); if (d) { d.riders = (d.riders || []).filter((x) => x !== riderId); this.put('r:' + driverId, d); } }
+
+  /* ---------- the ride board (signed-in people only) */
+  board(p) {
+    const ppl = this.people(), rs = this.allResp(), name = (i) => (ppl.find((x) => x.id === i) || {}).name || '';
+    const drivers = [], needs = [];
+    for (const q of ppl) { const r = rs[q.id]; if (!r || r.status !== 'in' || !r.travel) continue;
+      const t = r.travel;
+      if (t.mode === 'car' || t.mode === 'bike') drivers.push({ id: q.id, name: q.name, team: q.team || '', mode: t.mode, area: t.area, date: t.date, time: t.time, ret: t.ret, note: t.note, cap: this.cap(r), riders: (r.riders || []).map(name) });
+      if (t.mode === 'need') needs.push({ id: q.id, name: q.name, team: q.team || '', area: t.area, date: t.date, time: t.time, ret: t.ret, with: r.with ? name(r.with) : '' });
+    }
+    return Object.assign(this.view(p), { drivers, needs, open: !!this.settings().board });
+  }
+  take(p, driverId) {
+    if (!this.settings().board) throw err('The Ride Board is not open yet.');
+    const me = this.resp(p.id); if (!me || me.status !== 'in' || !me.travel || me.travel.mode !== 'need') throw err('Only people who asked for a ride can take a seat. Change your travel to "Need a ride" first.');
+    const d = this.resp(driverId); if (!d || d.status !== 'in' || !d.travel || !(d.travel.mode === 'car' || d.travel.mode === 'bike')) throw err('That ride is no longer offered.');
+    if (driverId === p.id) throw err('That is your own ride.');
+    if (me.with === driverId) return this.board(p);
+    if ((d.riders || []).length >= this.cap(d)) throw err('Sorry, that seat was just taken. Pick another ride.');
+    if (me.with) this.unlink(me.with, p.id);
+    d.riders = (d.riders || []).concat(p.id); this.put('r:' + driverId, d);
+    me.with = driverId; this.put('r:' + p.id, me);
+    return this.board(p);
+  }
+  leave(p) { const me = this.resp(p.id); if (me && me.with) { this.unlink(me.with, p.id); me.with = ''; this.put('r:' + p.id, me); } return this.board(p); }
+
+  /* ---------- admin */
+  admin(fn, b) {
+    if (fn === 'aImport') {
+      const list = Array.isArray(b.roster) ? b.roster : [];
+      if (!list.length) throw err('Empty list.');
+      const cur = this.people(), have = new Set(cur.map((x) => x.id));
+      const merged = cur.slice();
+      for (const x of list) { const p = this.norm(x); if (!have.has(p.id)) { merged.push(p); have.add(p.id); } else if (b.replace) merged[merged.findIndex((y) => y.id === p.id)] = p; }
+      this.put('roster', merged); return this.adminView();
+    }
+    if (fn === 'aList') return this.adminView();
+    if (fn === 'aAdd') {
+      const ppl = this.people(); const n = ppl.filter((x) => /^AA-/.test(x.id)).length + 1;
+      const p = this.norm(Object.assign({}, b.person, { id: 'AA-' + String(n).padStart(2, '0') }));
+      if (p.ph.length < 10) throw err('Please give a 10-digit mobile number.');
+      if (ppl.some((x) => x.ph.slice(-10) === p.ph.slice(-10))) throw err('This mobile number is already in the list.');
+      ppl.push(p); this.put('roster', ppl); return this.adminView();
+    }
+    if (fn === 'aEdit') {
+      const ppl = this.people(), i = ppl.findIndex((x) => x.id === String(b.id)); if (i < 0) throw err('Not found.');
+      ppl[i] = this.norm(Object.assign({}, ppl[i], b.person || {}, { id: ppl[i].id })); this.put('roster', ppl); return this.adminView();
+    }
+    if (fn === 'aRemove') {
+      const id = String(b.id); const r = this.resp(id);
+      if (r && r.with) this.unlink(r.with, id);
+      if (r && r.riders) for (const i of r.riders) { const q = this.resp(i); if (q) { q.with = ''; this.put('r:' + i, q); } }
+      this.del('r:' + id); this.put('roster', this.people().filter((x) => x.id !== id)); return this.adminView();
+    }
+    if (fn === 'aSetStatus') {
+      const id = String(b.id); if (!this.people().some((x) => x.id === id)) throw err('Not found.');
+      const r = this.resp(id) || { first: Date.now(), riders: [], with: '' };
+      r.status = STATUS[b.status] ? b.status : ''; r.at = Date.now(); r.byAdmin = true; if (!r.status) { this.del('r:' + id); } else this.put('r:' + id, r);
+      return this.adminView();
+    }
+    if (fn === 'aCheckin') {
+      const ck = this.get('checkin', {}); const id = String(b.id); if (b.undo) delete ck[id]; else ck[id] = Date.now(); this.put('checkin', ck); return this.adminView();
+    }
+    if (fn === 'aSettings') {
+      const s = this.settings(); if ('board' in b) s.board = !!b.board; if (b.lockAfter) s.lockAfter = Number(b.lockAfter) || s.lockAfter; this.put('set', s); return this.adminView();
+    }
+    throw err('Bad request.');
+  }
+  norm(x) {
+    const roles = (Array.isArray(x.roles) ? x.roles : String(x.roles || x.role || '').split(/\s*[&,\/]\s*/)).map((r) => clean(r, 30)).filter(Boolean);
+    return { id: clean(x.id, 20), name: clean(x.name, 60), roles, team: clean(x.team, 40), ph: String(x.ph || '').replace(/\D/g, '').slice(-10), pass: clean(x.pass || x.id, 20), cat: clean(x.cat, 30) };
+  }
+  adminView() {
+    const rs = this.allResp(), ck = this.get('checkin', {});
+    return { people: this.people().map((p) => Object.assign({}, p, { resp: rs[p.id] || null, checkin: ck[p.id] || 0 })), settings: this.settings(), now: Date.now() };
+  }
+}
