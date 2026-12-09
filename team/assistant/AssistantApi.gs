@@ -7,6 +7,7 @@
    4. Requests are APPROVED automatically when the owner ticks all 4 promises and the jersey confirmation (the server checks this). One approved assistant per team. To cancel one, set Status to REJECTED in tab "Requests": the team may then submit again.
    Owners are checked with the Team Desk code, exactly as the Food tab does. One approved assistant per team.
    ============================================================================ */
+var ADMIN_API = 'https://knpl7-finance-api.sobhapremierleague2020.workers.dev/auction/c/admin';
 var TEAMDESK_API = 'https://script.google.com/macros/s/AKfycbxX7MQ9VkfZo7USkdxQzldaOVKIkE8hFiwe-xZsJl_ynAKcGBu8wRX6OmwMBTb22ARg/exec';
 var HEAD = ['ts', 'team', 'status', 'name', 'phone', 'mail', 'size', 'sleeve', 'pname', 'num', 'owner', 'promises', 'jerseyTerms', 'note', 'pool'];
 // Rising Star Core pool players: Reg ID -> 10-digit mobile. Filled only in the deployed copy of this script (private); never commit real numbers.
@@ -16,7 +17,7 @@ function fail_(en, ml) { throw new Error(en + (ml ? '\n' + ml : '')); }
 function doGet() { return out_({ ok: true, service: 'KNPL-7 auction assistants' }); }
 function doPost(e) {
   try {
-    var b = JSON.parse(e.postData.contents), H = { ownerLogin: ownerLogin_, assistantState: state_, assistantSubmit: submit_, poolLookup: poolLookup_ }[b.fn];
+    var b = JSON.parse(e.postData.contents), H = { ownerLogin: ownerLogin_, assistantState: state_, assistantSubmit: submit_, poolLookup: poolLookup_, adminList: adminList_, adminSetStatus: adminSetStatus_ }[b.fn];
     if (!H) fail_('Unknown request.');
     return out_({ ok: true, result: H(b.args || {}) });
   } catch (err) { return out_({ ok: false, error: String((err && err.message) || err) }); }
@@ -44,6 +45,22 @@ function poolTaken_(id, team) {
   var v = sheet_().getDataRange().getValues();
   for (var i = 1; i < v.length; i++) if (String(v[i][14]) === id && String(v[i][2]) !== 'REJECTED' && String(v[i][1]) !== team) return true;
   return false;
+}
+function admin_(a) {
+  var r = UrlFetchApp.fetch(ADMIN_API, { method: 'post', contentType: 'application/json', payload: JSON.stringify({ code: String(a.code || '') }), muteHttpExceptions: true });
+  var j = {}; try { j = JSON.parse(r.getContentText()); } catch (e) {}
+  if (!j.ok) fail_('Wrong admin code.');
+}
+function adminList_(a) {
+  admin_(a); var v = sheet_().getDataRange().getValues(), r = [];
+  for (var i = 1; i < v.length; i++) r.push({ row: i + 1, ts: v[i][0], team: v[i][1], status: String(v[i][2] || 'PENDING'), name: v[i][3], phone: String(v[i][4]).replace(/\D/g, ''), mail: v[i][5], size: v[i][6], sleeve: v[i][7], pname: v[i][8], num: v[i][9], owner: v[i][10], pool: String(v[i][14] || '') });
+  return { requests: r };
+}
+function adminSetStatus_(a) {
+  admin_(a); var st = String(a.status || ''); if (['APPROVED', 'REJECTED'].indexOf(st) < 0) fail_('Unknown status.');
+  var s = sheet_(), row = Number(a.row), v = s.getRange(row, 1, 1, 3).getValues()[0];
+  if (row < 2 || String(v[1]) !== String(a.team)) fail_('The list changed. Refresh and try again.');
+  s.getRange(row, 3).setValue(st); return adminList_(a);
 }
 function state_(a) { return { requests: mine_(auth_(a.token).team) }; }
 function submit_(a) {

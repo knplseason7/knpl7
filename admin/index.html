@@ -70,11 +70,11 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
   function start() { loadMeta().then(draw); clearInterval(TMR); TMR = setInterval(function () { if (VIEW === 'contests') refresh().then(function () { loadMeta().then(function () { if (!SEL && !document.activeElement || document.activeElement.tagName !== 'INPUT') draw(); }); }); }, 15000); }
   /* ---------- shell */
   function draw() {
-    var navs = [['home', '🏠 Home'], ['contests', '🏆 Contests'], ['launch', '🚀 Launch'], ['sponsors', '🤝 Sponsors'], ['strategist', '♟️ Strategist'], ['finance', '💰 Finance Desk'], ['auction', '🔨 Mega Auction'], ['links', '🧰 All Tools']];
+    var navs = [['home', '🏠 Home'], ['contests', '🏆 Contests'], ['launch', '🚀 Launch'], ['sponsors', '🤝 Sponsors'], ['strategist', '♟️ Strategist'], ['assistants', '🧑‍💼 Assistants'], ['finance', '💰 Finance Desk'], ['auction', '🔨 Mega Auction'], ['links', '🧰 All Tools']];
     $('root').innerHTML = '<div class="hd"><img class="l" src="../bidcast/knpl-logo.png" alt=""><b>KNPL ADMIN DESK<small>KERALA NAMBOODIRIS PREMIER LEAGUE</small></b><span class="sp"></span><span class="pill ' + (PRACT ? 'pr' : 'on') + '">' + (PRACT ? 'PRACTICE ROOM' : 'REAL ROOM') + '</span><button class="btn sm" id="lo">Lock</button></div><div class="nav">' + navs.map(function (n) { return '<button data-v="' + n[0] + '" class="' + (VIEW === n[0] ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div><main id="mn"></main>';
-    [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { VIEW = b.getAttribute('data-v'); SEL = null; if (VIEW === 'contests') refresh().then(function () { loadMeta().then(draw); }); else if (VIEW === 'launch') loadLaunch().then(draw); else if (VIEW === 'sponsors') loadSp().then(draw); else if (VIEW === 'strategist') loadSt().then(draw); else draw(); }; });
+    [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { VIEW = b.getAttribute('data-v'); SEL = null; if (VIEW === 'contests') refresh().then(function () { loadMeta().then(draw); }); else if (VIEW === 'launch') loadLaunch().then(draw); else if (VIEW === 'sponsors') loadSp().then(draw); else if (VIEW === 'strategist') loadSt().then(draw); else if (VIEW === 'assistants') loadAs().then(draw); else draw(); }; });
     $('lo').onclick = function () { try { sessionStorage.removeItem(SK); } catch (e) {} CODE = ''; clearInterval(TMR); gate(); };
-    var m = $('mn'); ({ home: home, contests: contests, launch: launchView, sponsors: sponsorsView, strategist: strategistView, finance: financeView, auction: auction, links: links })[VIEW](m);
+    var m = $('mn'); ({ home: home, contests: contests, launch: launchView, sponsors: sponsorsView, strategist: strategistView, assistants: assistantsView, finance: financeView, auction: auction, links: links })[VIEW](m);
   }
   function tile(i, t, d, href, chips, soon) { return '<a class="tile' + (soon ? ' soon' : '') + '" ' + (href ? 'href="' + href + '" target="_blank" rel="noopener"' : '') + '><div class="ic">' + i + '</div><b>' + t + '</b><span class="d">' + d + '</span><div class="row">' + (chips || []).map(function (c) { return '<span class="chip ' + (c[1] || '') + '">' + c[0] + '</span>'; }).join('') + '</div></a>'; }
   var pr = PRACT ? '?room=practice' : '';
@@ -91,6 +91,7 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
       tile('🎥', 'Meeting Desk', 'KNPL meeting room: video meetings, MoM, attendance, polls and the Thuppan AI helper.', 'https://knplseason7.github.io/knpl-meeting-desk/', [['LIVE', 'g'], ['committee']]) +
       tile('🏏', 'Team Desk (committee)', 'Franchise payments approval, receipts, jersey details, food.', '../team/admin/', [['LIVE', 'g']]) +
       tile('👕', 'Jersey Admin', 'Jersey designs and approvals.', '../jersey/admin/', [['LIVE', 'g']]) +
+      '<a class="tile" id="tas"><div class="ic">🧑‍💼</div><b>Auction Assistants</b><span class="d">Assistant requests from the Team Desk: contact, jersey details, pool players. Reject or reinstate.</span><div class="row"><span class="chip g">LIVE</span></div></a>' +
       tile('📘', 'Playbook responses', 'Consolidated presenter reviews.', '../playbook/admin.html', [['LIVE', 'g']]) +
       '</div><h2>Tournament launch</h2><div class="grid"><a class="tile" id="tl"><div class="ic">🚀</div><b>Launch Control</b><span class="d">Set the CricHeroes tournament link and TENVOX Relay, test the feed, and take Fixture Centre, Dream XI and FlexCards from demo to live.</span><div class="row"><span class="chip y">BEFORE 11 FEB</span></div></a>' +
       '<a class="tile" id="tsp"><div class="ic">🤝</div><b>Sponsor demo links</b><span class="d">Add a sponsor name and logo and get a branded demo link to share. Change the look any time by telling me in the chat.</span><div class="row"><span class="chip g">NEW</span></div></a>' +
@@ -101,6 +102,7 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
     $('tl').onclick = function () { VIEW = 'launch'; loadLaunch().then(draw); };
     $('tsp').onclick = function () { VIEW = 'sponsors'; loadSp().then(draw); };
     $('tst').onclick = function () { VIEW = 'strategist'; loadSt().then(draw); };
+    $('tas').onclick = function () { VIEW = 'assistants'; loadAs().then(draw); };
     bindShare(m);
   }
   /* ---------- share links: public pages, copied or sent on WhatsApp (real room links, never practice) */
@@ -173,6 +175,33 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
   }
   function loadSt() { STE = ''; return stApi('stAdminData').then(function (r) { if (r.ok) STD = r; else { STD = null; STE = /Unknown action/i.test(r.error || '') ? 'update' : (r.error || 'Could not load.'); } }); }
   function stSnap() { var s = STD.summary; return { eligible: s.eligible, took: s.took, attempts: s.attempts, avgPct: s.avgPct, total: s.total, tiers: s.tiers, topics: s.topics }; }
+  /* ---------- Auction Assistants: requests from the Team Desk form (own Google Apps Script backend, checked with this admin code) */
+  var AS_API = 'https://script.google.com/macros/s/AKfycbztIhlnOAt2E46NFbWMxKZYHy9d-VvAt26hdmP86zTD9qLxqktIvTfCWwdn5dG0necJ/exec', ASD = null, ASE = '', ASQ = '';
+  function asApi(fn, args) {
+    return fetch(AS_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: Object.assign({ code: CODE }, args || {}) }) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'Could not reach the Assistant backend. Check the internet and try again.' }; });
+  }
+  function loadAs() { ASE = ''; return asApi('adminList').then(function (r) { if (r.ok) ASD = r.result.requests; else { ASD = null; ASE = /Unknown request/i.test(r.error || '') ? 'The Assistant backend needs the latest version (redeploy AssistantApi.gs).' : (r.error || 'Could not load.'); } }); }
+  function assistantsView(m) {
+    if (ASE) { m.innerHTML = '<h2>Auction Assistants</h2><div class="note" style="border-color:#6b2c2c">❌ ' + esc(ASE.split('\n')[0]) + '</div><button class="btn pri" id="asr">Retry</button>'; $('asr').onclick = function () { loadAs().then(draw); }; return; }
+    var L = ASD || [], act = L.filter(function (r) { return r.status !== 'REJECTED'; }), q = ASQ.toLowerCase();
+    var vis = L.filter(function (r) { return !q || (r.team + ' ' + r.name + ' ' + r.phone + ' ' + r.mail + ' ' + r.pname).toLowerCase().indexOf(q) >= 0; });
+    m.innerHTML = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Auction Assistants</h2><span class="pill on">' + act.length + ' ACTIVE</span><span class="sp" style="flex:1"></span><a class="btn sm" href="../team/" target="_blank" rel="noopener">Team Desk ↗</a><button class="btn sm" id="ascsv">⬇ CSV</button><button class="btn sm" id="asrf">↻ Refresh</button></div>' +
+      '<div class="note">Each team can add one Auction Assistant in the Team Desk. Requests are approved automatically when the owner accepts all promises. <b>Reject</b> cancels one (the team can then submit again); <b>Reinstate</b> brings it back. Teams with no assistant are represented by the Team Owner and drafted players.</div>' +
+      '<input type="text" id="asq" placeholder="Search team, name, mobile…" style="width:100%;margin:8px 0" value="' + esc(ASQ) + '"><div class="err" id="ase"></div>' +
+      (vis.length ? '<div class="tw" style="max-height:none"><table><tr><th>Team</th><th>Assistant</th><th>Contact</th><th>Jersey</th><th>Status</th><th></th></tr>' + vis.map(function (r) {
+        return '<tr><td><b>' + esc(r.team) + '</b><div class="mu" style="font-size:12px">owner ' + esc(r.owner) + '</div></td><td><b>' + esc(r.name) + '</b>' + (r.pool ? '<div><span class="chip y">POOL #' + esc(r.pool) + '</span></div>' : '') + '</td><td>' + esc(r.phone) + '<div class="mu" style="font-size:12px">' + esc(r.mail) + '</div></td><td>' + esc(r.pname) + ' ' + esc(r.num) + '<div class="mu" style="font-size:12px">' + esc(r.size) + ' · ' + esc(r.sleeve) + '</div></td><td><span class="chip ' + (r.status === 'APPROVED' ? 'g' : r.status === 'REJECTED' ? 'r' : 'y') + '">' + esc(r.status) + '</span></td><td style="text-align:right">' + (r.status === 'REJECTED' ? '<button class="btn sm" data-r="' + r.row + '" data-t="' + esc(r.team) + '" data-s="APPROVED">Reinstate</button>' : '<button class="btn sm red" data-r="' + r.row + '" data-t="' + esc(r.team) + '" data-s="REJECTED">Reject</button>') + '</td></tr>';
+      }).join('') + '</table></div>' : '<div class="card"><span class="mu">' + (L.length ? 'No match.' : 'No assistant requests yet.') + '</span></div>');
+    $('asrf').onclick = function () { loadAs().then(draw); };
+    $('asq').oninput = function (e) { ASQ = e.target.value; var p = e.target.selectionStart; assistantsView(m); var n = $('asq'); n.focus(); n.setSelectionRange(p, p); };
+    $('ascsv').onclick = function () {
+      var rows = [['Team', 'Owner', 'Assistant', 'Mobile', 'Email', 'Print name', 'Number', 'Size', 'Sleeve', 'Pool ID', 'Status']].concat(L.map(function (r) { return [r.team, r.owner, r.name, r.phone, r.mail, r.pname, r.num, r.size, r.sleeve, r.pool, r.status]; }));
+      var csv = rows.map(function (r) { return r.map(function (c) { return '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'KNPL-7_Auction_Assistants.csv'; a.click();
+    };
+    [].forEach.call(m.querySelectorAll('[data-r]'), function (b) { b.onclick = function () {
+      b.disabled = true; asApi('adminSetStatus', { row: Number(b.getAttribute('data-r')), team: b.getAttribute('data-t'), status: b.getAttribute('data-s') }).then(function (r) { if (r.ok) { ASD = r.result.requests; draw(); } else { b.disabled = false; $('ase').textContent = (r.error || 'Failed.').split('\n')[0]; } });
+    }; });
+  }
   function strategistView(m) {
     if (STE === 'update') { m.innerHTML = '<h2>Strategist Challenge</h2><div class="note" style="border-color:#6b5a1c"><b>One-time update needed.</b> The Strategist backend (Google Apps Script) does not have the admin functions yet. Open script.google.com, open the "KNPL Strategist Challenge" project, replace the code with the new <b>Strategist.gs</b> file sent in the chat, then Deploy &rarr; Manage deployments &rarr; pencil &rarr; Version: New version &rarr; Deploy (the link stays the same). Then press Retry.</div><button class="btn pri" id="sr">Retry</button>'; $('sr').onclick = function () { loadSt().then(draw); }; return; }
     if (STE) { m.innerHTML = '<h2>Strategist Challenge</h2><div class="note" style="border-color:#6b2c2c">❌ ' + esc(STE) + '</div><button class="btn pri" id="sr">Retry</button>'; $('sr').onclick = function () { loadSt().then(draw); }; return; }
