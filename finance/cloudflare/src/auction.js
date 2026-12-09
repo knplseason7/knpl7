@@ -97,20 +97,20 @@ export class AuctionDO extends DurableObject {
   }
   async armTimer() {
     const c = this.st.cur;
-    if (this.st.cash) await this.ctx.storage.setAlarm(this.st.cash.deadline + 3500);   // the system closes the sealed cash bid
+    if (this.st.cash && this.st.cash.stage === 'open') await this.ctx.storage.setAlarm(this.st.cash.deadline + 3500);   // the system closes the sealed cash bid window
     else if (this.st.phase === 'bidding' && c && c.deadline) await this.ctx.storage.setAlarm(c.deadline);
     else await this.ctx.storage.deleteAlarm();
   }
-  /* closes the sealed cash bid when every tied team has sent its offer, or when time is over; returns the fx to broadcast */
+  /* closes the sealed cash bid window when every tied team has sent its offer, or at time up → the auctioneer reviews */
   cashCheck(now) {
     if (!this.st.cash) return null;
     const r = E.cashAuto(this.st, P, now);
     if (!r.ok) return null;
-    this.log('cashauto', { none: !!r.none, round2: !!r.round2, team: r.none || r.round2 ? null : this.st.last && this.st.last.team });
-    return r.none ? { cashnone: 1 } : r.round2 ? { cash2: 1 } : { sold: this.st.last };
+    this.log('cashauto', { review: true, done: Object.keys(this.st.cash.offers).length });
+    return { cashreview: 1 };
   }
   async alarm() {
-    if (this.st.cash) { const fx = this.cashCheck(Date.now()); if (fx) { this.save(); this.broadcast({ fx }); } await this.armTimer(); return; }
+    if (this.st.cash) { const fx = this.cashCheck(Date.now()); if (fx) { this.save(); this.broadcast({ fx }); } if (this.st.cash && this.st.cash.stage === 'open') await this.armTimer(); return; }
     if (E.timeUp(this.st, Date.now() + 30)) { this.log('timer', { phase: 'going', pid: this.st.cur.pid }); this.save(); this.broadcast(); }
     else if (this.st.phase === 'bidding') await this.armTimer();
   }
@@ -252,7 +252,11 @@ export class AuctionDO extends DurableObject {
         case 'cashfor': r = E.cashOffer(s, Number(m.team), m.amt, now, true); if (r.ok) fx = this.cashCheck(now); break;   // sealed paper slip typed in for a team whose phone failed
         case 'cashauto': fx = this.cashCheck(now); break;
         case 'cashcancel': r = E.cashCancel(s); break;
-        case 'cashclose': r = E.cashClose(s, P, now); if (r.ok && !r.round2) fx = { sold: s.last }; break;
+        case 'cashext': r = E.cashExtend(s, now); break;                                   // +30 s
+        case 'cashok': r = E.cashConfirm(s, P, now); if (r.ok) fx = r.sold ? { sold: s.last } : r.equal ? { casheq: r.equal } : { cashnone: 1 }; break;   // "no offer is missing"
+        case 'cashwd': r = E.cashWithdraw(s, Number(m.team), !!m.undo); break;
+        case 'cashaward': r = E.cashAward(s, P, now); if (r.ok) fx = { sold: s.last }; break;
+        case 'cashreopen': r = E.cashReopen(s, now); break;
         case 'sell': r = E.sell(s, P, now); if (r.ok) fx = { sold: s.last }; break;
         case 'unsold': r = E.unsold(s, P, now); if (r.ok) { fx = { unsold: s.last }; E.autoStep(s); } break;
         case 'manual': r = E.manual(s, P, m.pid, Number(m.team), Number(m.amt), { force: !!m.force, extra: !!m.extra, cash: !!m.cash }, now); if (r.ok) fx = { sold: { pid: m.pid, team: Number(m.team), amt: Number(m.amt) } }; break;
