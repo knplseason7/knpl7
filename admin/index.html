@@ -70,11 +70,11 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
   function start() { loadMeta().then(draw); clearInterval(TMR); TMR = setInterval(function () { if (VIEW === 'contests') refresh().then(function () { loadMeta().then(function () { if (!SEL && !document.activeElement || document.activeElement.tagName !== 'INPUT') draw(); }); }); }, 15000); }
   /* ---------- shell */
   function draw() {
-    var navs = [['home', '🏠 Home'], ['contests', '🏆 Contests'], ['launch', '🚀 Launch'], ['sponsors', '🤝 Sponsors'], ['strategist', '♟️ Strategist'], ['assistants', '🧑‍💼 Assistants'], ['finance', '💰 Finance Desk'], ['auction', '🔨 Mega Auction'], ['links', '🧰 All Tools']];
+    var navs = [['home', '🏠 Home'], ['contests', '🏆 Contests'], ['launch', '🚀 Launch'], ['sponsors', '🤝 Sponsors'], ['strategist', '♟️ Strategist'], ['assistants', '🧑‍💼 Assistants'], ['jersey', '👕 Jersey Desk'], ['finance', '💰 Finance Desk'], ['auction', '🔨 Mega Auction'], ['links', '🧰 All Tools']];
     $('root').innerHTML = '<div class="hd"><img class="l" src="../bidcast/knpl-logo.png" alt=""><b>KNPL ADMIN DESK<small>KERALA NAMBOODIRIS PREMIER LEAGUE</small></b><span class="sp"></span><span class="pill ' + (PRACT ? 'pr' : 'on') + '">' + (PRACT ? 'PRACTICE ROOM' : 'REAL ROOM') + '</span><button class="btn sm" id="lo">Lock</button></div><div class="nav">' + navs.map(function (n) { return '<button data-v="' + n[0] + '" class="' + (VIEW === n[0] ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div><main id="mn"></main>';
     [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { VIEW = b.getAttribute('data-v'); SEL = null; if (VIEW === 'contests') refresh().then(function () { loadMeta().then(draw); }); else if (VIEW === 'launch') loadLaunch().then(draw); else if (VIEW === 'sponsors') loadSp().then(draw); else if (VIEW === 'strategist') loadSt().then(draw); else if (VIEW === 'assistants') loadAs().then(draw); else draw(); }; });
     $('lo').onclick = function () { try { sessionStorage.removeItem(SK); } catch (e) {} CODE = ''; clearInterval(TMR); gate(); };
-    var m = $('mn'); ({ home: home, contests: contests, launch: launchView, sponsors: sponsorsView, strategist: strategistView, assistants: assistantsView, finance: financeView, auction: auction, links: links })[VIEW](m);
+    var m = $('mn'); ({ home: home, contests: contests, launch: launchView, sponsors: sponsorsView, strategist: strategistView, assistants: assistantsView, jersey: jerseyView, finance: financeView, auction: auction, links: links })[VIEW](m);
   }
   function tile(i, t, d, href, chips, soon) { return '<a class="tile' + (soon ? ' soon' : '') + '" ' + (href ? 'href="' + href + '" target="_blank" rel="noopener"' : '') + '><div class="ic">' + i + '</div><b>' + t + '</b><span class="d">' + d + '</span><div class="row">' + (chips || []).map(function (c) { return '<span class="chip ' + (c[1] || '') + '">' + c[0] + '</span>'; }).join('') + '</div></a>'; }
   var pr = PRACT ? '?room=practice' : '';
@@ -90,7 +90,7 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
       tile('💰', 'Finance Desk', 'Income, budget, Team Building Allowance, consolidated statement.', '../finance/', [['LIVE', 'g'], ['finance code']]) +
       tile('🎥', 'Meeting Desk', 'KNPL meeting room: video meetings, MoM, attendance, polls and the Thuppan AI helper.', 'https://knplseason7.github.io/knpl-meeting-desk/', [['LIVE', 'g'], ['committee']]) +
       tile('🏏', 'Team Desk (committee)', 'Franchise payments approval, receipts, jersey details, food.', '../team/admin/', [['LIVE', 'g']]) +
-      tile('👕', 'Jersey Admin', 'Jersey designs and approvals.', '../jersey/admin/', [['LIVE', 'g']]) +
+      '<a class="tile" id="tjs"><div class="ic">👕</div><b>Jersey Desk</b><span class="d">Jersey designs, approvals, player sizes and numbers, and the jersey pack, all inside the Admin Desk.</span><div class="row"><span class="chip g">LIVE</span></div></a>' +
       '<a class="tile" id="tas"><div class="ic">🧑‍💼</div><b>Auction Assistants</b><span class="d">Assistant requests from the Team Desk: contact, jersey details, pool players. Reject or reinstate.</span><div class="row"><span class="chip g">LIVE</span></div></a>' +
       tile('📘', 'Playbook responses', 'Consolidated presenter reviews.', '../playbook/admin.html', [['LIVE', 'g']]) +
       '</div><h2>Tournament launch</h2><div class="grid"><a class="tile" id="tl"><div class="ic">🚀</div><b>Launch Control</b><span class="d">Set the CricHeroes tournament link and TENVOX Relay, test the feed, and take Fixture Centre, Dream XI and FlexCards from demo to live.</span><div class="row"><span class="chip y">BEFORE 11 FEB</span></div></a>' +
@@ -102,6 +102,7 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
     $('tl').onclick = function () { VIEW = 'launch'; loadLaunch().then(draw); };
     $('tsp').onclick = function () { VIEW = 'sponsors'; loadSp().then(draw); };
     $('tst').onclick = function () { VIEW = 'strategist'; loadSt().then(draw); };
+    $('tjs').onclick = function () { VIEW = 'jersey'; draw(); };
     $('tas').onclick = function () { VIEW = 'assistants'; loadAs().then(draw); };
     bindShare(m);
   }
@@ -244,6 +245,13 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
     $('strv').onchange = function () { set({ review: this.checked }); };
   }
   /* ---------- Finance Desk, shown inside the Admin Desk (it keeps its own finance login) */
+  var JTAB = 'designs';
+  function jerseyView(m) {
+    var T = { designs: ['Designs & approvals', '../jersey/admin/', 'Team jersey designs, approvals and final designs. Sign in with the jersey admin PIN.'], details: ['Jersey details & pack', '../team/admin/', 'Player sizes, names and numbers, payments and the jersey pack. Sign in with the committee PIN.'] }, u = T[JTAB][1];
+    m.innerHTML = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0">Jersey Desk</h2>' + Object.keys(T).map(function (k) { return '<button class="btn sm' + (k === JTAB ? ' pri' : '') + '" data-j="' + k + '">' + T[k][0] + '</button>'; }).join('') + '<span class="mu" style="flex:1;min-width:200px;font-size:12.5px">' + T[JTAB][2] + '</span><a class="btn" href="' + u + '" target="_blank" rel="noopener">Open in a new tab ↗</a></div>' +
+      '<iframe src="' + u + '" title="KNPL Jersey Desk" style="width:100%;height:calc(100vh - 190px);min-height:520px;border:1px solid var(--ln);border-radius:14px;background:#fff"></iframe>';
+    [].forEach.call(m.querySelectorAll('[data-j]'), function (b) { b.onclick = function () { JTAB = b.getAttribute('data-j'); jerseyView(m); }; });
+  }
   function financeView(m) {
     var u = '../finance/';
     m.innerHTML = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0">Finance Desk</h2><span class="mu" style="flex:1;min-width:200px;font-size:12.5px">Income approvals, budget, expenses and the consolidated statement. Sign in with the finance code.</span><a class="btn" href="' + u + '" target="_blank" rel="noopener">Open in a new tab ↗</a></div>' +
