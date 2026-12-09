@@ -242,7 +242,7 @@ function render() {
 }
 function home() {
   const mine = VIEW && VIEW.resp, closed = nowS() > DEADLINE;
-  $('scr').innerHTML = `<section class="hero"><div class="kick">KNPL-7 MEGA AUCTION</div><h1>AUCTION PASS</h1><div class="chips"><span class="chip">SAT · 12 DEC</span><span class="chip">CHOLA FARM RESORTS</span><span class="chip">7.15 AM</span></div>
+  $('scr').innerHTML = `<section class="hero"><div class="kick">KNPL-7 MEGA AUCTION</div><h1>AUCTION PASS</h1><div style="font:700 17px/1.2 var(--disp);margin-top:10px">Claim your seat. <span style="color:var(--gold)">Complete your team.</span></div><div class="chips"><span class="chip">SAT · 12 DEC</span><span class="chip">CHOLA FARM RESORTS</span><span class="chip">7.15 AM</span></div>
     <div class="cd"><div><b id="cdD">–</b><span>DAYS</span></div><div><b id="cdH">–</b><span>HRS</span></div><div><b id="cdM">–</b><span>MIN</span></div><div><b id="cdS">–</b><span>SEC</span></div></div></section>
     ${mine ? `<button class="mypass" onclick="openFlow()">${av(VIEW.me, 'l')}<div class="i"><b>${VIEW.resp.status === 'in' ? 'My Auction Pass' : 'My reply'}</b><span>${esc(VIEW.me.name)} · ${VIEW.resp.status === 'in' ? '✅ Confirmed' : VIEW.resp.status === 'maybe' ? '🤔 Maybe' : '❌ Can\'t make it'}</span></div><span style="font-size:22px">›</span></button>`
     : `<button class="cta" onclick="openFlow()">${closed ? 'View my reply' : 'Claim my Auction Pass'}<small>${closed ? 'Replies closed on 10 Dec, 8.30 PM' : 'Takes 1 minute · Reply by Thu 10 Dec, 8.30 PM'}</small></button>`}
@@ -388,7 +388,7 @@ function stepTeam() {
 function stepPeople() {
   const L = INFO.list.filter((p) => p.roles.includes(F.role) && (!TEAMROLE[F.role] || p.team === F.team)).sort((a, b) => a.name.localeCompare(b.name));
   if (L.length === 1 && TEAMROLE[F.role] && F.role === 'Owner') { /* still show, one tap */ }
-  $('box').innerHTML = head(1, 'STEP 1 · TAP YOUR PHOTO', TEAMROLE[F.role] ? 'stepTeam()' : 'stepRole()') + `<div class="q">That's me!</div>` + (L.length ? `<div class="pgrid">${L.map((p) => `<button class="pp" data-id="${esc(p.id)}">${p.st === 'in' ? '<span class="ok">IN</span>' : ''}${av(p)}<b>${esc(p.name)}</b><span>${esc(p.team || roleText(p.roles))}</span></button>`).join('')}</div>` : '<div class="note">No names here yet.</div>') + `<p class="note" style="margin-top:12px">Name missing? Call the committee: <a href="tel:+919995117684">99951 17684</a></p>`;
+  $('box').innerHTML = head(1, 'STEP 1 · TAP YOUR PHOTO', TEAMROLE[F.role] ? 'stepTeam()' : 'stepRole()') + `<div class="q">That's me!</div>` + (L.length ? `<div class="pgrid">${L.map((p) => `<button class="pp" data-id="${esc(p.id)}">${p.st === 'in' ? '<span class="ok">IN</span>' : ''}${av(p)}<b>${esc(p.name)}</b><span>${esc(p.team || roleText(p.roles))}</span></button>`).join('')}</div>` : `<div class="note">${F.role === 'Auction Assistant' ? 'Auction Assistants can claim their pass after 9.00 PM today (9 Dec).' : 'No names here yet.'}</div>`) + `<p class="note" style="margin-top:12px">Name missing? Call the committee: <a href="tel:+919995117684">99951 17684</a></p>`;
   const g = $('box').querySelector('.pgrid'); if (g) g.onclick = (e) => { const b = e.target.closest('.pp'); if (b) { F.id = b.dataset.id; stepPin(); } };
 }
 function stepPin() {
