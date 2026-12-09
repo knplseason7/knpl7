@@ -245,7 +245,8 @@ var KEngine = (function () {
        equal   – equal top offers: each of those teams may withdraw on its phone; one left → he gets the player;
                  all withdraw → draw of lots; two or more stay → the auctioneer re-opens the window for them (round 2)
        round 2 equal again → draw of lots.
-     The winner pays (in ₹) his latest cash offer, and the tied points come off his purse like any sale. */
+     Every offer must be at least the category base price. The winner pays (in ₹) his last submitted offer – nothing if he never sent one
+     (all withdrew → draw of lots) – and the tied points come off his purse like any sale. */
   var CASH_MS = 180000, CASH_EXT = 30000;
   function cashOpen(st, P, now, ms) {
     if (st.phase !== 'going' || !st.cur || st.cur.by == null || !st.ties.length) return { ok: false, err: 'Cash bid needs a tie.' };
@@ -259,7 +260,7 @@ var KEngine = (function () {
     if (c.teams.indexOf(t) < 0) return { ok: false, err: 'Only the tied teams can make a cash offer.' };
     if (c.wd.indexOf(t) >= 0) return { ok: false, err: 'You have withdrawn from this player.' };
     amt = Math.round(Number(amt));
-    if (!(amt >= c.min)) return { ok: false, err: c.round2 ? 'Your new offer cannot be lower than ₹' + c.min.toLocaleString('en-IN') + '.' : 'Minimum offer is ₹' + c.min.toLocaleString('en-IN') + '.' };
+    if (!(amt >= c.min)) return { ok: false, err: 'Minimum offer is ₹' + c.min.toLocaleString('en-IN') + ' (category base price).' };
     if (amt > 1000000) return { ok: false, err: 'Please check the amount.' };
     if (c.offers[t] != null) return { ok: false, err: 'Your offer is already in – it cannot be changed.' };
     if (now > c.deadline + 3000) return { ok: false, err: 'Time is over.' };
@@ -277,7 +278,7 @@ var KEngine = (function () {
     if (!c.teams.every(function (t) { return answered(c, t); }) && now < c.deadline + 3000) return { ok: false, wait: true };
     c.stage = 'review'; st.v++; return { ok: true, review: true };
   }
-  function owe(c, t) { return c.last[t] != null ? c.last[t] : c.base; }   // what the winner pays in ₹: his latest offer
+  function owe(c, t) { return c.last[t] != null ? c.last[t] : 0; }   // what the winner pays in ₹: his last submitted offer (none sent → nothing)
   function award(st, P, win, now, draw) {
     var c = st.cash, pid = st.cur.pid, amt = owe(c, win);
     assign(st, P, pid, win, c.at, 'tie-cash', now);                      // the tied points come off the purse
@@ -336,12 +337,12 @@ var KEngine = (function () {
   function cashReopen(st, now, ms) {
     var c = st.cash; if (!c || c.stage !== 'equal') return { ok: false, err: 'Not now.' };
     var left = c.eq.filter(function (t) { return c.ewd.indexOf(t) < 0; }); if (left.length < 2) return { ok: false, err: 'Only one team is left.' };
-    st.cash = { teams: left, min: c.top, base: c.base, at: c.at, deadline: now + (ms || CASH_MS), offers: {}, wd: [], last: c.last, stage: 'open', round2: true };
+    st.cash = { teams: left, min: c.base, base: c.base, at: c.at, deadline: now + (ms || CASH_MS), offers: {}, wd: [], last: c.last, stage: 'open', round2: true };
     st.v++; return { ok: true };
   }
   function cashCancel(st) { if (!st.cash) return { ok: false, err: 'No cash bid is open.' }; if (st.cash.spin) return { ok: false, err: 'The wheel is spinning.' }; st.cash = null; st.v++; return { ok: true }; }
   /* what everyone – the auctioneer too – may see: who sent / withdrew, never the amounts (sealed bid) */
-  function cashPublic(c) { return c ? { teams: c.teams, min: c.round2 ? null : c.min, at: c.at, deadline: c.deadline, round2: !!c.round2, stage: c.stage || 'open', done: Object.keys(c.offers).map(Number), wd: c.wd || [], eq: c.eq || null, ewd: c.ewd || null, lot: c.lot || null, spin: c.spin || null } : null; }
+  function cashPublic(c) { return c ? { teams: c.teams, min: c.min, at: c.at, deadline: c.deadline, round2: !!c.round2, stage: c.stage || 'open', done: Object.keys(c.offers).map(Number), wd: c.wd || [], eq: c.eq || null, ewd: c.ewd || null, lot: c.lot || null, spin: c.spin || null } : null; }
 
   function undo(st, P) {
     var r = st.results.pop(); if (!r) return { ok: false, err: 'Nothing to undo.' };
