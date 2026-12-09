@@ -57,7 +57,7 @@ h3{font-size:12px;letter-spacing:.16em;color:var(--gold);margin:16px 0 8px}
 </style>
 </head>
 <body>
-<div class="gate" id="gate"><img src="../bidcast/knpl-logo.png" alt=""><h2>Auction Pass · Admin</h2><input class="in" id="code" type="password" placeholder="Auction Pass admin code" autocomplete="off"><button class="g" id="goIn" style="width:100%;margin-top:10px;padding:12px">Sign in</button><div class="err" id="lerr"></div></div>
+<div class="gate" id="gate"><img src="../bidcast/knpl-logo.png" alt=""><h2>Auction Pass · Admin</h2><input class="in" id="code" type="password" placeholder="Your mobile number" inputmode="numeric" autocomplete="off"><div style="font-size:12px;color:#8f9bb8;margin-top:6px">Asked once on this device.</div><button class="g" id="goIn" style="width:100%;margin-top:10px;padding:12px">Sign in</button><div class="err" id="lerr"></div></div>
 
 <div id="app" hidden>
   <div class="top"><div class="in"><div class="tl" id="tl"><b>🎟️ Auction Pass · Admin</b><a href="./" target="_blank" rel="noopener">Public page ↗</a></div>
@@ -72,9 +72,10 @@ const logo = (t) => TEAMS[t] ? '../spa/t/' + TEAMS[t] + '.png' : '../bidcast/knp
 const $ = (i) => document.getElementById(i);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ss = { get(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+const ls = { get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
 const EMBED = /[?&]embed=1/.test(location.search);
 if (EMBED) document.querySelector('.tl a').hidden = false;
-let CODE = ss.get('goAdm'), D = null, V = 'over', FS = '', FR = '', FT = '', AS = null, ASE = '';
+let CODE = ls.get('goAdm'), D = null, V = 'over', FS = '', FR = '', FT = '', AS = null, ASE = '';
 function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2400); }
 async function api(b) { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ admin: CODE }, b)) }); const j = await r.json(); if (!j.ok) throw new Error(j.error); return j.result; }
 const initials = (n) => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -86,7 +87,7 @@ const tv = (t) => !t ? '' : ({ car: '🚗 Car · ' + (t.seats || '') + ' seats',
 const name = (id) => (D.people.find((x) => x.id === id) || {}).name || '';
 
 /* sign in */
-$('goIn').onclick = async () => { CODE = $('code').value.trim(); $('lerr').textContent = ''; try { D = await api({ fn: 'aList' }); ss.set('goAdm', CODE); start(); } catch (e) { $('lerr').textContent = e.message; } };
+$('goIn').onclick = async () => { CODE = $('code').value.trim(); $('lerr').textContent = ''; try { D = await api({ fn: 'aList' }); ls.set('goAdm', CODE); start(); } catch (e) { $('lerr').textContent = e.message; } };
 $('code').onkeydown = (e) => { if (e.key === 'Enter') $('goIn').click(); };
 if (CODE) api({ fn: 'aList' }).then((d) => { D = d; start(); }).catch(() => {});
 function start() { $('gate').hidden = true; $('app').hidden = false; if (!D.people.length) V = 'set'; draw(); clearInterval(window._t); window._t = setInterval(reload, 20000); }
@@ -174,25 +175,13 @@ function settings(m) {
   const s = D.settings, dl = new Date(s.lockAfter);
   const q = (label, ms) => `<button data-dl="${ms}">${label}</button>`;
   const base = Date.UTC(2026, 11, 10, 15, 0);
-  m.innerHTML = (!D.people.length ? `<div class="card" style="border-color:var(--gold)"><b>Step 1 · Load the people list</b><div class="small">Loads the 57 names from the attendees list (kept encrypted in the site, opened with your admin code).</div><button class="g" id="imp" style="margin-top:10px">📥 Load the people list</button><div class="err" id="ierr"></div></div>` : '') +
+  m.innerHTML =
     `<div class="card"><b>Replies close</b><div style="font-size:20px;font-weight:800;margin:6px 0">${dl.toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</div><div class="row">${q('10 Dec, 8.30 PM', base)}${q('+1 hour', s.lockAfter + 36e5)}${q('+3 hours', s.lockAfter + 3 * 36e5)}${q('11 Dec, 12 noon', Date.UTC(2026, 11, 11, 6, 30))}${q('11 Dec, 6 PM', Date.UTC(2026, 11, 11, 12, 30))}${q('Close now', Date.now())}</div></div>
     <div class="card"><div class="row"><b style="flex:1">Ride Board: ${s.board ? '<span style="color:var(--green)">OPEN</span>' : 'closed'}</b><button class="g" id="bTog">${s.board ? 'Close' : 'Open now'}</button></div></div>
     <div class="card"><div class="row"><button id="cpPend">📋 Copy "no reply" list</button><button id="csv">⬇ CSV</button>${EMBED ? '' : '<button id="lo">Sign out</button>'}</div></div>`;
-  const imp = $('imp'); if (imp) imp.onclick = importList;
   m.querySelectorAll('[data-dl]').forEach((b) => (b.onclick = () => act(api({ fn: 'aSettings', lockAfter: Number(b.dataset.dl) }))));
   $('bTog').onclick = () => { if (confirm(s.board ? 'Close the Ride Board?' : 'Open the Ride Board?')) act(api({ fn: 'aSettings', board: !s.board })); };
-  $('cpPend').onclick = copyPend; $('csv').onclick = csv; const lo = $('lo'); if (lo) lo.onclick = () => { ss.set('goAdm', ''); location.reload(); };
-}
-async function importList() {
-  $('ierr').textContent = '';
-  try {
-    const e = await (await fetch('roster.enc.json?v=' + Date.now())).json();
-    const b = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(CODE), 'PBKDF2', false, ['deriveKey']);
-    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(e.salt), iterations: e.it, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    const list = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(e.iv) }, key, b(e.ct))));
-    D = await api({ fn: 'aImport', roster: list }); toast(list.length + ' people loaded'); V = 'over'; draw();
-  } catch (err) { $('ierr').textContent = err.message || 'Could not open the list.'; }
+  $('cpPend').onclick = copyPend; $('csv').onclick = csv; const lo = $('lo'); if (lo) lo.onclick = () => { ls.set('goAdm', ''); location.reload(); };
 }
 async function copyPend() {
   const pend = D.people.filter((p) => !stOf(p)); const by = {};

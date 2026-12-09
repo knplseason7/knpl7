@@ -4,7 +4,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { createHash, randomBytes } from 'node:crypto';
 
-const ADMIN_HASH = 'cdfad534b39f9cf89bbd7f29164bd57179472c70df9f4ddd827c40eb8737276c';  // sha256('knpl7-going:' + admin code)
+const ADMIN_HASH = 'bc75eaf7eff5606f6043cb1a3c48a9986c7c88e06aa4c97a05ac6109a2a2f6ae';  // sha256('knpl7-going:' + admin code)
 const DEADLINE = Date.UTC(2026, 11, 10, 15, 0);      // 10 Dec 2026, 8:30 PM IST: replies close
 const EVENT = Date.UTC(2026, 11, 12, 1, 45);         // 12 Dec 2026, 7:15 AM IST
 const STATUS = { in: 1, maybe: 1, no: 1 };
@@ -36,7 +36,9 @@ export class GoingDO extends DurableObject {
   call(b) {
     const fn = String(b.fn || '');
     if (fn.startsWith('a')) {
-      if (sha('knpl7-going:' + String(b.admin || '')) !== ADMIN_HASH) throw err('Admin code is not correct.');
+      const al = this.get('alim', { n: 0, t: 0 });
+      if (al.n >= 10 && Date.now() - al.t < 10 * 60000) throw err('Too many wrong tries. Please wait 10 minutes.');
+      if (sha('knpl7-going:' + String(b.admin || '').replace(/\D/g, '').slice(-10)) !== ADMIN_HASH) { this.put('alim', { n: (Date.now() - al.t < 10 * 60000 ? al.n : 0) + 1, t: Date.now() }); throw err('Admin code is not correct.'); }
       return this.admin(fn, b);
     }
     if (fn === 'info') return this.info();

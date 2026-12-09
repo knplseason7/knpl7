@@ -80,7 +80,7 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
   var pr = PRACT ? '?room=practice' : '';
   function home(m) {
     m.innerHTML = '<h2>Auction day, 12 Dec 2026</h2><div class="grid">' +
-      '<a class="tile" id="tpass"><div class="ic">🎟️</div><b>Auction Pass · who is coming</b><span class="d">Going list, pledge, ride sharing, registration-desk check-in. Add approved Auction Assistants in one tap.</span><div class="row"><span class="chip g">LIVE</span><span class="chip">pass admin code</span></div></a>' +
+      '<a class="tile" id="tpass"><div class="ic">🎟️</div><b>Auction Pass · who is coming</b><span class="d">Going list, pledge, ride sharing, registration-desk check-in. Add approved Auction Assistants in one tap.</span><div class="row"><span class="chip g">LIVE</span></div></a>' +
       tile('🔨', 'Auctioneer console', 'Run the Mega Auction: call players, bids, tie, cash bid, reset for LIVE.', '../auction/admin.html' + pr, [['LIVE', 'g'], ['auctioneer code']]) +
       tile('📺', 'Public live view', 'The link fans watch. Bid Prophet &amp; Pavilion Pick appear here at 8:00 AM.', '../auction/live.html' + pr, [['PUBLIC', 'g']]) +
       tile('🎯', 'Bid Prophet &amp; Pavilion Pick demo', 'Try the prediction games with practice players. Share it so fans know how to play. Works until 11 Dec, 6:00 PM.', '../auction/predict-demo.html', [['DEMO', 'y'], ['PUBLIC', 'g']]) +
