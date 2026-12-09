@@ -332,7 +332,7 @@ async function loadInfo() {
 
 /* ---------- ride board */
 let BOARD = null;
-const CAP = '<div style="text-align:center;margin:2px 0 14px"><div style="font:700 24px/1.1 var(--disp)">Count right. <span style="color:var(--gold)">Ride together.</span></div><div style="font-size:12px;color:var(--mute);margin-top:4px">Smarter coordination for auction day</div></div>';
+const CAP = '<div style="text-align:center;margin:2px 0 14px"><div style="font:700 24px/1.1 var(--disp)">Claim your seat. <span style="color:var(--gold)">Complete your team.</span></div><div style="font-size:12px;color:var(--mute);margin-top:4px">Exact count for the venue · rides shared to reach it</div></div>';
 async function renderRides() {
   const S = $('scr');
   const sum = INFO ? `<div class="cards2" style="margin-top:0"><div class="mini"><b style="color:var(--green);font:700 24px var(--disp);letter-spacing:0">${INFO.seats}</b><span>seats free</span></div><div class="mini"><b style="color:var(--amber);font:700 24px var(--disp);letter-spacing:0">${INFO.needing}</b><span>still need a ride</span></div></div>` : '';
