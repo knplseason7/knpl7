@@ -23,7 +23,8 @@ var KEngine = (function () {
     { k: 'RSE2', name: 'Rising Star Elite – 2nd round',    mode: 'seq',  limits: 'none', open: 'r2', next: 'RSC1' },
     { k: 'RSC1', name: 'Rising Star Core + all unsold',    mode: 'rand', limits: 'rsc', open: 2000, next: 'RSC2' },
     { k: 'RSC2', name: 'Rising Star Core – 2nd round',     mode: 'rand', limits: 'none', open: 2000, next: 'R3' },
-    { k: 'R3',   name: 'Round 3 – teams short of 14',      mode: 'rand', limits: 'none', open: 2000, next: null }
+    { k: 'R3',   name: 'Round 3 – teams short of 14',      mode: 'rand', limits: 'none', open: 2000, next: null },
+    { k: 'R4',   name: 'Round 4 – released players (cash bid)', mode: 'seq', limits: 'none', open: 0, next: null }
   ];
   var STEP = {}; STEPS.forEach(function (s, i) { s.i = i; STEP[s.k] = s; });
 
@@ -46,9 +47,67 @@ var KEngine = (function () {
     st.pools.RSE1 = pool.filter(function (p) { return p.c === 'Rising Star Elite'; }).sort(bySR).map(function (p) { return p.id; });
     st.pools.RSC1 = pool.filter(function (p) { return p.c === 'Rising Star Core'; }).sort(bySR).map(function (p) { return p.id; });
     /* order of steps actually run: DOM1, DOM2, RSE1, RSE2, RSC1, RSC2, R3 */
-    st.order = ['DOM1', 'DOM2', 'RSE1', 'RSE2', 'RSC1', 'RSC2', 'R3'];
+    st.order = ['DOM1', 'DOM2', 'RSE1', 'RSE2', 'RSC1', 'RSC2', 'R3', 'R4'];
     return st;
   }
+
+  /* states saved before Round 4 existed */
+  function fix4(st) { if (!st.pools.R4) st.pools.R4 = []; if (!st.mode.R4) st.mode.R4 = 'seq'; if (st.order && st.order.indexOf('R4') < 0) st.order.push('R4'); if (!st.rel) st.rel = {}; }
+  function afterR2(st) { return !!st.r2done || STEP[st.step].i >= STEP.R3.i; }
+
+  /* ---------- Squad check (Rules 8.7–8.8, as clarified on 10 Dec 2026).
+     Can team t still reach 14 from the players left (each at least 2,000 points in Round 3)?
+     -> { places, pts: short on points, sr: short on Skill Rating, pool: too few players left, bonus: +25 would solve the SR shortage } */
+  function canFinish(st, P, t) {
+    var tm = st.teams[t], places = SQUAD - tm.squad.length, r = { t: t, places: places, pts: false, sr: false, pool: false, bonus: false };
+    if (places <= 0) return r;
+    var c = counts(st, P, t), topRoom = MAX_TOP - c.C - c.D;
+    var av = available(st).filter(function (id) { return CAT[P[id].c].g === 'R' || topRoom > 0; });
+    if (av.length < places) { r.pool = true; return r; }
+    /* same test as bidding (Rule 6.3 reserves): can the team bid 2,000 for at least one player left? */
+    var k = check(st, P, t, av[0], PTS_RES), lowest = Math.min.apply(null, av.map(function (id) { return P[id].s; }));
+    r.need = { pts: PTS_RES, maxBid: k.maxBid, srRoom: k.srRoom, lowest: lowest, places: places };
+    if (k.maxBid < PTS_RES) { r.pts = true; return r; }
+    if (lowest > k.srRoom) { r.sr = true; r.bonus = !tm.bonus && lowest <= k.srRoom + BONUS; }
+    return r;
+  }
+  /* which player the rule releases: short on points → highest bid; short on Skill Rating → highest rated (points first if both).
+     Owner, drafted players and Round 4 players are never released. Ties: the other measure, then by lot. */
+  function releasePick(st, P, t) {
+    var f = canFinish(st, P, t); if (!f.pts && !f.sr) return null;
+    var why = f.pts ? 'pts' : 'sr', tm = st.teams[t];
+    var c = tm.squad.filter(function (id) { var so = st.sold[id]; return so && so.step !== 'OWNER' && so.step !== 'DRAFT' && so.how !== 'round4'; });
+    if (!c.length) return { why: why, none: true };
+    var a = function (id) { return st.sold[id].amt; }, sr = function (id) { return P[id].s; };
+    var k1 = why === 'pts' ? a : sr, k2 = why === 'pts' ? sr : a;
+    var m1 = Math.max.apply(null, c.map(k1)); c = c.filter(function (id) { return k1(id) === m1; });
+    var m2 = Math.max.apply(null, c.map(k2)); c = c.filter(function (id) { return k2(id) === m2; });
+    return { why: why, ids: c, lot: c.length > 1 };
+  }
+  /* every team that cannot complete 14 – only after all the 2nd rounds (before that, only the +25 bonus hint) */
+  function stuck(st, P) {
+    var out = []; if (!afterR2(st)) return out;
+    st.teams.forEach(function (tm, t) { var f = canFinish(st, P, t); if (f.pts || f.sr) { f.pick = releasePick(st, P, t); out.push(f); } });
+    return out;
+  }
+  function release(st, P, t, now, rnd) {
+    fix4(st);
+    if (!afterR2(st)) return { ok: false, err: 'Releases are only after all the 2nd rounds.' };
+    if (['bidding', 'going', 'paused'].indexOf(st.phase) >= 0 || st.cash) return { ok: false, err: 'Finish the current player first.' };
+    var pk = releasePick(st, P, t); if (!pk) return { ok: false, err: 'This team can complete its squad – no release needed.' };
+    if (pk.none) return { ok: false, err: 'No auction-bought player left to release.' };
+    var pid = pk.ids[pk.lot ? Math.floor((rnd == null ? Math.random() : rnd) * pk.ids.length) % pk.ids.length : 0];
+    var tm = st.teams[t], so = st.sold[pid];
+    tm.squad.splice(tm.squad.indexOf(pid), 1); tm.pts -= so.amt; tm.sr -= P[pid].s;
+    st.status[pid] = 'released'; st.rel[pid] = { from: t, why: pk.why, amt: so.amt, sold: so, lot: pk.lot ? pk.ids : null, at: now }; delete st.sold[pid];
+    st.pools.R4.push(pid);
+    st.results.push({ pid: pid, r: 'released', team: t, amt: so.amt, why: pk.why, step: st.step, at: now });
+    if (st.phase === 'sold' || st.phase === 'unsold') st.phase = 'idle';
+    st.last = { pid: pid, released: true, team: t, why: pk.why, amt: so.amt }; st.v++;
+    return { ok: true, pid: pid, why: pk.why };
+  }
+  /* Round 4 points value (Rule 8.9): Base Point + Base Point × Skill Rating ÷ 100 */
+  function r4Value(P, pid) { var k = CAT[P[pid].c]; return k.bp + Math.round(k.bp * P[pid].s / 100); }
 
   function idx(data) { var P = {}; data.players.forEach(function (p) { P[p.id] = p; }); return P; }
 
@@ -136,15 +195,18 @@ var KEngine = (function () {
 
   function present(st, P, pid, now) {
     if (st.phase === 'bidding' || st.phase === 'going' || st.phase === 'paused') return { ok: false, err: 'Finish the current player first.' };
+    fix4(st);
     var pool = curPool(st);
     if (pool.indexOf(pid) < 0) return { ok: false, err: 'Player is not in the current pool.' };
-    st.cur = { pid: pid, step: st.step, open: openingBid(st, P, pid), bid: null, by: null, hist: [], deadline: null, remain: null, at: now };
+    if (st.step === 'R3' || st.step === 'R4') { var sk = stuck(st, P).filter(function (f) { return f.pick && !f.pick.none; }); if (sk.length) return { ok: false, err: 'Release first: ' + sk.length + ' team' + (sk.length > 1 ? 's' : '') + ' cannot complete 14 (Squad check).' }; }
+    st.cur = { pid: pid, step: st.step, open: st.step === 'R4' ? r4Value(P, pid) : openingBid(st, P, pid), bid: null, by: null, hist: [], deadline: null, remain: null, at: now };
     st.ties = []; st.cash = null; st.phase = 'presented'; st.poster = null; st.v++;
     return { ok: true };
   }
 
   function openBidding(st, now) { st.poster = null;
     if (st.phase !== 'presented') return { ok: false, err: 'Present a player first.' };
+    if (st.step === 'R4') return { ok: false, err: 'Round 4 is a closed cash bid – open the cash bid.' };
     st.phase = 'bidding'; st.cur.deadline = now + FIRST_MS; st.v++;
     return { ok: true };
   }
@@ -221,7 +283,7 @@ var KEngine = (function () {
     if (st.cur.by != null) return { ok: false, err: 'There is a bid – sell or undo.' };
     var pid = st.cur.pid, s = STEP[st.step];
     removeFromPool(st, pid);
-    st.status[pid] = 'unsold';
+    st.status[pid] = st.step === 'R4' ? 'reserve' : 'unsold';
     if (s.next) { st.pools[s.next].push(pid); if (s.next === 'RSC1') { st.moved = st.moved || {}; st.moved[pid] = 1; } }
     st.results.push({ pid: pid, r: 'unsold', step: st.step, to: s.next, at: now });
     st.phase = 'unsold'; st.last = { pid: pid, unsold: true }; st.v++;
@@ -250,6 +312,13 @@ var KEngine = (function () {
      (all withdrew → draw of lots) – and the tied points come off his purse like any sale. */
   var CASH_MS = 180000, CASH_EXT = 30000;
   function cashOpen(st, P, now, ms) {
+    if (st.step === 'R4' && st.cur && st.cur.step === 'R4') {   // Round 4 (Rule 8.9): every team except the releasing team; no limits; points value by formula
+      if (st.phase !== 'presented') return { ok: false, err: 'Call the released player first.' };
+      if (st.cash) return { ok: false, err: 'Cash bid already open.' };
+      var rl = (st.rel || {})[st.cur.pid], from = rl ? rl.from : -1, pr = CAT[P[st.cur.pid].c].price;
+      st.cash = { r4: true, from: from, teams: st.teams.map(function (x, i) { return i; }).filter(function (i) { return i !== from; }), min: pr, base: pr, at: r4Value(P, st.cur.pid), deadline: now + (ms || CASH_MS), offers: {}, wd: [], last: {}, stage: 'open' };
+      st.v++; return { ok: true };
+    }
     if (st.phase !== 'going' || !st.cur || st.cur.by == null || !st.ties.length) return { ok: false, err: 'Cash bid needs a tie.' };
     if (st.cash) return { ok: false, err: 'Cash bid already open.' };
     st.cash = { teams: [st.cur.by].concat(st.ties), min: CAT[P[st.cur.pid].c].price, base: CAT[P[st.cur.pid].c].price, at: st.cur.bid, deadline: now + (ms || CASH_MS), offers: {}, wd: [], last: {}, stage: 'open' };
@@ -282,9 +351,9 @@ var KEngine = (function () {
   function owe(c, t) { return c.last[t] != null ? c.last[t] : 0; }   // what the winner pays in ₹: his last submitted offer (none sent → nothing)
   function award(st, P, win, now, draw) {
     var c = st.cash, pid = st.cur.pid, amt = owe(c, win);
-    assign(st, P, pid, win, c.at, 'tie-cash', now);                      // the tied points come off the purse
+    assign(st, P, pid, win, c.at, c.r4 ? 'round4' : 'tie-cash', now);    // the tied points (Round 4: his points value) come off the purse
     st.sold[pid].cash = amt; st.sold[pid].open = st.cur.open; st.results[st.results.length - 1].cash = amt;
-    st.phase = 'sold'; st.last = { pid: pid, team: win, amt: c.at, cash: amt, viaCash: true, draw: draw || null };
+    st.phase = 'sold'; st.last = { pid: pid, team: win, amt: c.at, cash: amt, viaCash: true, draw: draw || null, r4: !!c.r4 };
     st.ties = []; st.cash = null; st.v++;
     return { ok: true, sold: true };
   }
@@ -304,6 +373,14 @@ var KEngine = (function () {
   /* auctioneer: "nothing is missing" → the system finds the result */
   function cashConfirm(st, P, now, rnd) {
     var c = st.cash; if (!c || c.stage !== 'review') return { ok: false, err: 'Nothing to confirm.' };
+    if (c.r4) {   // Round 4: only teams that sent an offer; no offer → reserve pool
+      var got = c.teams.filter(function (t) { return c.wd.indexOf(t) < 0 && c.offers[t] != null; });
+      if (!got.length) { st.cash = null; var u = unsold(st, P, now); return { ok: true, reserve: true, none: true, u: u }; }
+      var hi = Math.max.apply(null, got.map(function (t) { return c.offers[t]; })), b4 = got.filter(function (t) { return c.offers[t] === hi; });
+      if (b4.length === 1) return award(st, P, b4[0], now);
+      if (c.round2) return lot(st, P, b4, now, rnd);
+      c.stage = 'equal'; c.eq = b4; c.ewd = []; c.top = hi; st.v++; return { ok: true, equal: b4 };
+    }
     var stay = c.teams.filter(function (t) { return c.wd.indexOf(t) < 0; });
     if (!stay.length) return lot(st, P, c.teams, now, rnd);              // everyone withdrew → draw of lots
     if (stay.length === 1) return award(st, P, stay[0], now);            // only one team stays in
@@ -338,15 +415,24 @@ var KEngine = (function () {
   function cashReopen(st, now, ms) {
     var c = st.cash; if (!c || c.stage !== 'equal') return { ok: false, err: 'Not now.' };
     var left = c.eq.filter(function (t) { return c.ewd.indexOf(t) < 0; }); if (left.length < 2) return { ok: false, err: 'Only one team is left.' };
-    st.cash = { teams: left, min: c.base, base: c.base, at: c.at, deadline: now + (ms || CASH_MS), offers: {}, wd: [], last: c.last, stage: 'open', round2: true };
+    st.cash = { r4: !!c.r4, from: c.from, teams: left, min: c.base, base: c.base, at: c.at, deadline: now + (ms || CASH_MS), offers: {}, wd: [], last: c.last, stage: 'open', round2: true };
     st.v++; return { ok: true };
   }
   function cashCancel(st) { if (!st.cash) return { ok: false, err: 'No cash bid is open.' }; if (st.cash.spin) return { ok: false, err: 'The wheel is spinning.' }; st.cash = null; st.v++; return { ok: true }; }
   /* what everyone – the auctioneer too – may see: who sent / withdrew, never the amounts (sealed bid) */
-  function cashPublic(c) { return c ? { teams: c.teams, min: c.min, at: c.at, deadline: c.deadline, round2: !!c.round2, stage: c.stage || 'open', done: Object.keys(c.offers).map(Number), wd: c.wd || [], eq: c.eq || null, ewd: c.ewd || null, lot: c.lot || null, spin: c.spin || null } : null; }
+  function cashPublic(c) { return c ? { r4: !!c.r4, from: c.from, teams: c.teams, min: c.min, at: c.at, deadline: c.deadline, round2: !!c.round2, stage: c.stage || 'open', done: Object.keys(c.offers).map(Number), wd: c.wd || [], eq: c.eq || null, ewd: c.ewd || null, lot: c.lot || null, spin: c.spin || null } : null; }
 
   function undo(st, P) {
     var r = st.results.pop(); if (!r) return { ok: false, err: 'Nothing to undo.' };
+    fix4(st);
+    if (r.r === 'released') {   // put the released player back in the team
+      var rl = st.rel[r.pid], tr = st.teams[r.team];
+      tr.squad.push(r.pid); tr.pts += r.amt; tr.sr += P[r.pid].s; st.sold[r.pid] = rl ? rl.sold : { team: r.team, amt: r.amt, step: r.step };
+      st.status[r.pid] = 'sold'; delete st.rel[r.pid];
+      var q = st.pools.R4.indexOf(r.pid); if (q >= 0) st.pools.R4.splice(q, 1);
+      st.cur = null; st.phase = 'idle'; st.last = null; st.ties = []; st.cash = null; st.v++;
+      return { ok: true, pid: r.pid };
+    }
     if (r.r === 'sold') {
       var tm = st.teams[r.team], i = tm.squad.lastIndexOf(r.pid);
       if (i >= 0) tm.squad.splice(i, 1);
@@ -355,7 +441,7 @@ var KEngine = (function () {
       if (r.to) { var a = st.pools[r.to], j = a.lastIndexOf(r.pid); if (j >= 0) a.splice(j, 1); }
       if (st.moved) delete st.moved[r.pid];
     }
-    st.status[r.pid] = 'pool';
+    st.status[r.pid] = r.step === 'R4' ? 'released' : 'pool';
     if (st.pools[r.step].indexOf(r.pid) < 0) st.pools[r.step].unshift(r.pid);
     st.step = r.step;
     st.cur = null; st.phase = 'idle'; st.last = null; st.ties = []; st.cash = null; st.v++;
@@ -365,12 +451,14 @@ var KEngine = (function () {
   function setStep(st, k) {
     if (!STEP[k]) return { ok: false, err: 'Unknown step.' };
     if (st.phase === 'bidding' || st.phase === 'going' || st.phase === 'paused') return { ok: false, err: 'Finish the current player first.' };
+    fix4(st); if (STEP[k].i >= STEP.R3.i) st.r2done = true;
     st.step = k; st.cur = null; st.phase = 'idle'; st.v++; return { ok: true };
   }
   function setMode(st, k, m) { if (!STEP[k] || (m !== 'seq' && m !== 'rand')) return { ok: false, err: 'Bad mode.' }; st.mode[k] = m; st.v++; return { ok: true }; }
   /* one-time +25 Skill Rating bonus (once in the KNPL-7–9 cycle). Can only be taken back while the squad is still within 560. */
   function setBonus(st, t, on) {
     var tm = st.teams[t]; if (!tm) return { ok: false, err: 'Bad team.' };
+    if (on && !tm.bonus && afterR2(st)) return { ok: false, err: 'The +25 bonus can be used only till the end of the 2nd rounds.' };
     if (!on && tm.bonus && tm.sr > SR_CAP) return { ok: false, err: 'Cannot remove – squad is already above 560 with the bonus.' };
     tm.bonus = !!on; if (st.breq) delete st.breq[t]; st.v++; return { ok: true };
   }
@@ -411,14 +499,17 @@ var KEngine = (function () {
 
   /* Auto-advance to the next step whose pool has players */
   function autoStep(st) {
+    fix4(st);
     if (curPool(st).length) return false;
+    if (st.step === 'RSC2' && !st.r2done) { st.r2done = true; st.v++; }   // all 2nd rounds over: the +25 bonus closes, the squad check starts
     var i = st.order.indexOf(st.step);
-    for (var j = i + 1; j < st.order.length; j++) if (st.pools[st.order[j]].length) { st.step = st.order[j]; st.v++; return true; }
+    for (var j = i + 1; j < st.order.length; j++) if (st.pools[st.order[j]].length) { if (STEP[st.order[j]].i >= STEP.R3.i) st.r2done = true; st.step = st.order[j]; st.v++; return true; }
     return false;
   }
 
   return {
     LIVE_FROM: LIVE_FROM, MAX_TOP: MAX_TOP, PURSE: PURSE, SQUAD: SQUAD, SR_CAP: SR_CAP, BONUS: BONUS, PTS_RES: PTS_RES, FIRST_MS: FIRST_MS, NEXT_MS: NEXT_MS,
+    canFinish: canFinish, releasePick: releasePick, stuck: stuck, release: release, r4Value: r4Value, afterR2: afterR2, fix4: fix4,
     CAT: CAT, STEPS: STEPS, STEP: STEP, inc: inc, nextBid: nextBid, init: init, idx: idx, check: check, counts: counts,
     srReserve: srReserve, ptsReserve: ptsReserve, openingBid: openingBid, pickNext: pickNext, present: present, openBidding: openBidding, bid: bid,
     cashOpen: cashOpen, cashOffer: cashOffer, cashAuto: cashAuto, cashSpin: cashSpin, cashSpinDone: cashSpinDone, cashExtend: cashExtend, cashConfirm: cashConfirm, cashWithdraw: cashWithdraw, cashReopen: cashReopen, cashCancel: cashCancel, cashPublic: cashPublic, CASH_MS: CASH_MS,

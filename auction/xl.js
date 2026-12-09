@@ -68,7 +68,11 @@ var KXL = (function () {
     var nSold = Object.keys(sold).filter(function (id) { return pool(id); }).length;
     var full = res.filter(function (r) { return r.r === 'sold'; }).length >= nSold;
     var put = function (id, k, e) { E[id + '|' + k] = e; };
-    if (full) res.forEach(function (r) { if (!P[r.pid]) return; n[r.pid] = (n[r.pid] || 0) + 1; var k = sheetOfAttempt(r.pid, n[r.pid]); if (!k) return;
+    var last = {};
+    if (full) res.forEach(function (r) { if (!P[r.pid]) return;
+      if (r.r === 'released') { var e0 = last[r.pid] && E[last[r.pid]]; if (e0) e0.how = 'Released – Round 4'; return; }   // Rule 8.8: the sale row stays, marked released
+      if (r.step === 'R4') return;                                                                                        // Round 4 is not in the round sheets (see the XBID rule audit)
+      n[r.pid] = (n[r.pid] || 0) + 1; var k = sheetOfAttempt(r.pid, n[r.pid]); if (!k) return; last[r.pid] = r.pid + '|' + k;
       var o = sold[r.pid] || {}; put(r.pid, k, r.r === 'sold' ? { res: 'SOLD', team: KA.team(r.team).n, amt: r.amt, how: HOW[r.how || o.how] || '', cash: r.cash || o.cash || '' } : { res: 'UNSOLD' }); });
     else Object.keys(P).forEach(function (id) {
       var o = sold[id], st = s.status[id];

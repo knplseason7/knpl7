@@ -158,7 +158,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 </div>
 <div id="pz" class="pbox"></div><div id="bn"></div>
 <div class="ft"><div class="ticker"><div class="run" id="tick"></div></div><div class="spons"><img src="../bidcast/lp-vaidyaratnam.jpg" alt=""><img src="../bidcast/lp-kpnamboodiris.png" alt=""></div></div>
-<script src="engine.js?v=14"></script><script src="common.js?v=35"></script><script src="fx.js?v=12"></script>
+<script src="engine.js?v=15"></script><script src="common.js?v=36"></script><script src="fx.js?v=12"></script>
 <script>
 var SHOWN = null, spotPid = null, spotI = 0, S = null, C = null, BIG = /big=1/.test(location.search), LOCAL = /local=1/.test(location.search), PORT = function () { return matchMedia("(orientation:portrait)").matches; };
 function $(i) { return document.getElementById(i); }
@@ -190,8 +190,8 @@ function render(s) {
   // overlays
   var ov = $('ov');
   if (ph === 'sold' && s.last && s.last.team != null) { document.documentElement.style.setProperty('--tc', tcol(s.last.team)); $('ovw').textContent = 'SOLD!'; $('ovw').style.color = 'var(--ac)'; $('ovl').src = KA.team(s.last.team).logo; $('ovl').style.display = ''; $('ovt').textContent = P[s.last.pid].n + ' → ' + KA.team(s.last.team).n + ' · ' + KA.fmt(s.last.amt) + (s.last.cash || s.last.viaCash ? ' · 💰 won the sealed cash bid' + (s.last.draw ? ' (draw of lots)' : '') : ''); ov.className = 'ov show'; }
-  else if (cur && ph === 'going' && (s.cash || (s.ties && s.ties.length))) { var tt = s.cash ? (s.cash.stage === 'equal' ? s.cash.eq : s.cash.teams) : [cur.by].concat(s.ties); $('ovw').textContent = s.cash ? 'CASH BID' : 'TIE'; $('ovw').style.color = 'var(--ac)'; $('ovl').style.display = 'none'; $('ovt').textContent = tt.map(function (t) { return KA.team(t).n; }).join(' · ') + ' at ' + KA.fmt(cur.bid) + (s.cash ? ({ review: ' · window closed · checking offers', equal: ' · equal offers · auctioneer deciding' }[s.cash.stage] || (s.cash.round2 ? ' · round 2 · sealed offers' : ' · sealed offers')) : ' · auctioneer deciding'); ov.className = 'ov show'; }
-  else if (ph === 'unsold' && s.last) { $('ovw').textContent = 'UNSOLD'; $('ovw').style.color = 'var(--mu)'; $('ovl').style.display = 'none'; $('ovt').textContent = P[s.last.pid].n + ' · comes back later'; ov.className = 'ov show'; }
+  else if (cur && (ph === 'going' || (s.cash && s.cash.r4)) && (s.cash || (s.ties && s.ties.length))) { var tt = s.cash ? (s.cash.stage === 'equal' ? s.cash.eq : s.cash.teams) : [cur.by].concat(s.ties); $('ovw').textContent = s.cash ? (s.cash.r4 ? 'ROUND 4' : 'CASH BID') : 'TIE'; $('ovw').style.color = 'var(--ac)'; $('ovl').style.display = 'none'; $('ovt').textContent = (s.cash && s.cash.r4 ? P[cur.pid].n + ' · released player · ' + tt.length + ' teams · ' + KA.fmt(s.cash.at) + ' points' : tt.map(function (t) { return KA.team(t).n; }).join(' · ') + ' at ' + KA.fmt(cur.bid)) + (s.cash ? ({ review: ' · window closed · checking offers', equal: ' · equal offers · auctioneer deciding' }[s.cash.stage] || (s.cash.round2 ? ' · round 2 · sealed offers' : ' · sealed offers')) : ' · auctioneer deciding'); ov.className = 'ov show'; }
+  else if (ph === 'unsold' && s.last) { $('ovw').textContent = 'UNSOLD'; $('ovw').style.color = 'var(--mu)'; $('ovl').style.display = 'none'; $('ovt').textContent = P[s.last.pid].n + (s.step === 'R4' ? ' · goes to the reserve pool' : ' · comes back later'); ov.className = 'ov show'; }
   else ov.className = 'ov';
   try { window.KContest && KContest.onState(s); } catch (e) {}
   try { $('lvw').innerHTML = s.viewers ? '👁 <b>' + s.viewers + '</b><span class="vl"> watching' + (s.views ? ' · ' + Number(s.views).toLocaleString('en-IN') + ' views' : '') + '</span>' : ''; } catch (e) {}
@@ -325,6 +325,7 @@ function fx(s) {
   if (!s.fx) return;
   if (s.fx.bid != null) { var el = $('tm' + s.fx.bid); if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } beep(880, .12, .08); }
   if (s.fx.bonus != null) { var t = KA.team(s.fx.bonus); $('bn').innerHTML = '<img src="' + t.logo + '" alt="">⭐ ' + KA.esc(t.n) + ' use their one-time +25 Skill Rating bonus · cap 585'; $('bn').className = 'show'; clearTimeout(window.bnT); window.bnT = setTimeout(function () { $('bn').className = ''; }, 7000); beep(660, .2); setTimeout(function () { beep(990, .3); }, 160); }
+  if (s.fx.released && s.fx.released.pid) { var rt = KA.team(s.fx.released.team); $('bn').innerHTML = '<img src="' + rt.logo + '" alt="">🔁 ' + KA.esc(rt.n) + ' release ' + KA.esc(KA.P[s.fx.released.pid].n) + ' (Rule 8.8 · ' + (s.fx.released.why === 'pts' ? 'points limit' : 'Skill Rating limit') + ') – he goes to Round 4'; $('bn').className = 'show'; clearTimeout(window.bnT); window.bnT = setTimeout(function () { $('bn').className = ''; }, 9000); }
   if (s.fx.sold) { beep(523, .25); setTimeout(function () { beep(659, .25); }, 180); setTimeout(function () { beep(784, .5); }, 360); }
 }
 setInterval(function () {

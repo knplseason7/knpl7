@@ -23,7 +23,7 @@ async function sha(s) {
 }
 
 const PATCH = new Set(['status', 'sold']);   // maps keyed by player: sent as changed entries only
-const HEAVY = new Set(['status', 'sold', 'teams', 'next', 'pools', 'mode', 'moved', 'coc', 'cocAck', 'breq', 'results', 'online']);   // sent only when changed
+const HEAVY = new Set(['status', 'sold', 'teams', 'next', 'pools', 'mode', 'moved', 'coc', 'cocAck', 'breq', 'results', 'online', 'rel']);   // sent only when changed
 export class AuctionDO extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -49,7 +49,7 @@ export class AuctionDO extends DurableObject {
   pub(admin) {
     const s = this.st;
     const nocash = (o) => { if (!o || o.cash == null) return o; const c = Object.assign({}, o); delete c.cash; c.viaCash = true; return c; };   // sealed cash amounts stay in the export only
-    return { t: 'state', cash: s.cash ? E.cashPublic(s.cash) : null, practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: Object.fromEntries(Object.entries(s.sold).map(([k, o]) => [k, nocash(o)])), teams: s.teams, ties: s.ties, coc: s.coc || {}, cocAck: s.cocAck || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, breq: s.breq || {}, sv: this.spons ? this.spons.v : 0,
+    return { t: 'state', cash: s.cash ? E.cashPublic(s.cash) : null, practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: Object.fromEntries(Object.entries(s.sold).map(([k, o]) => [k, nocash(o)])), teams: s.teams, ties: s.ties, rel: Object.fromEntries(Object.entries(s.rel || {}).map(([k, o]) => [k, { from: o.from, why: o.why, amt: o.amt, at: o.at }])), r2done: !!s.r2done, coc: s.coc || {}, cocAck: s.cocAck || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, breq: s.breq || {}, sv: this.spons ? this.spons.v : 0,
       last: nocash(s.last) || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(([k, a]) => [k, a.length])), next: E.curPool(s).slice(0, 8), moved: s.moved || {},
       results: s.results.slice(-12).map(nocash), online: this.onlineMap(), viewers: this.viewers(), views: this.views || 0, bs: this.bseq || 0 };
   }
@@ -232,6 +232,7 @@ export class AuctionDO extends DurableObject {
       else if (m.t === 'bonusreq') {                    // team asks for the one-time +25 bonus – the auctioneer decides
         const tm = this.st.teams[a.team];
         if (tm.bonus) { say({ t: 'nack', k: 'bonusreq', error: 'Your +25 bonus is already used.' }); return out; }
+        if (E.afterR2(this.st)) { say({ t: 'nack', k: 'bonusreq', error: 'The +25 bonus can be used only till the end of the 2nd rounds.' }); return out; }
         this.st.breq = this.st.breq || {}; if (!this.st.breq[a.team]) { this.st.breq[a.team] = now; this.st.v++; this.save(); this.log('team' + a.team, { bonusreq: true }); this.broadcast({ fx: { breq: a.team } }); }
         say({ t: 'ack', k: 'bonusreq' }); return out;
       }
@@ -260,8 +261,9 @@ export class AuctionDO extends DurableObject {
         case 'cashopen': r = E.cashOpen(s, P, now, Number(m.ms) || E.CASH_MS); break;
         case 'cashauto': fx = this.cashCheck(now); break;
         case 'cashcancel': r = E.cashCancel(s); break;
+        case 'release': r = E.release(s, P, Number(m.team), now); if (r.ok) fx = { released: s.last }; break;   // Rule 8.8 – auctioneer confirms the release XBID suggests
         case 'cashext': r = E.cashExtend(s, now); break;                                   // +30 s
-        case 'cashok': r = E.cashConfirm(s, P, now); if (r.ok) fx = r.sold ? { sold: s.last } : r.equal ? { casheq: r.equal } : { cashnone: 1 }; break;   // "no offer is missing"
+        case 'cashok': r = E.cashConfirm(s, P, now); if (r.ok) { fx = r.sold ? { sold: s.last } : r.equal ? { casheq: r.equal } : r.reserve ? { unsold: s.last } : { cashnone: 1 }; if (r.reserve) E.autoStep(s); } break;   // "no offer is missing"
         case 'cashwd': r = E.cashWithdraw(s, P, Number(m.team), now, !!m.undo); if (r.ok && r.sold) fx = { sold: s.last }; break;   // a team said "withdraw" aloud
         case 'cashreopen': r = E.cashReopen(s, now); break;
         case 'cashspin': r = E.cashSpin(s, now); break;                                      // draw of lots: the auctioneer spins the wheel

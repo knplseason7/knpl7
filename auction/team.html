@@ -284,7 +284,7 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 <nav class="nav" id="nav" style="display:none"><button class="on" data-v="bid"><i>🏏</i>Bid</button><button data-v="team"><i>👥</i>My team</button><button data-v="teams"><i>🏟</i>Teams</button><button data-v="players"><i>★</i>Players</button><button data-v="insights"><i>💡</i>Insights</button><button data-v="rules"><i>📘</i>Rules</button></nav>
 <div class="tsh" id="tsh"><div class="tshc" id="tshc"></div></div>
 <div class="cocpop" id="cocpop"><div class="cd" id="cocCard"></div><h3 id="cocT"></h3><p id="cocP"></p></div>
-<script src="engine.js?v=14"></script><script src="common.js?v=35"></script><script src="fx.js?v=12"></script><script src="xl.js?v=3"></script>
+<script src="engine.js?v=15"></script><script src="common.js?v=36"></script><script src="fx.js?v=12"></script><script src="xl.js?v=4"></script>
 <script>
 /* fresh reload asked by the auctioneer: drop any stored copy of the page/scripts (never the saved photos – those keep the page fast), then load the page fresh from the server */
 function freshReload() {
@@ -355,6 +355,19 @@ $('bonB').onclick = function () {
   confirmBon = false; C.send({ t: 'bonusreq' }); KA.toast('⭐ Request sent to the auctioneer');
 };
 var confirmBon = false, skipPid = null;
+/* squad check (Rules 8.7–8.8): +25 hint during the 2nd rounds, release notice after them */
+function sqWarn(s, tm) {
+  var el = $('sqw'), cb = $('cashBox'); if (!el && cb) { el = document.createElement('div'); el.id = 'sqw'; cb.parentNode.insertBefore(el, cb); } if (!el) return;
+  var f = E.canFinish(s, KA.P, ME), after = E.afterR2(s), capN = E.SR_CAP + (tm.bonus ? E.BONUS : 0), neg = tm.pts > E.PURSE || tm.sr > capN, h = '';
+  if (neg) h = '⊖ <b>Negative balance</b> after Round 4' + (tm.pts > E.PURSE ? ' · points ' + KA.fmt(E.PURSE - tm.pts) : '') + (tm.sr > capN ? ' · Skill Rating ' + (capN - tm.sr) : '') + '. Clear it at the next release and retention (Rule 11.9).';
+  else if (f.pts || f.sr) {
+    if (!after && f.bonus) h = '⚠ At your Skill Rating you cannot complete 14. <b>Ask for the +25 bonus now</b> – it closes when the 2nd rounds end. Otherwise a player will be released.';
+    else if (!after) h = '⚠ With ' + (f.pts ? 'the points' : 'the Skill Rating') + ' left you may not complete 14. After the 2nd rounds, your ' + (f.pts ? 'highest-bid' : 'highest-rated') + ' auction buy will be released (Rule 8.8).';
+    else { var pk = f.pick || E.releasePick(s, KA.P, ME); h = '🔁 <b>Rule 8.8:</b> you cannot complete 14 (' + (f.pts ? 'points' : 'Skill Rating') + ' limit). ' + (pk && pk.ids ? 'The auctioneer will release <b>' + pk.ids.map(function (id) { return KA.esc(KA.P[id].n); }).join(' / ') + '</b>' + (pk.lot ? ' (by lot)' : '') + '. ' : '') + 'You then complete the squad in Round 3; he goes to Round 4, where you cannot bid for him.'; }
+  }
+  el.style.cssText = h ? 'margin:8px 0;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.35;background:' + (neg || after ? 'rgba(255,92,92,.14);border:1px solid rgba(255,92,92,.5)' : 'rgba(245,183,49,.14);border:1px solid rgba(245,183,49,.5)') : 'display:none';
+  if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+}
 function bonusAsk() { if (!S || S.teams[ME].bonus || (S.breq && S.breq[ME])) return; C.send({ t: 'bonusreq' }); KA.toast('⭐ Request sent to the auctioneer'); }
 $('attn').onclick = function () { if (attn) return helpWithdraw(); helpOpen(); };
 [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { tab(b.dataset.v); }; });
@@ -552,7 +565,7 @@ function render(s) { setTimeout(function () { try { alerts(s); } catch (e) {} },
   if (!pl) $('pmeta').textContent = 'Next player comes up soon';
   // price, leader
   if (pl) {
-    $('al').textContent = cur.bid == null ? 'Opening' : ph === 'sold' ? 'Sold for' : 'Current bid'; $('price').textContent = KA.fmt(cur.bid == null ? cur.open : cur.bid);
+    $('al').textContent = cur.step === 'R4' && ph !== 'sold' ? 'Points value · Round 4' : cur.bid == null ? 'Opening' : ph === 'sold' ? 'Sold for' : 'Current bid'; $('price').textContent = KA.fmt(cur.bid == null ? cur.open : cur.bid);
     $('hb').innerHTML = cur.by == null ? '' : '<img src="' + KA.team(cur.by).logo + '">' + (cur.by === ME ? '<span class="me">YOU lead</span>' : KA.esc(KA.team(cur.by).n));
   } else { $('al').textContent = ''; $('price').textContent = '–'; $('hb').innerHTML = ''; }
   // bid button
@@ -576,16 +589,16 @@ function render(s) { setTimeout(function () { try { alerts(s); } catch (e) {} },
   if (c && cur) {
     var stg = c.stage || 'open', pool = stg === 'equal' ? c.eq : c.teams, inIt = pool.indexOf(ME) >= 0, sent = c.done.indexOf(ME) >= 0, mineAmt = CASHSENT[cur.pid + (c.round2 ? '#2' : '')], first = CASHSENT[cur.pid];
     var minNow = c.min != null ? c.min : (first || 0), tns = function (a) { return a.map(function (t) { return KA.team(t).n; }).join(' · '); };
-    $('why').textContent = '💰 Sealed cash bid: ' + tns(pool);
+    $('why').textContent = c.r4 ? '🔁 Round 4 cash bid – released player' : '💰 Sealed cash bid: ' + tns(pool);
     cb.style.display = 'block';
     var ck = cur.pid + '|' + !!c.round2 + '|' + stg + '|' + inIt + '|' + sent + '|' + (mineAmt || '') + '|' + (c.wd || []).join(',') + '|' + (c.ewd || []).join(',');
     if (cb.dataset.k !== ck) cb.dataset.k = ck, cb.innerHTML =
       stg === 'review' ? '<div class="cashb">⏹ Cash bid window closed. The auctioneer is confirming that no offer is missing' + (inIt && !sent ? ' – <b>your offer did not reach</b>; tell the auctioneer now' : '') + '.</div>' :
       stg === 'equal' ? '<div class="cashb">🟰 Equal offers: <b>' + tns(c.eq) + '</b>.' + (inIt && (c.ewd || []).indexOf(ME) < 0 ? ' Stay in for a re-opened window, or withdraw. One team left gets the player; all withdraw → draw of lots.<button onclick="cashWd()" style="display:block;width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:inherit;font-weight:800">🏳 Withdraw</button>' : inIt ? ' You have withdrawn.' : ' The auctioneer is deciding.') + ((c.ewd || []).length ? '<div style="font-size:12px;opacity:.8;margin-top:4px">Withdrawn: ' + tns(c.ewd) + '</div>' : '') + '</div>' :
-      !inIt ? '<div class="cashb">💰 Sealed cash bid between the tied teams · <span id="cashT"></span></div>' :
+      !inIt ? '<div class="cashb">' + (c.r4 && c.from === ME ? '🔁 Round 4 – your team released this player, so you cannot bid for him.' : '💰 Sealed cash bid between the tied teams') + ' · <span id="cashT"></span></div>' :
       (c.wd || []).indexOf(ME) >= 0 ? '<div class="cashb">🏳 You withdrew from this player. <span id="cashT"></span></div>' :
       sent ? '<div class="cashb">✅ Your cash offer' + (mineAmt ? ' of <b>₹' + mineAmt.toLocaleString('en-IN') + '</b>' : '') + ' is in – sealed, nobody else can see it. Wait for the result. <span id="cashT"></span></div>' :
-      '<div class="cashb"><b>💰 ' + (c.round2 ? 'Round 2 – offers were equal. New offer (₹)' : 'Your sealed cash offer (₹)') + '</b><div style="font-size:12px;opacity:.8">' + 'Minimum ₹' + minNow.toLocaleString('en-IN') + ' (base price)' + ' · player at ' + KA.fmt(c.at) + ' points · highest offer wins · time <span id="cashT"></span></div>' +
+      '<div class="cashb"><b>💰 ' + (c.round2 ? 'Round 2 – offers were equal. New offer (₹)' : c.r4 ? 'Round 4 – your sealed cash offer (₹)' : 'Your sealed cash offer (₹)') + (c.r4 ? '<div style="font-size:12px;opacity:.85;font-weight:500">Released player · no category, points, Skill Rating or squad limits · he joins as an extra player at <b>' + KA.fmt(c.at) + '</b> points</div>' : '') + '</b><div style="font-size:12px;opacity:.8">' + 'Minimum ₹' + minNow.toLocaleString('en-IN') + ' (base price)' + ' · player at ' + KA.fmt(c.at) + ' points · highest offer wins · time <span id="cashT"></span></div>' +
       '<div style="display:flex;gap:8px;margin-top:8px"><input id="cashAmt" type="number" inputmode="numeric" min="' + minNow + '" step="100" placeholder="₹ ' + (minNow || '') + '" style="flex:1;width:0;min-width:0;font-size:18px;padding:10px;border-radius:10px;border:0"><button onclick="cashSend()" style="padding:10px 16px;border-radius:10px;border:0;font-weight:800;background:#ffd21f;color:#111">Send</button></div><button onclick="cashWd()" style="display:block;width:100%;margin-top:8px;padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:inherit;font-weight:700">🏳 Withdraw – not interested</button></div>';
   } else { cb.style.display = 'none'; cb.innerHTML = ''; cb.dataset.k = ''; }
   // highlights while nobody has bid
@@ -608,6 +621,7 @@ function render(s) { setTimeout(function () { try { alerts(s); } catch (e) {} },
   // +25 bonus: one tap to request, the auctioneer approves; disabled once used
   var bb = $('bonB');
   if (tm.bonus) { bb.disabled = true; bb.className = 'bon used'; bb.textContent = '⭐ Used'; }
+  else if (E.afterR2(s)) { bb.disabled = true; bb.className = 'bon used'; bb.textContent = '⭐ Closed'; bb.title = 'The +25 bonus can be used only till the end of the 2nd rounds'; }
   else if (s.breq && s.breq[ME]) { bb.disabled = true; bb.className = 'bon'; bb.textContent = '⭐ Sent…'; }
   else if (!confirmBon) { bb.disabled = false; bb.className = 'bon'; bb.textContent = '⭐ +25'; }
   if (s.fx && s.fx.bonus === ME) KA.toast('⭐ +25 bonus approved · your cap is now 585');
@@ -625,6 +639,8 @@ function render(s) { setTimeout(function () { try { alerts(s); } catch (e) {} },
   document.body.className = (KA.PRACT || !s.real ? 'pract ' : '') + (cc.m ? 'cm' : cc.w ? 'cw' : ''); KA.modeTag(s);
   cocAckShow(s);
   if (s.fx && s.fx.sold && s.fx.sold.team === ME) KA.toast('🎉 ' + P[s.fx.sold.pid].n + ' is yours · ' + KA.fmt(s.fx.sold.amt));
+  if (s.fx && s.fx.released && s.fx.released.team === ME) KA.toast('🔁 ' + P[s.fx.released.pid].n + ' released under Rule 8.8 – points and Skill Rating are back in your kitty', true);
+  sqWarn(s, tm);
   if (pkKey() !== PKK) { PKK = pkKey(); pkLoad(); planImport(); }
   extras(s);
 }

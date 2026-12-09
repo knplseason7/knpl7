@@ -210,7 +210,7 @@ var KA = (function () {
     stats: { t: 'TEAM STATS', ml: '', s: 'Bidding resumes soon', ico: '📊', bg: 'bgs' },
     thanks: { t: 'THANK YOU', ml: 'നന്ദി', s: 'See you at KNPL-7 · 11–14 Feb 2027 · FISAT & Boundary Grounds, Angamaly', ico: '🏆', bg: 'bgth' }
   };
-  function nextRound(s) { var o = s.order || ['DOM1', 'DOM2', 'RSE1', 'RSE2', 'RSC1', 'RSC2', 'R3'], i = o.indexOf(s.step); for (var j = i + 1; j < o.length; j++) if ((s.pools[o[j]] || 0) > 0) return stepName(o[j]); return ''; }
+  function nextRound(s) { var o = s.order || ['DOM1', 'DOM2', 'RSE1', 'RSE2', 'RSC1', 'RSC2', 'R3', 'R4'], i = o.indexOf(s.step); for (var j = i + 1; j < o.length; j++) if ((s.pools[o[j]] || 0) > 0) return stepName(o[j]); return ''; }
   function teamStrip(s) {
     return '<div class="pstrip">' + s.teams.map(function (tm, i) { var t = team(i); return '<div><img src="' + t.logo + '" alt=""><b>' + esc(t.n) + '</b><span>' + tm.squad.length + '/14 · ' + fmt(KEngine.PURSE - tm.pts) + '</span></div>'; }).join('') + '</div>';
   }
@@ -419,7 +419,7 @@ var KA = (function () {
 
   /* ---------- category / round board: a 10-second full-screen card when a category (seq rounds) or a round (random rounds) starts and ends – same on every page */
   var CP = { prev: null, shown: {}, t: null, wait: null, q: [], pt: null };
-  function cpUnit(s, step, pid) { var st = KEngine.STEP[step]; if (!st || !KA.P[pid]) return null; var seq = (s.mode && s.mode[step] || st.mode) === 'seq', c = KA.P[pid].c; return { k: step + (seq ? '|' + c : ''), step: step, cat: seq ? c : null, round: st.name }; }
+  function cpUnit(s, step, pid) { var st = KEngine.STEP[step]; if (!st || !KA.P[pid]) return null; var seq = step !== 'R4' && (s.mode && s.mode[step] || st.mode) === 'seq', c = KA.P[pid].c; return { k: step + (seq ? '|' + c : ''), step: step, cat: seq ? c : null, round: st.name }; }
   // the players of a category / round (the server sends pool sizes only, so they are worked out from each player's status)
   function cpIds(s, u) {
     var mv = s.moved || {}, st = s.status || {}, P = KA.P;
@@ -498,6 +498,14 @@ var KA = (function () {
       var lr = res[res.length - 1], lu = lr && cpUnit(s, lr.step, lr.pid);
       if (u2 && !CP.shown['S' + u2.k] && (!lu || lu.k !== u2.k)) {
         CP.shown['S' + u2.k] = 1;
+        if (u2.step === 'R4') {   // Round 4 (Rule 8.9): released players, closed cash bid, no limits
+          var rel = s.rel || {}, n4 = (s.pools.R4 || 0), from = rel[s.cur.pid] ? rel[s.cur.pid].from : null;
+          var h4 = '<div class="kk">▶ STARTING NOW</div><h2>ROUND 4</h2><div class="rn">Released players · closed cash bid</div>' +
+            '<div class="nums"><div><b>' + n4 + '</b><span>player' + (n4 === 1 ? '' : 's') + '</span></div><div><b>' + fmt(s.cur.open) + '</b><span>points value</span></div><div><b>' + (from != null ? 15 : 16) + '</b><span>teams can bid</span></div></div>' +
+            '<ul><li>Sealed rupee offers – minimum the category <b>Base Price</b></li><li><b>No</b> category, points, Skill Rating or squad limits</li><li>The releasing team <b>cannot bid</b> for its own player</li><li>Winner takes him as an <b>extra player</b> · points value = Base Point + Base Point × SR ÷ 100</li><li>No offer → <b>reserve pool</b></li></ul>';
+          cpQueue(h4, '', 0, 'Round 4 starts now. Released players, by closed cash bid. No limits apply, and the releasing team cannot bid.');
+          return;
+        }
         var ids = cpIds(s, u2), cnt = ids.length || (u2.cat ? 0 : s.pools[u2.step] || 0), pid = s.cur.pid, cant = [];
         s.teams.forEach(function (tm, t) { var c = E.check(s, KA.P, t, pid, s.cur.open); if (!c.ok) cant.push('<span class="no">' + esc(team(t).n) + ' – ' + esc(c.why.slice(0, 44)) + '</span>'); });
         var h2 = '<div class="kk">▶ STARTING NOW</div><h2>' + esc(u2.cat || u2.round) + '</h2>' + (u2.cat ? '<div class="rn">' + esc(u2.round) + '</div>' : '') +
