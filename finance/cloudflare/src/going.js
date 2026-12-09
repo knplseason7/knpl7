@@ -213,7 +213,7 @@ export class GoingDO extends DurableObject {
       const ck = this.get('checkin', {}); const id = String(b.id); if (b.undo) delete ck[id]; else ck[id] = Date.now(); this.put('checkin', ck); return this.adminView();
     }
     if (fn === 'aBB') {   // Bid Blazer order list: sizes per person, people left out / added, extra names (no personal data beyond a name)
-      const SZ = ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'], x = b.bb || {}, ids = new Set(this.people().map((p) => p.id)), out = { sz: {}, off: {}, inc: {}, extra: [] };
+      const SZ = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'], x = b.bb || {}, ids = new Set(this.people().map((p) => p.id)), out = { sz: {}, off: {}, inc: {}, extra: [] };
       for (const [k, v] of Object.entries(x.sz || {})) if (SZ.includes(v) && (ids.has(k) || /^X\d{1,4}$/.test(k))) out.sz[k] = v;
       for (const k of Object.keys(x.off || {})) if (ids.has(k)) out.off[k] = 1;
       for (const k of Object.keys(x.inc || {})) if (ids.has(k)) out.inc[k] = 1;

@@ -106,7 +106,9 @@ function draw() {
   ({ over, people, rides, desk, assist, bb: blazer, set: settings })[V]($('m'));
 }
 /* ---------- Bid Blazer: who needs one + size, then a one-page order PDF for the maker (numbers only) */
-const BBS = ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
+const BBS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
+const TD_API = 'https://script.google.com/macros/s/AKfycbxX7MQ9VkfZo7USkdxQzldaOVKIkE8hFiwe-xZsJl_ynAKcGBu8wRX6OmwMBTb22ARg/exec';
+const bbSz = (v) => { const z = String(v || '').toUpperCase().replace(/\s/g, ''); return z === '2XL' ? 'XXL' : BBS.includes(z) ? z : ''; };
 let BBDIRTY = false, BBT = null, BBQ = '', BBF = '';
 const bbData = () => { D.bb = D.bb || {}; ['sz', 'off', 'inc'].forEach((k) => (D.bb[k] = D.bb[k] || {})); D.bb.extra = D.bb.extra || []; return D.bb; };
 function bbSave() { BBDIRTY = true; clearTimeout(BBT); BBT = setTimeout(async () => { try { const r = await api({ fn: 'aBB', bb: D.bb }); D.bb = r.bb; BBDIRTY = false; const e = $('bbSaved'); if (e) e.textContent = '✔ Saved'; } catch (e) { toast(e.message); } }, 700); const e = $('bbSaved'); if (e) e.textContent = 'Saving…'; }
@@ -121,7 +123,7 @@ function blazer(m) {
   const out = D.people.filter((p) => !L.some((x) => x.k === p.id));
   const vis = L.filter((x) => (!BBF || !b.sz[x.k]) && (!q || x.n.toLowerCase().includes(q)));
   const szb = (x) => BBS.map((z) => `<button class="szb${b.sz[x.k] === z ? ' on' : ''}" data-sk="${esc(x.k)}" data-sz="${z}">${z}</button>`).join('');
-  m.innerHTML = `<div class="card bbsum"><div class="row" style="align-items:center;gap:10px"><b style="font-size:16px">👕 Bid Blazer order</b><span class="small" id="bbSaved">${BBDIRTY ? 'Saving…' : '✔ Saved'}</span><span style="flex:1"></span><button class="g" id="bbPdf">⬇ Download order (PDF)</button></div>
+  m.innerHTML = `<div class="card bbsum"><div class="row" style="align-items:center;gap:10px"><b style="font-size:16px">👕 Bid Blazer order</b><span class="small" id="bbSaved">${BBDIRTY ? 'Saving…' : '✔ Saved'}</span><span style="flex:1"></span><button id="bbImp">⇩ Sizes from Team Jersey</button><button class="g" id="bbPdf">⬇ Download order (PDF)</button></div>
     <div class="szsum">${BBS.map((z) => `<div class="${C.c[z] ? '' : 'z'}"><span>${z}</span><b>${C.c[z]}</b></div>`).join('')}<div class="tot"><span>Total</span><b>${C.total}</b></div></div>
     ${C.none ? `<div class="small" style="color:var(--gold);margin-top:6px">⚠ ${C.none} ${C.none === 1 ? 'person has' : 'people have'} no size yet – tap a size on each row (they are not counted until then).</div>` : `<div class="small" style="margin-top:6px">All ${L.length} have a size. The PDF carries only the numbers, the design and the colour codes.</div>`}</div>
     <div class="row" style="margin:10px 0 6px;gap:8px;flex-wrap:wrap"><input class="in" id="bbQ" placeholder="Search name…" value="${esc(BBQ)}" style="flex:1;min-width:160px"><div class="chips" style="padding:0">${[['', 'All ' + L.length], ['none', 'No size ' + C.none]].map((x) => `<button class="chip${BBF === x[0] ? ' on' : ''}" data-bf="${x[0]}">${x[1]}</button>`).join('')}</div></div>
@@ -137,6 +139,26 @@ function blazer(m) {
   bindAdd();
   $('bbNAdd').onclick = () => { const n = $('bbN').value.trim(); if (n.length < 2) return toast('Type the name'); let i = 1; while (b.extra.some((e) => e.k === 'X' + i)) i++; b.extra.push({ k: 'X' + i, n, note: $('bbNote').value.trim() }); bbSave(); blazer(m); };
   $('bbPdf').onclick = () => bbPdf(L);
+  $('bbImp').onclick = () => bbImport(m);
+}
+/* sizes from the Team Desk: jersey details (by KNPL Reg ID, jersey admin PIN) + auction assistant requests (by mobile) */
+async function bbImport(m) {
+  let pin = ss.get('tdPin');
+  if (!pin) { pin = (prompt('Jersey admin PIN (the same PIN as the Team Desk committee page):') || '').trim(); if (!pin) return; }
+  const btn = $('bbImp'); btn.disabled = true; btn.textContent = 'Reading Team Jersey…';
+  try {
+    const r = await (await fetch(TD_API, { method: 'POST', body: JSON.stringify({ fn: 'teamDeskAdmin', args: [pin] }), redirect: 'follow' })).json();
+    if (!r.ok) { ss.set('tdPin', ''); throw new Error(r.error || 'Could not read the Team Jersey list.'); }
+    ss.set('tdPin', pin);
+    const byId = {}; (r.result.jersey || []).forEach((j) => { const z = bbSz(j.size); if (z && j.id) byId[String(j.id)] = z; });
+    if (!AS && ss.get('knplAdminCode')) { try { await loadAs(); } catch (e) {} }
+    const byPh = {}; (AS || []).forEach((a) => { const z = bbSz(a.size); if (z && a.status !== 'REJECTED') byPh[String(a.phone).replace(/\D/g, '').slice(-10)] = z; });
+    const b = bbData(), L = bbList(); let got = 0, chg = 0; const miss = [];
+    L.forEach((x) => { if (!x.p) return; const z = byId[x.p.reg || x.p.id] || byId[x.p.id] || byPh[String(x.p.ph || '').slice(-10)]; if (z) { if (b.sz[x.k] !== z) { if (b.sz[x.k]) chg++; b.sz[x.k] = z; } got++; } else if (!b.sz[x.k]) miss.push(x.n); });
+    bbSave(); blazer(m);
+    toast('✔ ' + got + ' sizes from Team Jersey' + (chg ? ' (' + chg + ' changed)' : '') + (miss.length ? ' · ' + miss.length + ' still to pick' : ''));
+  } catch (e) { toast(e.message); }
+  const b2 = $('bbImp'); if (b2) { b2.disabled = false; b2.textContent = '⇩ Sizes from Team Jersey'; }
 }
 function bbAddRows(out, q) {
   q = String(q || '').trim().toLowerCase();
