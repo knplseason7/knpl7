@@ -156,8 +156,10 @@ export class GoingDO extends DurableObject {
     if (fn === 'aAdd') {
       const ppl = this.people(); const batch = Array.isArray(b.people) ? b.people : [b.person]; let added = 0, skipped = 0;
       for (const x of batch) {
-        const n = ppl.filter((y) => /^AA-/.test(y.id)).reduce((m, y) => Math.max(m, parseInt(y.id.slice(3), 10) || 0), 0) + 1;
-        const p = this.norm(Object.assign({}, x, { id: 'AA-' + String(n).padStart(2, '0'), roles: ['Auction Assistant'] }));
+        const roles = Array.isArray(x.roles) && x.roles.length ? x.roles : ['Auction Assistant'];
+        const pre = roles.includes('Auction Assistant') ? 'AA-' : 'KP-';
+        const n = ppl.filter((y) => y.id.startsWith(pre)).reduce((m, y) => Math.max(m, parseInt(y.id.slice(3), 10) || 0), 0) + 1;
+        const p = this.norm(Object.assign({}, x, { id: pre + String(n).padStart(2, '0'), roles }));
         if (p.ph.length < 10) { if (batch.length === 1) throw err('Please give a 10-digit mobile number.'); skipped++; continue; }
         if (ppl.some((y) => y.ph.slice(-10) === p.ph.slice(-10))) { if (batch.length === 1) throw err('This mobile number is already in the list.'); skipped++; continue; }
         ppl.push(p); added++;

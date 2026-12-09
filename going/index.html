@@ -198,7 +198,9 @@ const AREAS = ['Kochi / Ernakulam','Aluva / Angamaly','Perumbavoor / Kalady','Mu
 const DATES = ['Fri, 11 Dec', 'Sat, 12 Dec'];
 const TIMES = { 'Fri, 11 Dec': ['12.00 PM','2.00 PM','4.00 PM','5.00 PM','6.00 PM','7.00 PM','8.00 PM','9.00 PM','10.00 PM'], 'Sat, 12 Dec': ['4.30 AM','5.00 AM','5.15 AM','5.30 AM','5.45 AM','6.00 AM','6.15 AM','6.30 AM','6.45 AM','7.00 AM','7.15 AM'] };
 const PICKS = ['Bus stand', 'Railway station', 'Highway junction', 'My home', 'Will call & fix'];
-const ROLES = [['Owner', 'Franchise Owner', '👑'], ['Drafted', 'Drafted Player', '🏏'], ['Core Committee', 'Core Committee', '🛡️'], ['Sub Committee', 'Sub Committee', '🤝'], ['Auction Assistant', 'Auction Assistant', '🧑‍💼']];
+const ROLES = [['Owner', 'Franchise Owner', '👑'], ['Drafted', 'Drafted Player', '🏏'], ['Core Committee', 'Core Committee', '🛡️'], ['Sub Committee', 'Sub Committee', '🤝'], ['Auction Assistant', 'Auction Assistant', '🧑‍💼'], ['__o', 'Auctioneer & others', '🔨']];
+const MAINR = { Owner: 1, Drafted: 1, 'Core Committee': 1, 'Sub Committee': 1, 'Auction Assistant': 1 };
+const inRole = (p, r) => r === '__o' ? !p.roles.some((x) => MAINR[x]) : p.roles.includes(r);
 const TEAMROLE = { Owner: 1, Drafted: 1 };
 const RULES = [['Wear The Bid Blazer', 'Owners, drafted players and committee members – one auction uniform.'], ['One team, one device', 'Bid only from your team’s logged-in device.'], ['Bid in turn', 'No out-of-turn bids or calls from the floor.'], ['Raise your hand, not your voice', 'Use the hand-raise button, with a valid reason.'], ['The auctioneer’s call is final', 'Decisions on the floor are not argued.'], ['Acknowledge every card', 'A Warning or Marking locks bidding until you acknowledge it.'], ['Respect every player', 'No remarks on players, prices or other teams.'], ['Phones on silent', 'Keep the hall calm while bidding is on.']];
 const PLEDGE = 'I bid with honour, accept every call and respect every player.';
@@ -377,7 +379,7 @@ function head(n, label, back) { return `<div class="sh">${back ? `<button class=
 function stepRole() {
   if (!INFO || !INFO.ready) { $('box').innerHTML = head(0, 'AUCTION PASS') + `<div class="q">Almost ready…<small>The list is being loaded by the committee. Please try again in a little while.</small></div><button class="go" onclick="closeFlow()">OK</button>`; return; }
   F.team = '';
-  $('box').innerHTML = head(1, 'STEP 1 · WHO ARE YOU?') + `<div class="q">I am a…</div><div class="pick">${ROLES.map(([k, n, i], x) => `<button class="pk${x === 4 ? ' wide' : ''}" data-k="${k}"><i>${i}</i><b>${n}</b></button>`).join('')}</div>`;
+  $('box').innerHTML = head(1, 'STEP 1 · WHO ARE YOU?') + `<div class="q">I am a…</div><div class="pick">${ROLES.filter(([k]) => k !== '__o' || INFO.list.some((p) => inRole(p, '__o'))).map(([k, n, i]) => `<button class="pk" data-k="${k}"><i>${i}</i><b>${n}</b></button>`).join('')}</div>`;
   $('box').querySelector('.pick').onclick = (e) => { const b = e.target.closest('.pk'); if (!b) return; F.role = b.dataset.k; TEAMROLE[F.role] ? stepTeam() : stepPeople(); };
 }
 function stepTeam() {
@@ -386,7 +388,7 @@ function stepTeam() {
   $('box').querySelector('.tgrid').onclick = (e) => { const b = e.target.closest('.tg'); if (!b) return; F.team = b.dataset.t; stepPeople(); };
 }
 function stepPeople() {
-  const L = INFO.list.filter((p) => p.roles.includes(F.role) && (!TEAMROLE[F.role] || p.team === F.team)).sort((a, b) => a.name.localeCompare(b.name));
+  const L = INFO.list.filter((p) => inRole(p, F.role) && (!TEAMROLE[F.role] || p.team === F.team)).sort((a, b) => a.name.localeCompare(b.name));
   if (L.length === 1 && TEAMROLE[F.role] && F.role === 'Owner') { /* still show, one tap */ }
   $('box').innerHTML = head(1, 'STEP 1 · TAP YOUR PHOTO', TEAMROLE[F.role] ? 'stepTeam()' : 'stepRole()') + `<div class="q">That's me!</div>` + (L.length ? `<div class="pgrid">${L.map((p) => `<button class="pp" data-id="${esc(p.id)}">${p.st === 'in' ? '<span class="ok">IN</span>' : ''}${av(p)}<b>${esc(p.name)}</b><span>${esc(p.team || roleText(p.roles))}</span></button>`).join('')}</div>` : `<div class="note">${F.role === 'Auction Assistant' ? 'Auction Assistants can claim their pass after 9.00 PM today (9 Dec).' : 'No names here yet.'}</div>`) + `<p class="note" style="margin-top:12px">Name missing? Call the committee: <a href="tel:+919995117684">99951 17684</a></p>`;
   const g = $('box').querySelector('.pgrid'); if (g) g.onclick = (e) => { const b = e.target.closest('.pp'); if (b) { F.id = b.dataset.id; stepPin(); } };
