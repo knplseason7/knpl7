@@ -36,9 +36,10 @@ export class GoingDO extends DurableObject {
   call(b) {
     const fn = String(b.fn || '');
     if (fn.startsWith('a')) {
-      const al = this.get('alim', { n: 0, t: 0 });
+      const al = this.get('alim2', { n: 0, t: 0 });
       if (al.n >= 10 && Date.now() - al.t < 10 * 60000) throw err('Too many wrong tries. Please wait 10 minutes.');
-      if (sha('knpl7-going:' + String(b.admin || '').replace(/\D/g, '').slice(-10)) !== ADMIN_HASH) { this.put('alim', { n: (Date.now() - al.t < 10 * 60000 ? al.n : 0) + 1, t: Date.now() }); throw err('Admin code is not correct.'); }
+      if (sha('knpl7-going:' + String(b.admin || '').replace(/\D/g, '').slice(-10)) !== ADMIN_HASH) { this.put('alim2', { n: (Date.now() - al.t < 10 * 60000 ? al.n : 0) + 1, t: Date.now() }); throw err('Admin code is not correct.'); }
+      if (al.n) this.del('alim2');
       return this.admin(fn, b);
     }
     if (fn === 'info') return this.info();

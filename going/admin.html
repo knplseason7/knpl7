@@ -77,7 +77,7 @@ const EMBED = /[?&]embed=1/.test(location.search);
 if (EMBED) document.querySelector('.tl a').hidden = false;
 let CODE = ls.get('goAdm'), D = null, V = 'over', FS = '', FR = '', FT = '', AS = null, ASE = '';
 function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2400); }
-async function api(b) { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ admin: CODE }, b)) }); const j = await r.json(); if (!j.ok) throw new Error(j.error); return j.result; }
+async function api(b) { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ admin: CODE }, b)) }); const j = await r.json(); if (!j.ok) { if (/Admin code|wrong tries/i.test(j.error || '') && !$('app').hidden) { clearInterval(window._t); ls.set('goAdm', ''); $('app').hidden = true; $('gate').hidden = false; $('lerr').textContent = j.error; } throw new Error(j.error); } return j.result; }
 const initials = (n) => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 function avFail(img) { const s = document.createElement('span'); s.className = img.className; s.textContent = img.dataset.i || '?'; img.replaceWith(s); }
 function av(p, cls) { const id = p.pic || (/^KNPL7-\d{4}$/.test(p.id) ? p.id : ''); return id ? `<img class="av ${cls || ''}" src="../spa/p/${id}.jpg" loading="lazy" alt="" data-i="${esc(initials(p.name))}" onerror="avFail(this)" title="${esc(p.name)}">` : `<span class="av ${cls || ''}" title="${esc(p.name)}">${esc(initials(p.name))}</span>`; }
