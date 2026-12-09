@@ -105,6 +105,8 @@ var KEngine = (function () {
     st.last = { pid: pid, released: true, team: t, why: pk.why, amt: so.amt }; st.v++;
     return { ok: true, pid: pid, why: pk.why };
   }
+  /* Round 4: a team can win at most one Round 4 player (Rule 8.9) */
+  function hasR4(st, t) { return st.teams[t].squad.some(function (id) { var so = st.sold[id]; return so && so.how === 'round4'; }); }
   /* Round 4 points value (Rule 8.9): Base Point + Base Point × Skill Rating ÷ 100 */
   function r4Value(P, pid) { var k = CAT[P[pid].c]; return k.bp + Math.round(k.bp * P[pid].s / 100); }
 
@@ -315,7 +317,7 @@ var KEngine = (function () {
       if (st.phase !== 'presented') return { ok: false, err: 'Call the released player first.' };
       if (st.cash) return { ok: false, err: 'Cash bid already open.' };
       var rl = (st.rel || {})[st.cur.pid], from = rl ? rl.from : -1, pr = CAT[P[st.cur.pid].c].price;
-      st.cash = { r4: true, from: from, teams: st.teams.map(function (x, i) { return i; }).filter(function (i) { return i !== from; }), min: pr, base: pr, at: r4Value(P, st.cur.pid), deadline: now + (ms || CASH_MS), offers: {}, wd: [], last: {}, stage: 'open' };
+      st.cash = { r4: true, from: from, teams: st.teams.map(function (x, i) { return i; }).filter(function (i) { return i !== from && !hasR4(st, i); }), min: pr, base: pr, at: r4Value(P, st.cur.pid), deadline: now + (ms || CASH_MS), offers: {}, wd: [], last: {}, stage: 'open' };
       st.v++; return { ok: true };
     }
     if (st.phase !== 'going' || !st.cur || st.cur.by == null || !st.ties.length) return { ok: false, err: 'Cash bid needs a tie.' };
@@ -508,7 +510,7 @@ var KEngine = (function () {
 
   return {
     LIVE_FROM: LIVE_FROM, MAX_TOP: MAX_TOP, PURSE: PURSE, SQUAD: SQUAD, SR_CAP: SR_CAP, BONUS: BONUS, PTS_RES: PTS_RES, FIRST_MS: FIRST_MS, NEXT_MS: NEXT_MS,
-    canFinish: canFinish, releasePick: releasePick, stuck: stuck, release: release, r4Value: r4Value, afterR2: afterR2, fix4: fix4,
+    canFinish: canFinish, releasePick: releasePick, stuck: stuck, release: release, r4Value: r4Value, hasR4: hasR4, afterR2: afterR2, fix4: fix4,
     CAT: CAT, STEPS: STEPS, STEP: STEP, inc: inc, nextBid: nextBid, init: init, idx: idx, check: check, counts: counts,
     srReserve: srReserve, ptsReserve: ptsReserve, openingBid: openingBid, pickNext: pickNext, present: present, openBidding: openBidding, bid: bid,
     cashOpen: cashOpen, cashOffer: cashOffer, cashAuto: cashAuto, cashSpin: cashSpin, cashSpinDone: cashSpinDone, cashExtend: cashExtend, cashConfirm: cashConfirm, cashWithdraw: cashWithdraw, cashReopen: cashReopen, cashCancel: cashCancel, cashPublic: cashPublic, CASH_MS: CASH_MS,

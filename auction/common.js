@@ -501,8 +501,8 @@ var KA = (function () {
         if (u2.step === 'R4') {   // Round 4 (Rule 8.9): released players, closed cash bid, no limits
           var rel = s.rel || {}, n4 = (s.pools.R4 || 0), from = rel[s.cur.pid] ? rel[s.cur.pid].from : null;
           var h4 = '<div class="kk">▶ STARTING NOW</div><h2>ROUND 4</h2><div class="rn">Released players · closed cash bid</div>' +
-            '<div class="nums"><div><b>' + n4 + '</b><span>player' + (n4 === 1 ? '' : 's') + '</span></div><div><b>' + fmt(s.cur.open) + '</b><span>points value</span></div><div><b>' + (from != null ? 15 : 16) + '</b><span>teams can bid</span></div></div>' +
-            '<ul><li>Sealed rupee offers – minimum the category <b>Base Price</b></li><li><b>No</b> category, points, Skill Rating or squad limits</li><li>The releasing team <b>cannot bid</b> for its own player</li><li>Winner takes him as an <b>extra player</b> · points value = Base Point + Base Point × SR ÷ 100</li><li>No offer → <b>reserve pool</b></li></ul>';
+            '<div class="nums"><div><b>' + n4 + '</b><span>player' + (n4 === 1 ? '' : 's') + '</span></div><div><b>' + fmt(s.cur.open) + '</b><span>points value</span></div><div><b>' + s.teams.filter(function (tm, i) { return i !== from && !KEngine.hasR4(s, i); }).length + '</b><span>teams can bid</span></div></div>' +
+            '<ul><li>Sealed rupee offers – minimum the category <b>Base Price</b></li><li><b>No</b> category, points or Skill Rating limits · <b>one</b> Round 4 player per team at most</li><li>The releasing team <b>cannot bid</b> for its own player</li><li>Winner takes him as an <b>extra player</b> · points value = Base Point + Base Point × SR ÷ 100</li><li>No offer → <b>reserve pool</b></li></ul>';
           cpQueue(h4, '', 0, 'Round 4 starts now. Released players, by closed cash bid. No limits apply, and the releasing team cannot bid.');
           return;
         }
