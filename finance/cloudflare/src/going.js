@@ -212,6 +212,14 @@ export class GoingDO extends DurableObject {
     if (fn === 'aCheckin') {
       const ck = this.get('checkin', {}); const id = String(b.id); if (b.undo) delete ck[id]; else ck[id] = Date.now(); this.put('checkin', ck); return this.adminView();
     }
+    if (fn === 'aBB') {   // Bid Blazer order list: sizes per person, people left out / added, extra names (no personal data beyond a name)
+      const SZ = ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'], x = b.bb || {}, ids = new Set(this.people().map((p) => p.id)), out = { sz: {}, off: {}, inc: {}, extra: [] };
+      for (const [k, v] of Object.entries(x.sz || {})) if (SZ.includes(v) && (ids.has(k) || /^X\d{1,4}$/.test(k))) out.sz[k] = v;
+      for (const k of Object.keys(x.off || {})) if (ids.has(k)) out.off[k] = 1;
+      for (const k of Object.keys(x.inc || {})) if (ids.has(k)) out.inc[k] = 1;
+      for (const e of (Array.isArray(x.extra) ? x.extra : []).slice(0, 150)) { const k = String(e.k || ''); if (/^X\d{1,4}$/.test(k)) out.extra.push({ k, n: clean(e.n, 60) || 'Guest', note: clean(e.note, 40) }); }
+      this.put('bb', out); return { bb: out };
+    }
     if (fn === 'aSettings') {
       const s = this.settings(); if ('board' in b) s.board = !!b.board; if (b.lockAfter) s.lockAfter = Number(b.lockAfter) || s.lockAfter; this.put('set', s); return this.adminView();
     }
@@ -223,6 +231,6 @@ export class GoingDO extends DurableObject {
   }
   adminView() {
     const rs = this.allResp(), ck = this.get('checkin', {});
-    return { people: this.people().map((p) => Object.assign({}, p, { resp: rs[p.id] || null, checkin: ck[p.id] || 0 })), settings: this.settings(), now: Date.now() };
+    return { people: this.people().map((p) => Object.assign({}, p, { resp: rs[p.id] || null, checkin: ck[p.id] || 0 })), settings: this.settings(), bb: this.get('bb', { sz: {}, off: {}, inc: {}, extra: [] }), now: Date.now() };
   }
 }

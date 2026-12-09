@@ -56,6 +56,9 @@ h3{font-size:12px;letter-spacing:.16em;color:var(--gold);margin:16px 0 8px}
 .asr{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.asr:last-child{border:0}.asr .i{flex:1}
 .emb .top{position:static}.emb .tl a{display:none}
 @media(max-width:600px){main{padding:10px 10px 40px}.ppl{grid-template-columns:1fr}.kp{grid-template-columns:repeat(4,1fr)}.kp b{font-size:20px}.kp span{font-size:10.5px}.tabs{flex-wrap:wrap}.tabs button{padding:8px 9px;font-size:13px}.pc .act button{padding:7px 10px}}
+.bbsum .szsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px;margin-top:10px}.szsum div{background:#0d1530;border-radius:10px;padding:6px 4px;text-align:center}.szsum div span{display:block;font-size:11px;color:var(--mute);font-weight:700}.szsum div b{font-size:22px}.szsum div.z{opacity:.45}.szsum .tot{background:rgba(245,183,49,.15)}.szsum .tot b{color:var(--gold)}
+.bbl{display:grid;gap:6px}.bbr{display:flex;align-items:center;gap:10px;background:#0d1530;border-radius:12px;padding:8px 10px;flex-wrap:wrap}.bbr .i{flex:1;min-width:140px}.bbr .i b{font-size:14px}.szs{display:flex;gap:4px;flex-wrap:wrap}.szb{min-width:40px;padding:7px 6px;border-radius:8px;font-size:12px;font-weight:800;background:#16204a;border:1px solid #26305e;color:#cfd6f2}.szb.on{background:var(--gold);color:#241a00;border-color:var(--gold)}.bbx{background:none;border:1px solid #3a2330;color:#ff9a9a;border-radius:8px;padding:6px 9px}
+@media(max-width:600px){.bbr .szs{flex-basis:100%;order:3}.szb{flex:1;min-width:0;padding:9px 0}.bbx{margin-left:auto}}
 </style>
 </head>
 <body>
@@ -63,7 +66,7 @@ h3{font-size:12px;letter-spacing:.16em;color:var(--gold);margin:16px 0 8px}
 
 <div id="app" hidden>
   <div class="top"><div class="in"><div class="tl" id="tl"><b>🎟️ Auction Pass · Admin</b><a href="./" target="_blank" rel="noopener">Public page ↗</a></div>
-    <div class="tabs" id="tabs"><button data-v="over" class="on">📊 Overview</button><button data-v="people">👥 People</button><button data-v="rides">🚗 Rides</button><button data-v="desk">✅ Check-in desk</button><button data-v="assist">🧑‍💼 Assistants</button><button data-v="set">⚙️ Settings</button></div></div></div>
+    <div class="tabs" id="tabs"><button data-v="over" class="on">📊 Overview</button><button data-v="people">👥 People</button><button data-v="rides">🚗 Rides</button><button data-v="desk">✅ Check-in desk</button><button data-v="assist">🧑‍💼 Assistants</button><button data-v="bb">👕 Bid Blazer</button><button data-v="set">⚙️ Settings</button></div></div></div>
   <main id="m"></main>
 </div>
 <script>
@@ -94,13 +97,106 @@ $('goIn').onclick = async () => { CODE = $('code').value.trim(); $('lerr').textC
 $('code').onkeydown = (e) => { if (e.key === 'Enter') $('goIn').click(); };
 if (CODE) api({ fn: 'aList' }).then((d) => { D = d; start(); }).catch(() => {});
 function start() { $('gate').hidden = true; $('app').hidden = false; if (!D.people.length) V = 'set'; draw(); clearInterval(window._t); window._t = setInterval(reload, 20000); }
-async function reload() { try { D = await api({ fn: 'aList' }); if (document.activeElement && document.activeElement.tagName === 'INPUT') return; draw(); } catch (e) {} }
+async function reload() { try { const d = await api({ fn: 'aList' }); if (BBDIRTY) d.bb = D.bb; D = d; if (document.activeElement && document.activeElement.tagName === 'INPUT') return; draw(); } catch (e) {} }
 $('tabs').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; V = b.dataset.v; draw(); if (V === 'assist' && !AS) loadAs(); };
 async function act(p) { try { D = await p; draw(); } catch (e) { toast(e.message); } }
 
 function draw() {
   [...$('tabs').children].forEach((b) => b.classList.toggle('on', b.dataset.v === V));
-  ({ over, people, rides, desk, assist, set: settings })[V]($('m'));
+  ({ over, people, rides, desk, assist, bb: blazer, set: settings })[V]($('m'));
+}
+/* ---------- Bid Blazer: who needs one + size, then a one-page order PDF for the maker (numbers only) */
+const BBS = ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
+let BBDIRTY = false, BBT = null, BBQ = '', BBF = '';
+const bbData = () => { D.bb = D.bb || {}; ['sz', 'off', 'inc'].forEach((k) => (D.bb[k] = D.bb[k] || {})); D.bb.extra = D.bb.extra || []; return D.bb; };
+function bbSave() { BBDIRTY = true; clearTimeout(BBT); BBT = setTimeout(async () => { try { const r = await api({ fn: 'aBB', bb: D.bb }); D.bb = r.bb; BBDIRTY = false; const e = $('bbSaved'); if (e) e.textContent = '✔ Saved'; } catch (e) { toast(e.message); } }, 700); const e = $('bbSaved'); if (e) e.textContent = 'Saving…'; }
+function bbList() {
+  const b = bbData();
+  const ppl = D.people.filter((p) => (stOf(p) === 'in' && !b.off[p.id]) || b.inc[p.id]).map((p) => ({ k: p.id, p, n: p.name, sub: (p.roles || []).join(' · ') + ' · ' + (p.team || 'Committee'), added: !!b.inc[p.id] && stOf(p) !== 'in' }));
+  return ppl.concat(b.extra.map((e) => ({ k: e.k, n: e.n, sub: e.note || 'Added by name', extra: true })));
+}
+function bbCounts(L) { const c = {}; BBS.forEach((z) => (c[z] = 0)); let none = 0; L.forEach((x) => { const z = bbData().sz[x.k]; if (z) c[z]++; else none++; }); return { c, none, total: L.length - none }; }
+function blazer(m) {
+  const b = bbData(), L = bbList(), C = bbCounts(L), q = BBQ.trim().toLowerCase();
+  const out = D.people.filter((p) => !L.some((x) => x.k === p.id));
+  const vis = L.filter((x) => (!BBF || !b.sz[x.k]) && (!q || x.n.toLowerCase().includes(q)));
+  const szb = (x) => BBS.map((z) => `<button class="szb${b.sz[x.k] === z ? ' on' : ''}" data-sk="${esc(x.k)}" data-sz="${z}">${z}</button>`).join('');
+  m.innerHTML = `<div class="card bbsum"><div class="row" style="align-items:center;gap:10px"><b style="font-size:16px">👕 Bid Blazer order</b><span class="small" id="bbSaved">${BBDIRTY ? 'Saving…' : '✔ Saved'}</span><span style="flex:1"></span><button class="g" id="bbPdf">⬇ Download order (PDF)</button></div>
+    <div class="szsum">${BBS.map((z) => `<div class="${C.c[z] ? '' : 'z'}"><span>${z}</span><b>${C.c[z]}</b></div>`).join('')}<div class="tot"><span>Total</span><b>${C.total}</b></div></div>
+    ${C.none ? `<div class="small" style="color:var(--gold);margin-top:6px">⚠ ${C.none} ${C.none === 1 ? 'person has' : 'people have'} no size yet – tap a size on each row (they are not counted until then).</div>` : `<div class="small" style="margin-top:6px">All ${L.length} have a size. The PDF carries only the numbers, the design and the colour codes.</div>`}</div>
+    <div class="row" style="margin:10px 0 6px;gap:8px;flex-wrap:wrap"><input class="in" id="bbQ" placeholder="Search name…" value="${esc(BBQ)}" style="flex:1;min-width:160px"><div class="chips" style="padding:0">${[['', 'All ' + L.length], ['none', 'No size ' + C.none]].map((x) => `<button class="chip${BBF === x[0] ? ' on' : ''}" data-bf="${x[0]}">${x[1]}</button>`).join('')}</div></div>
+    <div class="bbl">${vis.map((x) => `<div class="bbr">${x.p ? av(x.p) : `<span class="av" style="display:inline-flex;align-items:center;justify-content:center;font-weight:800">${esc(initials(x.n))}</span>`}<div class="i"><b>${esc(x.n)}${x.added ? ' <span class="rg">ADDED</span>' : ''}</b><div class="small">${esc(x.sub)}</div></div><div class="szs">${szb(x)}</div><button class="bbx" data-rm="${esc(x.k)}" title="${x.added || x.extra ? 'Remove from the list' : 'Not needed (already has one)'}">✕</button></div>`).join('') || '<div class="small" style="padding:10px">Nobody here.</div>'}</div>
+    <details class="card" style="margin-top:10px"${out.length ? '' : ''}><summary style="cursor:pointer;font-weight:700">➕ Add people not marked IN (${out.length})</summary><input class="in" id="bbAq" placeholder="Search name or team…" style="width:100%;margin:10px 0 6px"><div class="bbl" id="bbAdd">${bbAddRows(out, '')}</div></details>
+    <details class="card"><summary style="cursor:pointer;font-weight:700">➕ Add by name (committee, volunteers, guests)</summary><div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><input class="in" id="bbN" placeholder="Name" style="flex:2;min-width:160px"><input class="in" id="bbNote" placeholder="Role (optional)" style="flex:1;min-width:120px"><button class="g" id="bbNAdd">Add</button></div><div class="small" style="margin-top:6px">Then pick the size on the new row above.</div></details>`;
+  m.querySelectorAll('.szb').forEach((x) => (x.onclick = () => { const k = x.dataset.sk, z = x.dataset.sz; if (b.sz[k] === z) delete b.sz[k]; else b.sz[k] = z; bbSave(); blazer(m); }));
+  m.querySelectorAll('[data-rm]').forEach((x) => (x.onclick = () => { const k = x.dataset.rm; if (/^X\d/.test(k)) b.extra = b.extra.filter((e) => e.k !== k); else if (b.inc[k]) delete b.inc[k]; else b.off[k] = 1; delete b.sz[k]; bbSave(); blazer(m); }));
+  m.querySelectorAll('[data-bf]').forEach((x) => (x.onclick = () => { BBF = x.dataset.bf; blazer(m); }));
+  $('bbQ').oninput = (e) => { BBQ = e.target.value; const pos = e.target.selectionStart; blazer(m); const n = $('bbQ'); n.focus(); n.setSelectionRange(pos, pos); };
+  $('bbAq').oninput = (e) => { $('bbAdd').innerHTML = bbAddRows(out, e.target.value); bindAdd(); };
+  const bindAdd = () => $('bbAdd').querySelectorAll('[data-add]').forEach((x) => (x.onclick = () => { const k = x.dataset.add; delete b.off[k]; if (stOf(D.people.find((p) => p.id === k) || {}) !== 'in') b.inc[k] = 1; bbSave(); blazer(m); toast('Added – pick the size'); }));
+  bindAdd();
+  $('bbNAdd').onclick = () => { const n = $('bbN').value.trim(); if (n.length < 2) return toast('Type the name'); let i = 1; while (b.extra.some((e) => e.k === 'X' + i)) i++; b.extra.push({ k: 'X' + i, n, note: $('bbNote').value.trim() }); bbSave(); blazer(m); };
+  $('bbPdf').onclick = () => bbPdf(L);
+}
+function bbAddRows(out, q) {
+  q = String(q || '').trim().toLowerCase();
+  const L = out.filter((p) => !q || (p.name + ' ' + (p.team || 'committee')).toLowerCase().includes(q)).slice(0, 60);
+  return L.map((p) => `<div class="bbr">${av(p)}<div class="i"><b>${esc(p.name)}</b><div class="small">${esc((p.roles || []).join(' · '))} · ${esc(p.team || 'Committee')} · ${LAB[stOf(p)]}</div></div><button class="g" data-add="${esc(p.id)}">➕ Add</button></div>`).join('') || '<div class="small" style="padding:8px">No match.</div>';
+}
+function bbImg() { return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Design image not found.')); i.src = 'blazer-spec.jpg?v=1'; }); }
+/* the order sheet is drawn on a canvas (A4 landscape) and saved as a one-page PDF – no outside library needed */
+function bbSheet(img, C) {
+  const W = 2480, H = 1754, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), M = 100;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  const T = (t, x, y, f, col, al) => { g.font = f; g.fillStyle = col; g.textAlign = al || 'left'; g.fillText(t, x, y); };
+  T('KNPL-7 MEGA AUCTION  ·  12 DECEMBER 2026', M, 110, '700 34px Arial', '#b08a28');
+  T('THE BID BLAZER  –  Order quantity', M, 185, '800 64px Arial', '#141828');
+  T('Auction uniform · Polo · Design and CMYK colour codes below · Contact: Krishnadas M N · 9986218725', M, 240, '400 32px Arial', '#5a606e');
+  T('Prepared ' + new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }), W - M, 110, '400 32px Arial', '#5a606e', 'right');
+  const sz = BBS.filter((z) => C.c[z]), cols = sz.concat(['TOTAL']), cw = Math.min(170, 1380 / cols.length), y0 = 280;
+  cols.forEach((z, i) => {
+    const x = M + i * cw, w = cw - 14, tot = z === 'TOTAL';
+    g.fillStyle = tot ? '#CF693E' : '#1D2337'; g.fillRect(x, y0, w, 70);
+    T(z, x + w / 2, y0 + 48, '800 36px Arial', '#fff', 'center');
+    g.strokeStyle = '#c8ccd6'; g.lineWidth = 3; g.strokeRect(x, y0 + 70, w, 110);
+    T(String(tot ? C.total : C.c[z]), x + w / 2, y0 + 152, '800 72px Arial', '#141828', 'center');
+  });
+  T(sz.map((z) => z + ' - ' + C.c[z]).join('     ') + '      |      Total - ' + C.total + ' pcs', M, y0 + 240, '600 34px Arial', '#141828');
+  const CM = [['#1D2337', 'Body Navy', '93 · 68 · 10 · 86'], ['#FFFFFF', 'Yoke / Sleeve White', '0 · 0 · 0 · 0'], ['#CF693E', 'Piping Orange', '3 · 65 · 80 · 16'], ['#0C2448', 'XBID Navy (logo)', '98 · 67 · 0 · 72'], ['#12CC7E', 'XBID Green (logo)', '67 · 0 · 64 · 0']], cx = 1560;
+  T('COLOUR', cx, y0 + 6, '700 26px Arial', '#5a606e'); T('CMYK (C · M · Y · K)', W - M, y0 + 6, '700 26px Arial', '#5a606e', 'right');
+  CM.forEach((r, i) => { const y = y0 + 22 + i * 52; g.fillStyle = r[0]; g.fillRect(cx, y + 6, 36, 36); g.strokeStyle = '#c8ccd6'; g.lineWidth = 2; g.strokeRect(cx, y + 6, 36, 36); T(r[1], cx + 54, y + 36, '600 30px Arial', '#141828'); T(r[2], W - M, y + 36, '800 30px Arial', '#141828', 'right'); });
+  const iy = y0 + 290, ih = H - 40 - iy, iw = ih * img.naturalWidth / img.naturalHeight;   // the design sits below the numbers, never over them
+  g.drawImage(img, (W - iw) / 2, iy, iw, ih);
+  return c;
+}
+function bbPdfBytes(jpeg, pw, ph, iw, ih) {
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const add = (x) => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n, body, stream) => { offs[n] = len; add(n + ' 0 obj\n' + body); if (stream) { add('stream\n'); add(stream); add('\nendstream'); } add('\nendobj\n'); };
+  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+  obj(4, '<< /Type /XObject /Subtype /Image /Width ' + iw + ' /Height ' + ih + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length + ' >>\n', jpeg);
+  const cs = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
+  obj(5, '<< /Length ' + cs.length + ' >>\n', enc.encode(cs));
+  const x = len; let t = 'xref\n0 6\n0000000000 65535 f \n'; for (let i = 1; i <= 5; i++) t += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+  add(t + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + x + '\n%%EOF');
+  return new Blob(parts, { type: 'application/pdf' });
+}
+async function bbPdf(L) {
+  const C = bbCounts(L);
+  if (!C.total) return toast('Pick sizes first');
+  if (C.none && !confirm(C.none + ' on the list have no size and will not be counted. Download anyway?')) return;
+  const btn = $('bbPdf'); btn.disabled = true; btn.textContent = 'Preparing…';
+  try {
+    const img = await bbImg(), cv = bbSheet(img, C);
+    const blob = await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', 0.9)), jpeg = new Uint8Array(await blob.arrayBuffer());
+    const pdf = bbPdfBytes(jpeg, 842, 595, cv.width, cv.height), a = document.createElement('a');
+    a.href = URL.createObjectURL(pdf); a.download = 'KNPL-7_Bid_Blazer_Order.pdf'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    toast('⬇ Order PDF downloaded');
+  } catch (e) { toast(e.message); }
+  btn.disabled = false; btn.textContent = '⬇ Download order (PDF)';
 }
 function kpis() {
   const P = D.people, c = (s) => P.filter((p) => stOf(p) === s).length;
