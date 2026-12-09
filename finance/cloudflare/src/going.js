@@ -5,6 +5,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { createHash, randomBytes } from 'node:crypto';
 
 const ADMIN_HASH = 'bc75eaf7eff5606f6043cb1a3c48a9986c7c88e06aa4c97a05ac6109a2a2f6ae';  // sha256('knpl7-going:' + admin code)
+const REG_KEY_HASH = '251c43454d519239830445ea860fc831984babd2b284740961428eded858a6c2';  // sha256('knpl7-reg:' + import key) – loads the registration lookup (Reg ID by mobile)
 const DEADLINE = Date.UTC(2026, 11, 10, 15, 0);      // 10 Dec 2026, 8:30 PM IST: replies close
 const EVENT = Date.UTC(2026, 11, 12, 1, 45);         // 12 Dec 2026, 7:15 AM IST
 const STATUS = { in: 1, maybe: 1, no: 1 };
@@ -12,6 +13,7 @@ const MODES = { car: 1, bike: 1, need: 1, own: 1 };
 
 function err(msg) { const e = new Error(msg); e.user = true; return e; }
 const sha = (s) => createHash('sha256').update(String(s)).digest('hex');
+const tidy = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/(^|[\s.(-])([a-z])/g, (a, b, c) => b + c.toUpperCase()).replace(/\b([A-Za-z])\b(?=\s|$)/g, (a) => a.toUpperCase()).slice(0, 60);
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n || 80);
 
 export class GoingDO extends DurableObject {
@@ -42,6 +44,7 @@ export class GoingDO extends DurableObject {
       if (al.n) this.del('alim2');
       return this.admin(fn, b);
     }
+    if (fn === 'regUpload') return this.regUpload(b);
     if (fn === 'info') return this.info();
     if (fn === 'login') return this.login(b);
     const me = this.who(b.token);
@@ -142,6 +145,27 @@ export class GoingDO extends DurableObject {
   }
   leave(p) { const me = this.resp(p.id); if (me && me.with) { this.unlink(me.with, p.id); me.with = ''; this.put('r:' + p.id, me); } return this.board(p); }
 
+  /* ---------- KNPL registration lookup: mobile -> Reg ID + registered name (kept here only, never public) */
+  regUpload(b) {
+    if (sha('knpl7-reg:' + String(b.key || '')) !== REG_KEY_HASH) throw err('Not allowed.');
+    if (b.map && typeof b.map === 'object') this.put('regmap', b.map);
+    const ppl = this.people(); const n = this.applyReg(ppl, true); this.put('roster', ppl);
+    const ext = ppl.filter((p) => !/^KNPL7-\d{4}$/.test(p.id));
+    return { matched: n, list: ext.map((p) => ({ id: p.id, name: p.name, team: p.team, roles: p.roles, reg: p.reg || '' })) };
+  }
+  regOf(ph) { const m = this.get('regmap', {}); const k = String(ph || '').replace(/\D/g, '').slice(-10); return k.length === 10 && m[k] ? { reg: m[k][0], name: m[k][1] } : null; }
+  applyReg(ppl, redo) {
+    const m = this.get('regmap', {}); let n = 0;
+    for (const p of ppl) {
+      if (/^KNPL7-\d{4}$/.test(p.id) || (p.reg && !redo)) continue;
+      const r = m[p.ph];
+      if (!r) continue;
+      if (!p.typed) p.typed = p.name;
+      p.reg = r[0]; p.pic = r[0]; p.name = tidy(r[1]) || p.name; n++;
+    }
+    return n;
+  }
+
   /* ---------- admin */
   admin(fn, b) {
     if (fn === 'aImport') {
@@ -150,9 +174,10 @@ export class GoingDO extends DurableObject {
       const cur = this.people(), have = new Set(cur.map((x) => x.id));
       const merged = cur.slice();
       for (const x of list) { const p = this.norm(x); if (!have.has(p.id)) { merged.push(p); have.add(p.id); } else if (b.replace) merged[merged.findIndex((y) => y.id === p.id)] = p; }
-      this.put('roster', merged); return this.adminView();
+      this.applyReg(merged); this.put('roster', merged); return this.adminView();
     }
     if (fn === 'aList') return this.adminView();
+    if (fn === 'aRegFind') { const o = {}; for (const ph of (Array.isArray(b.phones) ? b.phones : []).slice(0, 300)) { const r = this.regOf(ph); if (r) o[String(ph).replace(/\D/g, '').slice(-10)] = { reg: r.reg, name: tidy(r.name) }; } return o; }
     if (fn === 'aAdd') {
       const ppl = this.people(); const batch = Array.isArray(b.people) ? b.people : [b.person]; let added = 0, skipped = 0;
       for (const x of batch) {
@@ -164,11 +189,13 @@ export class GoingDO extends DurableObject {
         if (ppl.some((y) => y.ph.slice(-10) === p.ph.slice(-10))) { if (batch.length === 1) throw err('This mobile number is already in the list.'); skipped++; continue; }
         ppl.push(p); added++;
       }
-      this.put('roster', ppl); return Object.assign(this.adminView(), { added, skipped });
+      this.applyReg(ppl); this.put('roster', ppl); return Object.assign(this.adminView(), { added, skipped });
     }
     if (fn === 'aEdit') {
       const ppl = this.people(), i = ppl.findIndex((x) => x.id === String(b.id)); if (i < 0) throw err('Not found.');
-      ppl[i] = this.norm(Object.assign({}, ppl[i], b.person || {}, { id: ppl[i].id })); this.put('roster', ppl); return this.adminView();
+      const before = ppl[i].ph; ppl[i] = this.norm(Object.assign({}, ppl[i], b.person || {}, { id: ppl[i].id }));
+      if (ppl[i].ph !== before) { ppl[i].reg = ''; if (!/^KNPL7-/.test(ppl[i].id)) ppl[i].pic = ''; if (ppl[i].typed && !(b.person && b.person.name)) ppl[i].name = ppl[i].typed; }
+      this.applyReg(ppl); this.put('roster', ppl); return this.adminView();
     }
     if (fn === 'aRemove') {
       const id = String(b.id); const r = this.resp(id);
@@ -192,7 +219,7 @@ export class GoingDO extends DurableObject {
   }
   norm(x) {
     const roles = (Array.isArray(x.roles) ? x.roles : String(x.roles || x.role || '').split(/\s*[&,\/]\s*/)).map((r) => clean(r, 30)).filter(Boolean);
-    return { id: clean(x.id, 20), name: clean(x.name, 60), roles, team: clean(x.team, 40), ph: String(x.ph || '').replace(/\D/g, '').slice(-10), pass: clean(x.pass || x.id, 20), cat: clean(x.cat, 30), pic: /^KNPL7-\d{4}$/.test(String(x.pic || '')) ? String(x.pic) : (/^KNPL7-\d{4}$/.test(String(x.id || '')) ? String(x.id) : ''), src: clean(x.src, 40) };
+    return { id: clean(x.id, 20), name: clean(x.name, 60), roles, team: clean(x.team, 40), ph: String(x.ph || '').replace(/\D/g, '').slice(-10), pass: clean(x.pass || x.id, 20), cat: clean(x.cat, 30), pic: /^KNPL7-\d{4}$/.test(String(x.pic || '')) ? String(x.pic) : (/^KNPL7-\d{4}$/.test(String(x.id || '')) ? String(x.id) : ''), src: clean(x.src, 40), reg: /^KNPL7-\d{4}$/.test(String(x.reg || '')) ? String(x.reg) : '', typed: clean(x.typed, 60) };
   }
   adminView() {
     const rs = this.allResp(), ck = this.get('checkin', {});
