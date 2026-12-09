@@ -70,16 +70,17 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
   function start() { loadMeta().then(draw); clearInterval(TMR); TMR = setInterval(function () { if (VIEW === 'contests') refresh().then(function () { loadMeta().then(function () { if (!SEL && !document.activeElement || document.activeElement.tagName !== 'INPUT') draw(); }); }); }, 15000); }
   /* ---------- shell */
   function draw() {
-    var navs = [['home', '🏠 Home'], ['contests', '🏆 Contests'], ['launch', '🚀 Launch'], ['sponsors', '🤝 Sponsors'], ['strategist', '♟️ Strategist'], ['assistants', '🧑‍💼 Assistants'], ['jersey', '👕 Jersey Desk'], ['finance', '💰 Finance Desk'], ['auction', '🔨 Mega Auction'], ['links', '🧰 All Tools']];
+    var navs = [['home', '🏠 Home'], ['pass', '🎟️ Auction Pass'], ['contests', '🏆 Contests'], ['launch', '🚀 Launch'], ['sponsors', '🤝 Sponsors'], ['strategist', '♟️ Strategist'], ['assistants', '🧑‍💼 Assistants'], ['jersey', '👕 Jersey Desk'], ['finance', '💰 Finance Desk'], ['auction', '🔨 Mega Auction'], ['links', '🧰 All Tools']];
     $('root').innerHTML = '<div class="hd"><img class="l" src="../bidcast/knpl-logo.png" alt=""><b>KNPL ADMIN DESK<small>KERALA NAMBOODIRIS PREMIER LEAGUE</small></b><span class="sp"></span><span class="pill ' + (PRACT ? 'pr' : 'on') + '">' + (PRACT ? 'PRACTICE ROOM' : 'REAL ROOM') + '</span><button class="btn sm" id="lo">Lock</button></div><div class="nav">' + navs.map(function (n) { return '<button data-v="' + n[0] + '" class="' + (VIEW === n[0] ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div><main id="mn"></main>';
     [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { VIEW = b.getAttribute('data-v'); SEL = null; if (VIEW === 'contests') refresh().then(function () { loadMeta().then(draw); }); else if (VIEW === 'launch') loadLaunch().then(draw); else if (VIEW === 'sponsors') loadSp().then(draw); else if (VIEW === 'strategist') loadSt().then(draw); else if (VIEW === 'assistants') loadAs().then(draw); else draw(); }; });
     $('lo').onclick = function () { try { sessionStorage.removeItem(SK); } catch (e) {} CODE = ''; clearInterval(TMR); gate(); };
-    var m = $('mn'); ({ home: home, contests: contests, launch: launchView, sponsors: sponsorsView, strategist: strategistView, assistants: assistantsView, jersey: jerseyView, finance: financeView, auction: auction, links: links })[VIEW](m);
+    var m = $('mn'); ({ home: home, contests: contests, launch: launchView, sponsors: sponsorsView, strategist: strategistView, assistants: assistantsView, pass: passView, jersey: jerseyView, finance: financeView, auction: auction, links: links })[VIEW](m);
   }
   function tile(i, t, d, href, chips, soon) { return '<a class="tile' + (soon ? ' soon' : '') + '" ' + (href ? 'href="' + href + '" target="_blank" rel="noopener"' : '') + '><div class="ic">' + i + '</div><b>' + t + '</b><span class="d">' + d + '</span><div class="row">' + (chips || []).map(function (c) { return '<span class="chip ' + (c[1] || '') + '">' + c[0] + '</span>'; }).join('') + '</div></a>'; }
   var pr = PRACT ? '?room=practice' : '';
   function home(m) {
     m.innerHTML = '<h2>Auction day, 12 Dec 2026</h2><div class="grid">' +
+      '<a class="tile" id="tpass"><div class="ic">🎟️</div><b>Auction Pass · who is coming</b><span class="d">Going list, pledge, ride sharing, registration-desk check-in. Add approved Auction Assistants in one tap.</span><div class="row"><span class="chip g">LIVE</span><span class="chip">pass admin code</span></div></a>' +
       tile('🔨', 'Auctioneer console', 'Run the Mega Auction: call players, bids, tie, cash bid, reset for LIVE.', '../auction/admin.html' + pr, [['LIVE', 'g'], ['auctioneer code']]) +
       tile('📺', 'Public live view', 'The link fans watch. Bid Prophet &amp; Pavilion Pick appear here at 8:00 AM.', '../auction/live.html' + pr, [['PUBLIC', 'g']]) +
       tile('🎯', 'Bid Prophet &amp; Pavilion Pick demo', 'Try the prediction games with practice players. Share it so fans know how to play. Works until 11 Dec, 6:00 PM.', '../auction/predict-demo.html', [['DEMO', 'y'], ['PUBLIC', 'g']]) +
@@ -104,6 +105,7 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
     $('tst').onclick = function () { VIEW = 'strategist'; loadSt().then(draw); };
     $('tjs').onclick = function () { VIEW = 'jersey'; draw(); };
     $('tas').onclick = function () { VIEW = 'assistants'; loadAs().then(draw); };
+    $('tpass').onclick = function () { VIEW = 'pass'; draw(); };
     bindShare(m);
   }
   /* ---------- share links: public pages, copied or sent on WhatsApp (real room links, never practice) */
@@ -182,6 +184,10 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
     return fetch(AS_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: Object.assign({ code: CODE }, args || {}) }) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'Could not reach the Assistant backend. Check the internet and try again.' }; });
   }
   function loadAs() { ASE = ''; return asApi('adminList').then(function (r) { if (r.ok) ASD = r.result.requests; else { ASD = null; ASE = /Unknown request/i.test(r.error || '') ? 'The Assistant backend needs the latest version (redeploy AssistantApi.gs).' : (r.error || 'Could not load.'); } }); }
+  function passView(m) {
+    m.innerHTML = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0;flex:1">🎟️ Auction Pass</h2><a class="btn sm" href="../going/" target="_blank" rel="noopener">Public page ↗</a><a class="btn sm" href="../going/admin.html" target="_blank" rel="noopener">Open full screen ↗</a></div>' +
+      '<iframe src="../going/admin.html?embed=1" title="Auction Pass admin" style="width:100%;height:calc(100vh - 150px);min-height:600px;border:1px solid var(--ln);border-radius:14px;background:#0a1124"></iframe>';
+  }
   function assistantsView(m) {
     if (ASE) { m.innerHTML = '<h2>Auction Assistants</h2><div class="note" style="border-color:#6b2c2c">❌ ' + esc(ASE.split('\n')[0]) + '</div><button class="btn pri" id="asr">Retry</button>'; $('asr').onclick = function () { loadAs().then(draw); }; return; }
     var L = ASD || [], act = L.filter(function (r) { return r.status !== 'REJECTED'; }), q = ASQ.toLowerCase();

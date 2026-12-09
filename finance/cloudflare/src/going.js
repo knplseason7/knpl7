@@ -53,7 +53,7 @@ export class GoingDO extends DurableObject {
   /* ---------- public summary: names, roles, teams and who is in (never mobile numbers) */
   info() {
     const ppl = this.people(), rs = this.allResp(), s = this.settings();
-    const list = ppl.map((p) => { const r = rs[p.id]; return { id: p.id, name: p.name, roles: p.roles, team: p.team || '', st: r ? r.status : '', pledged: !!(r && r.pledge), green: !!(r && r.travel && r.travel.mode !== 'own' && r.status === 'in' && (r.travel.mode !== 'need' || r.with)) }; });
+    const list = ppl.map((p) => { const r = rs[p.id]; return { id: p.id, name: p.name, roles: p.roles, team: p.team || '', pic: p.pic || '', st: r ? r.status : '', pledged: !!(r && r.pledge), green: !!(r && r.travel && r.travel.mode !== 'own' && r.status === 'in' && (r.travel.mode !== 'need' || r.with)) }; });
     let seats = 0, needing = 0;
     for (const p of ppl) { const r = rs[p.id]; if (!r || r.status !== 'in' || !r.travel) continue;
       if (r.travel.mode === 'car' || r.travel.mode === 'bike') seats += Math.max(0, this.cap(r) - (r.riders || []).length);
@@ -82,9 +82,9 @@ export class GoingDO extends DurableObject {
   }
   view(p) {
     const r = this.resp(p.id); const s = this.settings();
-    const out = { me: { id: p.id, name: p.name, roles: p.roles, team: p.team || '', pass: p.pass || p.id }, resp: r, locked: Date.now() > s.lockAfter, board: !!s.board };
-    if (r && r.with) { const d = this.people().find((x) => x.id === r.with), dr = this.resp(r.with); if (d && dr) out.ride = { role: 'rider', name: d.name, ph: d.ph, mode: dr.travel.mode, area: dr.travel.area, date: dr.travel.date, time: dr.travel.time }; }
-    if (r && r.riders && r.riders.length) out.ride = { role: 'driver', riders: r.riders.map((i) => { const q = this.people().find((x) => x.id === i); return q ? { name: q.name, ph: q.ph } : null; }).filter(Boolean) };
+    const out = { me: { id: p.id, name: p.name, roles: p.roles, team: p.team || '', pic: p.pic || '', pass: p.pass || p.id }, resp: r, locked: Date.now() > s.lockAfter, board: !!s.board };
+    if (r && r.with) { const d = this.people().find((x) => x.id === r.with), dr = this.resp(r.with); if (d && dr) out.ride = { role: 'rider', id: d.id, pic: d.pic || '', name: d.name, ph: d.ph, mode: dr.travel.mode, area: dr.travel.area, date: dr.travel.date, time: dr.travel.time }; }
+    if (r && r.riders && r.riders.length) out.ride = { role: 'driver', riders: r.riders.map((i) => { const q = this.people().find((x) => x.id === i); return q ? { id: q.id, pic: q.pic || '', name: q.name, ph: q.ph } : null; }).filter(Boolean) };
     return out;
   }
 
@@ -116,12 +116,12 @@ export class GoingDO extends DurableObject {
 
   /* ---------- the ride board (signed-in people only) */
   board(p) {
-    const ppl = this.people(), rs = this.allResp(), name = (i) => (ppl.find((x) => x.id === i) || {}).name || '';
+    const ppl = this.people(), rs = this.allResp(), name = (i) => (ppl.find((x) => x.id === i) || {}).name || '', pic = (i) => (ppl.find((x) => x.id === i) || {}).pic || '';
     const drivers = [], needs = [];
     for (const q of ppl) { const r = rs[q.id]; if (!r || r.status !== 'in' || !r.travel) continue;
       const t = r.travel;
-      if (t.mode === 'car' || t.mode === 'bike') drivers.push({ id: q.id, name: q.name, team: q.team || '', mode: t.mode, area: t.area, date: t.date, time: t.time, ret: t.ret, note: t.note, cap: this.cap(r), riders: (r.riders || []).map(name) });
-      if (t.mode === 'need') needs.push({ id: q.id, name: q.name, team: q.team || '', area: t.area, date: t.date, time: t.time, ret: t.ret, with: r.with ? name(r.with) : '' });
+      if (t.mode === 'car' || t.mode === 'bike') drivers.push({ id: q.id, pic: q.pic || '', name: q.name, team: q.team || '', mode: t.mode, area: t.area, date: t.date, time: t.time, ret: t.ret, note: t.note, cap: this.cap(r), riders: (r.riders || []).map(name), riderIds: (r.riders || []).map((i) => ({ id: i, pic: pic(i), name: name(i) })) });
+      if (t.mode === 'need') needs.push({ id: q.id, pic: q.pic || '', name: q.name, team: q.team || '', area: t.area, date: t.date, time: t.time, ret: t.ret, with: r.with ? name(r.with) : '' });
     }
     return Object.assign(this.view(p), { drivers, needs, open: !!this.settings().board });
   }
@@ -151,11 +151,15 @@ export class GoingDO extends DurableObject {
     }
     if (fn === 'aList') return this.adminView();
     if (fn === 'aAdd') {
-      const ppl = this.people(); const n = ppl.filter((x) => /^AA-/.test(x.id)).length + 1;
-      const p = this.norm(Object.assign({}, b.person, { id: 'AA-' + String(n).padStart(2, '0') }));
-      if (p.ph.length < 10) throw err('Please give a 10-digit mobile number.');
-      if (ppl.some((x) => x.ph.slice(-10) === p.ph.slice(-10))) throw err('This mobile number is already in the list.');
-      ppl.push(p); this.put('roster', ppl); return this.adminView();
+      const ppl = this.people(); const batch = Array.isArray(b.people) ? b.people : [b.person]; let added = 0, skipped = 0;
+      for (const x of batch) {
+        const n = ppl.filter((y) => /^AA-/.test(y.id)).reduce((m, y) => Math.max(m, parseInt(y.id.slice(3), 10) || 0), 0) + 1;
+        const p = this.norm(Object.assign({}, x, { id: 'AA-' + String(n).padStart(2, '0'), roles: ['Auction Assistant'] }));
+        if (p.ph.length < 10) { if (batch.length === 1) throw err('Please give a 10-digit mobile number.'); skipped++; continue; }
+        if (ppl.some((y) => y.ph.slice(-10) === p.ph.slice(-10))) { if (batch.length === 1) throw err('This mobile number is already in the list.'); skipped++; continue; }
+        ppl.push(p); added++;
+      }
+      this.put('roster', ppl); return Object.assign(this.adminView(), { added, skipped });
     }
     if (fn === 'aEdit') {
       const ppl = this.people(), i = ppl.findIndex((x) => x.id === String(b.id)); if (i < 0) throw err('Not found.');
@@ -183,7 +187,7 @@ export class GoingDO extends DurableObject {
   }
   norm(x) {
     const roles = (Array.isArray(x.roles) ? x.roles : String(x.roles || x.role || '').split(/\s*[&,\/]\s*/)).map((r) => clean(r, 30)).filter(Boolean);
-    return { id: clean(x.id, 20), name: clean(x.name, 60), roles, team: clean(x.team, 40), ph: String(x.ph || '').replace(/\D/g, '').slice(-10), pass: clean(x.pass || x.id, 20), cat: clean(x.cat, 30) };
+    return { id: clean(x.id, 20), name: clean(x.name, 60), roles, team: clean(x.team, 40), ph: String(x.ph || '').replace(/\D/g, '').slice(-10), pass: clean(x.pass || x.id, 20), cat: clean(x.cat, 30), pic: /^KNPL7-\d{4}$/.test(String(x.pic || '')) ? String(x.pic) : (/^KNPL7-\d{4}$/.test(String(x.id || '')) ? String(x.id) : ''), src: clean(x.src, 40) };
   }
   adminView() {
     const rs = this.allResp(), ck = this.get('checkin', {});

@@ -2,84 +2,188 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Auction Pass · Admin</title>
 <link rel="icon" href="../bidcast/knpl-logo.png">
 <style>
 :root{--bg:#0a1124;--card:#121b38;--line:#26345e;--soft:#c9d2e6;--mute:#8f9bb8;--gold:#f0c04c;--green:#12cc7e;--red:#ff6b5e;--amber:#ffb84d}
-*{box-sizing:border-box}[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:#fff;font:14px/1.45 Inter,system-ui,-apple-system,sans-serif}
-.wrap{max-width:1180px;margin:0 auto;padding:18px}
-h1{font-size:22px;margin:0}h2{font-size:15px;letter-spacing:.12em;color:var(--gold);margin:22px 0 8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
-input,select,button{font:inherit;color:#fff;background:#0d1530;border:1px solid var(--line);border-radius:9px;padding:9px 11px}
-button{cursor:pointer;font-weight:700}button.g{background:var(--gold);color:#0a1124;border-color:var(--gold)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
-.kp div{background:#0d1530;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.kp b{display:block;font-size:24px}.kp span{color:var(--mute);font-size:12px}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-size:11px;letter-spacing:.1em;position:sticky;top:0;background:var(--card)}
-.st{font-weight:800;font-size:12px}.in{color:var(--green)}.maybe{color:var(--amber)}.no{color:var(--red)}.pd{color:var(--mute)}
+button,input,select{font:inherit;color:#fff}
+button{cursor:pointer;background:#16224a;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-weight:700}
+button.g{background:var(--gold);color:#0a1124;border-color:var(--gold)}
+.top{position:sticky;top:0;z-index:10;background:rgba(10,17,36,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1100px;margin:0 auto;padding:10px 14px 0}
+.tl{display:flex;align-items:center;gap:10px}.tl b{flex:1;font-size:17px}.tl a{color:var(--gold);font-weight:700;text-decoration:none;font-size:13px}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:8px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;border-bottom:3px solid transparent;border-radius:0;padding:10px 12px;color:var(--mute)}
+.tabs button.on{color:var(--gold);border-color:var(--gold)}
+main{max-width:1100px;margin:0 auto;padding:14px 14px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin-bottom:12px}
+.kp button{display:block;text-align:center;padding:12px 6px;border-radius:14px;background:var(--card)}
+.kp b{display:block;font-size:26px;line-height:1.1}.kp span{font-size:11.5px;color:var(--mute);font-weight:600}
+.kp .in b{color:var(--green)}.kp .maybe b{color:var(--amber)}.kp .no b{color:var(--red)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 12px;border-radius:99px;font-size:12.5px;background:#0d1530}
+.chip.on{background:var(--gold);color:#0a1124;border-color:var(--gold)}
+.chip img{width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-right:4px}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top;flex:none;background:#1b2850;display:inline-grid;place-items:center;font-weight:800;color:var(--gold);overflow:hidden}
+.ppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:8px;margin-top:10px}
+.pc{display:flex;gap:10px;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.pc .i{flex:1;min-width:0}.pc .i b{display:block;font-size:14px}.pc .i .s{font-size:12px;color:var(--mute)}
+.pc .tv{font-size:12px;color:var(--soft);margin-top:3px}
+.pc .act{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.pc .act button{padding:6px 9px;font-size:12px;border-radius:8px}
+.pc .act button.on.in{background:var(--green);color:#0a1124;border-color:var(--green)}
+.pc .act button.on.maybe{background:var(--amber);color:#0a1124;border-color:var(--amber)}
+.pc .act button.on.no{background:var(--red);color:#0a1124;border-color:var(--red)}
+.pc .act button.ck.on{background:#1fa855;border-color:#1fa855}
+.st{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:1px}
+.st.in{background:rgba(18,204,126,.16);color:var(--green)}.st.maybe{background:rgba(255,184,77,.16);color:var(--amber)}.st.no{background:rgba(255,107,94,.16);color:var(--red)}.st.pd{background:rgba(255,255,255,.08);color:var(--mute)}
+.tm{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--card);margin-bottom:8px}
+.tm img.l{width:34px;height:34px;object-fit:contain}.tm .n{flex:1;font-weight:700}
+.dots{display:flex;gap:4px;flex-wrap:wrap}.dots .av{width:30px;height:30px;font-size:11px;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+.dots .in .av,.dots .av.in{box-shadow:0 0 0 2px var(--green)}.dots .av.maybe{box-shadow:0 0 0 2px var(--amber)}.dots .av.no{box-shadow:0 0 0 2px var(--red);opacity:.5}
 .small{font-size:12px;color:var(--mute)}
-.tw{overflow:auto;max-height:70vh}
 .err{color:var(--red);font-weight:600;margin-top:8px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:#0a1124;padding:10px 16px;border-radius:10px;font-weight:700}
-td select{padding:4px 6px;font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:#0a1124;padding:10px 16px;border-radius:10px;font-weight:700;z-index:99}
+input.in{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0d1530}
+.gate{max-width:380px;margin:14vh auto;text-align:center;padding:0 16px}.gate img{width:80px;border-radius:50%;background:#fff}
+h3{font-size:12px;letter-spacing:.16em;color:var(--gold);margin:16px 0 8px}
+.asr{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.asr:last-child{border:0}.asr .i{flex:1}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="row" style="justify-content:space-between"><h1>🔨 KNPL-7 Auction Pass · Admin</h1><a href="./" style="color:var(--gold)">Open public page ↗</a></div>
+<div class="gate" id="gate"><img src="../bidcast/knpl-logo.png" alt=""><h2>Auction Pass · Admin</h2><input class="in" id="code" type="password" placeholder="Auction Pass admin code" autocomplete="off"><button class="g" id="goIn" style="width:100%;margin-top:10px;padding:12px">Sign in</button><div class="err" id="lerr"></div></div>
 
-  <div class="card" id="login">
-    <div class="row"><input id="code" type="password" placeholder="Admin code" autocomplete="off" style="flex:1;min-width:200px"><button class="g" id="goIn">Sign in</button></div>
-    <div class="err" id="lerr"></div>
-  </div>
-
-  <div id="app" hidden>
-    <div class="card" id="importBox" hidden><b>The people list is not loaded yet.</b><div class="small">This loads the 57 names from the attendees list (kept encrypted in the site, opened with your admin code).</div><div class="row" style="margin-top:8px"><button class="g" id="imp">Load the people list</button></div><div class="err" id="ierr"></div></div>
-
-    <div class="kp card" id="kp"></div>
-
-    <h2>PEOPLE</h2>
-    <div class="row">
-      <input id="q" placeholder="Search name / team" style="flex:1;min-width:180px">
-      <select id="fs"><option value="">All replies</option><option value="in">In</option><option value="maybe">Maybe</option><option value="no">Can't make it</option><option value="pd">Not replied</option></select>
-      <select id="fr"><option value="">All roles</option><option>Owner</option><option>Drafted</option><option>Core Committee</option><option>Sub Committee</option><option>Auction Assistant</option></select>
-      <select id="ft"><option value="">All teams</option></select>
-      <button id="cpPend">📋 Copy "not replied" list</button><button id="csv">⬇ CSV</button><button id="rf">↻</button>
-    </div>
-    <div class="card tw"><table><thead><tr><th>#</th><th>NAME</th><th>ROLE / TEAM</th><th>REPLY</th><th>TRAVEL</th><th>RIDE</th><th>PLEDGE</th><th>CHECK-IN</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
-
-    <h2>ADD AN AUCTION ASSISTANT</h2>
-    <div class="card"><div class="row">
-      <input id="aN" placeholder="Full name" style="flex:2;min-width:180px"><input id="aP" placeholder="Mobile (10 digits)" inputmode="numeric" style="flex:1;min-width:150px"><select id="aT"><option value="">Team</option></select><button class="g" id="aAdd">Add</button></div>
-      <div class="small" style="margin-top:6px">He signs in with his name + the last 4 digits of this mobile. Pass numbers run AA-01, AA-02…</div><div class="err" id="aerr"></div></div>
-
-    <h2>SETTINGS</h2>
-    <div class="card"><div class="row"><span>Ride Board:</span><b id="bSt"></b><button id="bTog"></button><span class="small" style="margin-left:14px">Replies close:</span><b id="dl"></b><input type="datetime-local" id="dlIn"><button id="dlSet">Change</button></div></div>
-  </div>
+<div id="app" hidden>
+  <div class="top"><div class="in"><div class="tl" id="tl"><b>🎟️ Auction Pass · Admin</b><a href="./" target="_blank" rel="noopener">Public page ↗</a></div>
+    <div class="tabs" id="tabs"><button data-v="over" class="on">📊 Overview</button><button data-v="people">👥 People</button><button data-v="rides">🚗 Rides</button><button data-v="desk">✅ Check-in desk</button><button data-v="assist">🧑‍💼 Assistants</button><button data-v="set">⚙️ Settings</button></div></div></div>
+  <main id="m"></main>
 </div>
 <script>
 const API = 'https://knpl7-finance-api.sobhapremierleague2020.workers.dev/going';
-const TEAMS = ["Ayodhya Warriors","Devils of Chithrakoot","Gandhara Giants","Guardians of Kamboja","Jaguars of Jhansi","Kaaliyanz of Dwaraka","Kalinga United","Knights of Kanchi","Kombans of Pataleeputhra","Kurukshetra Yodhas","Madhura Mavericks","Mighty Mithilas","Panchaala Panthers","Spartans of Nalanda","Vamos Vrindavan","Varahas of Vijayanagara"];
+const AS_API = 'https://script.google.com/macros/s/AKfycbztIhlnOAt2E46NFbWMxKZYHy9d-VvAt26hdmP86zTD9qLxqktIvTfCWwdn5dG0necJ/exec';
+const TEAMS = {"Ayodhya Warriors":"t02","Devils of Chithrakoot":"t01","Gandhara Giants":"t13","Guardians of Kamboja":"t15","Jaguars of Jhansi":"t07","Kaaliyanz of Dwaraka":"t10","Kalinga United":"t05","Knights of Kanchi":"t08","Kombans of Pataleeputhra":"t09","Kurukshetra Yodhas":"t06","Madhura Mavericks":"t11","Mighty Mithilas":"t04","Panchaala Panthers":"t12","Spartans of Nalanda":"t03","Vamos Vrindavan":"t14","Varahas of Vijayanagara":"t16"};
+const logo = (t) => TEAMS[t] ? '../spa/t/' + TEAMS[t] + '.png' : '../bidcast/knpl-logo.png';
 const $ = (i) => document.getElementById(i);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let CODE = '', D = null;
-try { CODE = sessionStorage.getItem('goAdm') || ''; } catch (e) {}
+const ss = { get(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+const EMBED = /[?&]embed=1/.test(location.search);
+if (EMBED) document.querySelector('.tl a').hidden = false;
+let CODE = ss.get('goAdm'), D = null, V = 'over', FS = '', FR = '', FT = '', AS = null, ASE = '';
 function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2400); }
 async function api(b) { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ admin: CODE }, b)) }); const j = await r.json(); if (!j.ok) throw new Error(j.error); return j.result; }
-TEAMS.forEach((t) => { $('ft').add(new Option(t, t)); $('aT').add(new Option(t, t)); }); $('ft').add(new Option('Committee (no team)', '__')); $('aT').add(new Option('No team (committee)', ''));
+const initials = (n) => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+function avFail(img) { const s = document.createElement('span'); s.className = img.className; s.textContent = img.dataset.i || '?'; img.replaceWith(s); }
+function av(p, cls) { const id = p.pic || (/^KNPL7-\d{4}$/.test(p.id) ? p.id : ''); return id ? `<img class="av ${cls || ''}" src="../spa/p/${id}.jpg" loading="lazy" alt="" data-i="${esc(initials(p.name))}" onerror="avFail(this)" title="${esc(p.name)}">` : `<span class="av ${cls || ''}" title="${esc(p.name)}">${esc(initials(p.name))}</span>`; }
+const stOf = (p) => (p.resp && p.resp.status) || '';
+const LAB = { in: 'IN', maybe: 'MAYBE', no: "CAN'T", '': 'NO REPLY' };
+const tv = (t) => !t ? '' : ({ car: '🚗 Car · ' + (t.seats || '') + ' seats', bike: '🏍️ Bike', need: '🙋 Needs ride', own: '👍 Own way' }[t.mode] || '') + (t.area ? ' · ' + t.area : '') + (t.date ? ' · ' + t.date : '') + (t.time ? ' ' + t.time : '') + (t.ret ? ' · return' : '') + (t.note ? ' · ' + t.note : '');
+const name = (id) => (D.people.find((x) => x.id === id) || {}).name || '';
 
-$('goIn').onclick = async () => { CODE = $('code').value.trim(); $('lerr').textContent = ''; try { D = await api({ fn: 'aList' }); try { sessionStorage.setItem('goAdm', CODE); } catch (e) {} start(); } catch (e) { $('lerr').textContent = e.message; } };
+/* sign in */
+$('goIn').onclick = async () => { CODE = $('code').value.trim(); $('lerr').textContent = ''; try { D = await api({ fn: 'aList' }); ss.set('goAdm', CODE); start(); } catch (e) { $('lerr').textContent = e.message; } };
 $('code').onkeydown = (e) => { if (e.key === 'Enter') $('goIn').click(); };
 if (CODE) api({ fn: 'aList' }).then((d) => { D = d; start(); }).catch(() => {});
-function start() { $('login').hidden = true; $('app').hidden = false; render(); clearInterval(window._t); window._t = setInterval(reload, 20000); }
-async function reload() { try { D = await api({ fn: 'aList' }); render(); } catch (e) {} }
-$('rf').onclick = reload;
+function start() { $('gate').hidden = true; $('app').hidden = false; if (!D.people.length) V = 'set'; draw(); clearInterval(window._t); window._t = setInterval(reload, 20000); }
+async function reload() { try { D = await api({ fn: 'aList' }); if (document.activeElement && document.activeElement.tagName === 'INPUT') return; draw(); } catch (e) {} }
+$('tabs').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; V = b.dataset.v; draw(); if (V === 'assist' && !AS) loadAs(); };
+async function act(p) { try { D = await p; draw(); } catch (e) { toast(e.message); } }
 
-/* one-time import: the list is in roster.enc.json, encrypted with the admin code */
-$('imp').onclick = async () => {
+function draw() {
+  [...$('tabs').children].forEach((b) => b.classList.toggle('on', b.dataset.v === V));
+  ({ over, people, rides, desk, assist, set: settings })[V]($('m'));
+}
+function kpis() {
+  const P = D.people, c = (s) => P.filter((p) => stOf(p) === s).length;
+  const rs = P.filter((p) => stOf(p) === 'in' && p.resp.travel);
+  const seats = rs.filter((p) => ['car', 'bike'].includes(p.resp.travel.mode)).reduce((a, p) => a + (p.resp.travel.mode === 'bike' ? 1 : p.resp.travel.seats) - (p.resp.riders || []).length, 0);
+  const need = rs.filter((p) => p.resp.travel.mode === 'need' && !p.resp.with).length;
+  return `<div class="kp"><button data-f=""><b>${P.length}</b><span>people</span></button><button class="in" data-f="in"><b>${c('in')}</b><span>in ✅</span></button><button class="maybe" data-f="maybe"><b>${c('maybe')}</b><span>maybe</span></button><button class="no" data-f="no"><b>${c('no')}</b><span>can't</span></button><button data-f="pd"><b>${c('')}</b><span>no reply</span></button><button data-go="rides"><b style="color:var(--green)">${seats}</b><span>free seats</span></button><button data-go="rides"><b style="color:var(--amber)">${need}</b><span>need a ride</span></button><button data-go="desk"><b>${P.filter((p) => p.checkin).length}</b><span>checked in</span></button></div>`;
+}
+function bindKp(m) { m.querySelectorAll('.kp button').forEach((b) => (b.onclick = () => { if (b.dataset.go) { V = b.dataset.go; } else { FS = b.dataset.f; V = 'people'; } draw(); })); }
+function over(m) {
+  const by = {}; D.people.forEach((p) => (by[p.team || '__c'] = by[p.team || '__c'] || []).push(p));
+  const keys = Object.keys(TEAMS).filter((t) => by[t]).concat(by.__c ? ['__c'] : []);
+  m.innerHTML = kpis() + `<div class="row" style="margin-bottom:10px"><button class="g" id="cpPend">📋 Copy "no reply" list for WhatsApp</button><button id="csv">⬇ Download CSV</button></div>` +
+    keys.map((t) => { const L = by[t], n = L.filter((p) => stOf(p) === 'in').length; return `<div class="tm" data-t="${esc(t)}"><img class="l" src="${logo(t === '__c' ? '' : t)}" alt=""${t === '__c' ? ' style="border-radius:50%;background:#fff"' : ''}><div class="n">${t === '__c' ? 'Committee & Assistants' : esc(t)}<div class="small">${n} / ${L.length} in${n === L.length ? ' · 🏆 Full House' : ''}</div></div><div class="dots">${L.map((p) => av(p, stOf(p))).join('')}</div></div>`; }).join('');
+  bindKp(m);
+  m.querySelectorAll('.tm').forEach((x) => (x.onclick = () => { FT = x.dataset.t; FS = ''; FR = ''; V = 'people'; draw(); }));
+  $('cpPend').onclick = copyPend; $('csv').onclick = csv;
+}
+function people(m) {
+  const chip = (k, v, n, cur) => `<button class="chip${cur === v ? ' on' : ''}" data-k="${k}" data-v="${esc(v)}">${n}</button>`;
+  const L = D.people.filter((p) => (!FS || (FS === 'pd' ? !stOf(p) : stOf(p) === FS)) && (!FR || p.roles.includes(FR)) && (!FT || (FT === '__c' ? !p.team : p.team === FT)))
+    .sort((a, b) => (a.team || 'zz').localeCompare(b.team || 'zz') || a.name.localeCompare(b.name));
+  m.innerHTML = `<div class="chips">${chip('s', '', 'All replies', FS)}${chip('s', 'in', '✅ In', FS)}${chip('s', 'maybe', '🤔 Maybe', FS)}${chip('s', 'no', "❌ Can't", FS)}${chip('s', 'pd', '⏳ No reply', FS)}</div>
+    <div class="chips" style="margin-top:6px">${chip('r', '', 'All roles', FR)}${[['Owner', 'Owners'], ['Drafted', 'Drafted'], ['Core Committee', 'Core'], ['Sub Committee', 'Sub'], ['Auction Assistant', 'Assistants']].map(([v, n]) => chip('r', v, n, FR)).join('')}</div>
+    <div class="chips" style="margin-top:6px">${chip('t', '', 'All teams', FT)}${Object.keys(TEAMS).map((t) => `<button class="chip${FT === t ? ' on' : ''}" data-k="t" data-v="${esc(t)}"><img src="${logo(t)}" alt="">${esc(t.split(' ')[0])}</button>`).join('')}${chip('t', '__c', 'Committee', FT)}</div>
+    <div class="small" style="margin-top:8px">${L.length} shown · tap a reply button to set it for someone who told you by phone</div>
+    <div class="ppl">${L.map((p) => { const r = p.resp || {}, s = stOf(p); const ride = r.with ? '🌱 with ' + esc(name(r.with)) : (r.riders && r.riders.length ? '🌱 takes ' + r.riders.map((x) => esc(name(x))).join(', ') : '');
+      return `<div class="pc">${av(p)}<div class="i"><b>${esc(p.name)}<span class="st ${s || 'pd'}">${LAB[s]}</span>${r.pledge ? ' ✋' : ''}</b><div class="s">${esc(p.roles.join(' · '))} · ${esc(p.team || 'Committee')} · ${esc(p.pass || p.id)} · <a href="tel:+91${esc(p.ph)}" style="color:var(--gold)">${esc(p.ph)}</a></div>${r.travel ? `<div class="tv">${esc(tv(r.travel))}</div>` : ''}${ride ? `<div class="tv">${ride}</div>` : ''}
+        <div class="act">${['in', 'maybe', 'no'].map((x) => `<button class="${x}${s === x ? ' on' : ''}" data-id="${esc(p.id)}" data-s="${x}">${{ in: '✅ In', maybe: '🤔', no: '❌' }[x]}</button>`).join('')}<a href="https://wa.me/91${esc(p.ph)}?text=${encodeURIComponent('Hi ' + p.name.split(' ')[0] + ', please claim your KNPL-7 Auction Pass before 10 Dec, 8.30 PM: ' + new URL('./', location.href).href)}" target="_blank" rel="noopener"><button>💬 Remind</button></a>${/^AA-/.test(p.id) ? `<button data-rm="${esc(p.id)}">🗑</button>` : ''}</div></div></div>`; }).join('')}</div>`;
+  m.querySelectorAll('.chip').forEach((b) => (b.onclick = () => { const v = b.dataset.v; if (b.dataset.k === 's') FS = v; if (b.dataset.k === 'r') FR = v; if (b.dataset.k === 't') FT = v; draw(); }));
+  m.querySelectorAll('[data-s]').forEach((b) => (b.onclick = () => act(api({ fn: 'aSetStatus', id: b.dataset.id, status: stOf(D.people.find((x) => x.id === b.dataset.id)) === b.dataset.s ? '' : b.dataset.s }))));
+  m.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = () => { if (confirm('Remove this auction assistant from the list?')) act(api({ fn: 'aRemove', id: b.dataset.rm })); }));
+}
+function rides(m) {
+  const P = D.people.filter((p) => stOf(p) === 'in' && p.resp.travel);
+  const drv = P.filter((p) => ['car', 'bike'].includes(p.resp.travel.mode)), need = P.filter((p) => p.resp.travel.mode === 'need');
+  const areas = {}; drv.concat(need).forEach((p) => (areas[p.resp.travel.area || 'Other'] = areas[p.resp.travel.area || 'Other'] || []).push(p));
+  m.innerHTML = kpis() + `<div class="card"><div class="row"><b style="flex:1">Ride Board is ${D.settings.board ? '<span style="color:var(--green)">OPEN</span>' : 'closed'}</b><button class="g" id="bTog">${D.settings.board ? 'Close Ride Board' : 'Open Ride Board now'}</button></div><div class="small" style="margin-top:6px">When open, people who need a ride can take free seats on the public page.</div></div>` +
+    (Object.keys(areas).length ? Object.keys(areas).sort().map((a) => `<h3>${esc(a.toUpperCase())}</h3>` + areas[a].map((p) => { const t = p.resp.travel, r = p.resp; return `<div class="pc">${av(p)}<div class="i"><b>${t.mode === 'need' ? '🙋' : t.mode === 'bike' ? '🏍️' : '🚗'} ${esc(p.name)}</b><div class="s">${esc(tv(t))}</div>${t.mode === 'need' ? `<div class="tv">${r.with ? '✅ with ' + esc(name(r.with)) : '<span style="color:var(--amber)">⏳ still needs a ride</span>'}</div>` : `<div class="tv">${(r.riders || []).length}/${t.mode === 'bike' ? 1 : t.seats} taken${(r.riders || []).length ? ': ' + r.riders.map((x) => esc(name(x))).join(', ') : ''}</div>`}</div></div>`; }).join('')).join('') : '<div class="card small">No travel plans yet.</div>');
+  bindKp(m);
+  $('bTog').onclick = () => { if (confirm(D.settings.board ? 'Close the Ride Board?' : 'Open the Ride Board? People who need a ride can start taking seats.')) act(api({ fn: 'aSettings', board: !D.settings.board })); };
+}
+function desk(m) {
+  const L = D.people.filter((p) => stOf(p) === 'in' || p.checkin).sort((a, b) => (a.team || 'zz').localeCompare(b.team || 'zz') || a.name.localeCompare(b.name));
+  const others = D.people.filter((p) => stOf(p) !== 'in' && !p.checkin).sort((a, b) => a.name.localeCompare(b.name));
+  const card = (p) => `<div class="pc">${av(p)}<div class="i"><b>${esc(p.name)}</b><div class="s">${esc(p.team || 'Committee')} · ${esc(p.pass || p.id)}</div><div class="act"><button class="ck${p.checkin ? ' on' : ''}" data-ck="${esc(p.id)}" data-on="${p.checkin ? 1 : 0}" style="padding:9px 14px;font-size:13px">${p.checkin ? '✅ Checked in ' + new Date(p.checkin).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : 'Tap to check in'}</button></div></div></div>`;
+  m.innerHTML = `<div class="card"><b>Registration desk · 12 Dec, 7.30 AM</b><div class="small">${D.people.filter((p) => p.checkin).length} checked in. Tap once when the person arrives; tap again to undo.</div></div><h3>CONFIRMED (${L.length})</h3><div class="ppl">${L.map(card).join('')}</div><h3>OTHERS – WALK-INS (${others.length})</h3><div class="ppl">${others.map(card).join('')}</div>`;
+  m.querySelectorAll('[data-ck]').forEach((b) => (b.onclick = () => act(api({ fn: 'aCheckin', id: b.dataset.ck, undo: b.dataset.on === '1' }))));
+}
+/* Auction Assistants: one tap from the Team Desk requests */
+async function loadAs() {
+  ASE = ''; const code = ss.get('knplAdminCode');
+  if (!code) { ASE = 'nocode'; if (V === 'assist') draw(); return; }
+  try { const r = await (await fetch(AS_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'adminList', args: { code } }) })).json(); if (r.ok) AS = r.result.requests || []; else ASE = r.error || 'Could not load.'; }
+  catch (e) { ASE = 'Could not reach the Team Desk assistant list.'; }
+  if (V === 'assist') draw();
+}
+function assist(m) {
+  const have = new Set(D.people.map((p) => String(p.ph).slice(-10)));
+  const ok = (AS || []).filter((r) => r.status !== 'REJECTED');
+  const fresh = ok.filter((r) => !have.has(String(r.phone).replace(/\D/g, '').slice(-10)));
+  const listed = D.people.filter((p) => p.roles.includes('Auction Assistant'));
+  m.innerHTML = `<div class="card"><b>Approved Auction Assistants from the Team Desk</b><div class="small">Requests closed on 9 Dec, 8.30 PM. One tap adds them to the Auction Pass list – they sign in with their name + last 4 digits of the mobile the owner gave.</div>` +
+    (ASE === 'nocode' ? `<div class="err">Open this page from the KNPL Admin Desk (signed in) to read the Team Desk requests.</div>` : ASE ? `<div class="err">${esc(ASE)}</div><button id="asr">Retry</button>` : !AS ? '<div class="small" style="margin-top:8px">Loading…</div>' :
+      `<div class="row" style="margin-top:10px"><button class="g" id="addAll" ${fresh.length ? '' : 'disabled'}>➕ Add ${fresh.length} new assistant${fresh.length === 1 ? '' : 's'} to the Auction Pass</button><button id="asr">↻</button></div>` +
+      ok.map((r) => { const inL = !fresh.includes(r); const pool = /^KNPL7-\d{4}$/.test(String(r.pool || '')) ? r.pool : ''; return `<div class="asr">${av({ id: pool, pic: pool, name: r.name })}<div class="i"><b>${esc(r.name)}</b><div class="small">${esc(r.team)} · ${esc(r.phone)}${pool ? ' · pool ' + esc(pool) : ''}</div></div>${inL ? '<span class="st in">IN LIST</span>' : '<span class="st pd">NEW</span>'}</div>`; }).join('')) +
+    `</div><div class="card"><b>On the Auction Pass list (${listed.length})</b>${listed.map((p) => `<div class="asr">${av(p)}<div class="i"><b>${esc(p.name)}</b><div class="small">${esc(p.team || 'Committee')} · ${esc(p.pass || p.id)}</div></div><span class="st ${stOf(p) || 'pd'}">${LAB[stOf(p)]}</span></div>`).join('') || '<div class="small">None yet.</div>'}</div>
+    <details class="card"><summary style="cursor:pointer;font-weight:700">Add someone manually</summary><div class="row" style="margin-top:10px"><input class="in" id="aN" placeholder="Full name" style="flex:2;min-width:180px"><input class="in" id="aP" placeholder="Mobile (10 digits)" inputmode="numeric" style="flex:1;min-width:150px"></div><div class="chips" id="aT" style="margin-top:8px">${['', ...Object.keys(TEAMS)].map((t) => `<button class="chip${t === '' ? ' on' : ''}" data-v="${esc(t)}">${t ? `<img src="${logo(t)}" alt="">${esc(t.split(' ')[0])}` : 'No team'}</button>`).join('')}</div><button class="g" id="aAdd" style="margin-top:10px">Add to list</button><div class="err" id="aerr"></div></details>`;
+  const r = $('asr'); if (r) r.onclick = () => { AS = null; draw(); loadAs(); };
+  const all = $('addAll'); if (all) all.onclick = async () => { const people = fresh.map((x) => ({ name: x.name, ph: x.phone, team: x.team, pic: /^KNPL7-\d{4}$/.test(String(x.pool || '')) ? x.pool : '', src: 'teamdesk' })); try { D = await api({ fn: 'aAdd', people }); toast('Added ' + (D.added || 0)); draw(); } catch (e) { toast(e.message); } };
+  let team = ''; $('aT').onclick = (e) => { const b = e.target.closest('.chip'); if (!b) return; team = b.dataset.v; [...$('aT').children].forEach((x) => x.classList.toggle('on', x === b)); };
+  $('aAdd').onclick = async () => { $('aerr').textContent = ''; try { D = await api({ fn: 'aAdd', person: { name: $('aN').value, ph: $('aP').value, team } }); toast('Added'); draw(); } catch (e) { $('aerr').textContent = e.message; } };
+}
+function settings(m) {
+  const s = D.settings, dl = new Date(s.lockAfter);
+  const q = (label, ms) => `<button data-dl="${ms}">${label}</button>`;
+  const base = Date.UTC(2026, 11, 10, 15, 0);
+  m.innerHTML = (!D.people.length ? `<div class="card" style="border-color:var(--gold)"><b>Step 1 · Load the people list</b><div class="small">Loads the 57 names from the attendees list (kept encrypted in the site, opened with your admin code).</div><button class="g" id="imp" style="margin-top:10px">📥 Load the people list</button><div class="err" id="ierr"></div></div>` : '') +
+    `<div class="card"><b>Replies close</b><div style="font-size:20px;font-weight:800;margin:6px 0">${dl.toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</div><div class="row">${q('10 Dec, 8.30 PM', base)}${q('+1 hour', s.lockAfter + 36e5)}${q('+3 hours', s.lockAfter + 3 * 36e5)}${q('11 Dec, 12 noon', Date.UTC(2026, 11, 11, 6, 30))}${q('11 Dec, 6 PM', Date.UTC(2026, 11, 11, 12, 30))}${q('Close now', Date.now())}</div></div>
+    <div class="card"><div class="row"><b style="flex:1">Ride Board: ${s.board ? '<span style="color:var(--green)">OPEN</span>' : 'closed'}</b><button class="g" id="bTog">${s.board ? 'Close' : 'Open now'}</button></div></div>
+    <div class="card"><div class="row"><button id="cpPend">📋 Copy "no reply" list</button><button id="csv">⬇ CSV</button>${EMBED ? '' : '<button id="lo">Sign out</button>'}</div></div>`;
+  const imp = $('imp'); if (imp) imp.onclick = importList;
+  m.querySelectorAll('[data-dl]').forEach((b) => (b.onclick = () => act(api({ fn: 'aSettings', lockAfter: Number(b.dataset.dl) }))));
+  $('bTog').onclick = () => { if (confirm(s.board ? 'Close the Ride Board?' : 'Open the Ride Board?')) act(api({ fn: 'aSettings', board: !s.board })); };
+  $('cpPend').onclick = copyPend; $('csv').onclick = csv; const lo = $('lo'); if (lo) lo.onclick = () => { ss.set('goAdm', ''); location.reload(); };
+}
+async function importList() {
   $('ierr').textContent = '';
   try {
     const e = await (await fetch('roster.enc.json?v=' + Date.now())).json();
@@ -87,65 +191,21 @@ $('imp').onclick = async () => {
     const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(CODE), 'PBKDF2', false, ['deriveKey']);
     const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(e.salt), iterations: e.it, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     const list = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(e.iv) }, key, b(e.ct))));
-    D = await api({ fn: 'aImport', roster: list }); toast(list.length + ' people loaded'); render();
+    D = await api({ fn: 'aImport', roster: list }); toast(list.length + ' people loaded'); V = 'over'; draw();
   } catch (err) { $('ierr').textContent = err.message || 'Could not open the list.'; }
-};
-
-const lab = { in: 'IN', maybe: 'MAYBE', no: "CAN'T", '': 'NOT REPLIED' };
-const tv = (t) => !t ? '' : ({ car: '🚗 Car ' + (t.seats || '') + ' seats', bike: '🏍️ Bike', need: '🙋 Needs ride', own: '👍 Own' }[t.mode] || '') + (t.area ? ' · ' + t.area : '') + (t.date ? ' · ' + t.date : '') + (t.time ? ' ' + t.time : '') + (t.ret ? ' · return' : '') + (t.note ? ' · ' + t.note : '');
-function filtered() {
-  const q = $('q').value.trim().toLowerCase(), fs = $('fs').value, fr = $('fr').value, ft = $('ft').value;
-  return D.people.filter((p) => { const s = p.resp ? p.resp.status : ''; return (!q || (p.name + ' ' + p.team).toLowerCase().includes(q)) && (!fs || (fs === 'pd' ? !s : s === fs)) && (!fr || p.roles.includes(fr)) && (!ft || (ft === '__' ? !p.team : p.team === ft)); });
 }
-function render() {
-  $('importBox').hidden = D.people.length > 0;
-  const P = D.people, c = (s) => P.filter((p) => (p.resp ? p.resp.status : '') === s).length;
-  const rs = P.filter((p) => p.resp && p.resp.status === 'in' && p.resp.travel);
-  const seats = rs.filter((p) => ['car', 'bike'].includes(p.resp.travel.mode)).reduce((a, p) => a + (p.resp.travel.mode === 'bike' ? 1 : p.resp.travel.seats) - (p.resp.riders || []).length, 0);
-  const need = rs.filter((p) => p.resp.travel.mode === 'need' && !p.resp.with).length;
-  $('kp').innerHTML = [[P.length, 'people'], [c('in'), 'in ✅'], [c('maybe'), 'maybe'], [c('no'), "can't"], [c(''), 'not replied'], [P.filter((p) => p.resp && p.resp.pledge).length, 'pledged'], [seats, 'free seats'], [need, 'need a ride'], [P.filter((p) => p.checkin).length, 'checked in']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
-  const name = (id) => (P.find((x) => x.id === id) || {}).name || '';
-  $('tb').innerHTML = filtered().sort((a, b) => (a.team || 'zz').localeCompare(b.team || 'zz') || a.name.localeCompare(b.name)).map((p, i) => {
-    const r = p.resp || {}, s = r.status || '';
-    const ride = r.with ? 'with ' + esc(name(r.with)) : (r.riders && r.riders.length ? 'takes ' + r.riders.map((x) => esc(name(x))).join(', ') : '');
-    return `<tr><td class="small">${i + 1}</td><td><b>${esc(p.name)}</b><div class="small">${esc(p.pass || p.id)} · ${esc(p.ph)}</div></td><td>${esc(p.roles.join(' · '))}<div class="small">${esc(p.team || 'Committee')}</div></td>
-      <td><span class="st ${s || 'pd'}">${lab[s]}</span>${r.byAdmin ? '<div class="small">set by admin</div>' : ''}<div><select data-st="${esc(p.id)}"><option value="">set…</option><option value="in">In</option><option value="maybe">Maybe</option><option value="no">Can't</option><option value="clear">Clear</option></select></div></td>
-      <td class="small">${esc(tv(r.travel))}</td><td class="small">${ride}</td><td>${r.pledge ? '✋' : ''}</td>
-      <td><button data-ck="${esc(p.id)}" data-on="${p.checkin ? 1 : 0}">${p.checkin ? '✅ ' + new Date(p.checkin).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : 'Check in'}</button></td>
-      <td>${/^AA-/.test(p.id) ? `<button data-rm="${esc(p.id)}" title="Remove">🗑</button>` : ''}</td></tr>`;
-  }).join('');
-  const s = D.settings; $('bSt').textContent = s.board ? 'OPEN' : 'closed'; $('bTog').textContent = s.board ? 'Close Ride Board' : 'Open Ride Board';
-  $('dl').textContent = new Date(s.lockAfter).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
-}
-['q', 'fs', 'fr', 'ft'].forEach((i) => ($(i).oninput = render));
-$('tb').onchange = async (e) => { const id = e.target.dataset.st; if (!id || !e.target.value) return; try { D = await api({ fn: 'aSetStatus', id, status: e.target.value === 'clear' ? '' : e.target.value }); render(); } catch (er) { toast(er.message); } };
-$('tb').onclick = async (e) => {
-  const b = e.target.closest('button'); if (!b) return;
-  try {
-    if (b.dataset.ck) D = await api({ fn: 'aCheckin', id: b.dataset.ck, undo: b.dataset.on === '1' });
-    if (b.dataset.rm && confirm('Remove this auction assistant from the list?')) D = await api({ fn: 'aRemove', id: b.dataset.rm });
-    render();
-  } catch (er) { toast(er.message); }
-};
-$('cpPend').onclick = async () => {
-  const pend = D.people.filter((p) => !p.resp); const by = {};
+async function copyPend() {
+  const pend = D.people.filter((p) => !stOf(p)); const by = {};
   pend.forEach((p) => (by[p.team || 'Committee'] = by[p.team || 'Committee'] || []).push(p.name));
   const txt = '*KNPL-7 Auction Pass – yet to reply*\n' + Object.keys(by).sort().map((t) => '\n*' + t + '*\n' + by[t].map((n) => '• ' + n).join('\n')).join('\n') + '\n\nClaim your pass: ' + new URL('./', location.href).href;
   try { await navigator.clipboard.writeText(txt); toast('Copied ' + pend.length + ' names'); } catch (e) { prompt('Copy this:', txt); }
-};
-$('csv').onclick = () => {
-  const rows = [['Pass', 'Name', 'Roles', 'Team', 'Mobile', 'Reply', 'Pledge', 'Travel', 'Area', 'Date', 'Time', 'Seats', 'Return', 'Note', 'Ride', 'Checked in']];
-  const name = (id) => (D.people.find((x) => x.id === id) || {}).name || '';
+}
+function csv() {
+  const rows = [['Pass', 'Name', 'Roles', 'Team', 'Mobile', 'Reply', 'Pledge', 'Travel', 'Area', 'Date', 'Time', 'Seats', 'Return', 'Pickup', 'Ride', 'Checked in']];
   D.people.forEach((p) => { const r = p.resp || {}, t = r.travel || {}; rows.push([p.pass || p.id, p.name, p.roles.join(' & '), p.team, p.ph, r.status || '', r.pledge ? 'Yes' : '', t.mode || '', t.area || '', t.date || '', t.time || '', t.seats || '', t.ret ? 'Yes' : '', t.note || '', r.with ? 'with ' + name(r.with) : (r.riders || []).map(name).join(' / '), p.checkin ? new Date(p.checkin).toLocaleTimeString('en-IN') : '']); });
-  const csv = rows.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'KNPL7-auction-pass.csv'; a.click();
-};
-$('aAdd').onclick = async () => {
-  $('aerr').textContent = '';
-  try { D = await api({ fn: 'aAdd', person: { name: $('aN').value, ph: $('aP').value, team: $('aT').value, roles: ['Auction Assistant'] } }); $('aN').value = $('aP').value = ''; toast('Added'); render(); } catch (e) { $('aerr').textContent = e.message; }
-};
-$('bTog').onclick = async () => { if (!confirm(D.settings.board ? 'Close the Ride Board?' : 'Open the Ride Board? People who need a ride can start taking seats.')) return; D = await api({ fn: 'aSettings', board: !D.settings.board }); render(); };
-$('dlSet').onclick = async () => { const v = $('dlIn').value; if (!v) return toast('Pick a date and time'); D = await api({ fn: 'aSettings', lockAfter: new Date(v).getTime() }); render(); toast('Reply deadline changed'); };
+  const c = rows.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + c], { type: 'text/csv' })); a.download = 'KNPL7-auction-pass.csv'; a.click();
+}
 </script>
 </body>
 </html>
