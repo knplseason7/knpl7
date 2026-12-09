@@ -17,7 +17,7 @@ function fail_(en, ml) { throw new Error(en + (ml ? '\n' + ml : '')); }
 function doGet() { return out_({ ok: true, service: 'KNPL-7 auction assistants' }); }
 function doPost(e) {
   try {
-    var b = JSON.parse(e.postData.contents), H = { ownerLogin: ownerLogin_, assistantState: state_, assistantSubmit: submit_, poolLookup: poolLookup_, adminList: adminList_, adminSetStatus: adminSetStatus_ }[b.fn];
+    var b = JSON.parse(e.postData.contents), H = { ownerLogin: ownerLogin_, assistantState: state_, assistantSubmit: submit_, poolLookup: poolLookup_, adminList: adminList_, adminSetStatus: adminSetStatus_, adminAdd: adminAdd_ }[b.fn];
     if (!H) fail_('Unknown request.');
     return out_({ ok: true, result: H(b.args || {}) });
   } catch (err) { return out_({ ok: false, error: String((err && err.message) || err) }); }
@@ -61,6 +61,21 @@ function adminSetStatus_(a) {
   var s = sheet_(), row = Number(a.row), v = s.getRange(row, 1, 1, 3).getValues()[0];
   if (row < 2 || String(v[1]) !== String(a.team)) fail_('The list changed. Refresh and try again.');
   s.getRange(row, 3).setValue(st); return adminList_(a);
+}
+/* Committee adds an assistant on a team's request (Admin Desk) – any time, window or not. Jersey details optional. */
+function adminAdd_(a) {
+  admin_(a); var l = LockService.getScriptLock(); l.waitLock(20000);
+  try {
+    var team = String(a.team || '').trim(); if (!team) fail_('Choose the team.');
+    if (!a.force && mine_(team).some(function (x) { return x.status === 'APPROVED' || x.status === 'PENDING'; })) fail_('This team already has an approved Auction Assistant. Reject it first, or tick "add anyway".');
+    var poolId = String(a.poolId || '').trim(), phone = String(a.phone || '').replace(/\D/g, '');
+    if (poolId) { if (!POOL_PH[poolId] && !phone) fail_('Pool player not found – type his mobile.'); if (poolTaken_(poolId, team)) fail_('This player is already the Auction Assistant of another team.'); phone = phone || POOL_PH[poolId]; }
+    var name = String(a.name || '').trim(); if (name.length < 3) fail_('Enter the full name.');
+    if (!/^[6-9]\d{9}$/.test(phone)) fail_('Enter a 10-digit mobile number.');
+    var pn = String(a.pname || '').toUpperCase().trim(), num = String(a.num == null ? '' : a.num).trim();
+    sheet_().appendRow([new Date().toISOString(), team, 'APPROVED', name, "'" + phone, String(a.mail || '').trim(), String(a.size || ''), String(a.sleeve || ''), pn, num, String(a.owner || ''), '', '', 'Added by the committee on the team\'s request' + (a.note ? ': ' + String(a.note).slice(0, 120) : ''), poolId]);
+    return adminList_(a);
+  } finally { l.releaseLock(); }
 }
 function state_(a) { return { requests: mine_(auth_(a.token).team) }; }
 function submit_(a) {

@@ -216,19 +216,56 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
       if (k === 'shut') asWinSave(asWin().open || 0, n);
     }; });
   }
+  /* Committee adds an assistant on a team's request – any time (window or not) */
+  var ASTEAMS = ['Ayodhya Warriors', 'Devils of Chithrakoot', 'Gandhara Giants', 'Guardians of Kamboja', 'Jaguars of Jhansi', 'Kaaliyanz of Dwaraka', 'Kalinga United', 'Knights of Kanchi', 'Kombans of Pataleeputhra', 'Kurukshetra Yodhas', 'Madhura Mavericks', 'Mighty Mithilas', 'Panchaala Panthers', 'Spartans of Nalanda', 'Vamos Vrindavan', 'Varahas of Vijayanagara'];
+  var AA = { open: false, team: '', name: '', phone: '', mail: '', size: '', sleeve: '', pname: '', num: '', pool: null, q: '', force: false, note: '' }, AAPOOL = null, AAERR = '';
+  function aaPoolLoad() { if (AAPOOL) return; fetch('../team/a/auction-pool.json?v=1').then(function (r) { return r.json(); }).then(function (j) { var g = (j.groups || []).filter(function (x) { return x.c === 'Rising Star Core'; })[0]; AAPOOL = g ? g.players : []; if (AA.open && VIEW === 'assistants') draw(); }).catch(function () { AAPOOL = []; }); }
+  function asAddCard() {
+    if (!AA.open) return '<div class="card" style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:15px">➕ Add an Auction Assistant</b><span class="mu" style="font-size:12px;flex:1">On a team’s request – works any time, window open or closed.</span><button class="btn pri sm" id="aaOpen">Add an assistant</button></div>';
+    var f = function (id, lab, v, ph, w) { return '<label class="mu" style="font-size:12px;flex:' + (w || 1) + ';min-width:140px">' + lab + '<br><input id="' + id + '" value="' + esc(v) + '" placeholder="' + esc(ph || '') + '" style="width:100%"></label>'; };
+    var q = AA.q.trim().toLowerCase(), hits = q && AAPOOL ? AAPOOL.filter(function (p) { return p.n.toLowerCase().indexOf(q) >= 0 || p.id.indexOf(q) >= 0; }).slice(0, 6) : [];
+    return '<div class="card" style="margin-top:10px;border-color:var(--ac)"><div style="display:flex;align-items:center;gap:10px"><b style="font-size:15px;flex:1">➕ Add an Auction Assistant (team’s request)</b><button class="btn sm" id="aaClose">✕</button></div>' +
+      '<div class="mu" style="font-size:12px;margin:6px 0">Team</div><select id="aaTeam" style="width:100%"><option value="">Choose the team…</option>' + ASTEAMS.map(function (t) { return '<option' + (AA.team === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>' +
+      '<div class="mu" style="font-size:12px;margin:10px 0 4px">Rising Star Core pool player? (optional)</div>' + (AA.pool ? '<div class="note" style="margin:0">✓ ' + esc(AA.pool.n) + ' <span class="mu">#' + esc(AA.pool.id) + '</span> <button class="btn sm" id="aaPoolRm">Remove</button></div>' : '<input id="aaQ" value="' + esc(AA.q) + '" placeholder="Search pool name or ID" style="width:100%"><div id="aaHits">' + hits.map(function (p) { return '<button class="btn sm" style="margin:4px 4px 0 0" data-pid="' + esc(p.id) + '">' + esc(p.n) + ' #' + esc(p.id) + '</button>'; }).join('') + '</div>') +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + f('aaName', 'Full name', AA.name, '', 2) + f('aaPhone', 'Mobile (10 digits)' + (AA.pool ? ' – blank = from pool list' : ''), AA.phone) + f('aaMail', 'Email (optional)', AA.mail) + '</div>' +
+      '<div class="mu" style="font-size:12px;margin:10px 0 4px">Jersey (optional – can be added later)</div><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="aaSize"><option value="">Size</option>' + ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'].map(function (x) { return '<option' + (AA.size === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select><select id="aaSleeve"><option value="">Sleeve</option><option' + (AA.sleeve === 'Half' ? ' selected' : '') + '>Half</option><option' + (AA.sleeve === 'Full' ? ' selected' : '') + '>Full</option></select>' + f('aaPname', 'Name to print', AA.pname, 'CAPITALS') + f('aaNum', 'Number', AA.num, '0–99') + '</div>' +
+      f('aaNote', 'Note (e.g. requested by owner on call)', AA.note, '', 1).replace('min-width:140px', 'min-width:140px;display:block;margin-top:10px') +
+      '<label style="display:block;margin-top:8px;font-size:13px"><input type="checkbox" id="aaForce"' + (AA.force ? ' checked' : '') + '> Team already has an assistant – add anyway</label>' +
+      '<div class="err" id="aaE">' + esc(AAERR) + '</div><button class="btn pri" id="aaGo" style="margin-top:8px">✅ Add as approved Auction Assistant</button></div>';
+  }
+  function aaKeep() { ['Name', 'Phone', 'Mail', 'Pname', 'Num', 'Note'].forEach(function (k) { var e = $('aa' + k); if (e) AA[k.toLowerCase()] = e.value; }); var t = $('aaTeam'); if (t) AA.team = t.value; var z = $('aaSize'); if (z) AA.size = z.value; var sl = $('aaSleeve'); if (sl) AA.sleeve = sl.value; var fc = $('aaForce'); if (fc) AA.force = fc.checked; }
+  function asAddWire() {
+    var o = $('aaOpen'); if (o) { o.onclick = function () { AA.open = true; AAERR = ''; aaPoolLoad(); draw(); }; return; }
+    $('aaClose').onclick = function () { AA.open = false; draw(); };
+    var q = $('aaQ'); if (q) q.oninput = function (e) { aaKeep(); AA.q = e.target.value; var p = e.target.selectionStart; draw(); var n = $('aaQ'); if (n) { n.focus(); n.setSelectionRange(p, p); } };
+    [].forEach.call(document.querySelectorAll('#aaHits [data-pid]'), function (b) { b.onclick = function () { aaKeep(); var p = AAPOOL.filter(function (x) { return x.id === b.getAttribute('data-pid'); })[0]; AA.pool = p; AA.name = p.n; AA.q = ''; draw(); }; });
+    var rm = $('aaPoolRm'); if (rm) rm.onclick = function () { aaKeep(); AA.pool = null; draw(); };
+    $('aaGo').onclick = function () {
+      aaKeep(); AAERR = '';
+      if (!AA.team) { $('aaE').textContent = 'Choose the team.'; return; }
+      if (AA.name.trim().length < 3) { $('aaE').textContent = 'Enter the full name.'; return; }
+      if (!AA.pool && !/^[6-9]\d{9}$/.test(AA.phone.replace(/\D/g, '').slice(-10))) { $('aaE').textContent = 'Enter a 10-digit mobile number.'; return; }
+      if (!confirm('Add ' + AA.name + ' as the Auction Assistant of ' + AA.team + '?')) return;
+      $('aaGo').disabled = true; $('aaE').textContent = 'Adding…';
+      asApi('adminAdd', { team: AA.team, name: AA.name.trim(), phone: AA.phone.replace(/\D/g, '').slice(-10), mail: AA.mail, size: AA.size, sleeve: AA.sleeve, pname: AA.pname, num: AA.num, poolId: AA.pool ? AA.pool.id : '', force: AA.force, note: AA.note }).then(function (r) {
+        if (r.ok) { ASD = r.result.requests; AA = { open: false, team: '', name: '', phone: '', mail: '', size: '', sleeve: '', pname: '', num: '', pool: null, q: '', force: false, note: '' }; draw(); setTimeout(function () { var e = $('ase'); if (e) { e.style.color = 'var(--gr)'; e.textContent = '✅ Added. It now shows in the list below and in the Auction Pass → Assistants import.'; } }, 50); }
+        else { AAERR = /Unknown request/i.test(r.error || '') ? 'The Google Sheet script needs a one-time update to allow this (see the instructions shared in chat).' : (r.error || 'Failed.'); draw(); }
+      }).catch(function () { AAERR = 'Could not reach the assistant list.'; draw(); });
+    };
+  }
   function assistantsView(m) {
     if (ASE) { m.innerHTML = '<h2>Auction Assistants</h2><div class="note" style="border-color:#6b2c2c">❌ ' + esc(ASE.split('\n')[0]) + '</div><button class="btn pri" id="asr">Retry</button>'; $('asr').onclick = function () { loadAs().then(draw); }; return; }
     var L = ASD || [], act = L.filter(function (r) { return r.status !== 'REJECTED'; }), q = ASQ.toLowerCase();
     var vis = L.filter(function (r) { return !q || (r.team + ' ' + r.name + ' ' + r.phone + ' ' + r.mail + ' ' + r.pname).toLowerCase().indexOf(q) >= 0; });
     m.innerHTML = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Auction Assistants</h2><span class="pill on">' + act.length + ' ACTIVE</span><span class="sp" style="flex:1"></span><a class="btn sm" href="../team/" target="_blank" rel="noopener">Team Desk ↗</a><button class="btn sm" id="ascsv">⬇ CSV</button><button class="btn sm" id="asrf">↻ Refresh</button></div>' +
       '<div class="note">Each team can add one Auction Assistant in the Team Desk. Requests are approved automatically when the owner accepts all promises. <b>Reject</b> cancels one (the team can then submit again); <b>Reinstate</b> brings it back. Teams with no assistant are represented by the Team Owner and drafted players.</div>' +
-      asWinCard() +
+      asWinCard() + asAddCard() +
       '<input type="text" id="asq" placeholder="Search team, name, mobile…" style="width:100%;margin:8px 0" value="' + esc(ASQ) + '"><div class="err" id="ase"></div>' +
       (vis.length ? '<div class="tw" style="max-height:none"><table><tr><th>Team</th><th>Assistant</th><th>Contact</th><th>Jersey</th><th>Status</th><th></th></tr>' + vis.map(function (r) {
         return '<tr><td><b>' + esc(r.team) + '</b><div class="mu" style="font-size:12px">owner ' + esc(r.owner) + '</div></td><td><b>' + esc(r.name) + '</b>' + (r.pool ? '<div><span class="chip y">POOL #' + esc(r.pool) + '</span></div>' : '') + '</td><td>' + esc(r.phone) + '<div class="mu" style="font-size:12px">' + esc(r.mail) + '</div></td><td>' + esc(r.pname) + ' ' + esc(r.num) + '<div class="mu" style="font-size:12px">' + esc(r.size) + ' · ' + esc(r.sleeve) + '</div></td><td><span class="chip ' + (r.status === 'APPROVED' ? 'g' : r.status === 'REJECTED' ? 'r' : 'y') + '">' + esc(r.status) + '</span></td><td style="text-align:right">' + (r.status === 'REJECTED' ? '<button class="btn sm" data-r="' + r.row + '" data-t="' + esc(r.team) + '" data-s="APPROVED">Reinstate</button>' : '<button class="btn sm red" data-r="' + r.row + '" data-t="' + esc(r.team) + '" data-s="REJECTED">Reject</button>') + '</td></tr>';
       }).join('') + '</table></div>' : '<div class="card"><span class="mu">' + (L.length ? 'No match.' : 'No assistant requests yet.') + '</span></div>');
     $('asrf').onclick = function () { loadAs().then(draw); };
-    asWinWire();
+    asWinWire(); asAddWire();
     $('asq').oninput = function (e) { ASQ = e.target.value; var p = e.target.selectionStart; assistantsView(m); var n = $('asq'); n.focus(); n.setSelectionRange(p, p); };
     $('ascsv').onclick = function () {
       var rows = [['Team', 'Owner', 'Assistant', 'Mobile', 'Email', 'Print name', 'Number', 'Size', 'Sleeve', 'Pool ID', 'Status']].concat(L.map(function (r) { return [r.team, r.owner, r.name, r.phone, r.mail, r.pname, r.num, r.size, r.sleeve, r.pool, r.status]; }));
