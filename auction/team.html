@@ -236,6 +236,8 @@ img.ph[src$="knpl-logo.png"]{aspect-ratio:1!important;height:auto!important;obje
 .helpsh .hr{display:grid;gap:6px}.helpsh .hr button{text-align:left;padding:10px 12px;border-radius:10px;border:1px solid #2c3a5c;background:#182340;color:#e8ecf4;font:600 14px Inter}.helpsh .hr button.on{border-color:#2fbf71;background:rgba(47,191,113,.16);color:#9ff0c4}
 .helpsh textarea{width:100%;border-radius:10px;border:1px solid #2c3a5c;background:#0e1527;color:#fff;padding:9px 11px;font:500 14px Inter;resize:none}
 .helpsh .hs{padding:13px;border:0;border-radius:12px;background:#e5484d;color:#fff;font:800 16px Inter}.helpsh .hs:disabled{opacity:.4}
+/* sealed cash bid: only the price and the offer box – nothing else competes for the screen */
+.cashon #tins,.cashon #tspot,.cashon .brow,.cashon #tieBtn,.cashon #whyBtn,.cashon #bopt{display:none!important}
 </style></head><body>
 <div id="loginBox" class="login" style="display:none">
   <div style="display:flex;align-items:center;justify-content:center;gap:14px"><img src="../bidcast/knpl-logo.png" alt=""><img src="m/xbid-dark.png?v=2" alt="XBID" style="height:60px"></div><h2 class="big" style="font-size:28px;margin:8px 0">Team login</h2>
@@ -356,6 +358,7 @@ $('bonB').onclick = function () {
 };
 var confirmBon = false, skipPid = null;
 /* squad check (Rules 8.7–8.8): +25 hint during the 2nd rounds, release notice after them */
+var CASHSEEN = {};
 function sqWarn(s, tm) {
   var el = $('sqw'), cb = $('cashBox'); if (!el && cb) { el = document.createElement('div'); el.id = 'sqw'; cb.parentNode.insertBefore(el, cb); } if (!el) return;
   var f = E.canFinish(s, KA.P, ME), after = E.afterR2(s), capN = E.SR_CAP + (tm.bonus ? E.BONUS : 0), neg = tm.pts > E.PURSE || tm.sr > capN, h = '';
@@ -636,7 +639,8 @@ function render(s) { setTimeout(function () { try { alerts(s); } catch (e) {} },
   $('cards').innerHTML = KA.cards(s, ME);
   $('fair').className = 'fair' + (cc.m ? ' mark' : cc.w ? ' warn' : '');
   $('fair').innerHTML = cc.m || cc.w ? KA.cards(s, ME) + '<span>' + (cc.m ? 'Marking' + (cc.m > 1 ? ' ×' + cc.m : '') : 'Warning' + (cc.w > 1 ? ' ×' + cc.w : '')) + (lc && lc.why ? ' · ' + KA.esc(lc.why) : '') + ' – code of conduct</span>' : '';
-  document.body.className = (KA.PRACT || !s.real ? 'pract ' : '') + (cc.m ? 'cm' : cc.w ? 'cw' : ''); KA.modeTag(s);
+  document.body.className = (KA.PRACT || !s.real ? 'pract ' : '') + (cc.m ? 'cm' : cc.w ? 'cw' : '') + (s.cash && s.cur ? ' cashon' : '');
+  if (s.cash && s.cur && !CASHSEEN[s.cur.pid + (s.cash.stage || '')]) { CASHSEEN[s.cur.pid + (s.cash.stage || '')] = 1; setTimeout(function () { var cbx = $('cashBox'); if (cbx && cbx.offsetParent) cbx.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 120); } KA.modeTag(s);
   cocAckShow(s);
   if (s.fx && s.fx.sold && s.fx.sold.team === ME) KA.toast('🎉 ' + P[s.fx.sold.pid].n + ' is yours · ' + KA.fmt(s.fx.sold.amt));
   if (s.fx && s.fx.released && s.fx.released.team === ME) KA.toast('🔁 ' + P[s.fx.released.pid].n + ' released under Rule 8.8 – points and Skill Rating are back in your kitty', true);
