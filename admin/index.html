@@ -24,7 +24,7 @@ a{color:inherit;text-decoration:none}
 .hd img.l{height:38px;background:#fff;border-radius:50%;padding:2px}.hd b{font:800 20px "Barlow Condensed",sans-serif;letter-spacing:.1em}.hd b small{display:block;font:600 10px Inter;color:var(--ac);letter-spacing:.14em}
 .hd .sp{flex:1}.pill{background:var(--p2);border:1px solid var(--ln);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;color:var(--mu)}.pill.on{color:#04210f;background:var(--gr);border-color:var(--gr)}.pill.pr{background:var(--ac);color:#241a00;border-color:var(--ac)}
 .btn{background:var(--p2);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:8px 13px;font:700 13px Inter;cursor:pointer}.btn:hover{border-color:var(--ac)}.btn.pri{background:var(--ac);color:#241a00;border-color:var(--ac)}.btn.red{border-color:#7a3a3a;color:#ffb3b3}.btn.sm{padding:5px 9px;font-size:12px}
-.nav{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;border-bottom:1px solid var(--ln)}.nav button{flex:none;background:none;border:1px solid transparent;color:var(--mu);padding:8px 14px;border-radius:999px;font:700 13px Inter;cursor:pointer}.nav button.on{background:var(--ac);color:#241a00}
+.nav{position:sticky;top:58px;z-index:9;background:#0a0f1aee;backdrop-filter:blur(8px);display:flex;gap:6px;padding:8px 16px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--ln)}.nav::-webkit-scrollbar{display:none}@media(min-width:900px){.nav{flex-wrap:wrap;justify-content:center}}.nav button{flex:none;background:none;border:1px solid transparent;color:var(--mu);padding:8px 14px;border-radius:999px;font:700 13px Inter;cursor:pointer}.nav button.on{background:var(--ac);color:#241a00}
 main{max-width:1100px;margin:0 auto;padding:16px}
 h2{font:800 22px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:22px 0 10px;color:var(--ac)}h2:first-child{margin-top:4px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
@@ -42,7 +42,8 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
 .err{color:var(--rd);font-weight:600;min-height:18px;font-size:13px}.mu{color:var(--mu)}.win{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#3a2f0a,#1c1608);border:1px solid #6b5a1c;border-radius:12px;padding:10px 12px;margin:8px 0}.win .m{font:800 30px "Barlow Condensed";color:var(--ac);min-width:36px;text-align:center}.win div.n{flex:1}.win small{display:block;color:var(--mu)}
 .sq{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin-top:8px}.sq div{background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:6px 8px;font-size:12px}.sq .h{border-color:#1c6b47}.sq .x{border-color:#6b2c2c;opacity:.7}
 .note{background:#1a2238;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;color:var(--mu);font-size:12.5px;margin:10px 0}
-@media(max-width:600px){main{padding:10px}.hd b{font-size:17px}}
+@media(max-width:600px){main{padding:10px}.hd{padding:8px 10px;gap:8px}.hd b{font-size:16px}.hd b small{display:none}.hd img.l{height:32px}.nav{top:50px;padding:6px 10px}.nav button{padding:7px 11px;font-size:12.5px}.grid{grid-template-columns:1fr}.tw{max-height:none;-webkit-overflow-scrolling:touch}.tw table{min-width:620px}.card{padding:12px}input[type=text],input[type=password],input[type=search]{max-width:100%}}
+select,input[type=datetime-local]{background:#0b1220;color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:9px 10px;font:14px Inter;max-width:100%}
 </style></head><body>
 <div id="root"></div>
 <script src="../strategist/results-poster.js"></script>
@@ -56,7 +57,7 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
   var tn = function (i) { return DATA ? DATA.teams[i].n : 'Team ' + i; }, pn = function (id) { return DATA && DATA.pm[id] ? DATA.pm[id] : id; };
   function post(path, body) { return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ code: CODE }, body || {})) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'No connection.' }; }); }
   function loadMeta() {
-    return Promise.all([fetch('../auction/data.json?v=' + Date.now()).then(function (r) { return r.json(); }), fetch(API + '/state?t=' + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; })]).then(function (r) {
+    return Promise.all([fetch('../auction/data.json?v=' + Math.floor(Date.now() / 600000)).then(function (r) { return r.json(); }), fetch(API + '/state?t=' + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; })]).then(function (r) {
       DATA = r[0]; DATA.pm = {}; DATA.players.forEach(function (p) { DATA.pm[p.id] = p.n; }); var s = r[1]; s = s && (s.state || s); SOLD = s ? s.sold || {} : {}; DATA.real = !!(s && s.real);
     });
   }
@@ -72,9 +73,18 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
   function draw() {
     var navs = [['home', '🏠 Home'], ['pass', '🎟️ Auction Pass'], ['contests', '🏆 Contests'], ['launch', '🚀 Launch'], ['sponsors', '🤝 Sponsors'], ['strategist', '♟️ Strategist'], ['assistants', '🧑‍💼 Assistants'], ['jersey', '👕 Jersey Desk'], ['finance', '💰 Finance Desk'], ['auction', '🔨 Mega Auction'], ['links', '🧰 All Tools']];
     $('root').innerHTML = '<div class="hd"><img class="l" src="../bidcast/knpl-logo.png" alt=""><b>KNPL ADMIN DESK<small>KERALA NAMBOODIRIS PREMIER LEAGUE</small></b><span class="sp"></span><span class="pill ' + (PRACT ? 'pr' : 'on') + '">' + (PRACT ? 'PRACTICE ROOM' : 'REAL ROOM') + '</span><button class="btn sm" id="lo">Lock</button></div><div class="nav">' + navs.map(function (n) { return '<button data-v="' + n[0] + '" class="' + (VIEW === n[0] ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div><main id="mn"></main>';
-    [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { VIEW = b.getAttribute('data-v'); SEL = null; if (VIEW === 'contests') refresh().then(function () { loadMeta().then(draw); }); else if (VIEW === 'launch') loadLaunch().then(draw); else if (VIEW === 'sponsors') loadSp().then(draw); else if (VIEW === 'strategist') loadSt().then(draw); else if (VIEW === 'assistants') loadAs().then(draw); else draw(); }; });
+    [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { go(b.getAttribute('data-v')); }; });
+    var on = document.querySelector('.nav button.on'); if (on && on.scrollIntoView) { var nv = on.parentNode; if (nv.scrollWidth > nv.clientWidth) nv.scrollLeft = on.offsetLeft - (nv.clientWidth - on.offsetWidth) / 2; }
     $('lo').onclick = function () { try { sessionStorage.removeItem(SK); } catch (e) {} CODE = ''; clearInterval(TMR); gate(); };
     var m = $('mn'); ({ home: home, contests: contests, launch: launchView, sponsors: sponsorsView, strategist: strategistView, assistants: assistantsView, pass: passView, jersey: jerseyView, finance: financeView, auction: auction, links: links })[VIEW](m);
+  }
+  /* open a tab at once (with the last data we have), then refresh its data in the background – no waiting on a blank screen */
+  var LOADERS = { contests: function () { return refresh().then(loadMeta); }, launch: function () { return loadLaunch(); }, sponsors: function () { return loadSp(); }, strategist: function () { return loadSt(); }, assistants: function () { return Promise.all([loadAs(), LC ? null : loadLaunch()]); } };
+  var BUSY = {};
+  function go(v) {
+    VIEW = v; SEL = null; draw(); window.scrollTo(0, 0);
+    var L = LOADERS[v]; if (!L || BUSY[v]) return;
+    BUSY[v] = 1; Promise.resolve(L()).catch(function () {}).then(function () { BUSY[v] = 0; if (VIEW === v && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) draw(); });
   }
   function tile(i, t, d, href, chips, soon) { return '<a class="tile' + (soon ? ' soon' : '') + '" ' + (href ? 'href="' + href + '" target="_blank" rel="noopener"' : '') + '><div class="ic">' + i + '</div><b>' + t + '</b><span class="d">' + d + '</span><div class="row">' + (chips || []).map(function (c) { return '<span class="chip ' + (c[1] || '') + '">' + c[0] + '</span>'; }).join('') + '</div></a>'; }
   var pr = PRACT ? '?room=practice' : '';
@@ -99,13 +109,13 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
       tile('🪜', 'Fixture Centre', 'Dynamic Ladder engine: draw, rounds, fixtures, thumbnails, results.', 'https://knplseason7.github.io/knpl7-fixture/#/admin', [['DEMO', 'y']]) +
       tile('🎯', 'KNPL Dream XI', 'Free Dream XI contest for each match.', '../paw-picks/', [['PRACTICE', 'y']]) +
       tile('🪪', 'KNPL FlexCards', 'Award poster cards from CricHeroes stats.', '../awards/', [['PREVIEW', 'y']]) + '</div>';
-    $('tc').onclick = function () { VIEW = 'contests'; refresh().then(function () { loadMeta().then(draw); }); };
-    $('tl').onclick = function () { VIEW = 'launch'; loadLaunch().then(draw); };
-    $('tsp').onclick = function () { VIEW = 'sponsors'; loadSp().then(draw); };
-    $('tst').onclick = function () { VIEW = 'strategist'; loadSt().then(draw); };
-    $('tjs').onclick = function () { VIEW = 'jersey'; draw(); };
-    $('tas').onclick = function () { VIEW = 'assistants'; loadAs().then(draw); };
-    $('tpass').onclick = function () { VIEW = 'pass'; draw(); };
+    $('tc').onclick = function () { go('contests'); };
+    $('tl').onclick = function () { go('launch'); };
+    $('tsp').onclick = function () { go('sponsors'); };
+    $('tst').onclick = function () { go('strategist'); };
+    $('tjs').onclick = function () { go('jersey'); };
+    $('tas').onclick = function () { go('assistants'); };
+    $('tpass').onclick = function () { go('pass'); };
     bindShare(m);
   }
   /* ---------- share links: public pages, copied or sent on WhatsApp (real room links, never practice) */
@@ -140,7 +150,7 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
   }
   function links(m) {
     var L = [['Player Registration', '../'], ['Final Auction Pool', '../pool/'], ['Skill Rating', '../skill-rating/'], ['Team Draft', '../draft/'], ['Team Desk (owners)', '../team/'], ['Team Mock Auction', '../team/mock-auction.html'], ['Phase 2 live', '../p2live/'], ['FlexCard', '../awards/'], ['Strategist Challenge', '../strategist/'], ['KNPL Dream XI', '../paw-picks/'], ['Strategist Challenge', '../strategist/'], ['Thuppan assistant', '../thuppan/'], ['Playbook Review Desk', '../playbook/'], ['Finance Desk', '../finance/'], ['Meeting Desk', 'https://knplseason7.github.io/knpl-meeting-desk/'], ['Jersey approval', '../jersey/'], ['Legion 14', '../auction/legion.html'], ['Bid Prophet & Pavilion Pick demo', '../auction/predict-demo.html'], ['Live view', '../auction/live.html'], ['Bidcast', '../bidcast/']];
-    m.innerHTML = '<h2>All KNPL tools</h2><div class="card"><table>' + L.map(function (l) { return '<tr><td><b>' + l[0] + '</b></td><td class="mu">' + esc(l[1]) + '</td><td style="text-align:right"><a class="btn sm" target="_blank" href="' + l[1] + '">Open ↗</a></td></tr>'; }).join('') + '</table></div>';
+    m.innerHTML = '<h2>All KNPL tools</h2><div class="grid">' + L.map(function (l) { return '<a class="tile" target="_blank" rel="noopener" href="' + l[1] + '" style="flex-direction:row;align-items:center;gap:10px;padding:12px 14px"><b style="flex:1">' + l[0] + '</b><span class="chip">Open ↗</span></a>'; }).join('') + '</div>';
   }
 
   /* ---------- launch control: tournament link + TENVOX relay + demo/live per app */
@@ -186,7 +196,8 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
   function loadAs() { ASE = ''; return asApi('adminList').then(function (r) { if (r.ok) ASD = r.result.requests; else { ASD = null; ASE = /Unknown request/i.test(r.error || '') ? 'The Assistant backend needs the latest version (redeploy AssistantApi.gs).' : (r.error || 'Could not load.'); } }); }
   function passView(m) {
     m.innerHTML = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0;flex:1">🎟️ Auction Pass</h2><a class="btn sm" href="../going/" target="_blank" rel="noopener">Public page ↗</a><a class="btn sm" href="../going/admin.html" target="_blank" rel="noopener">Open full screen ↗</a></div>' +
-      '<iframe src="../going/admin.html?embed=1" title="Auction Pass admin" style="width:100%;height:calc(100vh - 150px);min-height:600px;border:1px solid var(--ln);border-radius:14px;background:#0a1124"></iframe>';
+      '<iframe id="gpf" src="../going/admin.html?embed=1" title="Auction Pass admin" scrolling="no" style="width:100%;height:80vh;border:0;border-radius:14px;background:#0a1124;display:block"></iframe>';
+    if (!window._gpfH) { window._gpfH = 1; window.addEventListener('message', function (e) { if (e.data && e.data.gpH && $('gpf')) $('gpf').style.height = Math.max(400, e.data.gpH) + 'px'; }); }
   }
   /* Auction Assistant request window (Team Desk): stored with the launch settings, checked with the admin code */
   function asWin() { return (LC && LC.asst) || { open: 0, close: 0 }; }
@@ -194,7 +205,7 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
   function dtl(ms) { if (!ms) return ''; var d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); }
   function fdt(ms) { return ms ? new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : ''; }
   function asWinCard() {
-    if (!LC) return '<div class="card"><span class="mu">Loading request window…</span></div>';
+    if (!LC) return '<div class="card"><span class="mu">' + (asWinWire.tried ? 'Request window settings could not be loaded – tap ↻ to retry.' : 'Loading request window…') + '</span></div>';
     var w = asWin(), st = asWinState();
     return '<div class="card" style="margin-top:10px;border-color:' + (st === 'open' ? '#1f6f4a' : '#6b5a1c') + '"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:15px">🗓 Request window (Team Desk)</b><span class="pill ' + (st === 'open' ? 'on' : '') + '">' + (st === 'open' ? 'OPEN' : st === 'soon' ? 'OPENS ' + esc(fdt(w.open)) : 'CLOSED') + '</span><span class="mu" style="font-size:12px">' + (w.open ? 'Opens ' + esc(fdt(w.open)) : 'No opening time') + ' · ' + (w.close ? 'Closes ' + esc(fdt(w.close)) : 'No closing time') + '</span></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:10px"><label style="font-size:12px" class="mu">Opens<br><input type="datetime-local" id="awO" value="' + dtl(w.open) + '"></label><label style="font-size:12px" class="mu">Closes<br><input type="datetime-local" id="awC" value="' + dtl(w.close) + '"></label><button class="btn pri sm" id="awSave">Save window</button></div>' +
@@ -206,7 +217,7 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
       .then(function (j) { if (j.ok) { LC = j.cfg; draw(); } else $('awE').textContent = j.error || 'Could not save.'; }).catch(function () { $('awE').textContent = 'Could not reach the server.'; });
   }
   function asWinWire() {
-    if (!LC) { loadLaunch().then(draw); return; }
+    if (!LC) { if (!asWinWire.tried) { asWinWire.tried = 1; loadLaunch().then(function () { if (VIEW === 'assistants') draw(); }); } return; }
     $('awSave').onclick = function () { var o = $('awO').value, c = $('awC').value; asWinSave(o ? new Date(o).getTime() : 0, c ? new Date(c).getTime() : 0); };
     [].forEach.call(document.querySelectorAll('[data-aw]'), function (b) { b.onclick = function () {
       var k = b.getAttribute('data-aw'), n = Date.now(), d = new Date();
@@ -255,6 +266,7 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
   }
   function assistantsView(m) {
     if (ASE) { m.innerHTML = '<h2>Auction Assistants</h2><div class="note" style="border-color:#6b2c2c">❌ ' + esc(ASE.split('\n')[0]) + '</div><button class="btn pri" id="asr">Retry</button>'; $('asr').onclick = function () { loadAs().then(draw); }; return; }
+    if (!ASD && !ASE) { m.innerHTML = '<h2>Auction Assistants</h2><p class="mu">Loading the requests…</p>'; return; }
     var L = ASD || [], act = L.filter(function (r) { return r.status !== 'REJECTED'; }), q = ASQ.toLowerCase();
     var vis = L.filter(function (r) { return !q || (r.team + ' ' + r.name + ' ' + r.phone + ' ' + r.mail + ' ' + r.pname).toLowerCase().indexOf(q) >= 0; });
     m.innerHTML = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Auction Assistants</h2><span class="pill on">' + act.length + ' ACTIVE</span><span class="sp" style="flex:1"></span><a class="btn sm" href="../team/" target="_blank" rel="noopener">Team Desk ↗</a><button class="btn sm" id="ascsv">⬇ CSV</button><button class="btn sm" id="asrf">↻ Refresh</button></div>' +
