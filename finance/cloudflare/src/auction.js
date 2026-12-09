@@ -220,6 +220,7 @@ export class AuctionDO extends DurableObject {
       if (m.t === 'bid') r = E.bid(this.st, P, a.team, Number(m.amt), now);
       else if (m.t === 'tie') r = E.claimTie(this.st, P, a.team);
       else if (m.t === 'cash') r = E.cashOffer(this.st, a.team, m.amt, now, false);
+      else if (m.t === 'cashwd') r = E.cashWithdraw(this.st, P, a.team, now, false);   // the team withdraws from the cash bid on its phone
       else if (m.t === 'bonusreq') {                    // team asks for the one-time +25 bonus – the auctioneer decides
         const tm = this.st.teams[a.team];
         if (tm.bonus) { say({ t: 'nack', k: 'bonusreq', error: 'Your +25 bonus is already used.' }); return out; }
@@ -233,7 +234,7 @@ export class AuctionDO extends DurableObject {
       else return out;
       if (!r.ok) { say({ t: 'nack', k: m.t, error: r.err, moved: !!r.moved }); return out; }
       this.log('team' + a.team, { t: m.t, amt: m.t === 'cash' ? 'sealed' : m.amt, pid: this.st.cur && this.st.cur.pid });
-      const cfx = m.t === 'cash' ? this.cashCheck(now) : null;
+      const cfx = r.sold ? { sold: this.st.last } : (m.t === 'cash' || m.t === 'cashwd') ? this.cashCheck(now) : null;
       this.save(); await this.armTimer(); say({ t: 'ack', k: m.t }); this.broadcast({ fx: m.t === 'bid' ? { bid: a.team } : cfx });
       return out;
     }
@@ -249,13 +250,11 @@ export class AuctionDO extends DurableObject {
         case 'resume': r = E.resume(s, now); break;
         case 'reopen': r = E.reopen(s, now); break;
         case 'cashopen': r = E.cashOpen(s, P, now, Number(m.ms) || E.CASH_MS); break;
-        case 'cashfor': r = E.cashOffer(s, Number(m.team), m.amt, now, true); if (r.ok) fx = this.cashCheck(now); break;   // sealed paper slip typed in for a team whose phone failed
         case 'cashauto': fx = this.cashCheck(now); break;
         case 'cashcancel': r = E.cashCancel(s); break;
         case 'cashext': r = E.cashExtend(s, now); break;                                   // +30 s
         case 'cashok': r = E.cashConfirm(s, P, now); if (r.ok) fx = r.sold ? { sold: s.last } : r.equal ? { casheq: r.equal } : { cashnone: 1 }; break;   // "no offer is missing"
-        case 'cashwd': r = E.cashWithdraw(s, Number(m.team), !!m.undo); break;
-        case 'cashaward': r = E.cashAward(s, P, now); if (r.ok) fx = { sold: s.last }; break;
+        case 'cashwd': r = E.cashWithdraw(s, P, Number(m.team), now, !!m.undo); if (r.ok && r.sold) fx = { sold: s.last }; break;   // a team said "withdraw" aloud
         case 'cashreopen': r = E.cashReopen(s, now); break;
         case 'sell': r = E.sell(s, P, now); if (r.ok) fx = { sold: s.last }; break;
         case 'unsold': r = E.unsold(s, P, now); if (r.ok) { fx = { unsold: s.last }; E.autoStep(s); } break;

@@ -429,28 +429,27 @@ function popRender(s) {
 }
 
 /* ---------- tie-breaker cash bid (Rule 9.3) */
-function cashGo() { ask('Open the sealed cash bid?', 'Rupee offers from the tied teams only · minimum = category Base Price · 3 minutes (you can add 30 s). Amounts stay sealed. The player goes at the tied points.', 'Open cash bid').then(function (y) { if (y) act({ t: 'cashopen' }); }); }
-function cashSlip(t) { var v = prompt('Paper slip for ' + KA.team(t).n + ' (only if the team phone failed). Type the amount from the sealed slip – it is not shown on any screen:'); if (v) act({ t: 'cashfor', team: t, amt: Number(String(v).replace(/[^0-9]/g, '')) }); }
+function cashGo() { ask('Open the sealed cash bid?', 'Each tied team sends a rupee offer (minimum = category Base Price) or withdraws on its phone · 3 minutes (you can add 30 s). Amounts stay sealed. The player goes at the tied points.', 'Open cash bid').then(function (y) { if (y) act({ t: 'cashopen' }); }); }
 function cashPanel(s, cur) {
-  var c = s.cash, st = c.stage || 'open', done = c.done || [], tn = function (t) { return KA.esc(KA.team(t).n); };
+  var c = s.cash, st = c.stage || 'open', done = c.done || [], wd = c.wd || [], tn = function (t) { return KA.esc(KA.team(t).n); };
   var left = Math.max(0, Math.ceil((c.deadline - (C && C.now ? C.now() : Date.now())) / 1000));
   var row = function (t, right) { return '<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid rgba(255,255,255,.08)"><img src="' + KA.team(t).logo + '" style="width:26px;height:26px"><b>' + tn(t) + '</b><div class="sp"></div>' + right + '</div>'; };
+  var stat = function (t) { return done.indexOf(t) >= 0 ? '<b style="color:var(--ok,#3ddc84)">✅ Offer sent</b>' : wd.indexOf(t) >= 0 ? '<b style="color:var(--mu)">🏳 Withdrawn</b>' : st === 'open' ? '<span style="color:var(--mu)">waiting…</span>' : '<span style="color:var(--bad,#ff5c5c)">✕ No response</span>'; };
   var box = function (inner) { return '<div class="tie" style="flex-direction:column;align-items:stretch">' + inner + '</div>'; };
   var cancel = '<button class="b2" onclick="ask(\'Cancel the cash bid?\',\'Offers are cleared and the tie stays.\',\'Cancel cash bid\').then(function(y){if(y)act({t:\'cashcancel\'})})">✕ Cancel</button>';
   if (st === 'open') return box('<div style="display:flex;gap:8px;align-items:center">💰 Window open · tie at ' + KA.fmt(c.at) + '<div class="sp"></div><span id="cashT" style="font:800 20px var(--fh);color:' + (left ? 'var(--ac)' : 'var(--bad,#ff5c5c)') + '">' + (left ? Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) : 'Time over') + '</span></div>' +
-    (c.round2 ? '<div style="font-weight:700;font-size:13px;color:var(--ac)">Round 2 – only the teams with equal offers. Equal again → draw of lots.</div>' : '<div style="font-weight:500;font-size:12px;color:var(--mu)">Minimum ₹' + (c.min || 0).toLocaleString('en-IN') + ' · amounts are sealed – nobody sees them, you too.</div>') +
-    c.teams.map(function (t) { return row(t, done.indexOf(t) >= 0 ? '<b style="color:var(--ok,#3ddc84)">✅ Offer sent</b>' : '<span style="color:var(--mu)">waiting…</span>'); }).join('') +
+    (c.round2 ? '<div style="font-weight:700;font-size:13px;color:var(--ac)">Round 2 – only the teams with equal offers. Equal again → draw of lots.</div>' : '<div style="font-weight:500;font-size:12px;color:var(--mu)">Teams send an offer (min ₹' + (c.min || 0).toLocaleString('en-IN') + ') or withdraw on their phones · amounts are sealed – nobody sees them, you too.</div>') +
+    c.teams.map(function (t) { return row(t, stat(t)); }).join('') +
     '<div class="row" style="margin-top:8px"><button class="b2 y" onclick="act({t:\'cashext\'})">⏱ +30 s</button>' + cancel + '</div>');
-  if (st === 'review') { var miss = c.teams.filter(function (t) { return done.indexOf(t) < 0; });
-    return box('<div style="font:800 16px var(--fh)">⏹ Window closed – confirm with the hall</div>' +
-      c.teams.map(function (t) { return row(t, done.indexOf(t) >= 0 ? '<b style="color:var(--ok,#3ddc84)">✅ Offer received</b>' : '<span style="color:var(--bad,#ff5c5c)">✕ No offer</span><button class="b2" style="padding:3px 8px;font-size:11px" onclick="cashSlip(' + t + ')" title="Only if the team phone failed">✍️ Paper slip</button>'); }).join('') +
-      '<div class="psay" style="margin-top:8px">Say: “Offers received from <b>' + (done.length ? done.map(tn).join(', ') : 'no team') + '</b>.' + (miss.length ? ' No offer from ' + miss.map(tn).join(', ') + '.' : '') + ' Is any team’s offer missing?”</div>' +
-      '<div class="row" style="margin-top:8px"><button class="b2 g" onclick="act({t:\'cashok\'})">✅ No offers missing – show result</button><button class="b2 y" onclick="act({t:\'cashext\'})">⏱ Re-open +30 s</button>' + cancel + '</div>'); }
-  if (st === 'equal') { var wd = c.wd || [], stay = c.eq.filter(function (t) { return wd.indexOf(t) < 0; });
+  if (st === 'review') { var sent = c.teams.filter(function (t) { return done.indexOf(t) >= 0; }), w = c.teams.filter(function (t) { return wd.indexOf(t) >= 0; }), none = c.teams.filter(function (t) { return done.indexOf(t) < 0 && wd.indexOf(t) < 0; });
+    return box('<div style="font:800 16px var(--fh)">⏹ Window closed – confirm with the hall</div>' + c.teams.map(function (t) { return row(t, stat(t)); }).join('') +
+      '<div class="psay" style="margin-top:8px">Say: “Offers received from <b>' + (sent.length ? sent.map(tn).join(', ') : 'no team') + '</b>.' + (w.length ? ' Withdrawn: ' + w.map(tn).join(', ') + '.' : '') + (none.length ? ' No response from ' + none.map(tn).join(', ') + '.' : '') + ' Is any team’s offer missing?”</div>' +
+      '<div class="row" style="margin-top:8px"><button class="b2 g" onclick="act({t:\'cashok\'})">✅ Nothing missing – show result</button><button class="b2 y" onclick="act({t:\'cashext\'})">⏱ Re-open +30 s</button>' + cancel + '</div>'); }
+  if (st === 'equal') { var ew = c.ewd || [], stay = c.eq.filter(function (t) { return ew.indexOf(t) < 0; });
     return box('<div style="font:800 16px var(--fh);color:var(--ac)">🟰 Equal offers</div>' +
-      c.eq.map(function (t) { var w = wd.indexOf(t) >= 0; return row(t, w ? '<span style="color:var(--mu)">withdrawn</span><button class="b2" style="padding:3px 8px;font-size:11px" onclick="act({t:\'cashwd\',team:' + t + ',undo:true})">↺ Undo</button>' : '<b style="color:var(--ac)">equal offer</b><button class="b2" style="padding:3px 8px;font-size:11px" onclick="act({t:\'cashwd\',team:' + t + '})">🏳 Withdraw</button>'); }).join('') +
-      '<div class="psay" style="margin-top:8px">Say: “<b>' + c.eq.map(tn).join(' and ') + '</b> have made the same offer. Is any team withdrawing, or shall we re-open the window for these teams?”</div>' +
-      '<div class="row" style="margin-top:8px">' + (stay.length === 1 ? '<button class="b2 g" onclick="act({t:\'cashaward\'})">🔨 Award to ' + tn(stay[0]) + '</button>' : '<button class="b2 y" onclick="act({t:\'cashreopen\'})">🔁 Re-open window for ' + stay.length + ' teams · 3 min</button>') + cancel + '</div>'); }
+      c.eq.map(function (t) { var x = ew.indexOf(t) >= 0; return row(t, x ? '<b style="color:var(--mu)">🏳 Withdrawn</b>' : '<b style="color:var(--ac)">equal offer · still in</b><button class="b2" style="padding:3px 8px;font-size:11px" onclick="act({t:\'cashwd\',team:' + t + '})" title="Only if the team says it aloud and cannot tap on its phone">🏳 Withdraw</button>'); }).join('') +
+      '<div class="psay" style="margin-top:8px">Say: “<b>' + c.eq.map(tn).join(' and ') + '</b> have made the same offer. Is any team withdrawing (tap Withdraw on your phone), or shall we re-open the window for these teams?” One team left gets the player; if all withdraw, the system draws lots.</div>' +
+      '<div class="row" style="margin-top:8px"><button class="b2 y" onclick="act({t:\'cashreopen\'})">🔁 Re-open window for ' + stay.length + ' teams · 3 min</button>' + cancel + '</div>'); }
   return '';
 }
 /* ---------- PADDLE MODE: manual bidding backup (owners raise their baton, the auctioneer taps the team) */
@@ -504,10 +503,10 @@ function local(m) {
     case 'open': r = E.openBidding(s, now); break; case 'pause': r = E.pause(s, now); break; case 'resume': r = E.resume(s, now); break; case 'reopen': r = E.reopen(s, now); break;
     case 'bidfor': r = E.bid(s, P, Number(m.team), Number(m.amt), now); if (r.ok) fx = { bid: Number(m.team) }; break;
     case 'tiefor': r = E.claimTie(s, P, Number(m.team)); break;
-    case 'cashopen': r = E.cashOpen(s, P, now, Number(m.ms) || E.CASH_MS); break; case 'cashfor': r = E.cashOffer(s, Number(m.team), m.amt, now, true); if (r.ok) E.cashAuto(s, P, now); break;
+    case 'cashopen': r = E.cashOpen(s, P, now, Number(m.ms) || E.CASH_MS); break;
     case 'cashauto': E.cashAuto(s, P, now); break; case 'cashext': r = E.cashExtend(s, now); break;
-    case 'cashok': r = E.cashConfirm(s, P, now); if (r.ok && r.sold) fx = { sold: s.last }; break; case 'cashwd': r = E.cashWithdraw(s, Number(m.team), !!m.undo); break;
-    case 'cashaward': r = E.cashAward(s, P, now); if (r.ok) fx = { sold: s.last }; break; case 'cashreopen': r = E.cashReopen(s, now); break;
+    case 'cashok': r = E.cashConfirm(s, P, now); if (r.ok && r.sold) fx = { sold: s.last }; break; case 'cashwd': r = E.cashWithdraw(s, P, Number(m.team), now, !!m.undo); if (r.ok && r.sold) fx = { sold: s.last }; break;
+    case 'cashreopen': r = E.cashReopen(s, now); break;
     case 'cashcancel': r = E.cashCancel(s); break;
     case 'sell': r = E.sell(s, P, now); if (r.ok) fx = { sold: s.last }; break;
     case 'unsold': r = E.unsold(s, P, now); if (r.ok) { fx = { unsold: s.last }; E.autoStep(s); } break;
