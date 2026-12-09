@@ -149,6 +149,11 @@ export class GoingDO extends DurableObject {
   regUpload(b) {
     if (sha('knpl7-reg:' + String(b.key || '')) !== REG_KEY_HASH) throw err('Not allowed.');
     if (b.map && typeof b.map === 'object') this.put('regmap', b.map);
+    if (b.sizes && typeof b.sizes === 'object') {   // Bid Blazer sizes from the Team Jersey export (Reg ID -> size); fills the order list
+      const bb = this.get('bb', { sz: {}, off: {}, inc: {}, extra: [] }), SZ = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL']; let n = 0;
+      for (const p of this.people()) { let z = String(b.sizes[p.reg || p.id] || b.sizes[p.id] || '').toUpperCase(); if (z === '2XL') z = 'XXL'; if (SZ.includes(z)) { bb.sz[p.id] = z; n++; } }
+      this.put('bb', bb); return { sized: n };
+    }
     const ppl = this.people(); const n = this.applyReg(ppl, true); this.put('roster', ppl);
     const ext = ppl.filter((p) => !/^KNPL7-\d{4}$/.test(p.id));
     return { matched: n, list: ext.map((p) => ({ id: p.id, name: p.name, team: p.team, roles: p.roles, reg: p.reg || '' })) };

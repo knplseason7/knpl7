@@ -203,7 +203,7 @@ select,input[type=datetime-local]{background:#0b1220;color:var(--tx);border:1px 
   function loadAs() { ASE = ''; return asApi('adminList').then(function (r) { if (r.ok) { ASD = r.result.requests; return loadReg(); } else { ASD = null; ASE = /Unknown request/i.test(r.error || '') ? 'The Assistant backend needs the latest version (redeploy AssistantApi.gs).' : (r.error || 'Could not load.'); } }); }
   function passView(m) {
     m.innerHTML = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0;flex:1">🎟️ Auction Pass</h2><a class="btn sm" href="../going/" target="_blank" rel="noopener">Public page ↗</a><a class="btn sm" href="../going/admin.html" target="_blank" rel="noopener">Open full screen ↗</a></div>' +
-      '<iframe id="gpf" src="../going/admin.html?embed=1&v=12102" title="Auction Pass admin" scrolling="no" style="width:100%;height:80vh;border:0;border-radius:14px;background:#0a1124;display:block"></iframe>';
+      '<iframe id="gpf" src="../going/admin.html?embed=1&v=12103" title="Auction Pass admin" scrolling="no" style="width:100%;height:80vh;border:0;border-radius:14px;background:#0a1124;display:block"></iframe>';
     if (!window._gpfH) { window._gpfH = 1; window.addEventListener('message', function (e) { if (e.data && e.data.gpH && $('gpf')) $('gpf').style.height = Math.max(400, e.data.gpH) + 'px'; }); }
   }
   /* Auction Assistant request window (Team Desk): stored with the launch settings, checked with the admin code */

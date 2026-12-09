@@ -123,7 +123,7 @@ function blazer(m) {
   const out = D.people.filter((p) => !L.some((x) => x.k === p.id));
   const vis = L.filter((x) => (!BBF || !b.sz[x.k]) && (!q || x.n.toLowerCase().includes(q)));
   const szb = (x) => BBS.map((z) => `<button class="szb${b.sz[x.k] === z ? ' on' : ''}" data-sk="${esc(x.k)}" data-sz="${z}">${z}</button>`).join('');
-  m.innerHTML = `<div class="card bbsum"><div class="row" style="align-items:center;gap:10px"><b style="font-size:16px">👕 Bid Blazer order</b><span class="small" id="bbSaved">${BBDIRTY ? 'Saving…' : '✔ Saved'}</span><span style="flex:1"></span><button id="bbImp">⇩ Sizes from Team Jersey</button><button class="g" id="bbPdf">⬇ Download order (PDF)</button></div>
+  m.innerHTML = `<div class="card bbsum"><div class="row" style="align-items:center;gap:10px"><b style="font-size:16px">👕 Bid Blazer order</b><span class="small" id="bbSaved">${BBDIRTY ? 'Saving…' : '✔ Saved'}</span><span style="flex:1"></span><button id="bbImp">⇩ Sizes from Team Jersey</button><label style="cursor:pointer;background:#16224a;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-weight:700">⇧ Jersey CSV<input type="file" id="bbCsv" accept=".csv,text/csv" hidden></label><button class="g" id="bbPdf">⬇ Download order (PDF)</button></div>
     <div class="szsum">${BBS.map((z) => `<div class="${C.c[z] ? '' : 'z'}"><span>${z}</span><b>${C.c[z]}</b></div>`).join('')}<div class="tot"><span>Total</span><b>${C.total}</b></div></div>
     ${C.none ? `<div class="small" style="color:var(--gold);margin-top:6px">⚠ ${C.none} ${C.none === 1 ? 'person has' : 'people have'} no size yet – tap a size on each row (they are not counted until then).</div>` : `<div class="small" style="margin-top:6px">All ${L.length} have a size. The PDF carries only the numbers, the design and the colour codes.</div>`}</div>
     <div class="row" style="margin:10px 0 6px;gap:8px;flex-wrap:wrap"><input class="in" id="bbQ" placeholder="Search name…" value="${esc(BBQ)}" style="flex:1;min-width:160px"><div class="chips" style="padding:0">${[['', 'All ' + L.length], ['none', 'No size ' + C.none]].map((x) => `<button class="chip${BBF === x[0] ? ' on' : ''}" data-bf="${x[0]}">${x[1]}</button>`).join('')}</div></div>
@@ -140,6 +140,7 @@ function blazer(m) {
   $('bbNAdd').onclick = () => { const n = $('bbN').value.trim(); if (n.length < 2) return toast('Type the name'); let i = 1; while (b.extra.some((e) => e.k === 'X' + i)) i++; b.extra.push({ k: 'X' + i, n, note: $('bbNote').value.trim() }); bbSave(); blazer(m); };
   $('bbPdf').onclick = () => bbPdf(L);
   $('bbImp').onclick = () => bbImport(m);
+  $('bbCsv').onchange = (e) => { const f = e.target.files[0]; if (f) bbCsv(f, m); e.target.value = ''; };
 }
 /* sizes from the Team Desk: jersey details (by KNPL Reg ID, jersey admin PIN) + auction assistant requests (by mobile) */
 async function bbImport(m) {
@@ -159,6 +160,21 @@ async function bbImport(m) {
     toast('✔ ' + got + ' sizes from Team Jersey' + (chg ? ' (' + chg + ' changed)' : '') + (miss.length ? ' · ' + miss.length + ' still to pick' : ''));
   } catch (e) { toast(e.message); }
   const b2 = $('bbImp'); if (b2) { b2.disabled = false; b2.textContent = '⇩ Sizes from Team Jersey'; }
+}
+/* sizes from a Team Jersey export (CSV with "Reg ID" and "Size" columns) */
+function bbCsv(file, m) {
+  const fr = new FileReader();
+  fr.onload = () => {
+    const rows = String(fr.result).split(/\r?\n/).filter((l) => l.trim()).map((l) => (l.match(/("([^"]|"")*"|[^,]*)(,|$)/g) || []).map((c) => c.replace(/,$/, '').replace(/^"|"$/g, '').replace(/""/g, '"').trim()));
+    const h = (rows.shift() || []).map((x) => x.toLowerCase()), ci = h.findIndex((x) => /reg/.test(x)), si = h.findIndex((x) => x === 'size');
+    if (ci < 0 || si < 0) return toast('The file needs "Reg ID" and "Size" columns.');
+    const byId = {}; rows.forEach((r) => { const z = bbSz(r[si]); if (z && r[ci]) byId[r[ci]] = z; });
+    const b = bbData(), L = bbList(); let got = 0;
+    L.forEach((x) => { if (!x.p) return; const z = byId[x.p.reg || x.p.id] || byId[x.p.id]; if (z) { b.sz[x.k] = z; got++; } });
+    const missIn = Object.keys(byId).filter((id) => !L.some((x) => x.p && (x.p.id === id || x.p.reg === id))).length;
+    bbSave(); blazer(m); toast('✔ ' + got + ' sizes loaded from the file' + (missIn ? ' · ' + missIn + ' in the file are not on this list (not IN)' : ''));
+  };
+  fr.readAsText(file);
 }
 function bbAddRows(out, q) {
   q = String(q || '').trim().toLowerCase();
