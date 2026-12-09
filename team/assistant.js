@@ -4,6 +4,10 @@
     tabAsst: ['Auction assistant', 'Auction Assistant'],
     asTitle: ['Add an Auction Assistant', 'Auction Assistant-നെ ചേർക്കാം'],
     asIntro: ['Use this form to add one Auction Assistant to your team. It takes about 3 minutes.', 'നിങ്ങളുടെ ടീമിന് ഒരു Auction Assistant-നെ ചേർക്കാൻ ഈ ഫോം ഉപയോഗിക്കുക. ഏകദേശം 3 മിനിറ്റ് മതി.'],
+    asPool: ['Is the assistant a player from the Rising Star Core pool?', 'Assistant Rising Star Core pool-ലെ ഒരു കളിക്കാരനാണോ?'],
+    asPoolH: ['Optional. Search by name or player ID and tap the player. Otherwise skip and type the name below.', 'നിർബന്ധമില്ല. പേരോ Player ID-യോ തിരഞ്ഞ് കളിക്കാരനെ ടാപ്പ് ചെയ്യുക. അല്ലെങ്കിൽ ഒഴിവാക്കി താഴെ പേര് ടൈപ്പ് ചെയ്യുക.'],
+    asPoolPh: ['Search name or ID', 'പേര് / ID തിരയുക'], asPoolNone: ['No Rising Star Core player found', 'Rising Star Core-ൽ കളിക്കാരനെ കണ്ടില്ല'],
+    asPoolSel: ['Selected from the pool', 'Pool-ൽ നിന്ന് തിരഞ്ഞെടുത്തു'], asPoolRm: ['Remove', 'ഒഴിവാക്കുക'], asPoolRow: ['Rising Star Core player', 'Rising Star Core കളിക്കാരൻ'],
     asHandyH: ['Please keep these details handy before you start', 'തുടങ്ങുന്നതിന് മുമ്പ് ഈ വിവരങ്ങൾ കയ്യിൽ കരുതുക'],
     asHandy: [['Full name of the assistant', 'Mobile number', 'Email ID', 'Jersey size', 'Number to be printed on the jersey', 'Name to be printed on the jersey', 'Sleeve: half or full'], ['അസിസ്റ്റന്റിന്റെ മുഴുവൻ പേര്', 'മൊബൈൽ നമ്പർ', 'Email ID', 'Jersey Size', 'Jersey-യിൽ പ്രിന്റ് ചെയ്യേണ്ട നമ്പർ', 'Jersey-യിൽ പ്രിന്റ് ചെയ്യേണ്ട പേര്', 'Sleeve: Half അല്ലെങ്കിൽ Full']],
     asStepsH: ['How it works', 'എങ്ങനെ'],
@@ -34,7 +38,8 @@
   const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'], esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const L = () => LANG === 'ml' ? 1 : 0, T = (k, v) => t(k, v), TA = k => TX[k][0].map((_, i) => TX[k][L()][i]);
   let ST = 'intro', ASS = null, TOKEN = '', REQS = [], LOAD = false, ERR = '', DEMO = false, ERRMSG = '', SENT = false;
-  const F = {c: [0, 0, 0, 0], name: '', phone: '', mail: '', size: '', num: '', pname: '', sleeve: '', jc: false};
+  const F = {c: [0, 0, 0, 0], name: '', phone: '', mail: '', size: '', num: '', pname: '', sleeve: '', jc: false, pool: null};
+  let POOL = null, PQ = '';
   const css = document.createElement('style'); css.textContent = `
   .as .stp{display:flex;gap:6px;margin:4px 0 14px}.as .stp i{flex:1;text-align:center;font:700 13px var(--body);padding:8px 4px;border-radius:10px;background:var(--bg);color:var(--muted);font-style:normal}.as .stp i.on{background:var(--navy);color:#fff}.as .stp i.dn{background:var(--ok-soft);color:var(--ok)}
   .as .handy{border:2.5px dashed var(--saffron);background:var(--saffron-soft);border-radius:14px;padding:14px 16px;margin:12px 0}.as .handy b{font-size:17px}.as .handy ul{margin:8px 0 0;padding-left:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-weight:600}.as .handy li::before{content:"☐  "}@media (max-width:620px){.as .handy ul{grid-template-columns:1fr}}
@@ -45,6 +50,7 @@
   .as .pv{margin:14px 0 4px;background:#13213f;color:#fff;border-radius:14px;text-align:center;padding:14px 8px}.as .pv small{display:block;color:#aab6d4;font-size:12px}.as .pv i{display:block;font:800 20px var(--display);font-style:normal;letter-spacing:.08em;min-height:26px}.as .pv b{display:block;font:800 64px/1.1 var(--display)}
   .as dl.rv{display:grid;grid-template-columns:130px 1fr;gap:0;margin:8px 0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}.as dl.rv dt,.as dl.rv dd{margin:0;padding:10px 12px;border-bottom:1px solid var(--line)}.as dl.rv dt{background:var(--bg);color:var(--muted);font-weight:700;font-size:14px}.as dl.rv dd{font-weight:700;word-break:break-word}.as dl.rv dt:last-of-type,.as dl.rv dd:last-of-type{border-bottom:0}
   .as .demoband{background:var(--amber-soft);color:var(--ink);border:2px solid var(--amber);padding:10px 12px;border-radius:10px;font-weight:700;margin-bottom:12px}.as .okbox{text-align:center;padding:10px 0}.as .okbox .tick{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;font:800 38px/64px var(--display);margin:0 auto 10px}
+  .as .pool{border:2px dashed var(--saffron);background:var(--saffron-soft);border-radius:14px;padding:12px 14px;margin:8px 0 4px}.as .pool .pr{display:flex;flex-direction:column;gap:6px;margin-top:8px}.as .pool .pb{text-align:left;font:700 15px var(--body);padding:10px 12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;cursor:pointer}.as .pool .pb small{font-weight:600;color:var(--muted)}.as .pool .sel{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
   `; document.head.append(css);
   const steps = n => '<div class="stp">' + [1, 2, 3].map(i => '<i class="' + (i === n ? 'on' : i < n ? 'dn' : '') + '">' + (i < n ? '✓ ' : i + '. ') + T('asS' + i) + '</i>').join('') + '</div>';
   function ownerPhoneNote() { return ''; }
@@ -78,11 +84,25 @@
       '<div class="row" style="margin-top:12px"><button class="btn ghost sm" id="asAll">' + esc(T('asTickAll')) + '</button> <span class="small muted" style="margin-left:8px">' + esc(n ? T('asLeft', {n}) : '✓ ' + T('asAllTicked')) + '</span></div>' +
       '<div class="msg err" id="asMsg" role="alert">' + esc(ERRMSG) + '</div><div class="nav"><button class="btn ghost big" id="asBack">← ' + esc(T('asBack')) + '</button><button class="btn or big" id="asNext">' + esc(T('asNext')) + ' →</button></div></div>';
   }
+  function poolMatches() {
+    const q = PQ.trim().toLowerCase(); if (!q || !POOL) return [];
+    return POOL.filter(p => p.n.toLowerCase().includes(q) || p.id.includes(q)).slice(0, 8);
+  }
+  function poolList() {
+    if (!PQ.trim()) return ''; const m = poolMatches();
+    return m.length ? m.map(p => '<button type="button" class="pb" data-pid="' + esc(p.id) + '">' + esc(p.n) + ' <small>#' + esc(p.id) + ' · ' + esc(p.d) + '</small></button>').join('') : '<div class="hint">' + esc(T('asPoolNone')) + '</div>';
+  }
+  function poolBox() {
+    if (!POOL) return '';
+    return '<div class="pool"><b>' + esc(T('asPool')) + '</b><div class="hint">' + esc(T('asPoolH')) + '</div>' + (F.pool
+      ? '<div class="sel"><span>✓ ' + esc(T('asPoolSel')) + ': ' + esc(F.pool.n) + ' <small>#' + esc(F.pool.id) + '</small></span><button type="button" class="btn ghost" id="asPoolRm">' + esc(T('asPoolRm')) + '</button></div>'
+      : '<input id="asPoolQ" type="text" autocomplete="off" placeholder="' + esc(T('asPoolPh')) + '" value="' + esc(PQ) + '"><div class="pr" id="asPoolRes">' + poolList() + '</div>') + '</div>';
+  }
   function details() {
     return '<div class="card">' + steps(2) + '<h2>' + esc(T('asDetH')) + '</h2>' +
-      '<div class="sec">1 · ' + esc(T('asPers')) + '</div>' +
-      '<label class="fl" for="asName">' + esc(T('asName')) + '</label><input id="asName" type="text" autocomplete="off" maxlength="60" value="' + esc(F.name) + '">' +
-      '<div class="grid2"><div><label class="fl" for="asPhone">' + esc(T('asPhone')) + '</label><input id="asPhone" type="text" inputmode="numeric" autocomplete="off" maxlength="10" value="' + esc(F.phone) + '"><div class="hint">' + esc(T('asPhoneH')) + '</div></div>' +
+      '<div class="sec">1 · ' + esc(T('asPers')) + '</div>' + poolBox() +
+      '<label class="fl" for="asName">' + esc(T('asName')) + '</label><input id="asName" type="text" autocomplete="off" maxlength="60"' + (F.pool ? ' readonly' : '') + ' value="' + esc(F.name) + '">' +
+      '<div class="grid2"><div><label class="fl" for="asPhone">' + esc(T('asPhone')) + '</label><input id="asPhone" type="text" inputmode="numeric" autocomplete="off" maxlength="10"' + (F.pool && !DEMO ? ' readonly' : '') + ' value="' + esc(F.phone) + '"><div class="hint">' + esc(T('asPhoneH')) + '</div></div>' +
       '<div><label class="fl" for="asMail">' + esc(T('asMail')) + '</label><input id="asMail" type="text" inputmode="email" autocapitalize="none" autocomplete="off" value="' + esc(F.mail) + '"></div></div>' +
       '<div class="sec">2 · ' + esc(T('asJer')) + '</div>' +
       '<label class="fl">' + esc(T('asSize')) + '</label><div class="opts" id="asSize">' + SIZES.map(s => '<button type="button" class="opt' + (F.size === s ? ' on' : '') + '" data-v="' + s + '">' + s + '</button>').join('') + '</div>' +
@@ -93,7 +113,7 @@
       '<div class="msg err" id="asMsg" role="alert">' + esc(ERRMSG) + '</div><div class="nav"><button class="btn ghost big" id="asBack">← ' + esc(T('asBack')) + '</button><button class="btn or big" id="asNext">' + esc(T('asNext')) + ' →</button></div></div>';
   }
   function review() {
-    const rows = [['asName', F.name], ['asPhone', F.phone], ['asMail', F.mail], ['asSize', F.size], ['asSleeve', T(F.sleeve === 'Half' ? 'asHalf' : 'asFull')], ['asPName', F.pname], ['asNum', F.num]];
+    const rows = [['asName', F.name], ...(F.pool ? [['asPoolRow', '#' + F.pool.id]] : []), ['asPhone', F.phone], ['asMail', F.mail], ['asSize', F.size], ['asSleeve', T(F.sleeve === 'Half' ? 'asHalf' : 'asFull')], ['asPName', F.pname], ['asNum', F.num]];
     return '<div class="card">' + steps(3) + '<h2>' + esc(T('asRevH')) + '</h2><dl class="rv">' + rows.map(([k, v]) => '<dt>' + esc(T(k)) + '</dt><dd>' + esc(v) + '</dd>').join('') + '</dl>' +
       '<div class="pv"><small>' + esc(T('asPrev')) + '</small><i>' + esc(F.pname) + '</i><b>' + esc(F.num) + '</b></div>' +
       '<label class="cb' + (F.jc ? ' on' : '') + '"><input type="checkbox" id="asJC"' + (F.jc ? ' checked' : '') + '><span>' + esc(T('asJC')) + '</span></label>' +
@@ -119,15 +139,27 @@
     if (used) { ERRMSG = T('vNumUsed', {n: Number(F.num), p: used.name}); return ''; }
     return null;
   }
+  function wirePick(b) { b.onclick = () => { grab(); const p = POOL.find(x => x.id === b.dataset.pid); if (p) { F.pool = {id: p.id, n: p.n}; F.name = p.n.replace(/\s+/g, ' ').trim(); if (!F.pname) F.pname = F.name.toUpperCase().replace(/[^A-Z .\-']/g, '').slice(0, 12).trim(); F.phone = ''; fetchPoolPhone(p.id); } paint(); }; }
+  async function fetchPoolPhone(id) {
+    if (DEMO) return;
+    try {
+      if (!TOKEN) TOKEN = (await aApi('ownerLogin', {code: CODE})).token;
+      let r; try { r = await aApi('poolLookup', {token: TOKEN, id}); } catch (e) { if (/log in again/i.test(e.message)) { TOKEN = (await aApi('ownerLogin', {code: CODE})).token; r = await aApi('poolLookup', {token: TOKEN, id}); } else throw e; }
+      if (F.pool && F.pool.id === id) { F.phone = r.phone; if (ST === 'details') { const e = document.getElementById('asPhone'); if (e) e.value = F.phone; } }
+    } catch (e) { ERRMSG = msgOf(e); if (ST === 'details') paint(); }
+  }
   function wire() {
     const g = id => document.getElementById(id), on = (id, f) => { if (g(id)) g(id).onclick = f; };
-    on('asStart', () => go('agree')); on('asNew', () => { Object.assign(F, {c: [0, 0, 0, 0], name: '', phone: '', mail: '', size: '', num: '', pname: '', sleeve: '', jc: false}); go('intro'); });
+    on('asStart', () => go('agree')); on('asNew', () => { Object.assign(F, {c: [0, 0, 0, 0], name: '', phone: '', mail: '', size: '', num: '', pname: '', sleeve: '', jc: false, pool: null}); PQ = ''; go('intro'); });
     document.querySelectorAll('[data-c]').forEach(c => c.onchange = () => { F.c[Number(c.dataset.c)] = c.checked ? 1 : 0; ERRMSG = ''; paint(); });
     on('asAll', () => { F.c = [1, 1, 1, 1]; paint(); });
     if (ST === 'agree') { on('asBack', () => go('intro')); on('asNext', () => { if (F.c.some(x => !x)) { ERRMSG = T('vC'); paint(); } else go('details'); }); }
     if (ST === 'details') {
       const pv = () => { grab(); g('asName').value = F.name; g('asPName').value = F.pname; g('asNum').value = F.num; g('asPhone').value = F.phone; g('asPvN').textContent = F.pname || 'NAME'; g('asPvB').textContent = F.num || '00'; };
       ['asName', 'asPhone', 'asMail', 'asPName', 'asNum'].forEach(i => g(i).oninput = pv);
+      if (g('asPoolQ')) g('asPoolQ').oninput = e => { PQ = e.target.value; g('asPoolRes').innerHTML = poolList(); document.querySelectorAll('[data-pid]').forEach(wirePick); };
+      document.querySelectorAll('[data-pid]').forEach(wirePick);
+      on('asPoolRm', () => { grab(); F.pool = null; PQ = ''; paint(); });
       document.querySelectorAll('#asSize .opt').forEach(b => b.onclick = () => { grab(); F.size = b.dataset.v; paint(); });
       document.querySelectorAll('#asSleeve .opt').forEach(b => b.onclick = () => { grab(); F.sleeve = b.dataset.v; paint(); });
       on('asBack', () => { grab(); go('agree'); });
@@ -152,8 +184,10 @@
       go('done');
     } catch (e) { ERRMSG = msgOf(e); paint(); }
   }
-  const payload = () => ({name: F.name, phone: F.phone, mail: F.mail, size: F.size, num: String(Number(F.num)), pname: F.pname, sleeve: F.sleeve, agreed: [T('asC1'), T('asC2'), T('asC3'), T('asC4')].map((_, i) => TX['asC' + (i + 1)][0]), jerseyTerms: TX.asJC[0]});
+  const payload = () => ({name: F.name, phone: F.phone, mail: F.mail, size: F.size, num: String(Number(F.num)), pname: F.pname, sleeve: F.sleeve, poolId: F.pool ? F.pool.id : '', poolName: F.pool ? F.pool.n : '', agreed: [T('asC1'), T('asC2'), T('asC3'), T('asC4')].map((_, i) => TX['asC' + (i + 1)][0]), jerseyTerms: TX.asJC[0]});
+  function loadPool() { fetch('a/auction-pool.json?v=1', {cache: 'no-cache'}).then(r => r.json()).then(j => { const g = (j.groups || []).find(x => x.c === 'Rising Star Core'); POOL = g ? g.players : null; if (POOL && ST === 'details') paint(); }).catch(() => {}); }
   async function load() {
+    loadPool();
     DEMO = !window.ASST_API_URL; if (DEMO) { paint(); return; }
     LOAD = true; paint();
     try { TOKEN = (await aApi('ownerLogin', {code: CODE})).token; REQS = (await aApi('assistantState', {token: TOKEN})).requests; } catch (e) { ERRMSG = msgOf(e); }
