@@ -5,7 +5,7 @@
   var DEMO = !CFG.API_URL || /[?&]demo=1/.test(location.search);
   var TEAMS = ['Kombans of Pataleeputhra', 'Madhura Mavericks', 'Mighty Mithilas', 'Kalinga United', 'Varahas of Vijayanagara', 'Kaaliyanz of Dwaraka', 'Guardians of Kamboja', 'Ayodhya Warriors',
     'Jaguars of Jhansi', 'Gandhara Giants', 'Devils of Chithrakoot', 'Kurukshetra Yodhas', 'Vamos Vrindavan', 'Knights of Kanchi', 'Spartans of Nalanda', 'Panchaala Panthers'];
-  var TOKEN = null, D = null, TAB = 'overview';
+  var TOKEN = null, D = null, TAB = (/^[a-z]{3,12}$/.exec(new URLSearchParams(location.search).get('tab') || '') || ['overview'])[0];
   var UI = { inc: null, incSrc: '', incQ: '', exp: null, expQ: '', bank: 'OPEN', bankQ: '', ledQ: '', ledHead: '', audQ: '' };
   try { TOKEN = sessionStorage.getItem('knplfin_tok'); } catch (e) {}
   var inr = FinCore.inr, dmy = FinDocs.dmy;
