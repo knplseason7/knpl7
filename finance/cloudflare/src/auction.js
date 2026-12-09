@@ -48,9 +48,10 @@ export class AuctionDO extends DurableObject {
 
   pub(admin) {
     const s = this.st;
-    return { t: 'state', cash: s.cash ? (admin ? s.cash : E.cashPublic(s.cash)) : null, practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: s.sold, teams: s.teams, ties: s.ties, coc: s.coc || {}, cocAck: s.cocAck || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, breq: s.breq || {}, sv: this.spons ? this.spons.v : 0,
-      last: s.last || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(([k, a]) => [k, a.length])), next: E.curPool(s).slice(0, 8), moved: s.moved || {},
-      results: s.results.slice(-12), online: this.onlineMap(), viewers: this.viewers(), views: this.views || 0, bs: this.bseq || 0 };
+    const nocash = (o) => { if (!o || o.cash == null) return o; const c = Object.assign({}, o); delete c.cash; c.viaCash = true; return c; };   // sealed cash amounts stay in the export only
+    return { t: 'state', cash: s.cash ? E.cashPublic(s.cash) : null, practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: Object.fromEntries(Object.entries(s.sold).map(([k, o]) => [k, nocash(o)])), teams: s.teams, ties: s.ties, coc: s.coc || {}, cocAck: s.cocAck || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, breq: s.breq || {}, sv: this.spons ? this.spons.v : 0,
+      last: nocash(s.last) || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(([k, a]) => [k, a.length])), next: E.curPool(s).slice(0, 8), moved: s.moved || {},
+      results: s.results.slice(-12).map(nocash), online: this.onlineMap(), viewers: this.viewers(), views: this.views || 0, bs: this.bseq || 0 };
   }
   /* real room: team code hash; practice room: the team's short code (e.g. MAM) is enough */
   teamOf(code, h) {
@@ -91,15 +92,25 @@ export class AuctionDO extends DurableObject {
     }
     this.lastSec = sec; this.lastObj = JSON.parse(JSON.stringify(obj));
     const msgF = JSON.stringify(full), msgD = prev ? JSON.stringify(delta) : msgF;   // first update after a restart: everyone gets the full state
-    const adm = this.st.cash ? JSON.stringify(Object.assign(this.pub(true), extra || {}, { bs: this.bseq })) : msgF;   // closed cash offers: amounts only to the auctioneer
+    const adm = msgF;   // sealed cash offers: nobody sees the amounts, the auctioneer included
     for (const w of this.ctx.getWebSockets()) { try { const a = w.deserializeAttachment() || {}; w.send(a.role === 'admin' ? adm : a.dz ? msgD : msgF); /* older pages still get the full state */ } catch (e) {} }
   }
   async armTimer() {
     const c = this.st.cur;
-    if (this.st.phase === 'bidding' && c && c.deadline) await this.ctx.storage.setAlarm(c.deadline);
+    if (this.st.cash) await this.ctx.storage.setAlarm(this.st.cash.deadline + 3500);   // the system closes the sealed cash bid
+    else if (this.st.phase === 'bidding' && c && c.deadline) await this.ctx.storage.setAlarm(c.deadline);
     else await this.ctx.storage.deleteAlarm();
   }
+  /* closes the sealed cash bid when every tied team has sent its offer, or when time is over; returns the fx to broadcast */
+  cashCheck(now) {
+    if (!this.st.cash) return null;
+    const r = E.cashAuto(this.st, P, now);
+    if (!r.ok) return null;
+    this.log('cashauto', { none: !!r.none, round2: !!r.round2, team: r.none || r.round2 ? null : this.st.last && this.st.last.team });
+    return r.none ? { cashnone: 1 } : r.round2 ? { cash2: 1 } : { sold: this.st.last };
+  }
   async alarm() {
+    if (this.st.cash) { const fx = this.cashCheck(Date.now()); if (fx) { this.save(); this.broadcast({ fx }); } await this.armTimer(); return; }
     if (E.timeUp(this.st, Date.now() + 30)) { this.log('timer', { phase: 'going', pid: this.st.cur.pid }); this.save(); this.broadcast(); }
     else if (this.st.phase === 'bidding') await this.armTimer();
   }
@@ -221,8 +232,9 @@ export class AuctionDO extends DurableObject {
       else if (m.t === 'cocack') { const s = this.st; s.cocAck = s.cocAck || {}; s.cocAck[a.team] = Math.max(0, Math.min(Number(m.n) || 0, ((s.coc || {})[a.team] || []).length)); s.v++; this.save(); this.log('team' + a.team, { cocack: s.cocAck[a.team] }); this.broadcast(); return out; }
       else return out;
       if (!r.ok) { say({ t: 'nack', k: m.t, error: r.err, moved: !!r.moved }); return out; }
-      this.log('team' + a.team, { t: m.t, amt: m.amt, pid: this.st.cur && this.st.cur.pid });
-      this.save(); await this.armTimer(); say({ t: 'ack', k: m.t }); this.broadcast({ fx: m.t === 'bid' ? { bid: a.team } : null });
+      this.log('team' + a.team, { t: m.t, amt: m.t === 'cash' ? 'sealed' : m.amt, pid: this.st.cur && this.st.cur.pid });
+      const cfx = m.t === 'cash' ? this.cashCheck(now) : null;
+      this.save(); await this.armTimer(); say({ t: 'ack', k: m.t }); this.broadcast({ fx: m.t === 'bid' ? { bid: a.team } : cfx });
       return out;
     }
 
@@ -237,7 +249,8 @@ export class AuctionDO extends DurableObject {
         case 'resume': r = E.resume(s, now); break;
         case 'reopen': r = E.reopen(s, now); break;
         case 'cashopen': r = E.cashOpen(s, P, now, Number(m.ms) || E.CASH_MS); break;
-        case 'cashfor': r = E.cashOffer(s, Number(m.team), m.amt, now, true); break;   // slip entered by the auctioneer
+        case 'cashfor': r = E.cashOffer(s, Number(m.team), m.amt, now, true); if (r.ok) fx = this.cashCheck(now); break;   // sealed paper slip typed in for a team whose phone failed
+        case 'cashauto': fx = this.cashCheck(now); break;
         case 'cashcancel': r = E.cashCancel(s); break;
         case 'cashclose': r = E.cashClose(s, P, now); if (r.ok && !r.round2) fx = { sold: s.last }; break;
         case 'sell': r = E.sell(s, P, now); if (r.ok) fx = { sold: s.last }; break;
@@ -292,7 +305,8 @@ export class AuctionDO extends DurableObject {
         default: return out;
       }
       if (!r.ok) { say({ t: 'nack', k: m.t, error: r.err }); return out; }
-      this.log('admin', Object.assign({}, m, { state: undefined, logo: m.logo ? '[logo]' : undefined }));
+      if (m.t === 'cashauto' && !fx) { say({ t: 'ack', k: m.t }); return out; }
+      this.log('admin', Object.assign({}, m, { state: undefined, logo: m.logo ? '[logo]' : undefined }, m.t === 'cashfor' ? { amt: 'sealed' } : {}));
       this.save(); await this.armTimer(); say({ t: 'ack', k: m.t }); this.broadcast(fx ? { fx } : null);
     }
     return out;

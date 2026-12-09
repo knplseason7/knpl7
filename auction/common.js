@@ -574,7 +574,7 @@ var KA = (function () {
     if (s.phase === 'sold') {
       var tm = team(s.last.team); ov.style.setProperty('--kc', (tm.col && tm.col[1]) || '#ffd21f');
       w.textContent = opt.mine != null && s.last.team === opt.mine ? 'YOURS!' : 'SOLD!'; w.style.color = '#ffd21f'; im.src = tm.logo; im.style.display = '';
-      t.textContent = P[s.last.pid].n + ' → ' + tm.n + ' · ' + fmt(s.last.amt) + (s.last.cash ? ' · cash bid ₹' + s.last.cash.toLocaleString('en-IN') + (s.last.draw ? ' (draw of lots)' : '') : '');
+      t.textContent = P[s.last.pid].n + ' → ' + tm.n + ' · ' + fmt(s.last.amt) + (s.last.cash || s.last.viaCash ? ' · 💰 won the sealed cash bid' + (s.last.draw ? ' (draw of lots)' : '') : '');
     } else { w.textContent = 'UNSOLD'; w.style.color = '#9aa6bf'; im.style.display = 'none'; t.textContent = P[s.last.pid].n + ' · comes back later'; }
     ov.className = 'show'; clearTimeout(soldFx.tm); soldFx.tm = setTimeout(function () { ov.className = ''; }, opt.ms || 4000);
   }

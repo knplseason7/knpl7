@@ -568,7 +568,7 @@ function render(s) { setTimeout(function () { try { alerts(s); } catch (e) {} },
     cb.style.display = 'block';
     var ck = cur.pid + '|' + !!c.round2 + '|' + inIt + '|' + sent + '|' + (mineAmt || '');
     if (cb.dataset.k !== ck) cb.dataset.k = ck, cb.innerHTML = !inIt ? '<div class="cashb">💰 Closed cash bid between the tied teams · <span id="cashT"></span></div>' :
-      sent ? '<div class="cashb">✅ Your cash offer' + (mineAmt ? ' of <b>₹' + mineAmt.toLocaleString('en-IN') + '</b>' : '') + ' is in. Waiting for the auctioneer… <span id="cashT"></span></div>' :
+      sent ? '<div class="cashb">✅ Your cash offer' + (mineAmt ? ' of <b>₹' + mineAmt.toLocaleString('en-IN') + '</b>' : '') + ' is in (sealed – nobody else can see it). The system announces the winner when all offers are in or time is over. <span id="cashT"></span></div>' :
       '<div class="cashb"><b>💰 ' + (c.round2 ? 'Round 2 – offers were equal. New offer (₹)' : 'Your closed cash offer (₹)') + '</b><div style="font-size:12px;opacity:.8">Minimum ₹' + c.min.toLocaleString('en-IN') + ' · player at ' + KA.fmt(c.at) + ' points · highest offer wins · time <span id="cashT"></span></div>' +
       '<div style="display:flex;gap:8px;margin-top:8px"><input id="cashAmt" type="number" inputmode="numeric" min="' + c.min + '" step="100" placeholder="₹ ' + c.min + '" style="flex:1;width:0;min-width:0;font-size:18px;padding:10px;border-radius:10px;border:0"><button onclick="cashSend()" style="padding:10px 16px;border-radius:10px;border:0;font-weight:800;background:#ffd21f;color:#111">Send</button></div></div>';
   } else { cb.style.display = 'none'; cb.innerHTML = ''; cb.dataset.k = ''; }

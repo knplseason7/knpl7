@@ -273,11 +273,20 @@ var KEngine = (function () {
     var pid = st.cur.pid;
     assign(st, P, pid, win, c.at, 'tie-cash', now);
     st.sold[pid].cash = top; st.sold[pid].open = st.cur.open; st.results[st.results.length - 1].cash = top;
-    st.phase = 'sold'; st.last = { pid: pid, team: win, amt: c.at, cash: top, offers: c.offers, draw: draw };
+    st.phase = 'sold'; st.last = { pid: pid, team: win, amt: c.at, cash: top, viaCash: true, draw: draw };   // offers stay sealed: only the winning amount is kept
     st.ties = []; st.cash = null; st.v++;
     return { ok: true };
   }
-  /* what everyone but the auctioneer may see: who has sent an offer, never the amounts (closed bid) */
+  /* The system closes the cash bid by itself – when every tied team has sent its offer, or 3 s after time is over.
+     No offer at all: the cash bid is cancelled and the tie stays with the auctioneer. */
+  function cashAuto(st, P, now, rnd) {
+    var c = st.cash; if (!c) return { ok: false, err: 'No cash bid is open.' };
+    var n = Object.keys(c.offers).length, all = c.teams.every(function (t) { return c.offers[t] != null; });
+    if (!all && now < c.deadline + 3000) return { ok: false, wait: true };
+    if (!n) { st.cash = null; st.msg = 'No cash offer received – the auctioneer will decide.'; st.v++; return { ok: true, none: true }; }
+    return cashClose(st, P, now, rnd);
+  }
+  /* what everyone – the auctioneer too – may see: who has sent an offer, never the amounts (sealed bid) */
   function cashPublic(c) { return c ? { teams: c.teams, min: c.min, at: c.at, deadline: c.deadline, round2: !!c.round2, done: Object.keys(c.offers).map(Number) } : null; }
 
   function undo(st, P) {
@@ -356,7 +365,7 @@ var KEngine = (function () {
     LIVE_FROM: LIVE_FROM, MAX_TOP: MAX_TOP, PURSE: PURSE, SQUAD: SQUAD, SR_CAP: SR_CAP, BONUS: BONUS, PTS_RES: PTS_RES, FIRST_MS: FIRST_MS, NEXT_MS: NEXT_MS,
     CAT: CAT, STEPS: STEPS, STEP: STEP, inc: inc, nextBid: nextBid, init: init, idx: idx, check: check, counts: counts,
     srReserve: srReserve, ptsReserve: ptsReserve, openingBid: openingBid, pickNext: pickNext, present: present, openBidding: openBidding, bid: bid,
-    cashOpen: cashOpen, cashOffer: cashOffer, cashClose: cashClose, cashCancel: cashCancel, cashPublic: cashPublic, CASH_MS: CASH_MS,
+    cashOpen: cashOpen, cashOffer: cashOffer, cashClose: cashClose, cashAuto: cashAuto, cashCancel: cashCancel, cashPublic: cashPublic, CASH_MS: CASH_MS,
     claimTie: claimTie, timeUp: timeUp, pause: pause, resume: resume, reopen: reopen, sell: sell, unsold: unsold, manual: manual,
     frozenOk: frozenOk, setPoster: setPoster, POSTERS: POSTERS, coc: coc, cocDel: cocDel, cocCount: cocCount, undo: undo, unbid: unbid, recall: recall, setStep: setStep, setMode: setMode, setBonus: setBonus, setMsg: setMsg, autoStep: autoStep, curPool: curPool, limitsApply: limitsApply
   };
