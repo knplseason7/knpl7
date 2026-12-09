@@ -188,17 +188,47 @@ input[type=text],input[type=password],input[type=search]{background:#0b1220;colo
     m.innerHTML = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0;flex:1">🎟️ Auction Pass</h2><a class="btn sm" href="../going/" target="_blank" rel="noopener">Public page ↗</a><a class="btn sm" href="../going/admin.html" target="_blank" rel="noopener">Open full screen ↗</a></div>' +
       '<iframe src="../going/admin.html?embed=1" title="Auction Pass admin" style="width:100%;height:calc(100vh - 150px);min-height:600px;border:1px solid var(--ln);border-radius:14px;background:#0a1124"></iframe>';
   }
+  /* Auction Assistant request window (Team Desk): stored with the launch settings, checked with the admin code */
+  function asWin() { return (LC && LC.asst) || { open: 0, close: 0 }; }
+  function asWinState() { var w = asWin(), n = Date.now(); return w.open && n < w.open ? 'soon' : w.close && n >= w.close ? 'closed' : 'open'; }
+  function dtl(ms) { if (!ms) return ''; var d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); }
+  function fdt(ms) { return ms ? new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : ''; }
+  function asWinCard() {
+    if (!LC) return '<div class="card"><span class="mu">Loading request window…</span></div>';
+    var w = asWin(), st = asWinState();
+    return '<div class="card" style="margin-top:10px;border-color:' + (st === 'open' ? '#1f6f4a' : '#6b5a1c') + '"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:15px">🗓 Request window (Team Desk)</b><span class="pill ' + (st === 'open' ? 'on' : '') + '">' + (st === 'open' ? 'OPEN' : st === 'soon' ? 'OPENS ' + esc(fdt(w.open)) : 'CLOSED') + '</span><span class="mu" style="font-size:12px">' + (w.open ? 'Opens ' + esc(fdt(w.open)) : 'No opening time') + ' · ' + (w.close ? 'Closes ' + esc(fdt(w.close)) : 'No closing time') + '</span></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:10px"><label style="font-size:12px" class="mu">Opens<br><input type="datetime-local" id="awO" value="' + dtl(w.open) + '"></label><label style="font-size:12px" class="mu">Closes<br><input type="datetime-local" id="awC" value="' + dtl(w.close) + '"></label><button class="btn pri sm" id="awSave">Save window</button></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-aw="now">▶ Open now (no closing time)</button><button class="btn sm" data-aw="tonight">Open now · close today 11:59 PM</button><button class="btn sm" data-aw="tom">Open now · close tomorrow 8:30 PM</button><button class="btn sm" data-aw="shut">⏹ Close now</button></div><div class="err" id="awE"></div></div>';
+  }
+  function asWinSave(open, close) {
+    $('awE').textContent = 'Saving…';
+    return fetch(API + '/launch/set', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: CODE, asstOpen: open, asstClose: close }) }).then(function (r) { return r.json(); })
+      .then(function (j) { if (j.ok) { LC = j.cfg; draw(); } else $('awE').textContent = j.error || 'Could not save.'; }).catch(function () { $('awE').textContent = 'Could not reach the server.'; });
+  }
+  function asWinWire() {
+    if (!LC) { loadLaunch().then(draw); return; }
+    $('awSave').onclick = function () { var o = $('awO').value, c = $('awC').value; asWinSave(o ? new Date(o).getTime() : 0, c ? new Date(c).getTime() : 0); };
+    [].forEach.call(document.querySelectorAll('[data-aw]'), function (b) { b.onclick = function () {
+      var k = b.getAttribute('data-aw'), n = Date.now(), d = new Date();
+      if (k === 'now') asWinSave(n - 60000, 0);
+      if (k === 'tonight') { d.setHours(23, 59, 0, 0); asWinSave(n - 60000, d.getTime()); }
+      if (k === 'tom') { d.setDate(d.getDate() + 1); d.setHours(20, 30, 0, 0); asWinSave(n - 60000, d.getTime()); }
+      if (k === 'shut') asWinSave(asWin().open || 0, n);
+    }; });
+  }
   function assistantsView(m) {
     if (ASE) { m.innerHTML = '<h2>Auction Assistants</h2><div class="note" style="border-color:#6b2c2c">❌ ' + esc(ASE.split('\n')[0]) + '</div><button class="btn pri" id="asr">Retry</button>'; $('asr').onclick = function () { loadAs().then(draw); }; return; }
     var L = ASD || [], act = L.filter(function (r) { return r.status !== 'REJECTED'; }), q = ASQ.toLowerCase();
     var vis = L.filter(function (r) { return !q || (r.team + ' ' + r.name + ' ' + r.phone + ' ' + r.mail + ' ' + r.pname).toLowerCase().indexOf(q) >= 0; });
     m.innerHTML = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Auction Assistants</h2><span class="pill on">' + act.length + ' ACTIVE</span><span class="sp" style="flex:1"></span><a class="btn sm" href="../team/" target="_blank" rel="noopener">Team Desk ↗</a><button class="btn sm" id="ascsv">⬇ CSV</button><button class="btn sm" id="asrf">↻ Refresh</button></div>' +
       '<div class="note">Each team can add one Auction Assistant in the Team Desk. Requests are approved automatically when the owner accepts all promises. <b>Reject</b> cancels one (the team can then submit again); <b>Reinstate</b> brings it back. Teams with no assistant are represented by the Team Owner and drafted players.</div>' +
+      asWinCard() +
       '<input type="text" id="asq" placeholder="Search team, name, mobile…" style="width:100%;margin:8px 0" value="' + esc(ASQ) + '"><div class="err" id="ase"></div>' +
       (vis.length ? '<div class="tw" style="max-height:none"><table><tr><th>Team</th><th>Assistant</th><th>Contact</th><th>Jersey</th><th>Status</th><th></th></tr>' + vis.map(function (r) {
         return '<tr><td><b>' + esc(r.team) + '</b><div class="mu" style="font-size:12px">owner ' + esc(r.owner) + '</div></td><td><b>' + esc(r.name) + '</b>' + (r.pool ? '<div><span class="chip y">POOL #' + esc(r.pool) + '</span></div>' : '') + '</td><td>' + esc(r.phone) + '<div class="mu" style="font-size:12px">' + esc(r.mail) + '</div></td><td>' + esc(r.pname) + ' ' + esc(r.num) + '<div class="mu" style="font-size:12px">' + esc(r.size) + ' · ' + esc(r.sleeve) + '</div></td><td><span class="chip ' + (r.status === 'APPROVED' ? 'g' : r.status === 'REJECTED' ? 'r' : 'y') + '">' + esc(r.status) + '</span></td><td style="text-align:right">' + (r.status === 'REJECTED' ? '<button class="btn sm" data-r="' + r.row + '" data-t="' + esc(r.team) + '" data-s="APPROVED">Reinstate</button>' : '<button class="btn sm red" data-r="' + r.row + '" data-t="' + esc(r.team) + '" data-s="REJECTED">Reject</button>') + '</td></tr>';
       }).join('') + '</table></div>' : '<div class="card"><span class="mu">' + (L.length ? 'No match.' : 'No assistant requests yet.') + '</span></div>');
     $('asrf').onclick = function () { loadAs().then(draw); };
+    asWinWire();
     $('asq').oninput = function (e) { ASQ = e.target.value; var p = e.target.selectionStart; assistantsView(m); var n = $('asq'); n.focus(); n.setSelectionRange(p, p); };
     $('ascsv').onclick = function () {
       var rows = [['Team', 'Owner', 'Assistant', 'Mobile', 'Email', 'Print name', 'Number', 'Size', 'Sleeve', 'Pool ID', 'Status']].concat(L.map(function (r) { return [r.team, r.owner, r.name, r.phone, r.mail, r.pname, r.num, r.size, r.sleeve, r.pool, r.status]; }));

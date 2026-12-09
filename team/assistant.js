@@ -30,7 +30,7 @@
     asStatus: ['Status', 'സ്ഥിതി'], asPending: ['Waiting for approval', 'Approval കാത്തിരിക്കുന്നു'], asApproved: ['Approved', 'Approve ചെയ്തു'], asRejected: ['Not approved', 'Approve ചെയ്തില്ല'],
     asYour: ['Your request', 'നിങ്ങളുടെ അപേക്ഷ'], asNew: ['Send another request', 'മറ്റൊരു അപേക്ഷ അയക്കുക'], asSent: ['Sent on {d}', '{d}-ന് അയച്ചു'],
     asDemo: ['PREVIEW · you can try the form, nothing is saved or sent yet.', 'PREVIEW · ഫോം പരീക്ഷിക്കാം, ഇപ്പോൾ ഒന്നും സേവ് ആകുകയോ അയക്കുകയോ ഇല്ല.'],
-    asDemoDone: ['Preview only: nothing was saved. The real form will be switched on soon.', 'Preview മാത്രം: ഒന്നും സേവ് ചെയ്തിട്ടില്ല. യഥാർത്ഥ ഫോം ഉടൻ തുറക്കും.'], asHave: ['You already have an approved Auction Assistant. Only one is allowed per team. To change him, contact the Core Committee.', 'നിങ്ങൾക്ക് ഇതിനകം Approve ചെയ്ത ഒരു Auction Assistant ഉണ്ട്. ഒരു ടീമിന് ഒരാൾ മാത്രം. മാറ്റം വേണമെങ്കിൽ Core Committee-നെ ബന്ധപ്പെടുക.'], asIntroA: ['Your request is approved at once when you tick all promises and submit.', 'എല്ലാ ഉറപ്പുകളും ടിക് ചെയ്ത് Submit ചെയ്താൽ അപേക്ഷ ഉടൻ Approve ആകും.'],
+    asDemoDone: ['Preview only: nothing was saved. The real form will be switched on soon.', 'Preview മാത്രം: ഒന്നും സേവ് ചെയ്തിട്ടില്ല. യഥാർത്ഥ ഫോം ഉടൻ തുറക്കും.'], asHave: ['You already have an approved Auction Assistant. Only one is allowed per team. To change him, contact the Core Committee.', 'നിങ്ങൾക്ക് ഇതിനകം Approve ചെയ്ത ഒരു Auction Assistant ഉണ്ട്. ഒരു ടീമിന് ഒരാൾ മാത്രം. മാറ്റം വേണമെങ്കിൽ Core Committee-നെ ബന്ധപ്പെടുക.'], asWinClosed: ['The Auction Assistant request window is closed{d}. For any change, contact the Core Committee.', 'Auction Assistant അപേക്ഷയുടെ സമയം അവസാനിച്ചു{d}. മാറ്റങ്ങൾക്ക് Core Committee-നെ ബന്ധപ്പെടുക.'], asWinSoon: ['Requests open on {d}.', 'അപേക്ഷ {d}-ന് തുറക്കും.'], asWinOpen: ['Requests are open until {d}.', '{d} വരെ അപേക്ഷിക്കാം.'], asIntroA: ['Your request is approved at once when you tick all promises and submit.', 'എല്ലാ ഉറപ്പുകളും ടിക് ചെയ്ത് Submit ചെയ്താൽ അപേക്ഷ ഉടൻ Approve ആകും.'],
     asPending1: ['You already have a request waiting for approval.', 'നിങ്ങൾക്ക് Approval കാത്തിരിക്കുന്ന ഒരു അപേക്ഷ ഉണ്ട്.'], asLoading: ['Loading…', 'ലോഡ് ചെയ്യുന്നു…'], asSaving: ['Sending…', 'അയയ്ക്കുന്നു…'],
     vC: ['Please tick all 4 promises to continue.', 'തുടരാൻ 4 ഉറപ്പുകളും ടിക് ചെയ്യുക.'], vName: ['Enter the full name.', 'മുഴുവൻ പേര് നൽകുക.'], vPhone: ['Enter a 10-digit mobile number.', '10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.'], vMail: ['Enter a correct email ID.', 'ശരിയായ Email ID നൽകുക.'],
     vSize: ['Choose the jersey size.', 'Jersey Size തിരഞ്ഞെടുക്കുക.'], vNum: ['Enter a number from 0 to 99.', '0 മുതൽ 99 വരെ ഒരു നമ്പർ നൽകുക.'], vNumUsed: ['Number {n} is already used by {p} in your team. Choose another number.', 'നമ്പർ {n} നിങ്ങളുടെ ടീമിലെ {p} ഉപയോഗിക്കുന്നുണ്ട്. മറ്റൊരു നമ്പർ തിരഞ്ഞെടുക്കുക.'], vPName: ['Enter the name to print (capital letters, up to 12).', 'പ്രിന്റ് ചെയ്യേണ്ട പേര് നൽകുക (വലിയ അക്ഷരം, പരമാവധി 12).'], vSleeve: ['Choose half or full sleeve.', 'Half / Full Sleeve തിരഞ്ഞെടുക്കുക.'], vJC: ['Please tick the confirmation to submit.', 'Submit ചെയ്യാൻ സ്ഥിരീകരണം ടിക് ചെയ്യുക.']
@@ -75,7 +75,7 @@
     return '<div class="card"><h2>' + esc(T('asTitle')) + '</h2><p>' + esc(T('asIntro')) + '</p>' +
       '<div class="handy"><b>📝 ' + esc(T('asHandyH')) + '</b><ul>' + TA('asHandy').map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
       '<h3>' + esc(T('asStepsH')) + '</h3><ol class="flow" style="grid-template-columns:1fr">' + TA('asSteps').map((x, i) => '<li><b>' + (i + 1) + '</b><span>' + esc(x) + '</span></li>').join('') + '</ol>' +
-      '<p class="small muted">' + esc(T('asIntroA')) + '</p>' + (have ? '<div class="note">' + esc(T('asHave')) + '</div>' : '<div class="nav"><button class="btn or big" id="asStart">' + esc(T('asStart')) + ' →</button></div>') + '</div>' + reqCards();
+      '<p class="small muted">' + esc(T('asIntroA')) + '</p>' + (have ? '<div class="note">' + esc(T('asHave')) + '</div>' : winState() !== 'open' ? winNote() : winNote() + '<div class="nav"><button class="btn or big" id="asStart">' + esc(T('asStart')) + ' →</button></div>') + '</div>' + reqCards();
   }
   function agree() {
     const n = F.c.filter(x => !x).length;
@@ -174,6 +174,7 @@
   }
   async function submit() {
     if (!F.jc) { ERRMSG = T('vJC'); paint(); return; }
+    await loadWin(); if (winState() !== 'open') { ERRMSG = winState() === 'soon' ? T('asWinSoon', {d: fdt(WIN.open)}) : T('asWinClosed', {d: WIN.close ? ' (' + fdt(WIN.close) + ')' : ''}); paint(); return; }
     const b = document.getElementById('asSubmit'); b.disabled = true; const m = document.getElementById('asMsg'); m.className = 'msg'; m.textContent = T('asSaving');
     try {
       if (!DEMO) {
@@ -185,9 +186,20 @@
     } catch (e) { ERRMSG = msgOf(e); paint(); }
   }
   const payload = () => ({name: F.name, phone: F.phone, mail: F.mail, size: F.size, num: String(Number(F.num)), pname: F.pname, sleeve: F.sleeve, poolId: F.pool ? F.pool.id : '', poolName: F.pool ? F.pool.n : '', agreed: [T('asC1'), T('asC2'), T('asC3'), T('asC4')].map((_, i) => TX['asC' + (i + 1)][0]), jerseyTerms: TX.asJC[0]});
+  /* request window set by the committee in the Admin Desk (0 = no limit) */
+  let WIN = null;
+  function loadWin() { return fetch('https://knpl7-finance-api.sobhapremierleague2020.workers.dev/auction/launch?t=' + Math.floor(Date.now() / 20000), {cache: 'no-cache'}).then(r => r.json()).then(j => { WIN = (j.cfg && j.cfg.asst) || {open: 0, close: 0}; }).catch(() => { WIN = WIN || {open: 0, close: 0}; }); }
+  const winState = () => { const w = WIN || {open: 0, close: 0}, n = Date.now(); return w.open && n < w.open ? 'soon' : w.close && n >= w.close ? 'closed' : 'open'; };
+  const fdt = ms => new Date(ms).toLocaleString(L() ? 'ml-IN' : 'en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'});
+  function winNote() {
+    const st = winState(), w = WIN || {};
+    if (st === 'closed') return '<div class="note">🔒 ' + esc(T('asWinClosed', {d: w.close ? ' (' + fdt(w.close) + ')' : ''})) + '</div>';
+    if (st === 'soon') return '<div class="note">🗓 ' + esc(T('asWinSoon', {d: fdt(w.open)})) + '</div>';
+    return w.close ? '<p class="small muted">⏰ ' + esc(T('asWinOpen', {d: fdt(w.close)})) + '</p>' : '';
+  }
   function loadPool() { fetch('a/auction-pool.json?v=1', {cache: 'no-cache'}).then(r => r.json()).then(j => { const g = (j.groups || []).find(x => x.c === 'Rising Star Core'); POOL = g ? g.players : null; if (POOL && ST === 'details') paint(); }).catch(() => {}); }
   async function load() {
-    loadPool();
+    loadPool(); loadWin().then(() => { if (!LOAD) paint(); });
     DEMO = !window.ASST_API_URL; if (DEMO) { paint(); return; }
     LOAD = true; paint();
     try { TOKEN = (await aApi('ownerLogin', {code: CODE})).token; REQS = (await aApi('assistantState', {token: TOKEN})).requests; } catch (e) { ERRMSG = msgOf(e); }

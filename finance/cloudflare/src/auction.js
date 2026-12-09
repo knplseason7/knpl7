@@ -133,7 +133,7 @@ export class AuctionDO extends DurableObject {
     if (path.startsWith('/sp/')) return sponsorRoute(this, path, req, (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: Object.assign(hdr(req), path === '/sp/get' ? { 'Cache-Control': 'public, max-age=30' } : {}) }), sha, HASH.desk);
     if (path === '/ping') return new Response(JSON.stringify({ ok: true, now: Date.now() }), { headers: hdr(req) });
     if (path === '/launch' || path === '/launch/set') {          // KNPL launch control: tournament link + TENVOX relay + live/demo switch per app
-      const DEF = { tournament: { url: '', id: '', slug: '' }, relay: { feed: 'https://raw.githubusercontent.com/sobhapremierleague2020-prog/tenvox-live/data/data/', page: 'https://sobhapremierleague2020-prog.github.io/tenvox-live/' }, apps: { fixture: { live: false, at: 0 }, dreamxi: { live: false, at: 0 }, flexcard: { live: false, at: 0 } }, v: 0, updated: 0 };
+      const DEF = { tournament: { url: '', id: '', slug: '' }, relay: { feed: 'https://raw.githubusercontent.com/sobhapremierleague2020-prog/tenvox-live/data/data/', page: 'https://sobhapremierleague2020-prog.github.io/tenvox-live/' }, apps: { fixture: { live: false, at: 0 }, dreamxi: { live: false, at: 0 }, flexcard: { live: false, at: 0 } }, asst: { open: 0, close: 0 }, v: 0, updated: 0 };
       const row = this.sql.exec("SELECT v FROM kv WHERE k = 'launch'").toArray()[0], cur = row ? Object.assign({}, DEF, JSON.parse(row.v)) : DEF;
       if (path === '/launch') return new Response(JSON.stringify({ ok: true, cfg: cur }), { headers: Object.assign(hdr(req), { 'Cache-Control': 'public, max-age=20' }) });
       if (req.method !== 'POST') return new Response(JSON.stringify({ ok: false, error: 'POST only.' }), { status: 405, headers: hdr(req) });
@@ -151,6 +151,12 @@ export class AuctionDO extends DurableObject {
       if (b.app && n.apps[b.app] && typeof b.live === 'boolean') {
         if (b.live && !n.tournament.id) return bad('Add the CricHeroes tournament link before launching.');
         n.apps[b.app] = { live: b.live, at: b.live ? Date.now() : 0 };
+      }
+      if (b.asstOpen !== undefined || b.asstClose !== undefined) {   // Auction Assistant request window on the Team Desk (0 = no limit)
+        n.asst = Object.assign({ open: 0, close: 0 }, n.asst || {});
+        if (b.asstOpen !== undefined) n.asst.open = Math.max(0, Number(b.asstOpen) || 0);
+        if (b.asstClose !== undefined) n.asst.close = Math.max(0, Number(b.asstClose) || 0);
+        if (n.asst.open && n.asst.close && n.asst.close <= n.asst.open) return bad('Closing time must be after the opening time.');
       }
       n.v = (cur.v || 0) + 1; n.updated = Date.now();
       this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('launch', ?)", JSON.stringify(n)); this.log('admin', { launch: n });
