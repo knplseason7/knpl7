@@ -174,8 +174,14 @@ main{max-width:1100px;margin:0 auto;padding:14px 14px 100px}
 </head>
 <body>
 <header>
- <div class="top"><img src="../bidcast/knpl-logo.png" alt=""><div><h1>Registration Desk</h1><small>KNPL-7 MEGA AUCTION · 12 DEC</small></div>
- <label class="vol">Desk member <input id="vol" placeholder="Your name" maxlength="24"></label></div>
+ <div class="top"><img src="../bidcast/knpl-logo.png" alt=""><div class="tt"><h1>Registration Desk</h1><small>KNPL-7 MEGA AUCTION · 12 DEC</small></div>
+ <button class="mnu" id="mnu" aria-label="Menu">⋯</button></div>
+ <div class="pop" id="pop">
+  <label>Desk member (your name)<input id="vol" placeholder="Your name" maxlength="24"></label>
+  <button id="bAs">➕ Add the teams' Auction Assistants</button>
+  <button id="bAll">Hide people who have not replied</button>
+  <button id="bCsv">Copy list (CSV)</button><button id="bMsg">Copy status message</button><button id="bOut">Sign out</button>
+ </div>
  <div class="stats">
   <div class="st"><b id="s1">0/0</b><span>People in</span></div>
   <div class="st"><b id="s2">0/16</b><span>Tables issued</span></div>
@@ -185,17 +191,17 @@ main{max-width:1100px;margin:0 auto;padding:14px 14px 100px}
  <div class="bar"><i id="pbar" class="rb"></i></div>
  <div class="tick" id="tick"><span id="tickt"></span></div>
 </header>
+<div id="app">
 <main>
  <div class="banner" id="bn"></div>
- <div class="floor" id="floor" aria-label="Table floor map"></div>
+ <details class="fd" id="fd"><summary id="fsum">Tables</summary><div class="floor" id="floor" aria-label="Table floor map"></div></details>
  <div class="tools"><input id="q" type="search" placeholder="Find a team or player…"></div>
- <div class="fl" style="margin-bottom:12px"><button class="chip on" data-f="all">All teams</button><button class="chip" data-f="wait">Not arrived</button><button class="chip" data-f="kit">Kit pending</button><button class="chip" data-f="done">Done</button></div>
+ <div class="fl"><button class="chip on" data-f="all">All teams</button><button class="chip" data-f="wait">Not arrived</button><button class="chip" data-f="kit">Kit pending</button><button class="chip" data-f="done">Done</button></div>
  <div class="grid" id="grid"></div>
  <div class="note" id="sync">Connecting…</div>
 </main>
-<div class="foot"><button id="bCsv">Copy list (CSV)</button><button id="bMsg">Copy status message</button><button id="bOut">Sign out</button></div>
-
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+</div>
 <div class="ov" id="ov2" style="align-items:center"><div class="mdl" id="mdl"></div></div>
 <div id="cer"></div>
 <canvas id="cf"></canvas>
@@ -219,7 +225,21 @@ const ls={get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},set
 let CODE=ls.get("goAdm"),D=null,vol=ls.get("knpl_desk_vol"),LOCAL=false;
 $("#vol").value=vol;$("#vol").oninput=e=>{vol=e.target.value;ls.set("knpl_desk_vol",vol)};
 const crest=t=>TID[t]?"../spa/t/"+TID[t]+".png":"../bidcast/knpl-logo.png";
+/* the roster spells team names in several ways (Of/of, Chitrakoot/Chithrakoot): map every spelling to the one official name */
+const TN=Object.keys(TID),KEY=s=>String(s||"").toLowerCase().replace(/[^a-z]/g,"");
+const BYKEY={},FIRST={};TN.forEach(n=>{BYKEY[KEY(n)]=n;FIRST[KEY(n.split(" ")[0])]=n});
+function canon(raw){const k=KEY(raw);if(!k)return "";if(BYKEY[k])return BYKEY[k];
+ for(const w in FIRST)if(k.indexOf(w)>=0)return FIRST[w];
+ for(const w in FIRST)if(k.slice(0,5)===w.slice(0,5))return FIRST[w];
+ return ""}
+const stOf=p=>(p.resp&&p.resp.status)||"";
+const isAsst=p=>(p.roles||[]).indexOf("Auction Assistant")>=0;
+let HIDENR=ls.get("knpl_desk_hidenr")==="1";
+const vis=p=>{if(p.checkin)return true;const s=stOf(p);if(s==="no")return false;if(s==="in"||s==="maybe"||isAsst(p))return true;return !HIDENR};
+const rank=p=>{const r=p.roles||[];return r.indexOf("Owner")>=0?0:r.indexOf("Drafted")>=0?1:isAsst(p)?3:2};
+function norm(d){d.people=(d.people||[]).map(p=>{const c=canon(p.team);p.t0=p.team||"";p.team=c;return p});return d}
 const dispTeam=t=>t||"Committee & Guests";
+function setMenu(){$("#bAll").textContent=HIDENR?"Show people who have not replied":"Hide people who have not replied"}
 
 /* ---- data layer: server, with a device-local fallback if the backend has no desk functions ---- */
 function lget(){try{return JSON.parse(localStorage.getItem("knpl_desk_local")||"null")||{tables:{},kit:{},seq:0}}catch(e){return {tables:{},kit:{},seq:0}}}
@@ -234,21 +254,37 @@ async function api0(b){const r=await fetch(API,{method:"POST",headers:{"Content-
 async function api(b){if(LOCAL&&/^aDesk/.test(b.fn))return localOp(Object.assign({by:vol||"desk"},b));const r=await api0(b);if(LOCAL&&r&&!r.desk)r.desk=lget();return r}
 function banner(){const b=$("#bn");b.textContent=LOCAL?"Backend update pending: table and kit ticks are saved on THIS device only (check-ins are shared). Use one desk device until the update is live.":"";b.classList.toggle("show",LOCAL)}
 function setSync(m,ok){$("#sync").textContent=m;$("#sync").style.color=ok?"var(--ok)":"var(--gold2)"}
-async function load(first){try{const d=await api({fn:"aList"});LOCAL=!("desk" in d);if(LOCAL)d.desk=lget();D=d;banner();setSync("● Live · updates every few seconds · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"}),true);return true}catch(e){if(first)throw e;setSync("Cannot reach the server: "+e.message,false);return false}}
+async function load(first){try{const d=norm(await api({fn:"aList"}));LOCAL=!("desk" in d);if(LOCAL)d.desk=lget();D=d;banner();setSync("● Live · updates every few seconds · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"}),true);return true}catch(e){if(first)throw e;setSync("Cannot reach the server: "+e.message,false);return false}}
 $("#gin").onclick=async()=>{CODE=$("#code").value.trim();$("#ge").textContent="";try{await load(true);ls.set("goAdm",CODE);start()}catch(e){$("#ge").textContent=e.message}};
 $("#code").onkeydown=e=>{if(e.key==="Enter")$("#gin").click()};
 $("#bOut").onclick=()=>{ls.set("goAdm","");location.reload()};
+$("#mnu").onclick=e=>{e.stopPropagation();$("#pop").classList.toggle("show")};
+document.addEventListener("click",e=>{if(!e.target.closest("#pop"))$("#pop").classList.remove("show")});
+setMenu();$("#bAll").onclick=()=>{HIDENR=!HIDENR;ls.set("knpl_desk_hidenr",HIDENR?"1":"");setMenu();render();if(openTeam!==null)drawSheet();$("#pop").classList.remove("show")};
+/* Auction Assistants approved on the Team Desk -> Auction Pass list (same one-tap add as the Assistants tab) */
+const AS_API='https://script.google.com/macros/s/AKfycbztIhlnOAt2E46NFbWMxKZYHy9d-VvAt26hdmP86zTD9qLxqktIvTfCWwdn5dG0necJ/exec';
+$("#bAs").onclick=()=>{$("#pop").classList.remove("show");
+ $("#mdl").innerHTML=`<div style="font-size:16px;margin-bottom:10px">Team Desk admin code, to read the approved Auction Assistants</div><input id="tdc" type="password" autocomplete="off" style="width:100%;border:0;border-radius:12px;padding:12px;font:inherit;text-align:center" value="${esc((()=>{try{return sessionStorage.getItem("knplAdminCode")||""}catch(e){return ""}})())}"><div id="tde" style="color:#ff9ab0;min-height:20px;font-size:13px;margin-top:6px"></div><div class="row"><button id="n">Cancel</button><button class="y" id="y">Add them</button></div>`;
+ $("#ov2").classList.add("show");$("#n").onclick=()=>$("#ov2").classList.remove("show");
+ $("#y").onclick=async()=>{const code=$("#tdc").value.trim(),er=$("#tde");er.textContent="";if(!code){er.textContent="Enter the code.";return}
+  try{const r=await(await fetch(AS_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:"adminList",args:{code}})})).json();if(!r.ok)throw new Error(r.error||"Could not load.");
+   try{sessionStorage.setItem("knplAdminCode",code)}catch(e){}
+   const have=new Set(D.people.map(p=>String(p.ph||"").slice(-10)));
+   const fresh=(r.result.requests||[]).filter(x=>x.status!=="REJECTED"&&!have.has(String(x.phone).replace(/\D/g,"").slice(-10))).map(x=>({name:x.name,ph:x.phone,team:canon(x.team)||x.team,pic:/^KNPL7-\d{4}$/.test(String(x.pool||""))?x.pool:"",src:"teamdesk"}));
+   if(!fresh.length){er.style.color="#7df3d8";er.textContent="All approved assistants are already in the list.";return}
+   D=norm(await api({fn:"aAdd",people:fresh}));$("#ov2").classList.remove("show");toast("Added "+(D.added||fresh.length)+" assistant"+((D.added||fresh.length)===1?"":"s"));render();if(openTeam!==null)drawSheet()
+  }catch(e){er.style.color="#ff9ab0";er.textContent=e.message}}};
 if(CODE)load(true).then(start).catch(()=>{});
 const wide=()=>matchMedia("(min-width:960px)").matches;
 function fixHH(){document.documentElement.style.setProperty("--hh",$("header").offsetHeight+"px")}
-function start(){$("#gate").style.display="none";fixHH();render();if(wide()){$("#ov").classList.add("show");drawSheet()}
+function start(){$("#gate").style.display="none";fixHH();if(wide())$("#fd").open=true;render();if(wide()){$("#ov").classList.add("show");drawSheet()}
  setInterval(async()=>{if(document.activeElement&&document.activeElement.tagName==="INPUT")return;if(await load(false)){render();if(openTeam!==null)drawSheet()}},6000)}
 addEventListener("resize",()=>{fixHH();if(!wide()&&openTeam===null)$("#ov").classList.remove("show")});
 
 /* ---- helpers ---- */
 const dk=()=>D.desk||{tables:{},kit:{}};
-function teamNames(){const s=new Set();D.people.forEach(p=>{s.add(p.team||"")});const a=[...s].filter(Boolean).sort();if(s.has(""))a.push("");return a}
-const mem=t=>D.people.filter(p=>(p.team||"")===t).sort((a,b)=>(b.roles||[]).includes("Owner")-(a.roles||[]).includes("Owner")||(a.name||"").localeCompare(b.name||""));
+function teamNames(){const a=TN.slice().sort();if(D.people.some(p=>!p.team&&vis(p)))a.push("");return a}
+const mem=t=>D.people.filter(p=>(p.team||"")===t&&vis(p)).sort((a,b)=>rank(a)-rank(b)||(a.name||"").localeCompare(b.name||""));
 const szOf=p=>(D.bb&&D.bb.sz&&D.bb.sz[p.id])||"";
 const kitOf=t=>dk().kit[t]||{items:{},blz:0,recv:"",t:0};
 function kitCount(t){const k=kitOf(t);let n=0;KIT.forEach(x=>{if(k.items[x[0]])n++});return n+(k.items.blz&&k.blz>0?1:0)}
@@ -270,12 +306,13 @@ const colorOf=t=>COL[t]||"#4b5fd0";
 let filter="all",openTeam=null;
 function render(){
  const teams=teamNames().filter(isTeam),tb=dk().tables,all=teamNames();
- const peopleIn=D.people.filter(p=>p.checkin).length,conf=D.people.filter(p=>p.resp&&p.resp.status==="in").length;
+ const VP=D.people.filter(vis),peopleIn=VP.filter(p=>p.checkin).length,conf=VP.length;
  $("#s1").textContent=peopleIn+"/"+conf;$("#s2").textContent=Object.keys(tb).length+"/16";
  $("#s3").textContent=teams.filter(kitDone).length+"/"+teams.length;
  $("#s4").textContent=teams.reduce((a,t)=>a+(kitOf(t).items.blz?kitOf(t).blz:0),0);
  const pct=teams.length?Math.round(teams.reduce((a,t)=>a+((tb[t]?1:0)+kitCount(t)/KTOT)/2,0)/teams.length*100):0;$("#pbar").style.width=pct+"%";
  const used={};Object.keys(tb).forEach(t=>{used[tb[t].n]=t});const nf=nextFree();
+ $("#fsum").innerHTML="<span>Tables · <b>"+Object.keys(tb).length+"</b> of 16 issued"+(nf?" · next free <b>"+nf+"</b>":" · all issued")+"</span>";
  $("#floor").innerHTML=Array.from({length:N},(_,i)=>{const n=i+1,t=used[n];return `<div class="tb ${t?"used":""} ${n===nf?"next":""}" title="${t?esc(t):"Free"}">${t?`<img src="${crest(t)}" alt=""><em>${n}</em>`:n}</div>`}).join("");
  const arr=Object.keys(tb).sort((a,b)=>tb[b].t-tb[a].t).slice(0,6);
  $("#tick").classList.toggle("show",arr.length>0);$("#tickt").textContent=arr.map(t=>"🎉 "+t+" arrived · Table "+tb[t].n).join("      ✦      ");
@@ -283,10 +320,12 @@ function render(){
  const list=all.filter(t=>{if(q&&!(dispTeam(t)+" "+mem(t).map(p=>p.name).join(" ")).toLowerCase().includes(q))return false;
   if(filter==="wait")return !inCount(t);if(filter==="kit")return isTeam(t)&&inCount(t)&&!kitDone(t);if(filter==="done")return kitDone(t);return true});
  $("#grid").innerHTML=list.length?list.map(t=>{const c=inCount(t),m=mem(t),kc=kitCount(t),tab=tb[t];
-  const av=m.slice(0,7).map(p=>photo(p,"a"+(p.checkin?" on":""))).join("");
+  const av=m.slice(0,6).map(p=>photo(p,"a"+(p.checkin?" on":""))).join("");
+  const asst=m.some(isAsst);
   return `<button class="tc ${tab?"in":""} ${kitDone(t)?"done":""} ${openTeam===t?"sel":""}" data-t="${esc(t)}" data-tc style="--tc:${colorOf(t)}">
-   <div class="tr"><img class="crest" src="${crest(t)}" alt="" data-t="${esc(t)}" onload="colz(this)"><div><h3>${esc(dispTeam(t))}</h3><p>${c} of ${m.length} players in</p></div>${isTeam(t)?`<div class="tb2">${tab?tab.n:"–"}</div>`:""}</div>
-   <div class="av">${av}${m.length>7?`<span class="more">+${m.length-7}</span>`:""}</div>
+   <img class="crest" src="${crest(t)}" alt="" data-t="${esc(t)}" onload="colz(this)">
+   <div class="mid"><h3>${esc(dispTeam(t))}</h3><p>${c} of ${m.length} in${isTeam(t)&&!asst?" · no assistant listed":""}</p><div class="av">${av}${m.length>6?`<span class="more">+${m.length-6}</span>`:""}</div></div>
+   ${isTeam(t)?`<div class="tb2">${tab?tab.n:"–"}</div>`:""}
    ${isTeam(t)?`<div class="mini"><i class="rb" style="width:${kc/KTOT*100}%"></i></div>`:""}</button>`}).join(""):`<div class="empty">No teams match.</div>`;
  document.querySelectorAll(".tc").forEach(b=>b.onclick=()=>openSheet(b.dataset.t));
 }
@@ -297,8 +336,8 @@ $("#q").oninput=render;
 function openSheet(t){openTeam=t;$("#ov").classList.add("show");drawSheet();render()}
 function closeSheet(){openTeam=null;if(!wide())$("#ov").classList.remove("show");else drawSheet();render()}
 $("#ov").onclick=e=>{if(e.target.id==="ov")closeSheet()};
-function toast(m){const t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#ff4f87;color:#fff;padding:11px 18px;border-radius:14px;z-index:95;font-size:15px;max-width:90%;box-shadow:0 10px 30px #000a";document.body.appendChild(t);setTimeout(()=>t.remove(),3000)}
-async function act(body,after){try{D=await api(body);render();if(openTeam!==null)drawSheet();if(after)after()}catch(e){toast(e.message)}}
+function toast(m){const t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#ff4f87;color:#fff;padding:11px 18px;border-radius:14px;z-index:95;font-size:15px;max-width:90%;box-shadow:0 10px 30px #000a";document.body.appendChild(t);setTimeout(()=>t.remove(),3000)}
+async function act(body,after){try{D=norm(await api(body));render();if(openTeam!==null)drawSheet();if(after)after()}catch(e){toast(e.message)}}
 function drawSheet(){
  const t=openTeam;if(!D)return;
  if(t===null){$("#sheet").innerHTML='<div class="ph0"><b>Pick a team</b>Tap a team to welcome its players, issue the table and hand over the kit.</div>';return}
@@ -306,7 +345,7 @@ function drawSheet(){
  const sizes={};m.filter(p=>p.checkin).forEach(p=>{const z=szOf(p)||"no size";sizes[z]=(sizes[z]||0)+1});
  const szTxt=Object.keys(sizes).map(z=>sizes[z]+"× "+z).join(" · ")||"nobody checked in yet";
  let h=`<div class="sheet-in" data-tc style="--tc:${colorOf(t)}"><div class="hero"><img class="crest" src="${crest(t)}" alt="" data-t="${esc(t)}" onload="colz(this)"><div><h2>${esc(dispTeam(t))}</h2><small>${c} of ${m.length} players checked in${tab?" · Table "+tab.n:""}</small></div><button class="x" id="cl" aria-label="Close">×</button></div>`;
- h+=`<div class="sec"><h3>1 · Welcome the players</h3><div class="hint">Tap each player as he arrives${team?". The first arrival gets the team its table.":"."}</div><div class="pl">`+m.map(p=>`<button class="pc ${p.checkin?"in":""}" data-id="${esc(p.id)}" data-on="${p.checkin?1:0}">${photo(p,"ph")}<span class="go"></span><span class="z ${szOf(p)?"":"no"}">${esc(szOf(p)||"size?")}</span><b>${esc(p.name)}</b><small>${esc((p.roles||[]).join(", ")||"Guest")}${p.resp&&p.resp.status==="in"?"":" · walk-in"}</small></button>`).join("")+`</div></div>`;
+ h+=`<div class="sec"><h3>1 · Welcome the players</h3><div class="hint">Tap each player as he arrives${team?". The first arrival gets the team its table.":"."}</div><div class="pl">`+m.map(p=>`<button class="pc ${p.checkin?"in":""} ${isAsst(p)?"as":""}" data-id="${esc(p.id)}" data-on="${p.checkin?1:0}">${photo(p,"ph")}<span class="go"></span><span class="z ${szOf(p)?"":"no"}">${esc(szOf(p)||"size?")}</span><b>${esc(p.name)}</b><small>${esc(isAsst(p)?"Auction Assistant":(p.roles||[]).join(", ")||"Guest")}${stOf(p)==="in"||isAsst(p)?"":stOf(p)==="maybe"?" · maybe":" · no reply"}</small></button>`).join("")+`</div></div>`;
  if(team){
   h+=`<div class="sec"><h3>2 · Table</h3>`;
   if(tab){h+=`<div class="flip on"><div class="fi"><div class="fa"></div><div class="fb"><div><span>YOUR TABLE</span><b>${tab.n}</b></div></div></div></div><div class="log">Arrival #${tab.o||"-"} · ${new Date(tab.t).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} · by ${esc(tab.by||"desk")}</div><button class="sm" id="chgb">Change table</button><button class="sm" id="clr">Take table back</button><div id="chgbox"></div>`}
@@ -322,8 +361,8 @@ function drawSheet(){
  $("#sheet").innerHTML=h;
  $("#cl").onclick=closeSheet;
  document.querySelectorAll(".pc").forEach(b=>b.onclick=async()=>{const on=b.dataset.on==="1";b.disabled=true;
-  try{D=await api({fn:"aCheckin",id:b.dataset.id,undo:on});
-   if(!on){chime([523,659]);if(team&&!dk().tables[t]){D=await api({fn:"aDeskTable",team:t});ceremony(t)}}
+  try{D=norm(await api({fn:"aCheckin",id:b.dataset.id,undo:on}));
+   if(!on){chime([523,659]);if(team&&!dk().tables[t]){D=norm(await api({fn:"aDeskTable",team:t}));ceremony(t)}}
    render();drawSheet()}catch(e){toast(e.message);b.disabled=false}});
  const tk=$("#tkt");if(tk)tk.onclick=()=>act({fn:"aDeskTable",team:t},()=>ceremony(t));
  const cb=$("#chgb");if(cb)cb.onclick=()=>{const u=new Set(Object.values(dk().tables).map(x=>x.n));let b="<div class='log'>Pick a free table:</div><div class='chg'>";for(let i=1;i<=N;i++)if(!u.has(i))b+=`<button data-n="${i}">${i}</button>`;$("#chgbox").innerHTML=b+"</div>";document.querySelectorAll("#chgbox button").forEach(x=>x.onclick=()=>act({fn:"aDeskTableSet",team:t,n:+x.dataset.n}))};
@@ -358,17 +397,106 @@ $("#bCsv").onclick=e=>{const tb=dk().tables;copy(["Team,Table,Players in,Players
 $("#bMsg").onclick=e=>{const T=teamNames().filter(isTeam),w=T.filter(t=>!inCount(t));copy("KNPL-7 check-in status\nPlayers in: "+D.people.filter(p=>p.checkin).length+" · Tables issued: "+Object.keys(dk().tables).length+"/16 · Kits complete: "+T.filter(kitDone).length+"/"+T.length+"\n"+(w.length?"Yet to arrive: "+w.join(", "):"All teams are in."),e.target)};
 </script>
 <style>
-@media(max-width:959px){header{position:static}.top h1{font-size:22px}.vol{margin-left:0;width:100%}.vol input{flex:1;width:auto}.floor{gap:4px}.tb{border-radius:9px;font-size:13px}.tb em{font-size:10px}.grid{grid-template-columns:1fr}.kit{grid-template-columns:1fr}.blz{grid-column:auto}.pl{grid-template-columns:repeat(3,1fr)}.sheet{border-radius:22px 22px 0 0}.st b{font-size:22px}.st span{font-size:11px}}
-@media(max-width:380px){.pl{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:960px){
- main{max-width:none;margin:0 var(--pw) 0 0;padding:18px 22px 40px}
- .foot{right:var(--pw)}
- #ov{display:block!important;background:var(--bg2);position:fixed;top:var(--hh);right:0;bottom:0;left:auto;width:var(--pw);border-left:1px solid var(--line);z-index:6}
- .sheet{max-width:none;border-radius:0;max-height:none;height:100%;animation:none;padding-bottom:50px}
- .x{display:none}
- .floor{grid-template-columns:repeat(16,1fr)}.tb{font-size:14px;border-radius:9px}
- .grid{grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+/* ===== fit-to-screen layout: the page never scrolls; header stays, the list and the sheet scroll inside ===== */
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;min-height:0}
+header{position:relative;flex:none;padding:8px 12px 8px}
+.top{flex-wrap:nowrap;gap:10px}
+.top img{width:38px;height:38px}
+.top .tt{min-width:0}
+.top h1{font-size:21px;white-space:nowrap}
+.top small{font-size:10px;letter-spacing:.16em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mnu{margin-left:auto;flex:none;width:42px;height:42px;border-radius:12px;border:1.5px solid #fff5;background:#ffffff16;font-size:24px;line-height:1;padding:0}
+.pop{position:absolute;right:10px;top:56px;z-index:40;background:var(--bg3);border:1px solid var(--line);border-radius:16px;padding:12px;width:min(310px,92vw);display:none;box-shadow:0 14px 40px #000c;flex-direction:column;gap:8px}
+.pop.show{display:flex}
+.pop label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:5px}
+.pop input{border:1px solid #fff4;background:#ffffff14;color:#fff;border-radius:10px;padding:10px;font:inherit}
+.pop button{border:1.5px solid #ffffff44;background:#ffffff10;border-radius:12px;padding:11px 12px;font-size:15px;text-align:left}
+.stats{margin-top:8px;gap:6px}
+.st{padding:5px 3px;border-radius:11px}
+.st b{font-size:19px}.st span{font-size:10.5px}
+.bar{height:5px;margin-top:8px}
+.tick{margin-top:6px;font-size:12.5px;padding:3px 0}
+#app{flex:1;min-height:0;display:flex;position:relative}
+main{flex:1;min-width:0;max-width:none;margin:0;overflow-y:auto;overflow-x:hidden;padding:10px 12px 18px;-webkit-overflow-scrolling:touch}
+.fd{margin:0 0 8px;background:#ffffff0c;border:1px solid var(--line);border-radius:14px;padding:0 10px}
+.fd summary{cursor:pointer;padding:9px 2px;font-size:14px;color:var(--gold2);list-style:none;display:flex;justify-content:space-between;align-items:center}
+.fd summary::after{content:"▾";color:var(--mute)}.fd[open] summary::after{content:"▴"}
+.fd summary::-webkit-details-marker{display:none}
+.floor{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:0 0 10px}
+.tb{aspect-ratio:1.1;border-radius:10px;font-size:14px}
+.tools{margin-bottom:8px}
+.tools input{padding:10px 12px;border-radius:12px}
+.fl{margin-bottom:10px;padding-bottom:2px}
+.chip{padding:7px 12px;font-size:13.5px}
+.foot{display:none}
+.note{margin-top:12px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.tc{display:grid;grid-template-columns:50px 1fr auto;grid-template-areas:"c m b" "p p p";align-items:center;gap:4px 10px;padding:10px 12px 12px;border-radius:16px;min-height:0}
+.tc .crest{grid-area:c;width:50px;height:50px}
+.tc .mid{grid-area:m;min-width:0;position:relative;z-index:1}
+.tc h3{font-size:16px;line-height:1.12;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tc p{font-size:12.5px;margin:2px 0 0}
+.tc .tb2{grid-area:b;min-width:44px;height:44px;border-radius:13px;font-size:23px;position:relative;z-index:1}
+.tc .av{margin-top:6px;min-height:26px;padding-bottom:0}
+.tc .av .a{width:26px;height:26px;margin-left:-6px;font-size:10px}
+.tc .mini{grid-area:p;margin-top:4px;height:6px}
+.tc.done::before{left:auto;right:10px;bottom:auto;top:8px;font-size:10px;padding:2px 6px}
+/* sheet */
+.sheet{max-height:94vh;max-height:94dvh;padding-bottom:24px}
+.hero{position:sticky;top:0;z-index:4;padding:12px 56px 12px 14px}
+.hero .crest{width:60px;height:60px}
+.hero h2{font-size:21px;line-height:1.1}
+.hero small{font-size:13px}
+.x{top:10px;right:10px}
+.sec{margin:10px 10px 0;padding:11px;border-radius:16px}
+.sec h3{margin-bottom:8px;font-size:13px}
+.pl{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.pc .ph{aspect-ratio:1/1}
+.pc b{font-size:13px;padding:5px 5px 1px}
+.pc small{font-size:11px;padding:0 5px 6px}
+.pc.as{border-color:#b5a4ff88}
+.pc.as small{color:#c9bcff}
+.flip{height:112px}
+.fb b{font-size:64px}
+.big{min-height:52px;font-size:18px;margin-top:10px}
+.kit{gap:7px}
+.k{padding:9px 10px;border-radius:14px;gap:9px}
+.k .ic{font-size:24px;width:30px}
+.k b{font-size:14px}.k small{font-size:12px}
+.k .ck{width:26px;height:26px;font-size:14px}
+.kitrow{margin-bottom:9px}
+.ring{width:58px;height:58px}.ring i{width:44px;height:44px;font-size:13px}
+.stp button{width:38px;height:38px}
+.stamp{padding:9px;font-size:19px;margin-top:9px}
+.ph0{padding:60px 20px}
+@media(max-width:959px){
+ #ov{align-items:flex-end}
+ .sheet{border-radius:0;max-height:none;height:100vh;height:100dvh}
+ .kitrow .sm{white-space:nowrap}
+ .kit{grid-template-columns:1fr}.blz{grid-column:auto}
+ .pl{grid-template-columns:repeat(3,1fr)}
+ .tb{aspect-ratio:1}
+ .top h1{font-size:19px}
 }
+@media(max-width:380px){.pl{grid-template-columns:repeat(2,1fr)}.st span{font-size:9.5px}.st b{font-size:17px}}
+@media(max-height:620px){#cer .pp{display:none}#cer .cr{width:110px;height:110px}}
+@media(min-width:960px){
+ :root{--pw:min(580px,45vw)}
+ .top h1{font-size:23px}
+ .stats{position:absolute;left:50%;top:9px;transform:translateX(-50%);margin:0;width:min(560px,46vw);gap:8px}
+ header{height:64px}
+ .bar{position:absolute;left:0;right:0;bottom:0;height:4px;margin:0;border-radius:0}
+ .tick{display:none!important}
+ #ov{display:block!important;position:static;flex:none;width:var(--pw);background:var(--bg2);border-left:1px solid var(--line);overflow:hidden}
+ .sheet{max-width:none;border-radius:0;max-height:none;height:100%;animation:none;padding-bottom:30px}
+ .x{display:none}
+ .hero{padding-right:14px}
+ .floor{grid-template-columns:repeat(16,1fr)}.tb{aspect-ratio:1;font-size:13px;border-radius:8px}
+ .tb em{font-size:10px}
+ .pop{top:54px}
+}
+@media(min-width:960px) and (max-height:700px){.hero .crest{width:50px;height:50px}.hero h2{font-size:19px}.flip{height:92px}.fb b{font-size:54px}}
 </style>
 </body>
 </html>
