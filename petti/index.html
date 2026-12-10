@@ -109,6 +109,7 @@ header img{width:44px;height:44px;border-radius:50%;background:#fff;padding:3px}
 .hint{max-width:828px;margin:6px auto 0;text-align:center;font-size:11px;color:var(--soft)}
 .toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:50;background:#fff;color:#1d1b2e;font:700 13.5px var(--body);padding:10px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (min-width:561px) and (max-height:820px){.m img{height:170px}.m.s img{height:155px}.stage .row{min-height:180px}.box{width:96px;height:104px}.box svg{width:96px;height:104px}.stage{padding-top:12px}.tagline{padding:8px 8px 10px}}
 @media (max-width:560px){.m img{height:190px}.m.s img{height:172px}.stage .row{min-height:205px}.box{width:96px;height:104px}.box svg{width:96px;height:104px}.brand b{font-size:20px}.rb{display:none}.bub{display:none}.topics{grid-template-columns:1fr 1fr}.tp{font-size:13px;padding:10px}.tp i{width:30px;height:30px;font-size:17px}}
 @media (min-width:900px){.app{padding:0 24px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.bub,.u,.a,.more,.nf{opacity:1}}
@@ -246,7 +247,10 @@ function bubble(kind, html) {
   else { d.className = 'a ' + (kind === 's' ? 'sh' : 'th'); d.innerHTML = `<img class="av" src="${kind === 's' ? 'shankaran-face.webp' : 'thuppan-face.webp'}" alt=""><div class="bx"><div class="who">${kind === 's' ? 'Shankaran' : 'Thuppan'}</div><div class="tx">${html}</div></div>`; }
   log.appendChild(d); scrollEnd(); return d;
 }
+const VS = { 'ാ': 'ആ', 'ി': 'ഇ', 'ീ': 'ഈ', 'ു': 'ഉ', 'ൂ': 'ഊ', 'ൃ': 'ഋ', 'െ': 'എ', 'േ': 'ഏ', 'ൈ': 'ഐ', 'ൊ': 'ഒ', 'ോ': 'ഓ', 'ൌ': 'ഔ', 'ൗ': 'ഔ', '്': '' };
+const fixMl = (t) => String(t || '').replace(/([^\u0D00-\u0D7F\s])([\u0D3E-\u0D4D\u0D57])/g, (m, a, v) => a + (VS[v] != null ? VS[v] : ''));
 async function typeInto(el, text) {
+  text = fixMl(text);
   const words = text.split(/(\s+)/); el.textContent = '';
   for (let i = 0; i < words.length; i++) { el.textContent += words[i]; if (i % 2 === 0) { await sleep(28); if (i % 16 === 0) scrollEnd(); } }
 }
