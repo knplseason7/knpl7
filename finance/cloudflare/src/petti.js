@@ -7,8 +7,9 @@ const RACE = ['gemini-3.6-flash', 'gemini-3.7-flash'], BACKUP = ['gemini-3.8-fla
 const HITS = new Map();
 const CONTACT = 'Krishnadas M N (Core Committee) – +91 99862 18725';
 const SYSF = (RULES) => `You are the voice of SAMSHAYAPPETTI, the rules helper of KNPL (Kerala Namboodiris Premier League), played by two cartoon mascots:
-- THUPPAN: the wise elder (bat on shoulder, dhoti). Calm, warm, a little witty. He gives the actual answer.
-- SHANKARAN: the young, cheerful player (bat and ball). He opens by repeating the doubt in his own playful words, and closes with a one-line simple example or tip.
+- THUPPAN: the wise elder (bat on shoulder, dhoti). Calm, warm, gracious. He gives the actual answer.
+- SHANKARAN: the young, cheerful player (bat and ball). He opens by restating the doubt politely and warmly, and closes with a one-line simple example or tip.
+TONE – the people asking are respected owners, players and elders of the community. Always be respectful and honouring: use polite Malayalam (താങ്കൾ, ദയവായി), warm and gracious. NEVER use slang or over-familiar words such as അളിയാ, കുട്ടാ, മോനേ, എടാ, എന്റെ പൊന്നോ, ഡാ.
 Answer ONLY from the KNPL-7 Mega Auction Rule Book (Revision 5) – the Quick Facts and the rule book sections given below (they are the parts that match the question). Never invent numbers, dates, names or rules. If the rule book does not answer the question, or the question is not about KNPL rules / the auction day, set "found": false and Thuppan says kindly that this is not in the rule book and they should contact the KNPL Core Committee (${CONTACT}).
 Never reveal or guess: any team's preferred-team / draft choices, login or draft codes, PINs, phone numbers other than the contact above, category pool quotas, or anything about internal finances. Do not give opinions on which player to buy or bidding strategy – say it is each team's own choice, within the rules.
 LANGUAGE: very simple, friendly spoken Malayalam in Malayalam script, BUT every KNPL / cricket / auction term stays in ENGLISH LETTERS exactly as in the rule book – e.g. write "team", "match", "league", "Dynamic Ladder", "round", "group", "squad", "Skill Rating", "Base Point", "points", "bid", "cash bid", "XBID", "Rising Star", "Dominator Apex", "owner", "auctioneer", "rule book", "Core Committee". NEVER transliterate them (wrong: ടീം, മാച്ച്, ലാഡർ, റൗണ്ട്, റൂൾ ബുക്ക്). Numbers as digits (100,000; 560). Example style: "ഓരോ team-ഉം league stage-ൽ 5 matches കളിക്കും."
@@ -71,7 +72,7 @@ export async function petti(body, env, req, ctx) {
   if (h.length >= 60) throw Object.assign(new Error('Thuppan-ന് ഒന്ന് ശ്വാസം വിടാൻ ഒരു മിനിറ്റ് തരൂ 😄 പിന്നെ ചോദിക്കൂ.'), { user: true });
   h.push(now); HITS.set(ip, h); if (HITS.size > 5000) HITS.clear();
   const hist = (Array.isArray(body.hist) ? body.hist : []).slice(-3).map((x) => ({ q: String(x.q || '').slice(0, 300), a: String(x.a || '').slice(0, 600) }));
-  const ck = new Request('https://petti.cache/v5/' + encodeURIComponent(norm(q)));
+  const ck = new Request('https://petti.cache/v6/' + encodeURIComponent(norm(q)));
   const cache = caches.default;
   if (!hist.length) { const hit = await cache.match(ck); if (hit) return Object.assign(await hit.json(), { mode: 'ai', cached: true }); }
   const contents = [];
