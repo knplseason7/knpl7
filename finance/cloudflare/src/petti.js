@@ -24,6 +24,7 @@ export async function petti(body, env, req, ctx) {
   const q = String(body.q || '').trim().slice(0, 400);
   if (q.length < 2) throw Object.assign(new Error('ചോദ്യം ഒന്ന് type ചെയ്യൂ 🙂'), { user: true });
   if (!env.GEMINI_API_KEY) return { mode: 'bank' };
+  if (body.dbg === 'models') { const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': env.GEMINI_API_KEY } }); const j = await r.json(); return { status: r.status, models: (j.models || []).filter((m) => (m.supportedGenerationMethods || []).includes('generateContent')).map((m) => m.name.replace('models/', '')), err: j.error && j.error.message }; }
   const ip = req.headers.get('CF-Connecting-IP') || 'x', now = Date.now(), h = (HITS.get(ip) || []).filter((t) => now - t < 60000);
   if (h.length >= 10) throw Object.assign(new Error('Thuppan-ന് ഒന്ന് ശ്വാസം വിടാൻ ഒരു മിനിറ്റ് തരൂ 😄 പിന്നെ ചോദിക്കൂ.'), { user: true });
   h.push(now); HITS.set(ip, h); if (HITS.size > 5000) HITS.clear();
