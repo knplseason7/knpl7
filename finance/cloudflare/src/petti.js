@@ -36,6 +36,16 @@ export async function petti(body, env, req, ctx) {
   hist.forEach((x) => { contents.push({ role: 'user', parts: [{ text: x.q }] }); contents.push({ role: 'model', parts: [{ text: x.a }] }); });
   contents.push({ role: 'user', parts: [{ text: q }] });
   const payload = JSON.stringify({ systemInstruction: { parts: [{ text: SYS }] }, contents, generationConfig: { responseMimeType: 'application/json', temperature: 0.4, maxOutputTokens: 1400 } });
+  if (body.dbg === 'bench' && Array.isArray(body.runs)) {
+    const out2 = [];
+    for (const run of body.runs.slice(0, 6)) {
+      const gc = { responseMimeType: 'application/json', temperature: 0.3, maxOutputTokens: 1400 };
+      if (run.level) gc.thinkingConfig = { thinkingLevel: run.level }; if (run.budget != null) gc.thinkingConfig = { thinkingBudget: run.budget };
+      const t0 = Date.now(), r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + run.model + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify({ systemInstruction: { parts: [{ text: SYS }] }, contents, generationConfig: gc }) });
+      const j = await r.json(); out2.push({ run, status: r.status, ms: Date.now() - t0, text: ((((j.candidates || [])[0] || {}).content || {}).parts || []).map((p) => p.text || '').join('').slice(0, 700), err: j.error && j.error.message && j.error.message.slice(0, 200) });
+    }
+    return { bench: out2 };
+  }
   const models = env.GEMINI_MODEL ? [env.GEMINI_MODEL].concat(MODELS.filter((m) => m !== env.GEMINI_MODEL)) : MODELS;
   let out = null;
   for (const m of models) {
