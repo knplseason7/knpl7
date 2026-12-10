@@ -67,9 +67,9 @@
   function cardView(done) {
     if (done != null) DONE = done; done = DONE;
     const open = Date.now() < END, ml = LANG === 'ml';
-    const t = ml ? (done ? '✓ നന്ദി! നിങ്ങളുടെ Cricket DNA കിട്ടി. വെള്ളി, 11 Dec, വൈകിട്ട് 6 വരെ മാറ്റാം.' : 'Owners-നുള്ള 2 മിനിറ്റ് fun quiz – KNPL-7 Souvenir-ന്. വെള്ളി, 11 Dec, വൈകിട്ട് 6 വരെ.')
-      : (done ? '✓ Thank you! Your Cricket DNA is in. You can change it till Fri, 11 Dec, 6 PM.' : 'Owners\' edition · a 2-minute fun quiz for the KNPL-7 Souvenir. Open till Fri, 11 Dec, 6 PM.');
-    card.innerHTML = `<img src="${thuppan}" alt="" onerror="this.remove()"><div class="tx"><b class="h">🧬 Thuppan's Cricket DNA</b><span class="${ml ? 'ml' : ''}">${t}</span><div style="margin-top:6px">${langSw()}</div></div>${open ? `<button class="btn or" type="button" id="dnaGo">${done ? (ml ? 'മാറ്റുക' : 'Edit') : (ml ? 'തുടങ്ങാം ▶' : 'Start ▶')}</button>` : ''}`;
+    const t = ml ? (done ? '✓ നന്ദി! നിങ്ങളുടെ Cricket DNA കിട്ടി. ശനിയാഴ്ച Mega Auction-ൽ കാണാം!' : 'Owners-നുള്ള 2 മിനിറ്റ് fun quiz – KNPL-7 Souvenir-ന്. വെള്ളി, 11 Dec, വൈകിട്ട് 6 വരെ.')
+      : (done ? '✓ Thank you! Your Cricket DNA is in. See you at the Mega Auction on Saturday!' : 'Owners\' edition · a 2-minute fun quiz for the KNPL-7 Souvenir. Open till Fri, 11 Dec, 6 PM.');
+    card.innerHTML = `<img src="${thuppan}" alt="" onerror="this.remove()"><div class="tx"><b class="h">🧬 Thuppan's Cricket DNA</b><span class="${ml ? 'ml' : ''}">${t}</span><div style="margin-top:6px">${langSw()}</div></div>${open && !done ? `<button class="btn or" type="button" id="dnaGo">${ml ? 'തുടങ്ങാം ▶' : 'Start ▶'}</button>` : ''}`;
     if ($('dnaGo')) $('dnaGo').onclick = begin;
     bindLang(card, () => { cardView(); if (!box.hidden && box.dataset.v) VIEWS[box.dataset.v](); });
   }
