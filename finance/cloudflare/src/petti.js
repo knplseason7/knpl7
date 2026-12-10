@@ -17,10 +17,18 @@ SEARCH CAREFULLY: the answer may be in the Quick Reference Guide, the Definition
 If the user writes in English, still answer in Malayalam.
 Return ONLY JSON: {"found": true|false, "s1": "Shankaran's opener, max 14 words", "t": "Thuppan's answer", "s2": "Shankaran's one-line example or tip (empty if found is false)", "ref": "Rule number(s) like 'Rule 9.3' or ''", "more": ["up to 3 short follow-up questions in Malayalam that this rule book can answer"]}
 
+=== QUICK FACTS (verified from the rule book; use them first) ===
+- Tournament format (Rule 12, Format link): KNPL-7 is the Dynamic Ladder – 16 teams in 2 groups of 8; 5 ladder rounds per group, so every team plays 5 league (ladder) matches; then crossover quarter-finals, semi-finals and the Grand Final. Every ladder match must have a winner; a tie goes to a Super Over. Round 1 of the Dynamic Ladder is the RSM match for every team. KNPL-7 is on 11–14 February 2027 at FISAT & Boundary Grounds, Angamaly.
+- Squad 14 (owner + drafted included; each team buys 11). Purse 100,000 points. Skill Rating cap 560 (585 with the one-time +25 bonus). Points reserve 2,000 per empty place.
+- Round 4 points value of a player = Base Point + Base Point × Skill Rating ÷ 100 (the team's purse is charged this; the rupee offer is paid to KNPL).
+- Table: max 3 people (owner, drafted players present, one auction assistant). Assistant only advises, never bids.
+- Mega Auction: Saturday 12 December 2026, Chola Farm Resorts, Karukutty; registration 7.30 AM, opening meeting 8.00 AM, auction 8.45 AM.
+
 === RULE BOOK START ===
 ${RULES}
 === RULE BOOK END ===`;
 
+const SCHEMA = { type: 'OBJECT', properties: { found: { type: 'BOOLEAN' }, s1: { type: 'STRING' }, t: { type: 'STRING' }, s2: { type: 'STRING' }, ref: { type: 'STRING' }, more: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['found', 's1', 't', 's2', 'ref', 'more'] };
 const call = async (env, m, payload, signal) => {
   const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: payload, signal });
   if (!r.ok) throw new Error(m + ' ' + r.status);
@@ -41,14 +49,14 @@ export async function petti(body, env, req, ctx) {
   if (h.length >= 10) throw Object.assign(new Error('Thuppan-ന് ഒന്ന് ശ്വാസം വിടാൻ ഒരു മിനിറ്റ് തരൂ 😄 പിന്നെ ചോദിക്കൂ.'), { user: true });
   h.push(now); HITS.set(ip, h); if (HITS.size > 5000) HITS.clear();
   const hist = (Array.isArray(body.hist) ? body.hist : []).slice(-3).map((x) => ({ q: String(x.q || '').slice(0, 300), a: String(x.a || '').slice(0, 600) }));
-  const ck = new Request('https://petti.cache/v3/' + encodeURIComponent(norm(q)));
+  const ck = new Request('https://petti.cache/v4/' + encodeURIComponent(norm(q)));
   const cache = caches.default;
   if (!hist.length) { const hit = await cache.match(ck); if (hit) return Object.assign(await hit.json(), { mode: 'ai', cached: true }); }
   const contents = [];
   hist.forEach((x) => { contents.push({ role: 'user', parts: [{ text: x.q }] }); contents.push({ role: 'model', parts: [{ text: x.a }] }); });
   contents.push({ role: 'user', parts: [{ text: q }] });
-  const payload = JSON.stringify({ systemInstruction: { parts: [{ text: SYS }] }, contents, generationConfig: { responseMimeType: 'application/json', temperature: 0.3, maxOutputTokens: 900, thinkingConfig: { thinkingLevel: 'minimal' } } });
-  const payload2 = JSON.stringify({ systemInstruction: { parts: [{ text: SYS }] }, contents, generationConfig: { responseMimeType: 'application/json', temperature: 0.3, maxOutputTokens: 900 } });
+  const payload = JSON.stringify({ systemInstruction: { parts: [{ text: SYS }] }, contents, generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.3, maxOutputTokens: 900, thinkingConfig: { thinkingLevel: 'minimal' } } });
+  const payload2 = JSON.stringify({ systemInstruction: { parts: [{ text: SYS }] }, contents, generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.3, maxOutputTokens: 1200 } });
   let out = null; const ac = new AbortController(), t0 = Date.now();
   try { out = await Promise.any(RACE.map((m) => call(env, m, payload, ac.signal).catch(() => call(env, m, payload2, ac.signal)))); } catch (e) {}
   ac.abort();
