@@ -23,6 +23,9 @@ const pickOf = (o) => { const l = locOf(o); if (!l) return null; l.d = Math.roun
 const hav = (a, b) => { const R = 6371000, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r; const h = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 /* a route shown to others starts ~800 m after the driver's door: his home is never shown */
 const trimRt = (pts) => { let d = 0, i = 0; while (i < pts.length - 2 && d < 800) { d += hav(pts[i], pts[i + 1]); i++; } return pts.slice(i); };
+/* Thuppan's Cricket DNA (owners' quiz): open till Fri 11 Dec 2026, 6 PM IST */
+const DNA_END = Date.UTC(2026, 11, 11, 12, 30);
+const DNA_KEYS = { call: 40, nick: 40, place: 60, work: 80, age: 20, where: 60, hero: 60, now: 60, match: 140, moment: 300, role: 60, habit: 140, meaning: 200, mantra: 120, memory: 300, secret: 300, rate: 2, excite: 160 };
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n || 80);
 
 export class GoingDO extends DurableObject {
@@ -66,6 +69,8 @@ export class GoingDO extends DurableObject {
     if (fn === 'plan') return this.plan(me, b.travel || {});
     if (fn === 'join') return this.join(me, String(b.driver || ''), b);
     if (fn === 'routes') return this.routes(me);
+    if (fn === 'dnaGet') return this.dnaGet(me);
+    if (fn === 'dnaSave') return this.dnaSave(me, b.a || {});
     if (fn === 'contact') return this.contact(me, String(b.driver || ''));
     throw err('Bad request.');
   }
@@ -187,6 +192,14 @@ export class GoingDO extends DurableObject {
     if (!c.n.includes(driverId)) { if (c.n.length >= 30) throw err('Daily limit reached. Please try again tomorrow.'); c.n.push(driverId); this.put(k, c); }
     return { ph: q.ph || '', name: q.name };
   }
+  dnaGet(p) { if (!(p.roles || []).includes('Owner')) throw err('This quiz is for franchise owners.'); return { a: this.get('dna:' + p.id, null), until: DNA_END, name: p.name, team: p.team || '' }; }
+  dnaSave(p, a) {
+    if (!(p.roles || []).includes('Owner')) throw err('This quiz is for franchise owners.');
+    if (Date.now() > DNA_END) throw err('The quiz has closed. Thank you!');
+    const o = { at: Date.now() }; for (const k in DNA_KEYS) o[k] = clean(a[k], DNA_KEYS[k]);
+    if (!o.call || !o.hero || !o.mantra) throw err('Please answer the questions marked *.');
+    this.put('dna:' + p.id, o); return { a: o, until: DNA_END };
+  }
   travelOpen() { if (Date.now() > TRAVEL_END) throw err('Travel plans are closed.'); }
   /* change only the travel plan (allowed till the return trip, even after replies close) */
   plan(p, t) {
@@ -286,6 +299,10 @@ export class GoingDO extends DurableObject {
       if (r && r.with) this.unlink(r.with, id);
       if (r && r.riders) for (const i of r.riders) { const q = this.resp(i); if (q) { q.with = ''; this.put('r:' + i, q); } }
       this.del('r:' + id); this.put('roster', this.people().filter((x) => x.id !== id)); return this.adminView();
+    }
+    if (fn === 'aDNA') {
+      const out = []; for (const r of this.sql.exec("SELECT k, v FROM g WHERE k LIKE 'dna:%'").toArray()) { const id = r.k.slice(4), q = this.people().find((x) => x.id === id) || {}; out.push(Object.assign({ id, name: q.name || id, team: q.team || '', pic: q.pic || '' }, JSON.parse(r.v))); }
+      return { dna: out, owners: this.people().filter((x) => (x.roles || []).includes('Owner')).map((x) => ({ id: x.id, name: x.name, team: x.team || '', pic: x.pic || '' })) };
     }
     if (fn === 'aSetStatus') {
       const id = String(b.id); if (!this.people().some((x) => x.id === id)) throw err('Not found.');

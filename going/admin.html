@@ -66,7 +66,7 @@ h3{font-size:12px;letter-spacing:.16em;color:var(--gold);margin:16px 0 8px}
 
 <div id="app" hidden>
   <div class="top"><div class="in"><div class="tl" id="tl"><b>🎟️ Auction Pass · Admin</b><a href="./" target="_blank" rel="noopener">Public page ↗</a></div>
-    <div class="tabs" id="tabs"><button data-v="over" class="on">📊 Overview</button><button data-v="people">👥 People</button><button data-v="rides">🚗 Rides</button><button data-v="desk">✅ Check-in desk</button><button data-v="assist">🧑‍💼 Assistants</button><button data-v="bb">👕 Bid Blazer</button><button data-v="set">⚙️ Settings</button></div></div></div>
+    <div class="tabs" id="tabs"><button data-v="over" class="on">📊 Overview</button><button data-v="people">👥 People</button><button data-v="rides">🚗 Rides</button><button data-v="desk">✅ Check-in desk</button><button data-v="assist">🧑‍💼 Assistants</button><button data-v="bb">👕 Bid Blazer</button><button data-v="dna">🧬 Owner DNA</button><button data-v="set">⚙️ Settings</button></div></div></div>
   <main id="m"></main>
 </div>
 <script>
@@ -103,7 +103,7 @@ async function act(p) { try { D = await p; draw(); } catch (e) { toast(e.message
 
 function draw() {
   [...$('tabs').children].forEach((b) => b.classList.toggle('on', b.dataset.v === V));
-  ({ over, people, rides, desk, assist, bb: blazer, set: settings })[V]($('m'));
+  ({ over, people, rides, desk, assist, bb: blazer, dna: dnaView, set: settings })[V]($('m'));
 }
 /* ---------- Bid Blazer: who needs one + size, then a one-page order PDF for the maker (numbers only) */
 const BBS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
@@ -308,6 +308,23 @@ function assist(m) {
   let team = ''; $('aT').onclick = (e) => { const b = e.target.closest('.chip'); if (!b) return; team = b.dataset.v; [...$('aT').children].forEach((x) => x.classList.toggle('on', x === b)); };
   const roles = new Set(['Auction Assistant']); $('aR').onclick = (e) => { const b = e.target.closest('.chip'); if (!b) return; const v = b.dataset.v; roles.has(v) ? roles.delete(v) : roles.add(v); b.classList.toggle('on', roles.has(v)); };
   $('aAdd').onclick = async () => { $('aerr').textContent = ''; if (!roles.size) return ($('aerr').textContent = 'Pick a role.'); try { D = await api({ fn: 'aAdd', person: { name: $('aN').value, ph: $('aP').value, team, roles: [...roles] } }); toast('Added'); draw(); } catch (e) { $('aerr').textContent = e.message; } };
+}
+/* ---------- Thuppan's Cricket DNA: owners' answers (for the opening-meeting introductions; owners see it as a souvenir quiz) */
+let DNA = null;
+const DNAQ = [['call', 'Call him'], ['nick', 'Nickname'], ['place', 'From'], ['work', 'Profession'], ['age', 'Cricket caught him at'], ['where', 'First played at'], ['hero', 'Childhood hero'], ['now', 'Favourite today'], ['match', 'Unforgettable match'], ['moment', 'Proudest moment'], ['role', 'Would play as'], ['habit', 'Match-day habit'], ['meaning', 'Team name means'], ['mantra', 'Team mantra'], ['memory', 'KNPL memory / why owner'], ['secret', 'Not many know'], ['rate', 'Playbook rating'], ['excite', 'Most excited about']];
+async function dnaLoad() { try { DNA = await api({ fn: 'aDNA' }); } catch (e) { DNA = { err: e.message }; } if (V === 'dna') draw(); }
+function dnaView(m) {
+  if (!DNA) { m.innerHTML = '<div class="card">Loading answers…</div>'; dnaLoad(); return; }
+  if (DNA.err) { m.innerHTML = `<div class="card">${esc(DNA.err)}</div>`; return; }
+  const got = new Set(DNA.dna.map((d) => d.id)), miss = DNA.owners.filter((o) => !got.has(o.id));
+  m.innerHTML = `<div class="card"><b style="font-size:18px">🧬 Thuppan's Cricket DNA – ${DNA.dna.length} of ${DNA.owners.length} owners</b><div class="small" style="margin-top:4px">Owners answer it on the Team Draft page (open till Fri 11 Dec, 6 PM). Keep it a surprise – it feeds the owner introductions.</div>
+  <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="g" id="dnR">↻ Refresh</button><button class="g" id="dnC">📋 Copy all as text</button><button class="g" id="dnV">⇩ CSV</button></div>
+  ${miss.length ? `<div class="small" style="margin-top:10px"><b>Yet to answer (${miss.length}):</b> ${miss.map((o) => esc(o.name) + (o.team ? ' <i>(' + esc(o.team) + ')</i>' : '')).join(', ')}</div>` : '<div class="small" style="margin-top:10px">✅ All owners have answered.</div>'}</div>
+  ${DNA.dna.sort((a, b) => (a.team || '').localeCompare(b.team || '')).map((d) => `<div class="card"><b style="font-size:16px">${esc(d.name)}</b> <span class="small">· ${esc(d.team || '')} · ${new Date(d.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span><div style="display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:4px 12px;margin-top:8px;font-size:13.5px">${DNAQ.filter(([k]) => d[k]).map(([k, l]) => `<span class="small">${l}</span><span>${esc(k === 'rate' ? '★'.repeat(+d[k]) : d[k])}</span>`).join('')}</div></div>`).join('')}`;
+  $('dnR').onclick = () => { DNA = null; draw(); };
+  const txt = () => DNA.dna.map((d) => `${d.name} (${d.team})\n` + DNAQ.filter(([k]) => d[k]).map(([k, l]) => `- ${l}: ${d[k]}`).join('\n')).join('\n\n');
+  $('dnC').onclick = async () => { try { await navigator.clipboard.writeText(txt()); toast('Copied – paste it to Claude for the introductions'); } catch (e) { toast('Could not copy'); } };
+  $('dnV').onclick = () => { const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; const rows = [['Name', 'Team', ...DNAQ.map((x) => x[1])].map(q).join(',')].concat(DNA.dna.map((d) => [d.name, d.team, ...DNAQ.map(([k]) => d[k])].map(q).join(','))); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.join('\n')], { type: 'text/csv' })); a.download = 'owner-cricket-dna.csv'; a.click(); };
 }
 function settings(m) {
   const s = D.settings, dl = new Date(s.lockAfter);

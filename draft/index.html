@@ -295,6 +295,7 @@ async function start(code){
    +(w.before?'<p>🔄 <b>After 8:30 pm, refresh this page or log in again</b> to submit your draft.<span class="ml">രാത്രി 8:30-ന് ശേഷം page refresh ചെയ്യുക / വീണ്ടും login ചെയ്യുക.</span></p>':'')
    +'<p>🔒 <b>Each team can submit its draft only once. It cannot be changed after submission.</b><span class="ml">ഒരു ടീമിന് ഒരിക്കൽ മാത്രമേ Draft സമർപ്പിക്കാൻ കഴിയൂ. സമർപ്പിച്ച ശേഷം മാറ്റാൻ കഴിയില്ല.</span></p>';}
   SEL=[];
+  try{window.dnaInit&&dnaInit(r)}catch(e){}
   if(r.submitted){showDone(r.submitted);return}
   go(1);
 }
@@ -390,4 +391,5 @@ function showDone(sub){
   const pr=el('button','btn','Print / save confirmation');pr.type='button';pr.addEventListener('click',()=>window.print());d.appendChild(pr);
 }
 </script>
+<script src="dna.js?v=1"></script>
 </body></html>
