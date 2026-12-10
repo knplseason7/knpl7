@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Samshayappetti · Thuppan & Shankaran · KNPL-7 Auction Rules</title>
+<meta name="description" content="KNPL-7 auction rule-ൽ എന്ത് സംശയവും ചോദിക്കൂ – Thuppan & Shankaran ലളിതമായ മലയാളത്തിൽ ഉത്തരം തരും.">
+<meta property="og:title" content="സംശയപ്പെട്ടി · Samshayappetti – KNPL-7">
+<meta property="og:description" content="സംശയം പെട്ടിയിലിടൂ, ഉത്തരം Thuppan തരും!">
+<meta property="og:image" content="https://knplseason7.github.io/knpl7/petti/thuppan.webp">
+<meta name="theme-color" content="#0d1338">
+<link rel="icon" href="knpl.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Chettan+2:wght@500;600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1338;--bg2:#151d52;--ink:#fff;--soft:#b9c2ec;--gold:#ffc83d;--coral:#ff7a59;--teal:#2fd3c0;--violet:#8b6cff;--pink:#ff5fa2;--card:#fffaf0;--cink:#26211a;--line:rgba(255,255,255,.12);
+  --disp:"Baloo Chettan 2","Noto Sans Malayalam",system-ui,sans-serif;--body:"Noto Sans Malayalam","Inter",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:var(--body);color:var(--ink);background:var(--bg);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:-20%;z-index:-2;background:radial-gradient(40% 35% at 15% 10%,#3b2a8f 0%,transparent 70%),radial-gradient(35% 30% at 90% 5%,#0f6b7a 0%,transparent 70%),radial-gradient(45% 40% at 50% 100%,#5a1d5f 0%,transparent 70%),var(--bg);animation:drift 24s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(3%,-2%) scale(1.05)}}
+.stars{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff8,transparent),radial-gradient(1px 1px at 70% 20%,#fff6,transparent),radial-gradient(1.5px 1.5px at 40% 80%,#fff5,transparent),radial-gradient(1px 1px at 85% 60%,#fff7,transparent),radial-gradient(1px 1px at 10% 70%,#fff5,transparent);animation:tw 5s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.4}}
+.app{max-width:860px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:0 16px}
+header{display:flex;align-items:center;gap:12px;padding:14px 0 6px;position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 70%,transparent)}
+header img{width:44px;height:44px;border-radius:50%;background:#fff;padding:3px}
+.brand{flex:1;min-width:0}
+.brand b{display:block;font:800 23px/1 var(--disp);letter-spacing:.02em;background:linear-gradient(90deg,var(--gold),var(--coral),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand span{display:block;font-size:12px;color:var(--soft);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb{font:700 11px var(--body);color:var(--gold);border:1px solid rgba(255,200,61,.45);background:rgba(255,200,61,.08);border-radius:20px;padding:5px 10px;white-space:nowrap}
+.newb{font:700 12px var(--body);color:#fff;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:20px;padding:6px 11px;cursor:pointer}
+.newb[hidden]{display:none}
+/* stage */
+.stage{position:relative;margin-top:6px;border-radius:28px;padding:18px 14px 0;background:linear-gradient(160deg,rgba(139,108,255,.25),rgba(47,211,192,.12) 60%,rgba(255,122,89,.15));border:1px solid var(--line);overflow:hidden;transition:all .45s ease}
+.stage .row{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:6px;min-height:250px}
+.m{position:relative;display:flex;flex-direction:column;align-items:center}
+.m img{height:240px;width:auto;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));animation:bob 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.m.s img{height:215px;animation-delay:-1.4s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(-1.2deg)}}
+.m .nm{position:absolute;bottom:8px;font:800 13px var(--disp);background:var(--gold);color:#2b2100;border-radius:14px;padding:3px 12px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.m.s .nm{background:var(--coral);color:#fff}
+.bub{position:relative;margin-bottom:10px;width:min(250px,100%);background:#fff;color:var(--cink);font:600 13.5px/1.45 var(--body);padding:10px 12px;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.3);z-index:2;opacity:0;transform:translateY(8px) scale(.96);animation:pop .5s .5s forwards}
+.m.t .bub{border-bottom-left-radius:4px;align-self:flex-start}.m.s .bub{border-bottom-right-radius:4px;align-self:flex-end;animation-delay:1.3s}
+@keyframes pop{to{opacity:1;transform:none}}
+.box{position:relative;width:120px;height:130px;margin-bottom:22px;cursor:pointer;border:0;background:none}
+.box .glow{position:absolute;left:50%;bottom:10px;width:150px;height:150px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,200,61,.55),transparent 65%);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.15);opacity:.7}}
+.box svg{position:relative;width:120px;height:130px;overflow:visible}
+.box .lid{transform-origin:18px 52px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.box.open .lid{transform:rotate(-28deg) translateY(-6px)}
+.box .q{font:800 34px var(--disp);fill:#2b2100}
+.spark{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--gold);pointer-events:none;animation:fly 1s ease-out forwards}
+@keyframes fly{from{opacity:1;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(var(--x),var(--y)) scale(.2)}}
+.tagline{text-align:center;padding:12px 8px 16px;font:700 17px/1.35 var(--disp)}
+.tagline small{display:block;font:500 12.5px var(--body);color:var(--soft);margin-top:3px}
+.app.chat .stage{padding:10px 12px;border-radius:20px}
+.app.chat .stage .row{min-height:0;grid-template-columns:auto 1fr auto}
+.app.chat .m img{height:74px}.app.chat .m.s img{height:70px}.app.chat .bub,.app.chat .m .nm,.app.chat .tagline{display:none}
+.app.chat .box{width:64px;height:66px;margin:0 auto}.app.chat .box svg{width:64px;height:66px}.app.chat .box .glow{width:80px;height:80px}
+.mini{display:none;text-align:center;font:700 14px/1.3 var(--disp)}.mini small{display:block;font:500 11.5px var(--body);color:var(--soft)}
+.app.chat .mini{display:block}
+/* topics */
+.sec{font:700 12px var(--body);color:var(--soft);letter-spacing:.06em;margin:18px 2px 8px;display:flex;align-items:center;gap:8px}
+.sec:after{content:"";flex:1;height:1px;background:var(--line)}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.tp{display:flex;align-items:center;gap:10px;text-align:left;font:600 14px/1.3 var(--body);color:#fff;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:11px 12px;cursor:pointer;transition:transform .15s,background .15s}
+.tp:hover{background:rgba(255,255,255,.12);transform:translateY(-2px)}
+.tp i{font-style:normal;font-size:20px;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;flex:none}
+.app.chat .topics,.app.chat .tsec{display:none}
+/* chat */
+.log{display:flex;flex-direction:column;gap:12px;padding:14px 0 130px}
+.u{align-self:flex-end;max-width:82%;background:linear-gradient(135deg,var(--teal),#17a4c9);color:#052a2e;font:600 15px/1.45 var(--body);padding:10px 14px;border-radius:18px 18px 4px 18px;box-shadow:0 6px 16px rgba(0,0,0,.25);animation:pop .3s forwards;opacity:0}
+.a{display:flex;gap:9px;align-items:flex-end;max-width:94%;animation:pop .35s forwards;opacity:0}
+.a img.av{width:40px;height:40px;border-radius:50%;background:#fff;flex:none;border:2px solid var(--gold);object-fit:cover}
+.a.sh img.av{border-color:var(--coral)}
+.a .bx{background:var(--card);color:var(--cink);border-radius:18px 18px 18px 4px;padding:10px 14px;font:500 15.5px/1.6 var(--body);box-shadow:0 8px 20px rgba(0,0,0,.28);min-width:0}
+.a.sh .bx{background:#ffe9e2}
+.a .who{font:800 12.5px var(--disp);color:#a66b00;display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.a.sh .who{color:#c4472a}
+.a .ref{display:inline-flex;margin-top:8px;font:700 12px var(--body);background:#26211a;color:var(--gold);border-radius:10px;padding:3px 9px}
+.spk{margin-left:auto;border:0;background:rgba(0,0,0,.06);border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:14px}
+.typing{display:inline-flex;gap:4px;padding:4px 0}.typing i{width:7px;height:7px;border-radius:50%;background:#c9b48a;animation:dot 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{transform:translateY(-5px);background:#a66b00}}
+.flip{font:600 12.5px var(--body);color:#8a7550;margin-left:6px}
+.more{display:flex;flex-wrap:wrap;gap:6px;padding-left:49px;animation:pop .4s forwards;opacity:0}
+.more button{font:600 13px var(--body);color:#fff;background:rgba(139,108,255,.22);border:1px solid rgba(139,108,255,.55);border-radius:16px;padding:6px 11px;cursor:pointer}
+.more button:hover{background:rgba(139,108,255,.4)}
+.nf{margin-left:49px;background:linear-gradient(135deg,rgba(255,95,162,.18),rgba(139,108,255,.18));border:1px solid rgba(255,95,162,.45);border-radius:16px;padding:12px;animation:pop .4s forwards;opacity:0}
+.nf b{display:block;font:700 14px var(--body)}.nf span{display:block;font-size:12.5px;color:var(--soft);margin:2px 0 8px}
+.nf .bt{display:flex;gap:8px;flex-wrap:wrap}.nf a{font:700 13px var(--body);text-decoration:none;color:#fff;background:rgba(255,255,255,.12);border:1px solid var(--line);border-radius:12px;padding:7px 12px}
+.nf a.wa{background:#1fa855;border-color:#1fa855}
+/* composer */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
+.cmp{max-width:828px;margin:0 auto;display:flex;align-items:center;gap:8px;background:#fff;border-radius:22px;padding:6px 6px 6px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 3px rgba(255,200,61,.25)}
+.cmp textarea{flex:1;border:0;outline:0;resize:none;font:500 16px/1.4 var(--body);color:#1d1b2e;max-height:110px;padding:8px 0;background:none}
+.cmp textarea::placeholder{color:#8b88a3}
+.ib{flex:none;width:44px;height:44px;border-radius:16px;border:0;cursor:pointer;display:grid;place-items:center;font-size:19px}
+.mic{background:#f1effa;color:#5b4bcc}.mic.on{background:var(--pink);color:#fff;animation:pulse2 1s infinite}
+@keyframes pulse2{50%{box-shadow:0 0 0 8px rgba(255,95,162,.25)}}
+.go{background:linear-gradient(135deg,var(--gold),var(--coral));color:#2b1300;font-weight:800}
+.go:disabled{opacity:.5}
+.hint{max-width:828px;margin:6px auto 0;text-align:center;font-size:11px;color:var(--soft)}
+.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:50;background:#fff;color:#1d1b2e;font:700 13.5px var(--body);padding:10px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:560px){.m img{height:190px}.m.s img{height:172px}.stage .row{min-height:205px}.box{width:96px;height:104px}.box svg{width:96px;height:104px}.brand b{font-size:20px}.rb{display:none}.bub{display:none}.topics{grid-template-columns:1fr 1fr}.tp{font-size:13px;padding:10px}.tp i{width:30px;height:30px;font-size:17px}}
+@media (min-width:900px){.app{padding:0 24px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.bub,.u,.a,.more,.nf{opacity:1}}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="app" id="app">
+  <header>
+    <img src="knpl.webp" alt="KNPL">
+    <div class="brand"><b>SAMSHAYAPPETTI</b><span>സംശയപ്പെട്ടി · Thuppan &amp; Shankaran · KNPL-7 Auction Rules</span></div>
+    <button class="newb" id="newb" hidden>↺ പുതിയത്</button>
+    <span class="rb">📖 Rule Book Rev. 5</span>
+  </header>
+
+  <section class="stage" aria-label="Thuppan and Shankaran">
+    <div class="row">
+      <div class="m t"><div class="bub">നമസ്കാരം! Auction rule-ൽ എന്ത് സംശയവും ഈ പെട്ടിയിലിട്ടോളൂ. Rule book തുറന്ന് ഞാൻ ഉത്തരം തരാം 😊</div><img src="thuppan.webp" alt="Thuppan"><span class="nm">Thuppan</span></div>
+      <div><div class="mini" id="mini">സംശയപ്പെട്ടി<small>ചോദിച്ചോളൂ…</small></div>
+        <button class="box" id="box" aria-label="Ask a question">
+          <span class="glow"></span>
+          <svg viewBox="0 0 120 130" aria-hidden="true">
+            <defs><linearGradient id="bg1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset="1" stop-color="#f0a417"/></linearGradient>
+            <linearGradient id="bg2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff9a6b"/><stop offset="1" stop-color="#e2553a"/></linearGradient></defs>
+            <rect x="14" y="56" width="92" height="66" rx="12" fill="url(#bg2)"/>
+            <rect x="14" y="56" width="92" height="12" fill="#c2412a" opacity=".55"/>
+            <rect x="52" y="56" width="16" height="66" fill="url(#bg1)"/>
+            <text class="q" x="60" y="108" text-anchor="middle">?</text>
+            <g class="lid"><rect x="8" y="38" width="104" height="22" rx="9" fill="url(#bg1)"/><rect x="50" y="38" width="20" height="22" fill="#e2553a"/></g>
+          </svg>
+        </button>
+      </div>
+      <div class="m s"><div class="bub">ചേട്ടാ, tie വന്നാൽ? +25 bonus എപ്പോൾ? എന്തും ചോദിക്കാം – voice-ലും പറയാം 🎙️</div><img src="shankaran.webp" alt="Shankaran"><span class="nm">Shankaran</span></div>
+    </div>
+    <div class="tagline">സംശയം പെട്ടിയിലിടൂ, ഉത്തരം Thuppan തരും!<small>KNPL-7 Mega Auction Rule Book-ൽ നിന്ന് മാത്രം · ലളിതമായ മലയാളത്തിൽ</small></div>
+  </section>
+
+  <div class="sec tsec">ഇവ ചോദിച്ചു നോക്കൂ</div>
+  <div class="topics" id="topics"></div>
+
+  <main class="log" id="log" aria-live="polite"></main>
+</div>
+
+<div class="dock">
+  <form class="cmp" id="cmp" autocomplete="off">
+    <button type="button" class="ib mic" id="mic" aria-label="Ask by voice" hidden>🎙️</button>
+    <label class="sr" for="q">Your question</label>
+    <textarea id="q" rows="1" placeholder="നിങ്ങളുടെ സംശയം ഇവിടെ ചോദിക്കൂ…" enterkeyhint="send"></textarea>
+    <button class="ib go" id="go" aria-label="Ask">➤</button>
+  </form>
+  <div class="hint">മലയാളത്തിലോ English-ലോ ചോദിക്കാം · അന്തിമ തീരുമാനം auctioneer-ന്റേത്</div>
+</div>
+
+<script>
+'use strict';
+const API = 'https://knpl7-finance-api.sobhapremierleague2020.workers.dev/petti';
+const PH = '919986218725', CONTACT = 'Krishnadas M N · Core Committee';
+const $ = (i) => document.getElementById(i);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const TOPICS = [
+  ['⚖️', '#ff5fa2', 'Tie വന്നാൽ എന്ത് ചെയ്യും?'], ['📈', '#2fd3c0', 'Bid എത്ര വീതം കൂട്ടണം?'], ['👥', '#ffc83d', 'ഒരു team-ൽ എത്ര players?'],
+  ['⭐', '#8b6cff', '+25 bonus എപ്പോൾ ഉപയോഗിക്കാം?'], ['🔁', '#ff7a59', 'Round 4 എന്താണ്?'], ['🪑', '#2fd3c0', 'Table-ൽ എത്ര പേർക്ക് ഇരിക്കാം?'],
+  ['💰', '#ffc83d', 'Points reserve എന്നാൽ എന്ത്?'], ['🟥', '#ff5fa2', 'Warning, Marking എന്താണ്?'],
+];
+/* the built-in answer bank (used when the AI is not available) – from Rule Book Rev. 5 */
+const BANK = [
+  { k: ['squad', '14', 'എത്ര player', 'എത്ര പേര', 'team size', 'how many player', 'players per team', 'എത്ര കളിക്കാർ'], s1: 'ഒരു team-ൽ എത്ര പേർ വേണം, ചേട്ടാ?', t: 'ഓരോ team-നും 14 players അടങ്ങിയ squad. Owner-ഉം drafted players-ഉം ഈ 14-ൽ പെടും. Auction-ൽ ഓരോ team-ഉം 11 പേരെ വാങ്ങും.', s2: '3 പേർ ഇതിനകം ഉണ്ടെങ്കിൽ, ഇനി 11 പേരെ വാങ്ങിയാൽ 14 ആകും 👍', ref: 'Rule 6.1', more: ['Points purse എത്ര?', 'Skill Rating cap എത്ര?'] },
+  { k: ['purse', '100000', '100,000', 'total points', 'budget', 'പോയിന്റ്', 'എത്ര points'], s1: 'Points എത്ര കിട്ടും?', t: 'ഓരോ team-നും 100,000 points ആണ് purse. KNPL-7 മുതൽ KNPL-9 വരെ ഇതുതന്നെ. ഇത് കവിയാൻ പറ്റില്ല.', s2: 'Purse-ഉം reserve-ഉം XBID തന്നെ check ചെയ്യും – പേടിക്കേണ്ട!', ref: 'Rule 6.2', more: ['Points reserve എന്നാൽ എന്ത്?', 'Maximum bid ഉണ്ടോ?'] },
+  { k: ['reserve', '2000', '2,000', 'maximum bid', 'max bid', 'കരുതൽ', 'empty place', 'ഒഴിഞ്ഞ'], s1: 'Maximum bid ഉണ്ടോ ചേട്ടാ?', t: 'ഒരു player-ന് maximum bid ഇല്ല. പക്ഷേ ബാക്കിയുള്ള ഓരോ ഒഴിഞ്ഞ place-നും ഏറ്റവും കുറഞ്ഞ base point കരുതി വെക്കണം – Rising Star Core ഉള്ളിടത്തോളം 2,000 വീതം. XBID ഇത് ഓരോ bid-ലും check ചെയ്യും.', s2: '5 places ബാക്കിയുണ്ടെങ്കിൽ 10,000 points കൈയിൽ വെക്കണം 💡', ref: 'Rule 6.3', more: ['Bid എത്ര വീതം കൂട്ടണം?', 'Skill Rating cap എത്ര?'] },
+  { k: ['560', 'cap', 'sr cap', 'skill rating cap', '585', 'rating limit'], s1: 'Skill Rating-ന് limit ഉണ്ടോ?', t: '14 players-ന്റെയും Skill Rating ചേർത്താൽ 560 കവിയരുത്. +25 bonus എടുത്താൽ 585 വരെ പോകാം. XBID ഇത് ഓരോ bid-ലും check ചെയ്യും.', s2: 'എല്ലാ stars-നെയും ഒരു team-ൽ നിറയ്ക്കാൻ പറ്റില്ല – അതാണ് balance ⚖️', ref: 'Rule 6.4', more: ['+25 bonus എപ്പോൾ ഉപയോഗിക്കാം?', 'Round 1 limits എന്തൊക്കെ?'] },
+  { k: ['bonus', '+25', ' 25', '⭐', 'star button'], s1: '+25 bonus എപ്പോൾ എടുക്കാം?', t: '+25 bonus cycle-ൽ (KNPL-7 മുതൽ 9 വരെ) ഒറ്റ തവണ മാത്രം. ഈ auction-ൽ Step 8 (Rising Star Core 2nd round) കഴിയുന്നത് വരെ മാത്രം ഉപയോഗിക്കാം. ആവശ്യമുള്ള bid-ന് മുമ്പ് XBID page-ലെ ⭐ +25 button അമർത്തി ചോദിക്കണം; auctioneer തന്നാൽ അത് final.', s2: 'ഒരിക്കൽ എടുത്താൽ തിരിച്ചെടുക്കാനോ പകുതിയാക്കാനോ പറ്റില്ല ☝️', ref: 'Rule 6.5', more: ['Skill Rating cap എത്ര?', 'Round 3 എപ്പോൾ?'] },
+  { k: ['increment', 'bid increase', 'കൂട്ട', 'next bid', 'raise', 'എത്ര വീതം', '+100', '+500'], s1: 'Bid എത്ര വീതം കൂട്ടണം?', t: '4,000-ന് താഴെ +100. 4,000 മുതൽ 6,000 വരെ +200. 6,000 മുതൽ 8,000 വരെ +250. 8,000 മുതൽ 10,000 വരെ +400. 10,000-ഉം അതിനു മുകളിലും +500.', s2: '9,800-ൽ നിന്ന് അടുത്ത bid 10,200; 10,000 കഴിഞ്ഞാൽ +500 വീതം 🚀', ref: 'Rule 9.1', more: ['Bid timer എത്ര seconds?', 'Tie വന്നാൽ എന്ത് ചെയ്യും?'] },
+  { k: ['base point', 'base price', 'opening', 'opening bid', 'തുടക്ക', 'start bid', 'starting'], s1: 'Bid എവിടെ നിന്ന് തുടങ്ങും?', t: '1st round opening bid: Dominator Apex 8,000, Dominator Core 6,000, Rising Star Elite 4,000, Rising Star Core 2,000. 2nd round-ൽ: Apex 6,000, Core 4,000, Rising Star Elite 2,000. Cash bid-നുള്ള Base Price: Apex ₹6,000, Core ₹4,000, RS Elite ₹2,000, RS Core ₹1,000.', s2: 'Points-ഉം Rupees-ഉം രണ്ടാണ് – ശ്രദ്ധിക്കണേ 😉', ref: 'Rule 4.4 · QRG', more: ['Calling order എങ്ങനെ?', 'Tie വന്നാൽ എന്ത് ചെയ്യും?'] },
+  { k: ['tie', 'tied', 'same bid', 'match this amount', 'cash bid', 'sealed', 'തുല്യ', 'tiebreak', 'match'], s1: 'രണ്ട് team-ഉം ഒരേ bid-ൽ നിന്നാൽ?', t: 'Next bid വിളിക്കാൻ പറ്റാത്ത team "Match this amount" അമർത്തിയാൽ bidding നിൽക്കും. കൂടുതൽ വിളിക്കാൻ ആരെങ്കിലും ഉണ്ടോ എന്ന് auctioneer ചോദിക്കും. ഇല്ലെങ്കിൽ tied teams-ന് മാത്രം 3 മിനിറ്റ് sealed cash bid. ഏറ്റവും കൂടുതൽ rupee offer ചെയ്ത team-ന് tied points-ൽ player കിട്ടും; offer ചെയ്ത തുക KNPL-ന് അടയ്ക്കണം.', s2: 'Offer ആർക്കും കാണാൻ പറ്റില്ല – auctioneer-ന് പോലും! 🤫', ref: 'Rule 9.3', more: ['Cash offer തുല്യമായാൽ?', 'Minimum cash offer എത്ര?'] },
+  { k: ['equal offer', 'same offer', 'picker', 'wheel', 'withdraw', 'lot', 'നറുക്ക്', 'minimum cash', 'cash offer'], s1: 'Cash offer-ഉം തുല്യമായാലോ?', t: 'Minimum cash offer ആ category-യുടെ Base Price. Top offers തുല്യമായാൽ ആ teams-ന് withdraw ചെയ്യാം, അല്ലെങ്കിൽ window ഒരിക്കൽ കൂടി തുറക്കും. വീണ്ടും തുല്യമായാൽ picker wheel. എല്ലാവരും withdraw ചെയ്താലും picker wheel; offer അയക്കാത്ത team cash അടയ്ക്കേണ്ട.', s2: 'Wheel എല്ലാ team screens-ലും live കാണാം 🎡', ref: 'Rule 9.3', more: ['Tie വന്നാൽ എന്ത് ചെയ്യും?', 'Round 4 എന്താണ്?'] },
+  { k: ['timer', 'second', 'സമയം', 'unsold', 'sold', 'no bid', 'ആരും വിളിച്ചില്ല'], s1: 'Bid-ന് എത്ര സമയം കിട്ടും?', t: 'ആദ്യ bid-ന് 15 seconds, ഓരോ bid-നു ശേഷവും 10 seconds; ഓരോ bid-ലും timer വീണ്ടും തുടങ്ങും. Call-ന് maximum ഇല്ല – ആരും കൂട്ടാത്തത് വരെ തുടരും. ആരും opening bid വിളിച്ചില്ലെങ്കിൽ മാത്രം player unsold; അവൻ അടുത്ത round-ലേക്ക് പോകും.', s2: 'Unsold ആയാലും category-യും rating-ഉം മാറില്ല 🙂', ref: 'Rule 8.3 · 8.6', more: ['Calling order എങ്ങനെ?', 'Round 3 എപ്പോൾ?'] },
+  { k: ['order', 'calling', 'sequence', 'ആദ്യം', 'who first', 'random', 'step', 'ക്രമം', 'ആരെ ആദ്യം'], s1: 'ആരെയാണ് ആദ്യം വിളിക്കുക?', t: 'ആദ്യം Dominator 1st round, പിന്നെ അതിന്റെ 2nd round. തുടർന്ന് Rising Star Elite 1st, 2nd round – ഉയർന്ന Skill Rating ആദ്യം. പിന്നെ Rising Star Core-ഉം unsold players-ഉം random lot ആയി 2,000-ന്. അതിനു ശേഷം squad check, Round 3, Round 4.', s2: 'Step 8 കഴിഞ്ഞാൽ +25 bonus close ആകും – ഓർക്കണേ ⏰', ref: 'Rule 8.2 · QRG', more: ['Round 1 limits എന്തൊക്കെ?', 'Round 3 എപ്പോൾ?'] },
+  { k: ['round 1', 'category limit', 'top tier', 'dominator limit', 'conqueror limit', 'how many dominator', 'apex', 'എത്ര dominator', 'limit'], s1: 'Dominators എത്ര പേരെ വാങ്ങാം?', t: 'Round 1-ൽ top tier 4 places: Conqueror 1 + Dominator 3 (Apex പരമാവധി 1). Conqueror ഇല്ലാത്ത team-ന് 4-ാം place ഒരു Dominator Core. Rising Star 10 വരെ (Elite 7, Core 4). എല്ലാ round-ലും Conqueror + Dominator പരമാവധി 6, Rising Stars കുറഞ്ഞത് 8.', s2: 'Owner-ഉം drafted players-ഉം ഈ count-ൽ പെടും 📋', ref: 'Rule 7.1 · 7.1A · 7.4', more: ['Calling order എങ്ങനെ?', 'Skill Rating cap എത്ര?'] },
+  { k: ['round 3', 'third round', 'short', 'തികയ', 'complete squad', 'complete'], s1: 'Squad തികഞ്ഞില്ലെങ്കിലോ?', t: 'Step 8 കഴിഞ്ഞിട്ടും 14 തികയാത്ത teams-ന് മാത്രം Round 3. ബാക്കിയുള്ള unsold players random lot ആയി 2,000-ന് വിളിക്കും. Release ചെയ്ത players Round 3-ൽ വരില്ല. ഓരോ sale-നു ശേഷവും XBID squad check ആവർത്തിക്കും.', s2: 'എല്ലാവരും 14 ആയാൽ ബാക്കിയുള്ളവർ reserve pool-ലേക്ക് 🧺', ref: 'Rule 8.7', more: ['Release എപ്പോൾ ചെയ്യണം?', 'Round 4 എന്താണ്?'] },
+  { k: ['release', 'squad check', 'points limit', 'sr limit', 'cannot complete', 'പുറത്ത', 'ഒഴിവാക്ക'], s1: 'Release ചെയ്യേണ്ടി വരുന്നത് എപ്പോൾ?', t: '14 തികയ്ക്കാൻ പറ്റാത്ത team ഒരാളെ release ചെയ്യണം. Points കുറവെങ്കിൽ ഏറ്റവും കൂടിയ bid-ൽ വാങ്ങിയ auction player; Skill Rating കുറവെങ്കിൽ ഏറ്റവും ഉയർന്ന rating ഉള്ള auction player. രണ്ടും കുറവെങ്കിൽ ആദ്യം points. Auctioneer ഓരോ release-ഉം confirm ചെയ്യും.', s2: 'Owner-നെയും drafted players-നെയും ഒരിക്കലും release ചെയ്യില്ല 🛡️', ref: 'Rule 8.8', more: ['Round 4 എന്താണ്?', 'Round 3 എപ്പോൾ?'] },
+  { k: ['round 4', 'fourth round', 'released player', 'released'], s1: 'Round 4 എന്താ ചേട്ടാ?', t: 'Release ചെയ്ത players-നെ Round 4-ൽ sealed cash bid വഴി വിളിക്കും. Release ചെയ്ത team ഒഴികെ എല്ലാ team-നും offer ചെയ്യാം; category, points, Skill Rating limits ഒന്നുമില്ല. ഒരു team-ന് Round 4-ൽ ഒരാളെ മാത്രം. Minimum offer ആ category-യുടെ Base Price; ആരും offer ചെയ്തില്ലെങ്കിൽ reserve pool.', s2: 'Round 4 player-നെ കിട്ടിയാൽ squad 15 ആകാം 😃', ref: 'Rule 8.9', more: ['Release എപ്പോൾ ചെയ്യണം?', 'Tie വന്നാൽ എന്ത് ചെയ്യും?'] },
+  { k: ['table', '3 people', 'how many people', 'എത്ര പേർക്ക്', 'assistant', 'helper', 'സഹായി', 'ഇരിക്ക'], s1: 'Table-ൽ എത്ര പേർക്ക് ഇരിക്കാം?', t: 'ഒരു team table-ൽ പരമാവധി 3 പേർ: owner, ഹാജരുള്ള drafted players, ഒരു auction assistant. Owner-ഉം drafted players-ഉം കൂടി 3-ൽ കുറവാണെങ്കിൽ മാത്രം assistant. Assistant ഉപദേശിക്കും മാത്രം; bid ചെയ്യുന്നത് owner അല്ലെങ്കിൽ drafted player.', s2: 'Squad തികഞ്ഞാലും auction തീരും വരെ table-ൽ ഇരിക്കണം 🪑', ref: 'Rule 9.7 · 14.2', more: ['Warning, Marking എന്താണ്?', 'Dress code എന്താണ്?'] },
+  { k: ['warning', 'marking', 'card', 'conduct', 'discipline', 'മര്യാദ', 'red', 'yellow', 'പെരുമാറ്റ'], s1: 'Warning, Marking എന്താണ്?', t: 'ആദ്യ തെറ്റിന് 🟨 Warning. Warning-നു ശേഷം വീണ്ടും തെറ്റിയാൽ 🟥 Marking – team-ന് എതിരെ കാരണം സഹിതം രേഖപ്പെടുത്തും. Card കിട്ടിയാൽ acknowledge ചെയ്യുന്നത് വരെ bidding lock. 3 Markings ആയാൽ ഉത്തരവാദിയായ ആൾ table വിടണം.', s2: 'Bid Bold. Play Fair. – അതാണ് നമ്മുടെ രീതി 🏏', ref: 'Rule 14.3', more: ['Code of Conduct എന്തൊക്കെ?', 'Auctioneer-ന്റെ തീരുമാനം final ആണോ?'] },
+  { k: ['code of conduct', 'rules at hall', 'smoking', 'alcohol', 'silent', 'phone silent', 'hand raise', 'out of turn'], s1: 'Hall-ൽ എന്തൊക്കെ ശ്രദ്ധിക്കണം?', t: 'Bid Blazer ധരിക്കുക. Team-ന്റെ ഒരു XBID device-ൽ നിന്ന് മാത്രം bid. Turn നോക്കി bid ചെയ്യുക; ✋ hand-raise button ഉപയോഗിക്കുക. Auctioneer-ന്റെ call final. Players-നെയോ teams-നെയോ കുറിച്ച് remarks വേണ്ട. Phone silent. Hall-ൽ smoking, alcohol, gutka, pan masala പാടില്ല.', s2: 'Discipline ആണ് നമ്മുടെ ആദ്യത്തെ bid 😉', ref: 'Rule 14.3', more: ['Warning, Marking എന്താണ്?', 'Dress code എന്താണ്?'] },
+  { k: ['blazer', 'dress', 'uniform', 'jersey', 'വസ്ത്ര', 'ധരിക്ക'], s1: 'Auction-ന് എന്ത് ധരിക്കണം?', t: 'Owners, drafted players, committee members – എല്ലാവരും Bid Blazer ധരിക്കണം. Navy, white, orange നിറത്തിൽ XBID mark ഉള്ള ഒരേ auction uniform; team jersey അല്ല.', s2: 'എല്ലാവരും ഒരേ blazer-ൽ – WE ARE ONE 💙', ref: 'Rule 14.4', more: ['Table-ൽ എത്ര പേർക്ക് ഇരിക്കാം?', 'Auction എപ്പോൾ തുടങ്ങും?'] },
+  { k: ['login', 'device', 'laptop', 'mobile', 'xbid', 'network', 'internet', 'wifi', 'hotspot', 'connection'], s1: 'Network പോയാൽ എന്ത് ചെയ്യും?', t: 'ഓരോ team-നും ഒരു login, ഒരു സമയം ഒരു device-ൽ മാത്രം. Connection പോയാൽ auctioneer call pause ചെയ്ത് XBID-ലെ last bid-ൽ നിന്ന് തുടരും. Online bidding നടക്കാതെ വന്നാൽ MANUAL (paddle) bidding. Mobile hotspot കരുതുക.', s2: 'Device full charge, charger, power bank – മറക്കല്ലേ 🔋', ref: 'Rule 9.5 · 9.6', more: ['Auctioneer-ന്റെ തീരുമാനം final ആണോ?', 'Bid timer എത്ര seconds?'] },
+  { k: ['draft', 'drafted', 'draft price', 'draft point'], s1: 'Draft എങ്ങനെയായിരുന്നു?', t: 'Owner ഉൾപ്പെടെ പരമാവധി 3 പേരെ draft ചെയ്യാം: Conqueror പരമാവധി 1, Dominator പരമാവധി 2 (Apex പരമാവധി 1). ആ team തിരഞ്ഞെടുത്ത player-നെ മാത്രമേ draft ചെയ്യാൻ പറ്റൂ. KNPL-7 draft ഇതിനകം close ആയി.', s2: 'Drafted players-നെ ഒരിക്കലും release ചെയ്യില്ല 🛡️', ref: 'Rule 5.2 · 5.3', more: ['ഒരു team-ൽ എത്ര players?', 'Retention എന്താണ്?'] },
+  { k: ['retention', 'retain', 'next season', 'knpl-8', 'knpl 8', 'keep 6', 'നിലനിർത്ത'], s1: 'അടുത്ത season-ൽ ആരെ നിലനിർത്താം?', t: 'KNPL-7-നു ശേഷം ഓരോ team-ഉം owner ഉൾപ്പെടെ കൃത്യം 6 പേരെ നിലനിർത്തണം, ബാക്കിയെല്ലാവരെയും release ചെയ്യണം. ആ 6 പേരുടെ Skill Rating 300 കവിയരുത് (bonus-ഓടെ 325); points value 84,000 കവിയരുത്.', s2: 'Release ചെയ്ത players-നെ അടുത്ത auction-ൽ തിരിച്ചു വാങ്ങാം 😉', ref: 'Rule 11.1 · 11.3', more: ['+25 bonus എപ്പോൾ ഉപയോഗിക്കാം?', 'Season replacement എങ്ങനെ?'] },
+  { k: ['replacement', 'injury', 'replace', 'reserve pool', 'refund', 'പകരം'], s1: 'ഒരു player വരാൻ പറ്റിയില്ലെങ്കിൽ?', t: 'Season മുഴുവൻ ഒരു player ലഭ്യമല്ലെങ്കിൽ reserve pool-ൽ നിന്ന് മാത്രം replacement. Request form 25 January 2027-ന് തുറക്കും; replacement-ന്റെ availability team ആദ്യം ഉറപ്പാക്കണം. Approve ആയാൽ രണ്ടു പേർക്കും ₹500 വീതം തിരികെ കിട്ടും.', s2: 'Auction-നു ശേഷം വേറെ പുതിയ players-നെ ചേർക്കാൻ പറ്റില്ല ☝️', ref: 'Rule 10.2 · 10.3', more: ['Retention എന്താണ്?', 'ഒരു team-ൽ എത്ര players?'] },
+  { k: ['category', 'conqueror', 'dominator', 'rising star', 'skill rating', 'rating', 'elite', 'core', 'വിഭാഗ'], s1: 'Categories എങ്ങനെയാണ്?', t: 'Skill Rating അനുസരിച്ച്: Conqueror Vanguard 85–100, Conqueror Core 75–84, Dominator Apex 63–74, Dominator Core 50–62, Rising Star Elite 25–49, Rising Star Core 0–24. ഓരോ player-ഉം സ്വന്തം rating അനുസരിച്ച് category-യിൽ വരും.', s2: 'ഈ auction pool-ൽ Conqueror ഇല്ല – എല്ലാവരും draft-ൽ പോയി 😄', ref: 'Rule 4.4', more: ['Bid എവിടെ നിന്ന് തുടങ്ങും?', 'Round 1 limits എന്തൊക്കെ?'] },
+  { k: ['pool', '200 player', '248', 'how many players auction', 'എത്ര പേർ auction'], s1: 'Auction-ൽ എത്ര players ഉണ്ട്?', t: 'Auction pool-ൽ 200 players: Dominator Apex 3, Dominator Core 24, Rising Star Elite 97, Rising Star Core 76. 48 പേർ (16 owners + 32 drafted) ഇതിനകം squads-ൽ ഉണ്ട്.', s2: '16 teams × 11 = 176 പേരെ വാങ്ങും; ബാക്കി reserves 🧺', ref: 'Rule 3.4A', more: ['Calling order എങ്ങനെ?', 'ഒരു team-ൽ എത്ര players?'] },
+  { k: ['time', 'date', 'venue', 'എപ്പോൾ', 'where', 'എവിടെ', 'schedule', 'reach', 'start', 'തുടങ്ങ', 'lunch', 'break'], s1: 'Auction എപ്പോൾ, എവിടെ?', t: 'ശനി, 12 December 2026, Chola Farm Resorts, Karukutty. 7.30-ന് team registration, 7.45-ന് breakfast, 8.00-ന് opening meeting, 8.45-ന് auction തുടങ്ങും – TENVOX Bidcast-ൽ live. 11.00-നും 3.30-നും tea break, 1.00-ന് lunch.', s2: 'എല്ലാ squads-ഉം തികയുന്നത് വരെ auction തുടരും ⏳', ref: 'Rule 14.1', more: ['Dress code എന്താണ്?', 'Table-ൽ എത്ര പേർക്ക് ഇരിക്കാം?'] },
+  { k: ['impact', 'rsm', 'super sub', 'rising star marque', 'marque'], s1: 'Impact Player rule എന്താണ്?', t: 'Normal matches-ൽ Impact Player ഏത് category-യിൽ നിന്നും ആകാം – team-ന്റെ ഇഷ്ടം. RSM match-ൽ Impact Player ഒരു Rising Star ആയിരിക്കണം; 12-ൽ കുറഞ്ഞത് 8 Rising Stars, Conqueror + Dominator പരമാവധി 4 (Conqueror 1 മാത്രം).', s2: 'RSM match – Rising Stars-ന് തിളങ്ങാനുള്ള അവസരം ✨', ref: 'Rule 12.1 · 12.3', more: ['Categories എങ്ങനെയാണ്?', 'Retention എന്താണ്?'] },
+  { k: ['auctioneer', 'final', 'dispute', 'decision', 'തീരുമാന', 'തർക്ക'], s1: 'തർക്കം വന്നാൽ ആര് തീരുമാനിക്കും?', t: 'Bid-ലോ conduct-ലോ ഉള്ള ഏത് കാര്യത്തിലും auctioneer-ന്റെ തീരുമാനം അന്തിമം. Floor-ൽ തീരുമാനങ്ങൾ തർക്കിക്കരുത്; കാര്യം പറയാൻ ✋ hand-raise button ഉപയോഗിക്കാം.', s2: 'Auctioneer ആണ് ഇന്നത്തെ umpire 😄', ref: 'Rule 9.6 · 14.3', more: ['Warning, Marking എന്താണ്?', 'Network പോയാൽ എന്ത് ചെയ്യും?'] },
+];
+const low = (s) => String(s || '').toLowerCase();
+function fromBank(q) {
+  const s = ' ' + low(q) + ' ';
+  let best = null, bs = 0;
+  for (const e of BANK) { let sc = 0; for (const k of e.k) if (s.includes(low(k))) sc += k.trim().length > 3 ? 2 : 1; if (sc > bs) { bs = sc; best = e; } }
+  return bs >= 2 || (best && bs >= 1 && s.length < 40) ? Object.assign({ found: true }, best) : { found: false, s1: 'ഹ്മ്… ഇത് ഒരു പുതിയ സംശയമാണല്ലോ!', t: 'ഇതിനുള്ള ഉത്തരം നമ്മുടെ rule book-ൽ ഞാൻ കാണുന്നില്ല. ദയവായി KNPL Core Committee-യെ ബന്ധപ്പെടൂ.', s2: '', ref: '', more: ['Tie വന്നാൽ എന്ത് ചെയ്യും?', 'ഒരു team-ൽ എത്ര players?'] };
+}
+
+/* ---------- UI */
+const log = $('log'), app = $('app'), box = $('box');
+const HIST = [];
+let busy = false;
+$('topics').innerHTML = TOPICS.map(([i, c, t]) => `<button class="tp" data-q="${esc(t)}"><i style="background:${c}22;color:${c}">${i}</i>${esc(t)}</button>`).join('');
+$('topics').onclick = (e) => { const b = e.target.closest('[data-q]'); if (b) ask(b.dataset.q); };
+box.onclick = () => { $('q').focus(); sparkle(); };
+function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+function sparkle() {
+  const r = box.getBoundingClientRect(); box.classList.add('open'); setTimeout(() => box.classList.remove('open'), 900);
+  const cs = ['#ffc83d', '#ff5fa2', '#2fd3c0', '#8b6cff', '#ff7a59'];
+  for (let i = 0; i < 16; i++) { const s = document.createElement('i'); s.className = 'spark'; const a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 70;
+    s.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height * 0.35}px;position:fixed;background:${cs[i % 5]};--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d - 30}px`; document.body.appendChild(s); setTimeout(() => s.remove(), 1000); }
+}
+function scrollEnd() { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }
+function bubble(kind, html) {
+  const d = document.createElement('div');
+  if (kind === 'u') { d.className = 'u'; d.textContent = html; }
+  else { d.className = 'a ' + (kind === 's' ? 'sh' : 'th'); d.innerHTML = `<img class="av" src="${kind === 's' ? 'shankaran-face.webp' : 'thuppan-face.webp'}" alt=""><div class="bx"><div class="who">${kind === 's' ? 'Shankaran' : 'Thuppan'}</div><div class="tx">${html}</div></div>`; }
+  log.appendChild(d); scrollEnd(); return d;
+}
+async function typeInto(el, text) {
+  const words = text.split(/(\s+)/); el.textContent = '';
+  for (let i = 0; i < words.length; i++) { el.textContent += words[i]; if (i % 2 === 0) { await sleep(28); if (i % 16 === 0) scrollEnd(); } }
+}
+let VOICE = null;
+function pickVoice() { try { const v = speechSynthesis.getVoices(); VOICE = v.find((x) => /^ml/i.test(x.lang)) || null; } catch (e) {} }
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); if (VOICE) u.voice = VOICE; u.lang = 'ml-IN'; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} }
+
+async function ask(q) {
+  q = String(q || '').trim(); if (!q || busy) return;
+  busy = true; $('go').disabled = true; $('q').value = ''; autoGrow();
+  app.classList.add('chat'); $('newb').hidden = false; sparkle();
+  bubble('u', q);
+  const th = bubble('t', `<span class="typing"><i></i><i></i><i></i></span><span class="flip">Rule book മറിക്കുന്നു…</span>`);
+  let r = null;
+  try {
+    const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, hist: HIST.slice(-3) }) });
+    const j = await res.json(); if (!j.ok) throw new Error(j.error || ''); r = j.result;
+    if (r.mode !== 'ai') r = fromBank(q);
+  } catch (e) { if (e.message && /[ഀ-ൿ]/.test(e.message)) { th.remove(); bubble('t', esc(e.message)); busy = false; $('go').disabled = false; return; } r = fromBank(q); }
+  await sleep(350);
+  th.remove();
+  if (r.s1) { const s = bubble('s', ''); await typeInto(s.querySelector('.tx'), r.s1); await sleep(250); }
+  const t = bubble('t', ''); const tx = t.querySelector('.tx'); await typeInto(tx, r.t);
+  if (r.ref && r.found) tx.insertAdjacentHTML('afterend', `<span class="ref">📖 ${esc(r.ref)}</span>`);
+  if ('speechSynthesis' in window && VOICE) { const b = document.createElement('button'); b.className = 'spk'; b.title = 'Listen'; b.textContent = '🔊'; b.onclick = () => speak(r.t); t.querySelector('.who').appendChild(b); }
+  if (r.found && r.s2) { await sleep(250); const s = bubble('s', ''); await typeInto(s.querySelector('.tx'), r.s2); }
+  if (!r.found) {
+    const n = document.createElement('div'); n.className = 'nf';
+    n.innerHTML = `<b>📞 KNPL Core Committee</b><span>${esc(CONTACT)} · Auction & Skill Rating queries</span><div class="bt"><a class="wa" target="_blank" rel="noopener" href="https://wa.me/${PH}?text=${encodeURIComponent('Namaskaram, KNPL-7 auction rule-ൽ ഒരു സംശയം: ' + q)}">💬 WhatsApp</a><a href="tel:+${PH}">📞 Call</a></div>`;
+    log.appendChild(n);
+  }
+  if (r.more && r.more.length) { const m = document.createElement('div'); m.className = 'more'; m.innerHTML = r.more.map((x) => `<button data-q="${esc(x)}">${esc(x)}</button>`).join(''); m.onclick = (e) => { const b = e.target.closest('[data-q]'); if (b) ask(b.dataset.q); }; log.appendChild(m); }
+  HIST.push({ q, a: r.t }); scrollEnd();
+  busy = false; $('go').disabled = false;
+}
+$('cmp').onsubmit = (e) => { e.preventDefault(); ask($('q').value); };
+const qi = $('q');
+function autoGrow() { qi.style.height = 'auto'; qi.style.height = Math.min(qi.scrollHeight, 110) + 'px'; }
+qi.oninput = autoGrow;
+qi.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(qi.value); } };
+$('newb').onclick = () => { log.innerHTML = ''; HIST.length = 0; app.classList.remove('chat'); $('newb').hidden = true; window.scrollTo({ top: 0, behavior: 'smooth' }); };
+/* voice question (Malayalam) */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SR) {
+  const mic = $('mic'); mic.hidden = false; let rec = null;
+  mic.onclick = () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = 'ml-IN'; rec.interimResults = true; rec.maxAlternatives = 1;
+    mic.classList.add('on'); qi.placeholder = 'കേൾക്കുന്നു… പറഞ്ഞോളൂ 🎙️';
+    rec.onresult = (e) => { let t = ''; for (const x of e.results) t += x[0].transcript; qi.value = t; autoGrow(); if (e.results[e.results.length - 1].isFinal) { rec.stop(); setTimeout(() => ask(qi.value), 300); } };
+    rec.onerror = () => toast('Mic കിട്ടിയില്ല – type ചെയ്ത് ചോദിക്കൂ');
+    rec.onend = () => { mic.classList.remove('on'); qi.placeholder = 'നിങ്ങളുടെ സംശയം ഇവിടെ ചോദിക്കൂ…'; rec = null; };
+    try { rec.start(); } catch (e) { rec = null; mic.classList.remove('on'); }
+  };
+}
+const pq = new URLSearchParams(location.search).get('q'); if (pq) setTimeout(() => ask(pq), 600);
+</script>
+</body>
+</html>

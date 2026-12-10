@@ -9,6 +9,7 @@ import FinCore from './core.js';
 export { FoodDO } from './food.js';
 export { AuctionDO } from './auction.js';
 export { GoingDO } from './going.js';
+import { petti } from './petti.js';
 
 const SYNC_GAP_MS = 120000;
 const BRIDGE_FNS = { saveFile: 1, fetchSources: 1, teamDeskDecide: 1, sponsorDecide: 1, regList: 1, teamDesk: 1, jersey: 1 };
@@ -27,7 +28,7 @@ export default {
   async scheduled(event, env, ctx) {                                                      // every minute: Food meal timer
     ctx.waitUntil(env.FOOD.get(env.FOOD.idFromName('main'), { locationHint: 'apac' }).tick());
   },
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const ap = new URL(req.url).pathname;                                                // KNPL-7 Mega Auction room (own Durable Object)
     if (ap === '/auction' || ap.startsWith('/auction/')) return env.AUCTION.get(env.AUCTION.idFromName('knpl7'), { locationHint: 'apac' }).fetch(req);
     if (ap === '/auction-practice' || ap.startsWith('/auction-practice/')) {
@@ -41,6 +42,10 @@ export default {
     if (req.method !== 'POST') return reply(env, req, { ok: false, error: 'Bad request.' }, 405);
     let text; try { text = await req.text(); } catch (e) { return reply(env, req, { ok: false, error: 'Bad request.' }, 400); }
     let body; try { body = JSON.parse(text || '{}'); } catch (e) { return reply(env, req, { ok: false, error: 'Bad request.' }); }
+    if (new URL(req.url).pathname.replace(/\/+$/, '') === '/petti') {                     // Samshayappetti – rules Q&A (Thuppan & Shankaran)
+      try { return reply(env, req, { ok: true, result: await petti(body, env, req, ctx) }); }
+      catch (e) { return reply(env, req, { ok: false, error: e.user ? e.message : 'Thuppan is busy. Please try again.' }); }
+    }
     if (new URL(req.url).pathname.replace(/\/+$/, '') === '/going') {                     // KNPL-7 Auction Pass (own Durable Object)
       return reply(env, req, await env.GOING.get(env.GOING.idFromName('knpl7'), { locationHint: 'apac' }).run(body));
     }
