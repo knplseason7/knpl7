@@ -66,6 +66,7 @@ export class GoingDO extends DurableObject {
     if (fn === 'plan') return this.plan(me, b.travel || {});
     if (fn === 'join') return this.join(me, String(b.driver || ''), b);
     if (fn === 'routes') return this.routes(me);
+    if (fn === 'contact') return this.contact(me, String(b.driver || ''));
     throw err('Bad request.');
   }
 
@@ -174,6 +175,17 @@ export class GoingDO extends DurableObject {
       if (!(t.mode === 'car' || t.mode === 'bike')) continue;
       out.push(t.rt ? { id: q.id, pts: q.id === p.id ? t.rt.pts : trimRt(t.rt.pts), km: t.rt.km, min: t.rt.min } : { id: q.id, pts: null }); }
     return { routes: out };
+  }
+  /* a driver's number, only on tap, only for a signed-in member who is IN, only for someone offering a car / bike (max 30 a day) */
+  contact(p, driverId) {
+    this.travelOpen();
+    const me = this.resp(p.id); if (!me || me.status !== 'in') throw err('Please confirm you are coming on the Auction Pass first.');
+    const d = this.resp(driverId), q = this.people().find((x) => x.id === driverId);
+    if (!q || !d || d.status !== 'in' || !d.travel || !(d.travel.mode === 'car' || d.travel.mode === 'bike')) throw err('That ride is no longer offered.');
+    const day = new Date(Date.now() + 19800000).toISOString().slice(0, 10), k = 'ct:' + p.id, c = this.get(k, { day, n: [] });
+    if (c.day !== day) { c.day = day; c.n = []; }
+    if (!c.n.includes(driverId)) { if (c.n.length >= 30) throw err('Daily limit reached. Please try again tomorrow.'); c.n.push(driverId); this.put(k, c); }
+    return { ph: q.ph || '', name: q.name };
   }
   travelOpen() { if (Date.now() > TRAVEL_END) throw err('Travel plans are closed.'); }
   /* change only the travel plan (allowed till the return trip, even after replies close) */
