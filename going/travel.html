@@ -66,6 +66,10 @@ main{max-width:1280px;margin:0 auto;padding:12px 16px calc(84px + env(safe-area-
 .own button{display:flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:999px;background:var(--card2);font-size:12px;font-weight:600}
 .own button.me{outline:1px solid var(--gold)}
 .live{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--mute)}.live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(18,204,126,.6);animation:pl 2s infinite}@keyframes pl{70%{box-shadow:0 0 0 8px rgba(18,204,126,0)}100%{box-shadow:0 0 0 0 rgba(18,204,126,0)}}
+.gb{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(18,204,126,.15);color:var(--green);font-size:10.5px;font-weight:800;vertical-align:2px}
+.green{display:flex;align-items:center;gap:12px;border-color:rgba(18,204,126,.45)!important;background:rgba(18,204,126,.1)!important}.green .e{font-size:30px}
+.nudge{border-color:rgba(18,204,126,.4)!important;background:rgba(18,204,126,.07)!important}
+.gline{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:4px 10px;border-radius:999px;background:rgba(18,204,126,.12);color:var(--green);font-weight:800;font-size:12px}
 .empty{color:var(--mute);text-align:center;padding:30px 10px}
 .foot{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(9,14,31,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
 .foot .in{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:10px}
@@ -122,7 +126,7 @@ main{max-width:1280px;margin:0 auto;padding:12px 16px calc(84px + env(safe-area-
   <button class="mebtn" id="meBtn" hidden></button>
 </div>
 <main>
-  <div class="lead"><div><h1>Who's coming <em>how</em></h1><p>Find a seat from your area, or offer one. Tap any name.</p></div><div class="live" id="live"><i></i>Live</div></div>
+  <div class="lead"><div><h1>Who's coming <em>how</em></h1><p>Find a seat from your area, or offer one. Tap any name. Please keep your plan correct – it helps everyone.</p><div class="gline" id="gl">🌱 Pool a ride, earn the Green Traveller badge</div></div><div class="live" id="live"><i></i>Live</div></div>
   <div class="stats" id="stats"></div>
   <div class="tools">
     <div class="srch">🔍<input id="q" placeholder="Search a name" autocomplete="off"></div>
@@ -160,6 +164,8 @@ let B = null, ME = null, TOK = store.get('knplPassTok'), F = { q: '', area: '', 
 const byId = (id) => (B ? B.people.find((p) => p.id === id) : null);
 const isDrv = (p) => p.mode === 'car' || p.mode === 'bike';
 const free = (p) => Math.max(0, (p.cap || 0) - (p.riders || []).length);
+const isGreen = (p) => !!p && ((isDrv(p) && (p.riders || []).length > 0) || (p.mode === 'need' && !!p.with));
+const gb = (p) => (isGreen(p) ? '<span class="gb">🌱 Green</span>' : '');
 const whenTxt = (p) => [p.date ? p.date.replace(', ', ' ') : '', p.time].filter(Boolean).join(' · ');
 
 let SIG = '';
@@ -176,6 +182,8 @@ function draw() {
   if (!B) return;
   const P = B.people, cnt = { drv: 0, seats: 0, need: 0, own: 0 };
   P.forEach((p) => { if (isDrv(p)) { cnt.drv++; cnt.seats += free(p); } else if (p.mode === 'need' && !p.with) cnt.need++; else if (p.mode === 'own' || !p.mode) cnt.own++; });
+  const gN = P.filter(isGreen).length;
+  $('gl').innerHTML = gN ? `🌱 ${gN} Green Traveller${gN > 1 ? 's' : ''} so far · pool a ride to join them` : '🌱 Pool a ride, earn the Green Traveller badge';
   const tiles = [['drv', cnt.drv, 'Cars & bikes', ''], ['seats', cnt.seats, 'Seats free', 'g'], ['need', cnt.need, 'Need a ride', 'y'], ['own', cnt.own, 'Own way', '']];
   $('stats').innerHTML = tiles.map((t) => `<button class="st ${t[3]}${F.kind === t[0] ? ' on' : ''}" data-k="${t[0]}"><b>${t[1]}</b><span>${t[2]}</span></button>`).join('');
   $('stats').querySelectorAll('.st').forEach((b) => (b.onclick = () => { F.kind = F.kind === b.dataset.k ? '' : b.dataset.k; draw(); }));
@@ -197,13 +205,13 @@ function draw() {
     h += `<section class="ar"><h3>📍 ${esc(a)} <small>${drv.length ? drv.length + (drv.length > 1 ? ' rides' : ' ride') + ' · ' + seats + ' free' : 'no ride yet'}${need.length ? ' · ' + need.length + ' need' : ''}</small></h3>`;
     drv.forEach((d) => {
       const f = free(d), riders = (d.riders || []).map(byId).filter(Boolean);
-      h += `<button class="row${d.id === me ? ' me' : ''}" data-id="${d.id}">${av(d)}<div class="i"><div class="n">${d.mode === 'bike' ? '🏍️' : '🚗'} ${esc(d.name)}</div><div class="d">${esc(whenTxt(d) || 'Time not set')}${d.pick ? ' <i>· ' + esc(d.pick) + '</i>' : ''}${d.ret ? ' <i>· ↩ return</i>' : ''}</div></div>${f ? `<span class="tag car">${f} seat${f > 1 ? 's' : ''} free</span>` : '<span class="tag full">Full</span>'}</button>`;
-      if (riders.length) h += `<div class="riders"><span class="stk">${riders.map((r) => av(r, 's')).join('')}</span>with ${riders.map((r) => esc(first(r.name))).join(', ')}</div>`;
+      h += `<button class="row${d.id === me ? ' me' : ''}" data-id="${d.id}">${av(d)}<div class="i"><div class="n">${d.mode === 'bike' ? '🏍️' : '🚗'} ${esc(d.name)}${gb(d)}</div><div class="d">${esc(whenTxt(d) || 'Time not set')}${d.pick ? ' <i>· ' + esc(d.pick) + '</i>' : ''}${d.ret ? ' <i>· ↩ return</i>' : ''}</div></div>${f ? `<span class="tag car">${f} seat${f > 1 ? 's' : ''} free</span>` : '<span class="tag full">Full</span>'}</button>`;
+      if (riders.length) h += `<div class="riders"><span class="stk">${riders.map((r) => av(r, 's')).join('')}</span>with ${riders.map((r) => esc(first(r.name))).join(', ')} <span class="gb">🌱</span></div>`;
     });
     need.forEach((p) => { h += `<button class="row${p.id === me ? ' me' : ''}" data-id="${p.id}">${av(p)}<div class="i"><div class="n">🙋 ${esc(p.name)}</div><div class="d">${esc(whenTxt(p) || 'Time flexible')}${p.pick ? ' <i>· ' + esc(p.pick) + '</i>' : ''}</div></div><span class="tag need">Needs a ride</span></button>`; });
     h += '</section>';
   });
-  if (owns.length) h += `<section class="ar"><h3>👍 Coming on their own <small>${owns.length}</small></h3><div class="own" style="border:0;margin:0;padding-top:0">${owns.map((p) => `<button data-id="${p.id}" class="${p.id === me ? 'me' : ''}">${av(p, 's')}${esc(p.name)}</button>`).join('')}</div></section>`;
+  if (owns.length) h += `<section class="ar"><h3>👍 Coming on their own <small>${owns.length}</small></h3><div class="help" style="margin:0 0 8px">Sharing a car or bike with someone? Tap your name, mark it, and earn 🌱 Green Traveller.</div><div class="own" style="border:0;margin:0;padding-top:0">${owns.map((p) => `<button data-id="${p.id}" class="${p.id === me ? 'me' : ''}">${av(p, 's')}${esc(p.name)}</button>`).join('')}</div></section>`;
   $('board').innerHTML = h || '<div class="empty">No one matches. Clear the search or filters.</div>';
   $('board').querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => openPerson(b.dataset.id)));
   foot();
@@ -215,7 +223,9 @@ function foot() {
   if (me) { $('meBtn').innerHTML = av(me, 's') + `<span>${esc(first(me.name))}</span>`; $('meBtn').onclick = () => openPerson(me.id); }
   if (!me) { $('foot').innerHTML = `<div class="t"><b>Tap your own name</b> to change your plan, join a ride or see your Bid Blazer size.</div>`; return; }
   const ride = ME.ride, plan = !t ? 'No plan yet' : t.mode === 'own' ? '👍 Own way' : t.mode === 'need' ? (ride && ride.role === 'rider' ? '✅ Riding with ' + first(ride.name) : '🙋 Needs a ride') : (t.mode === 'bike' ? '🏍️ Bike' : '🚗 Car') + ' · ' + (ride && ride.role === 'driver' ? ride.riders.length : 0) + ' joined';
-  $('foot').innerHTML = `${av(me)}<div class="t"><b>${esc(first(me.name))}</b> · ${esc(plan)}<br>👕 Bid Blazer: <b>${esc(ME.size || 'size not set')}</b></div><button class="btn g" id="myBtn">My plan</button>`;
+  const mp = byId(me.id) || { mode: t && t.mode, riders: ride && ride.role === 'driver' ? ride.riders : [], with: ride && ride.role === 'rider' ? ride.id : '' }, gr = isGreen(mp);
+  const tip = gr ? '🌱 <b style="color:var(--green)">Green Traveller</b>' : t && t.mode === 'own' ? '🤝 Pooling with someone? <b>Mark it</b>' : t && t.mode === 'need' ? '🔍 Find a seat to earn 🌱' : t && (t.mode === 'car' || t.mode === 'bike') ? '🌱 Take a rider to earn the badge' : '';
+  $('foot').innerHTML = `${av(me)}<div class="t"><b>${esc(first(me.name))}</b> · ${esc(plan)}<br>${tip ? tip + ' · ' : ''}👕 <b>${esc(ME.size || '–')}</b></div><button class="btn g" id="myBtn">My plan</button>`;
   $('myBtn').onclick = () => openPerson(me.id);
 }
 
@@ -282,19 +292,35 @@ function mySheet() {
   if (ride && ride.role === 'rider') rideBox = `<div class="box"><div class="k">YOUR RIDE</div><div class="ride">${av(ride, 's')}<div style="flex:1">With <b>${esc(ride.name)}</b> ${ride.mode === 'bike' ? '🏍️' : '🚗'}</div></div><div class="btns" style="grid-template-columns:1fr 1fr"><a class="btn gr" href="https://wa.me/91${esc(ride.ph)}" target="_blank" rel="noopener">💬 WhatsApp</a><button class="btn" id="lv">Leave ride</button></div></div>`;
   if (ride && ride.role === 'driver' && ride.riders.length) rideBox = `<div class="box"><div class="k">RIDING WITH YOU</div>${ride.riders.map((r) => `<div class="ride" style="margin:6px 0">${av(r, 's')}<div style="flex:1">${esc(r.name)}</div><a class="btn gr" style="padding:7px 10px" href="https://wa.me/91${esc(r.ph)}" target="_blank" rel="noopener">💬</a></div>`).join('')}</div>`;
   let h = head(p, 'Your plan · ' + [roleOf(p), p.team || 'Committee'].join(' · ')) + planBox(Object.assign({}, p, { mode: t.mode, area: t.area, date: t.date, time: t.time, pick: t.note, ret: t.ret, cap: t.mode === 'bike' ? 1 : t.mode === 'car' ? (t.seats || 0) : 0, riders: ride && ride.role === 'driver' ? ride.riders.map((r) => r.id) : [] })) + rideBox;
-  h += `<div class="btns"><button class="btn g w" id="chg">✏️ Change my plan</button>${t.mode !== 'car' && t.mode !== 'bike' ? `<button class="btn w" id="fnd">🔍 Find a ride from ${esc(t.area || 'my area')}</button>` : ''}</div>`;
+  const gr = (ride && ride.role === 'rider') || (ride && ride.role === 'driver' && ride.riders.length > 0);
+  if (gr) h += `<div class="box green"><span class="e">🌱</span><div><b style="color:var(--green)">You're a Green Traveller!</b><div class="help" style="margin:0">Sharing your ride saves fuel, money and parking. Thank you.</div></div></div>`;
+  else if (t.mode === 'own') h += `<div class="box nudge"><b>🤝 Coming with a friend?</b><div class="help" style="margin:2px 0 8px">If you are sharing a car or bike with someone, mark it – you earn the 🌱 <b>Green Traveller</b> badge and the count stays correct.</div><div class="btns" style="margin:0"><button class="btn gr w" id="pool">🤝 I'm riding with someone</button><button class="btn w" id="drv">🚗 I'm driving – add my car / bike</button></div></div>`;
+  else if (t.mode === 'need' && !(ride && ride.role === 'rider')) h += `<div class="box nudge"><b>🌱 Find a seat, earn the Green Traveller badge</b><div class="help" style="margin:2px 0 0">Pick a car or bike below and tap "I'd like to join".</div></div>`;
+  else if (t.mode === 'car' || t.mode === 'bike') h += `<div class="box nudge"><b>🌱 Take a rider, earn the Green Traveller badge</b><div class="help" style="margin:2px 0 0">People who need a ride from your area can join you here. Keep your time and pickup point correct.</div></div>`;
+  h += `<div class="btns"><button class="btn g w" id="chg">✏️ Change my plan</button>${t.mode === 'need' && !(ride && ride.role === 'rider') ? `<button class="btn w" id="fnd">🔍 Find a ride from ${esc(t.area || 'my area')}</button>` : ''}</div>`;
   h += `<div class="box" style="display:flex;align-items:center;gap:12px"><div style="font-size:30px">👕</div><div style="flex:1"><div class="k" style="margin:0">YOUR BID BLAZER SIZE</div><b style="font:700 24px var(--disp);color:var(--gold)">${esc(ME.size || 'Not set yet')}</b><div class="help" style="margin:2px 0 0">Taken from your team jersey details.</div></div><button class="btn" id="szc" style="padding:8px 10px;font-size:12.5px">Change?</button></div><div class="box" id="szm" hidden style="border-color:rgba(255,184,77,.5);background:rgba(255,184,77,.1)">🔒 Sizes have already been given to the <b>Bid Blazer manufacturer</b>, so they cannot be changed here.<br>Please contact <b>Krishnadas</b> – <a href="tel:+919986218725">99862 18725</a> · <a href="https://wa.me/919986218725" target="_blank" rel="noopener">WhatsApp</a></div>`;
   h += `<div class="btns"><button class="btn w" id="out" style="background:none">Sign out</button></div>`;
   sheet(h);
   if ($('lv')) $('lv').onclick = leave;
   $('chg').onclick = () => editPlan();
+  if ($('pool')) $('pool').onclick = pickPool;
+  if ($('drv')) $('drv').onclick = () => editPlan('car');
   $('szc').onclick = () => { $('szm').hidden = false; $('szc').hidden = true; $('szm').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   if ($('fnd')) $('fnd').onclick = () => { closeSheet(); F = { q: '', area: t.area || '', date: '', kind: 'seats' }; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); toast('Rides with free seats' + (t.area ? ' from ' + t.area : '') + ' – tap one to join'); };
   $('out').onclick = () => { TOK = null; ME = null; store.set('knplPassTok', null); closeSheet(); draw(); };
 }
-function editPlan() {
+/* "I'm riding with someone": pick the driver (cars and bikes on the board, my area first) */
+function pickPool() {
+  const myA = ((ME.resp && ME.resp.travel) || {}).area || '';
+  const L = B.people.filter((p) => isDrv(p) && p.id !== ME.me.id).sort((a, b) => (b.area === myA) - (a.area === myA) || (free(b) > 0) - (free(a) > 0) || a.name.localeCompare(b.name));
+  sheet(`<div class="sh"><div><b>Who are you riding with?</b><span>Tap the driver – you join his car or bike</span></div><button class="x">✕</button></div><div class="srch"><span>🔍</span><input id="pq" placeholder="Driver's name" autocomplete="off"></div><div class="who" id="pl"></div><div class="help" style="margin-top:10px">Not in the list? Your driver has not added his car yet – ask him to mark <b>🚗 Car</b> on this page, then come back. Or if you are driving: <a href="#" id="pdr">add my car / bike</a>.</div>`);
+  const fill = () => { const q = $('pq').value.trim().toLowerCase(); $('pl').innerHTML = L.filter((p) => !q || p.name.toLowerCase().includes(q)).map((p) => `<button data-p="${p.id}" ${free(p) ? '' : 'disabled style="opacity:.5"'}>${av(p)}<div style="flex:1"><b>${p.mode === 'bike' ? '🏍️' : '🚗'} ${esc(p.name)}</b><div class="help" style="margin:0">${esc(p.area)} · ${esc(whenTxt(p) || 'time to fix')}</div></div><span class="tag ${free(p) ? 'car' : 'full'}">${free(p) ? free(p) + ' free' : 'Full'}</span></button>`).join('') || '<div class="help">No cars or bikes yet.</div>'; $('pl').querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => confirmJoin(byId(b.dataset.p)))); };
+  $('pq').oninput = fill; fill();
+  $('pdr').onclick = (e) => { e.preventDefault(); editPlan('car'); };
+}
+function editPlan(pre) {
   const old = (ME.resp && ME.resp.travel) || {};
-  const T = { mode: old.mode || '', seats: old.seats || 3, area: old.area || '', date: old.date || 'Sat, 12 Dec', time: old.time || '', ret: old.ret !== false, note: old.note || '' };
+  const T = { mode: pre || old.mode || '', seats: old.seats || 3, area: old.area || '', date: old.date || 'Sat, 12 Dec', time: old.time || '', ret: old.ret !== false, note: old.note || '' };
   const opt = (id, list, v) => `<div class="opts" id="${id}">${list.map((x) => `<button class="opt${x === v ? ' on' : ''}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
   const render = () => {
     const m = T.mode;
