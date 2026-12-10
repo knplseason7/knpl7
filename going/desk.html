@@ -189,15 +189,13 @@ main{max-width:1100px;margin:0 auto;padding:14px 14px 100px}
   <div class="st"><b id="s4">0</b><span>Bid Blazers out</span></div>
  </div>
  <div class="bar"><i id="pbar" class="rb"></i></div>
- <div class="tick" id="tick"><span id="tickt"></span></div>
 </header>
 <div id="app">
 <main>
  <div class="banner" id="bn"></div>
- <details class="fd" id="fd"><summary id="fsum">Tables</summary><div class="floor" id="floor" aria-label="Table floor map"></div></details>
- <div class="tools"><input id="q" type="search" placeholder="Find a team or player…"></div>
- <div class="fl"><button class="chip on" data-f="all">All teams</button><button class="chip" data-f="wait">Not arrived</button><button class="chip" data-f="kit">Kit pending</button><button class="chip" data-f="done">Done</button></div>
+ <div class="tools"><input id="q" type="search" placeholder="🔍 Find a team or player"></div>
  <div class="grid" id="grid"></div>
+ <button class="gst" id="gst" style="display:none"></button>
  <div class="note" id="sync">Connecting…</div>
 </main>
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
@@ -277,8 +275,8 @@ $("#bAs").onclick=()=>{$("#pop").classList.remove("show");
 if(CODE)load(true).then(start).catch(()=>{});
 const wide=()=>matchMedia("(min-width:960px)").matches;
 function fixHH(){document.documentElement.style.setProperty("--hh",$("header").offsetHeight+"px")}
-function start(){$("#gate").style.display="none";fixHH();if(wide())$("#fd").open=true;render();if(wide()){$("#ov").classList.add("show");drawSheet()}
- setInterval(async()=>{if(document.activeElement&&document.activeElement.tagName==="INPUT")return;if(await load(false)){render();if(openTeam!==null)drawSheet()}},6000)}
+function start(){$("#gate").style.display="none";fixHH();render();if(wide()){$("#ov").classList.add("show");drawSheet()}
+ setInterval(async()=>{if(document.activeElement&&document.activeElement.tagName==="INPUT")return;if(await load(false)){render();if(openTeam!==null&&!nChg()){DR=mkDraft(openTeam);drawSheet()}else if(openTeam===null&&wide())drawSheet()}},6000)}
 addEventListener("resize",()=>{fixHH();if(!wide()&&openTeam===null)$("#ov").classList.remove("show")});
 
 /* ---- helpers ---- */
@@ -302,8 +300,8 @@ function colz(img){try{const t=img.dataset.t;if(!t)return;if(!COL[t]){const c=do
 window.colz=colz;
 const colorOf=t=>COL[t]||"#4b5fd0";
 
-/* ---- list screen ---- */
-let filter="all",openTeam=null;
+/* ---- list screen: one tile per team, all on one screen ---- */
+let openTeam=null,DR=null;
 function render(){
  const teams=teamNames().filter(isTeam),tb=dk().tables,all=teamNames();
  const VP=D.people.filter(vis),peopleIn=VP.filter(p=>p.checkin).length,conf=VP.length;
@@ -311,69 +309,91 @@ function render(){
  $("#s3").textContent=teams.filter(kitDone).length+"/"+teams.length;
  $("#s4").textContent=teams.reduce((a,t)=>a+(kitOf(t).items.blz?kitOf(t).blz:0),0);
  const pct=teams.length?Math.round(teams.reduce((a,t)=>a+((tb[t]?1:0)+kitCount(t)/KTOT)/2,0)/teams.length*100):0;$("#pbar").style.width=pct+"%";
- const used={};Object.keys(tb).forEach(t=>{used[tb[t].n]=t});const nf=nextFree();
- $("#fsum").innerHTML="<span>Tables · <b>"+Object.keys(tb).length+"</b> of 16 issued"+(nf?" · next free <b>"+nf+"</b>":" · all issued")+"</span>";
- $("#floor").innerHTML=Array.from({length:N},(_,i)=>{const n=i+1,t=used[n];return `<div class="tb ${t?"used":""} ${n===nf?"next":""}" title="${t?esc(t):"Free"}">${t?`<img src="${crest(t)}" alt=""><em>${n}</em>`:n}</div>`}).join("");
- const arr=Object.keys(tb).sort((a,b)=>tb[b].t-tb[a].t).slice(0,6);
- $("#tick").classList.toggle("show",arr.length>0);$("#tickt").textContent=arr.map(t=>"🎉 "+t+" arrived · Table "+tb[t].n).join("      ✦      ");
  const q=$("#q").value.trim().toLowerCase();
- const list=all.filter(t=>{if(q&&!(dispTeam(t)+" "+mem(t).map(p=>p.name).join(" ")).toLowerCase().includes(q))return false;
-  if(filter==="wait")return !inCount(t);if(filter==="kit")return isTeam(t)&&inCount(t)&&!kitDone(t);if(filter==="done")return kitDone(t);return true});
- $("#grid").innerHTML=list.length?list.map(t=>{const c=inCount(t),m=mem(t),kc=kitCount(t),tab=tb[t];
-  const av=m.slice(0,6).map(p=>photo(p,"a"+(p.checkin?" on":""))).join("");
-  const asst=m.some(isAsst);
+ const list=all.filter(t=>t&&(!q||(dispTeam(t)+" "+mem(t).map(p=>p.name).join(" ")).toLowerCase().includes(q)));
+ $("#grid").innerHTML=list.length?list.map(t=>{const c=inCount(t),m=mem(t),kc=kitCount(t),tab=tb[t],nm=dispTeam(t);
   return `<button class="tc ${tab?"in":""} ${kitDone(t)?"done":""} ${openTeam===t?"sel":""}" data-t="${esc(t)}" data-tc style="--tc:${colorOf(t)}">
    <img class="crest" src="${crest(t)}" alt="" data-t="${esc(t)}" onload="colz(this)">
-   <div class="mid"><h3>${esc(dispTeam(t))}</h3><p>${c} of ${m.length} in${isTeam(t)&&!asst?" · no assistant listed":""}</p><div class="av">${av}${m.length>6?`<span class="more">+${m.length-6}</span>`:""}</div></div>
-   ${isTeam(t)?`<div class="tb2">${tab?tab.n:"–"}</div>`:""}
-   ${isTeam(t)?`<div class="mini"><i class="rb" style="width:${kc/KTOT*100}%"></i></div>`:""}</button>`}).join(""):`<div class="empty">No teams match.</div>`;
+   <b class="tn"><span class="sn">${esc(isTeam(t)?nm.split(" ")[0]:"Guests")}</span><span class="fn">${esc(nm)}</span></b><span class="cn">${c} of ${m.length} in</span>
+   ${isTeam(t)?`<i class="tbg">${tab?tab.n:"–"}</i><span class="mini"><i class="rb" style="width:${kc/KTOT*100}%"></i></span>`:""}</button>`}).join(""):`<div class="empty">No teams match.</div>`;
  document.querySelectorAll(".tc").forEach(b=>b.onclick=()=>openSheet(b.dataset.t));
+ const g=$("#gst"),gm=mem(""),show=all.indexOf("")>=0&&(!q||"committee guests".includes(q)||gm.some(p=>p.name.toLowerCase().includes(q)));
+ g.style.display=show?"flex":"none";g.className="gst"+(openTeam===""?" sel":"");g.innerHTML=`<img src="../bidcast/knpl-logo.png" alt=""><b>Committee &amp; Guests</b><span>${gm.filter(p=>p.checkin).length} of ${gm.length} in</span>`;g.onclick=()=>openSheet("");
 }
-document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));c.classList.add("on");filter=c.dataset.f;render()});
 $("#q").oninput=render;
 
-/* ---- team sheet ---- */
-function openSheet(t){openTeam=t;$("#ov").classList.add("show");drawSheet();render()}
-function closeSheet(){openTeam=null;if(!wide())$("#ov").classList.remove("show");else drawSheet();render()}
+/* ---- team sheet: tick things, then press SAVE ---- */
+const KIDS=["blz"].concat(KIT.map(x=>x[0]));
+function mkDraft(t){const k=kitOf(t),chk={};mem(t).forEach(p=>chk[p.id]=!!p.checkin);return {t,chk,tbl:undefined,kit:{items:Object.assign({},k.items),blz:k.blz||0,recv:k.recv||""}}}
+function nChg(){if(!DR)return 0;const t=DR.t,k=kitOf(t);let n=0;
+ mem(t).forEach(p=>{if(DR.chk[p.id]!==!!p.checkin)n++});
+ if(DR.tbl!==undefined)n++;
+ KIDS.forEach(i=>{if(!!DR.kit.items[i]!==!!k.items[i])n++});
+ if(DR.kit.blz!==(k.blz||0))n++;if(DR.kit.recv!==(k.recv||""))n++;return n}
+function openSheet(t){const go=()=>{openTeam=t;DR=mkDraft(t);$("#ov").classList.add("show");drawSheet();render()};
+ if(openTeam!==null&&openTeam!==t&&nChg())confirmBox("You have unsaved changes for "+dispTeam(openTeam)+". Leave them without saving?",go);else go()}
+function closeSheet(force){const f=()=>{openTeam=null;DR=null;if(!wide())$("#ov").classList.remove("show");else drawSheet();render()};
+ if(!force&&nChg())confirmBox("You have unsaved changes. Close without saving?",f);else f()}
 $("#ov").onclick=e=>{if(e.target.id==="ov")closeSheet()};
-function toast(m){const t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#ff4f87;color:#fff;padding:11px 18px;border-radius:14px;z-index:95;font-size:15px;max-width:90%;box-shadow:0 10px 30px #000a";document.body.appendChild(t);setTimeout(()=>t.remove(),3000)}
-async function act(body,after){try{D=norm(await api(body));render();if(openTeam!==null)drawSheet();if(after)after()}catch(e){toast(e.message)}}
+function toast(m,ok){const t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;left:50%;top:14px;transform:translateX(-50%);background:"+(ok?"#1faa62":"#ff4f87")+";color:#fff;padding:11px 20px;border-radius:14px;z-index:95;font-size:16px;font-weight:700;max-width:92%;box-shadow:0 10px 30px #000a";document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 function drawSheet(){
  const t=openTeam;if(!D)return;
- if(t===null){$("#sheet").innerHTML='<div class="ph0"><b>Pick a team</b>Tap a team to welcome its players, issue the table and hand over the kit.</div>';return}
- const m=mem(t),tab=dk().tables[t],k=kitOf(t),kc=kitCount(t),pct=Math.round(kc/KTOT*100),c=inCount(t),team=isTeam(t);
- const sizes={};m.filter(p=>p.checkin).forEach(p=>{const z=szOf(p)||"no size";sizes[z]=(sizes[z]||0)+1});
- const szTxt=Object.keys(sizes).map(z=>sizes[z]+"× "+z).join(" · ")||"nobody checked in yet";
- let h=`<div class="sheet-in" data-tc style="--tc:${colorOf(t)}"><div class="hero"><img class="crest" src="${crest(t)}" alt="" data-t="${esc(t)}" onload="colz(this)"><div><h2>${esc(dispTeam(t))}</h2><small>${c} of ${m.length} players checked in${tab?" · Table "+tab.n:""}</small></div><button class="x" id="cl" aria-label="Close">×</button></div>`;
- h+=`<div class="sec"><h3>1 · Welcome the players</h3><div class="hint">Tap each player as he arrives${team?". The first arrival gets the team its table.":"."}</div><div class="pl">`+m.map(p=>`<button class="pc ${p.checkin?"in":""} ${isAsst(p)?"as":""}" data-id="${esc(p.id)}" data-on="${p.checkin?1:0}">${photo(p,"ph")}<span class="go"></span><span class="z ${szOf(p)?"":"no"}">${esc(szOf(p)||"size?")}</span><b>${esc(p.name)}</b><small>${esc(isAsst(p)?"Auction Assistant":(p.roles||[]).join(", ")||"Guest")}${stOf(p)==="in"||isAsst(p)?"":stOf(p)==="maybe"?" · maybe":" · no reply"}</small></button>`).join("")+`</div></div>`;
+ if(t===null){$("#sheet").innerHTML='<div class="ph0"><b>Pick a team</b>Tap a team, tick the players who arrived and the kit items, then press SAVE.</div>';return}
+ const m=mem(t),tab=dk().tables[t],team=isTeam(t),k=DR.kit,chkN=m.filter(p=>DR.chk[p.id]).length;
+ const sv=nChg(),eff=DR.tbl==="clear"?null:typeof DR.tbl==="number"?DR.tbl:(tab?tab.n:null),nf=nextFree();
+ const sizes={};m.filter(p=>DR.chk[p.id]).forEach(p=>{const z=szOf(p)||"no size";sizes[z]=(sizes[z]||0)+1});
+ const szTxt=Object.keys(sizes).map(z=>sizes[z]+"× "+z).join(" · ")||"nobody in yet";
+ const kc=KIT.filter(x=>k.items[x[0]]).length+(k.items.blz&&k.blz>0?1:0);
+ const any=m.some(p=>p.checkin)||tab||kitCount(t)>0||(kitOf(t).recv||"");
+ let h=`<div class="hero" data-tc style="--tc:${colorOf(t)}"><img class="crest" src="${crest(t)}" alt="" data-t="${esc(t)}" onload="colz(this)"><div><h2>${esc(dispTeam(t))}</h2><small>${chkN} of ${m.length} players in${eff?" · Table "+eff:""}</small></div><button class="x" id="cl" aria-label="Close">×</button></div><div class="sbody">`;
+ h+=`<div class="lb">Players · tap to tick who has arrived</div><div class="pl">`+m.map(p=>`<button class="pc ${DR.chk[p.id]?"in":""} ${isAsst(p)?"as":""}" data-id="${esc(p.id)}">${photo(p,"ph")}<span class="go"></span>${szOf(p)?`<span class="z">${esc(szOf(p))}</span>`:""}${isAsst(p)?'<em class="tg">ASSISTANT</em>':(p.roles||[]).indexOf("Owner")>=0?'<em class="tg o">OWNER</em>':""}<b>${esc(p.name)}</b></button>`).join("")+`</div>`;
  if(team){
-  h+=`<div class="sec"><h3>2 · Table</h3>`;
-  if(tab){h+=`<div class="flip on"><div class="fi"><div class="fa"></div><div class="fb"><div><span>YOUR TABLE</span><b>${tab.n}</b></div></div></div></div><div class="log">Arrival #${tab.o||"-"} · ${new Date(tab.t).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} · by ${esc(tab.by||"desk")}</div><button class="sm" id="chgb">Change table</button><button class="sm" id="clr">Take table back</button><div id="chgbox"></div>`}
-  else{const nf=nextFree();h+=`<div class="flip"><div class="fi"><div class="fa">${nf?"Next free table: <b style='font:800 42px Georgia;margin-left:10px;color:var(--teal)'>"+nf+"</b>":"All tables are issued"}</div></div></div><button class="big" id="tkt" ${nf?"":"disabled"}>Issue table ${nf||""} now</button>`}
-  h+=`</div>`;
-  if(c||tab){
-   h+=`<div class="sec"><div class="kitrow"><div class="ring" style="--p:${pct}"><i>${kc}/${KTOT}</i></div><div><h3 style="margin:0">3 · Team kit</h3><div class="hint" style="margin:2px 0 0">Tap each item as you hand it over</div></div><button class="sm" id="all" style="margin-left:auto">Tick all</button></div>
-   <div class="kit"><div class="k blz ${k.items.blz&&k.blz>0?"on":""}" id="kblz"><div class="ic">👕</div><div><b>Bid Blazer</b><small>${esc(szTxt)}</small></div><div class="stp"><button id="mn" aria-label="fewer">−</button><span>${k.blz}</span><button id="pl" aria-label="more">+</button></div><div class="ck">✓</div></div>
-   ${KIT.map(x=>`<button class="k ${k.items[x[0]]?"on":""}" data-k="${x[0]}" style="--kc:${x[4]}"><div class="ic">${x[1]}</div><div><b>${x[2]}</b><small>${x[3]}</small></div><div class="ck">✓</div></button>`).join("")}</div>
-   <input class="recv" id="rcv" placeholder="Kit received by (name)" value="${esc(k.recv)}" maxlength="40"><div class="stamp ${kitDone(t)?"show":""}">KIT COMPLETE ✔</div></div>`}
+  h+=`<div class="lb">Table</div><div class="trow ${eff?"has":""}"><div class="tnum">${eff||"–"}</div><div class="ttx">${eff?"Table "+eff+(DR.tbl!==undefined?" · pending save":" issued"):chkN?"Issued when you press Save · next free "+(nf||"none"):"Given to the first team member who arrives"}</div>
+   ${eff?`<button class="sm" id="chgb">Change</button><button class="sm" id="clr">Take back</button>`:""}</div><div id="chgbox"></div>`;
+  h+=`<div class="lb">Team kit · ${kc}/${KTOT} <button class="sm" id="all">Tick all</button></div><div class="kit">
+   <div class="k blz ${k.items.blz&&k.blz>0?"on":""}" id="kblz"><div class="ic">👕</div><div><b>Bid Blazer</b><small>${esc(szTxt)}</small></div><div class="stp"><button id="mn" aria-label="fewer">−</button><span>${k.blz}</span><button id="pl" aria-label="more">+</button></div></div>
+   ${KIT.map(x=>`<button class="k ${k.items[x[0]]?"on":""}" data-k="${x[0]}" style="--kc:${x[4]}"><div class="ic">${x[1]}</div><div><b>${x[2]}</b></div><div class="ck">✓</div></button>`).join("")}</div>
+   <input class="recv" id="rcv" placeholder="Kit received by (name)" value="${esc(k.recv)}" maxlength="40">`}
+ h+=`</div><div class="sfoot"><button class="save ${sv?"":"off"}" id="sav" ${sv?"":"disabled"}>${sv?"💾 SAVE  ·  "+sv+" change"+(sv>1?"s":""):"✔ Nothing to save"}</button>${any?`<button class="rm" id="rem">Remove entry</button>`:""}</div>`;
+ const sc=$("#sheet").querySelector(".sbody"),y=sc?sc.scrollTop:0;
+ $("#sheet").innerHTML=h;const nb=$("#sheet").querySelector(".sbody");if(nb)nb.scrollTop=y;
+ $("#cl").onclick=()=>closeSheet();
+ document.querySelectorAll(".pc").forEach(b=>b.onclick=()=>{DR.chk[b.dataset.id]=!DR.chk[b.dataset.id];chime([DR.chk[b.dataset.id]?659:440]);drawSheet()});
+ const cb=$("#chgb");if(cb)cb.onclick=()=>{const u=new Set(Object.values(dk().tables).filter(x=>x!==tab).map(x=>x.n));let b="<div class='chg'>";for(let i=1;i<=N;i++)if(!u.has(i))b+=`<button data-n="${i}">${i}</button>`;$("#chgbox").innerHTML=b+"</div>";document.querySelectorAll("#chgbox button").forEach(x=>x.onclick=()=>{DR.tbl=+x.dataset.n===(tab&&tab.n)?undefined:+x.dataset.n;drawSheet()})};
+ const cr=$("#clr");if(cr)cr.onclick=()=>{DR.tbl=tab?"clear":undefined;drawSheet()};
+ document.querySelectorAll(".k[data-k]").forEach(b=>b.onclick=()=>{k.items[b.dataset.k]=!k.items[b.dataset.k];drawSheet()});
+ if(team){
+  $("#pl").onclick=e=>{e.stopPropagation();k.blz=Math.min(30,k.blz+1);k.items.blz=true;drawSheet()};
+  $("#mn").onclick=e=>{e.stopPropagation();k.blz=Math.max(0,k.blz-1);if(k.blz<1)k.items.blz=false;drawSheet()};
+  $("#kblz").onclick=e=>{if(e.target.closest(".stp"))return;k.items.blz=!k.items.blz;if(k.items.blz&&k.blz<1)k.blz=Math.max(1,chkN);drawSheet()};
+  $("#all").onclick=()=>{KIDS.forEach(i=>k.items[i]=true);if(k.blz<1)k.blz=Math.max(1,chkN);drawSheet()};
+  $("#rcv").oninput=e=>{k.recv=e.target.value;const s=$("#sav"),n=nChg();s.disabled=!n;s.classList.toggle("off",!n);s.textContent=n?"💾 SAVE  ·  "+n+" change"+(n>1?"s":""):"✔ Nothing to save"};
  }
- h+=`</div>`;
- $("#sheet").innerHTML=h;
- $("#cl").onclick=closeSheet;
- document.querySelectorAll(".pc").forEach(b=>b.onclick=async()=>{const on=b.dataset.on==="1";b.disabled=true;
-  try{D=norm(await api({fn:"aCheckin",id:b.dataset.id,undo:on}));
-   if(!on){chime([523,659]);if(team&&!dk().tables[t]){D=norm(await api({fn:"aDeskTable",team:t}));ceremony(t)}}
-   render();drawSheet()}catch(e){toast(e.message);b.disabled=false}});
- const tk=$("#tkt");if(tk)tk.onclick=()=>act({fn:"aDeskTable",team:t},()=>ceremony(t));
- const cb=$("#chgb");if(cb)cb.onclick=()=>{const u=new Set(Object.values(dk().tables).map(x=>x.n));let b="<div class='log'>Pick a free table:</div><div class='chg'>";for(let i=1;i<=N;i++)if(!u.has(i))b+=`<button data-n="${i}">${i}</button>`;$("#chgbox").innerHTML=b+"</div>";document.querySelectorAll("#chgbox button").forEach(x=>x.onclick=()=>act({fn:"aDeskTableSet",team:t,n:+x.dataset.n}))};
- const cr=$("#clr");if(cr)cr.onclick=()=>confirmBox("Take table "+tab.n+" back from "+t+"? It goes to the next team that checks in.",()=>act({fn:"aDeskTableClear",team:t}));
- document.querySelectorAll(".k[data-k]").forEach(b=>b.onclick=()=>kit({item:b.dataset.k,on:!k.items[b.dataset.k]}));
- const pl=$("#pl");if(pl){pl.onclick=e=>{e.stopPropagation();kit({blz:k.blz+1})};$("#mn").onclick=e=>{e.stopPropagation();kit(k.blz<=1?{blz:0,item:"blz",on:false}:{blz:k.blz-1})};
-  $("#kblz").onclick=e=>{if(e.target.closest(".stp"))return;kit(Object.assign({item:"blz",on:!k.items.blz},k.blz<1?{blz:Math.max(1,c)}:{}))};
-  $("#all").onclick=()=>kit({all:true,blz:k.blz||Math.max(1,c)});
-  $("#rcv").onchange=e=>act({fn:"aDeskKit",team:t,recv:e.target.value})}
+ $("#sav").onclick=save;
+ const rm=$("#rem");if(rm)rm.onclick=()=>confirmBox("Remove ALL entries of "+dispTeam(t)+" (check-ins, table and kit)? This clears them for every desk.",()=>removeEntry(t));
 }
-function kit(extra){const t=openTeam,was=kitDone(t);act(Object.assign({fn:"aDeskKit",team:t},extra),()=>{const now=kitDone(t);chime(now?[784,988,1175]:[740]);if(now&&!was){burst(160);speak("Kit complete for "+t)}})}
+async function save(){const t=openTeam,s=DR,b=$("#sav");b.disabled=true;b.textContent="Saving…";
+ try{let issued=false,was=kitDone(t);
+  for(const p of mem(t))if(s.chk[p.id]!==!!p.checkin)D=norm(await api({fn:"aCheckin",id:p.id,undo:!s.chk[p.id]}));
+  if(isTeam(t)){const tab=dk().tables[t],anyIn=mem(t).some(p=>s.chk[p.id]);
+   if(s.tbl==="clear"){if(tab)D=norm(await api({fn:"aDeskTableClear",team:t}))}
+   else if(typeof s.tbl==="number")D=norm(await api({fn:"aDeskTableSet",team:t,n:s.tbl}));
+   else if(anyIn&&!tab){D=norm(await api({fn:"aDeskTable",team:t}));issued=true}
+   const k0=kitOf(t);
+   for(const i of KIDS)if(!!s.kit.items[i]!==!!k0.items[i])D=norm(await api({fn:"aDeskKit",team:t,item:i,on:!!s.kit.items[i]}));
+   if(s.kit.blz!==(k0.blz||0))D=norm(await api({fn:"aDeskKit",team:t,blz:s.kit.blz}));
+   if(s.kit.recv!==(k0.recv||""))D=norm(await api({fn:"aDeskKit",team:t,recv:s.kit.recv}));
+  }
+  render();toast("Saved ✔",true);chime([784,988]);
+  if(issued)ceremony(t);else if(kitDone(t)&&!was){burst(160);speak("Kit complete for "+t)}
+  closeSheet(true)
+ }catch(e){toast(e.message);await load(false);render();DR=mkDraft(t);drawSheet()}}
+async function removeEntry(t){try{
+  for(const p of mem(t))if(p.checkin)D=norm(await api({fn:"aCheckin",id:p.id,undo:true}));
+  if(isTeam(t)){if(dk().tables[t])D=norm(await api({fn:"aDeskTableClear",team:t}));const k0=kitOf(t);
+   for(const i of KIDS)if(k0.items[i])D=norm(await api({fn:"aDeskKit",team:t,item:i,on:false}));
+   if(k0.blz)D=norm(await api({fn:"aDeskKit",team:t,blz:0}));if(k0.recv)D=norm(await api({fn:"aDeskKit",team:t,recv:""}))}
+  DR=mkDraft(t);render();drawSheet();toast("Entry removed",true)}catch(e){toast(e.message)}}
 function confirmBox(msg,yes){$("#mdl").innerHTML=`<div style="font-size:16px">${esc(msg)}</div><div class="row"><button id="n">Cancel</button><button class="y" id="y">Yes</button></div>`;$("#ov2").classList.add("show");$("#n").onclick=()=>$("#ov2").classList.remove("show");$("#y").onclick=()=>{$("#ov2").classList.remove("show");yes()}}
 
 /* ---- sound, voice, confetti, arrival ceremony ---- */
@@ -397,106 +417,108 @@ $("#bCsv").onclick=e=>{const tb=dk().tables;copy(["Team,Table,Players in,Players
 $("#bMsg").onclick=e=>{const T=teamNames().filter(isTeam),w=T.filter(t=>!inCount(t));copy("KNPL-7 check-in status\nPlayers in: "+D.people.filter(p=>p.checkin).length+" · Tables issued: "+Object.keys(dk().tables).length+"/16 · Kits complete: "+T.filter(kitDone).length+"/"+T.length+"\n"+(w.length?"Yet to arrive: "+w.join(", "):"All teams are in."),e.target)};
 </script>
 <style>
-/* ===== fit-to-screen layout: the page never scrolls; header stays, the list and the sheet scroll inside ===== */
+/* ===== ONE SCREEN: nothing scrolls on the list; the sheet has a fixed Save bar ===== */
 html,body{height:100%}
 body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;min-height:0}
-header{position:relative;flex:none;padding:8px 12px 8px}
+header{position:relative;flex:none;padding:7px 10px}
 .top{flex-wrap:nowrap;gap:10px}
-.top img{width:38px;height:38px}
-.top .tt{min-width:0}
-.top h1{font-size:21px;white-space:nowrap}
-.top small{font-size:10px;letter-spacing:.16em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mnu{margin-left:auto;flex:none;width:42px;height:42px;border-radius:12px;border:1.5px solid #fff5;background:#ffffff16;font-size:24px;line-height:1;padding:0}
-.pop{position:absolute;right:10px;top:56px;z-index:40;background:var(--bg3);border:1px solid var(--line);border-radius:16px;padding:12px;width:min(310px,92vw);display:none;box-shadow:0 14px 40px #000c;flex-direction:column;gap:8px}
+.top img{width:34px;height:34px}
+.top h1{font-size:19px;white-space:nowrap}
+.top small{font-size:9.5px;letter-spacing:.16em;margin-top:2px;white-space:nowrap}
+.mnu{margin-left:auto;flex:none;width:40px;height:40px;border-radius:12px;border:1.5px solid #fff5;background:#ffffff16;font-size:22px;line-height:1;padding:0}
+.pop{position:absolute;right:10px;top:52px;z-index:40;background:var(--bg3);border:1px solid var(--line);border-radius:16px;padding:12px;width:min(310px,92vw);display:none;box-shadow:0 14px 40px #000c;flex-direction:column;gap:8px}
 .pop.show{display:flex}
 .pop label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:5px}
 .pop input{border:1px solid #fff4;background:#ffffff14;color:#fff;border-radius:10px;padding:10px;font:inherit}
 .pop button{border:1.5px solid #ffffff44;background:#ffffff10;border-radius:12px;padding:11px 12px;font-size:15px;text-align:left}
-.stats{margin-top:8px;gap:6px}
-.st{padding:5px 3px;border-radius:11px}
-.st b{font-size:19px}.st span{font-size:10.5px}
-.bar{height:5px;margin-top:8px}
-.tick{margin-top:6px;font-size:12.5px;padding:3px 0}
-#app{flex:1;min-height:0;display:flex;position:relative}
-main{flex:1;min-width:0;max-width:none;margin:0;overflow-y:auto;overflow-x:hidden;padding:10px 12px 18px;-webkit-overflow-scrolling:touch}
-.fd{margin:0 0 8px;background:#ffffff0c;border:1px solid var(--line);border-radius:14px;padding:0 10px}
-.fd summary{cursor:pointer;padding:9px 2px;font-size:14px;color:var(--gold2);list-style:none;display:flex;justify-content:space-between;align-items:center}
-.fd summary::after{content:"▾";color:var(--mute)}.fd[open] summary::after{content:"▴"}
-.fd summary::-webkit-details-marker{display:none}
-.floor{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:0 0 10px}
-.tb{aspect-ratio:1.1;border-radius:10px;font-size:14px}
-.tools{margin-bottom:8px}
-.tools input{padding:10px 12px;border-radius:12px}
-.fl{margin-bottom:10px;padding-bottom:2px}
-.chip{padding:7px 12px;font-size:13.5px}
-.foot{display:none}
-.note{margin-top:12px}
-.grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
-.tc{display:grid;grid-template-columns:50px 1fr auto;grid-template-areas:"c m b" "p p p";align-items:center;gap:4px 10px;padding:10px 12px 12px;border-radius:16px;min-height:0}
-.tc .crest{grid-area:c;width:50px;height:50px}
-.tc .mid{grid-area:m;min-width:0;position:relative;z-index:1}
-.tc h3{font-size:16px;line-height:1.12;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.tc p{font-size:12.5px;margin:2px 0 0}
-.tc .tb2{grid-area:b;min-width:44px;height:44px;border-radius:13px;font-size:23px;position:relative;z-index:1}
-.tc .av{margin-top:6px;min-height:26px;padding-bottom:0}
-.tc .av .a{width:26px;height:26px;margin-left:-6px;font-size:10px}
-.tc .mini{grid-area:p;margin-top:4px;height:6px}
-.tc.done::before{left:auto;right:10px;bottom:auto;top:8px;font-size:10px;padding:2px 6px}
-/* sheet */
-.sheet{max-height:94vh;max-height:94dvh;padding-bottom:24px}
-.hero{position:sticky;top:0;z-index:4;padding:12px 56px 12px 14px}
-.hero .crest{width:60px;height:60px}
-.hero h2{font-size:21px;line-height:1.1}
-.hero small{font-size:13px}
-.x{top:10px;right:10px}
-.sec{margin:10px 10px 0;padding:11px;border-radius:16px}
-.sec h3{margin-bottom:8px;font-size:13px}
-.pl{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
-.pc .ph{aspect-ratio:1/1}
-.pc b{font-size:13px;padding:5px 5px 1px}
-.pc small{font-size:11px;padding:0 5px 6px}
-.pc.as{border-color:#b5a4ff88}
-.pc.as small{color:#c9bcff}
-.flip{height:112px}
-.fb b{font-size:64px}
-.big{min-height:52px;font-size:18px;margin-top:10px}
-.kit{gap:7px}
-.k{padding:9px 10px;border-radius:14px;gap:9px}
-.k .ic{font-size:24px;width:30px}
-.k b{font-size:14px}.k small{font-size:12px}
-.k .ck{width:26px;height:26px;font-size:14px}
-.kitrow{margin-bottom:9px}
-.ring{width:58px;height:58px}.ring i{width:44px;height:44px;font-size:13px}
-.stp button{width:38px;height:38px}
-.stamp{padding:9px;font-size:19px;margin-top:9px}
-.ph0{padding:60px 20px}
+.stats{margin-top:7px;gap:6px}
+.st{padding:4px 2px;border-radius:10px}
+.st b{font-size:17px}.st span{font-size:10px}
+.bar{height:4px;margin-top:7px}
+#app{flex:1;min-height:0;display:flex}
+main{flex:1;min-width:0;max-width:none;margin:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:8px 10px 10px}
+.foot,.floor,.fd,.fl,.tick{display:none!important}
+.banner{padding:6px 10px;font-size:12.5px;margin-bottom:6px}
+.tools{margin-bottom:8px;flex:none}
+.tools input{padding:9px 12px;border-radius:12px;font-size:15px}
+.note{margin:6px 0 0;font-size:11px;flex:none}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(84px,1fr);gap:6px;flex:1 0 auto;min-height:0}
+.tc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 3px 9px;text-align:center;border-radius:14px;min-height:0;border-width:2px}
+.tc::after{width:90px;height:90px;right:-24px;top:-24px}
+.tc .crest{width:min(44px,72%);height:auto;aspect-ratio:1}
+.tc .tn{font:700 11.5px/1.1 system-ui;color:#fff;max-width:100%}
+.tc .fn{display:none}
+.tc .cn{font-size:10.5px;color:#dfe6ff;position:relative;z-index:1}
+.tc .tbg{position:absolute;top:4px;right:4px;min-width:22px;height:22px;padding:0 3px;border-radius:8px;display:grid;place-items:center;font:800 13px Georgia,serif;font-style:normal;color:#fff9;background:#ffffff18;border:1.5px dashed #fff5;z-index:2}
+.tc.in .tbg{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#2a1800;border:1.5px solid #fff;animation:none}
+.tc .mini{position:absolute;left:9px;right:9px;bottom:4px;height:4px;margin:0;display:block}
+.tc.done::before{content:"✔";left:4px;top:4px;bottom:auto;right:auto;width:20px;height:20px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:12px;letter-spacing:0}
+/* sheet: header, scrolling-if-needed body, fixed Save bar */
+.sheet{display:flex;flex-direction:column;overflow:hidden;padding:0;max-height:none}
+.hero{flex:none;padding:8px 54px 8px 12px;gap:10px}
+.hero .crest{width:46px;height:46px}
+.hero h2{font-size:19px;line-height:1.1}
+.hero small{font-size:12.5px}
+.x{top:8px;right:8px;width:38px;height:38px}
+.sbody{flex:1;min-height:0;overflow-y:auto;padding:4px 10px 8px}
+.lb{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);margin:7px 2px 4px;display:flex;align-items:center;justify-content:space-between}
+.pl{grid-template-columns:repeat(4,1fr);gap:6px}
+.pc{border-radius:12px;border-width:2px}
+.pc .ph{aspect-ratio:1/.75;font-size:22px}
+.gst{flex:none;margin-top:6px;display:flex;align-items:center;gap:10px;border:2px solid #ffffff22;border-radius:14px;background:#ffffff0d;padding:6px 12px;color:#fff;font:inherit}
+.gst img{width:28px;height:28px;object-fit:contain;background:#fff;border-radius:50%}
+.gst b{font-size:14px}.gst span{margin-left:auto;font-size:12px;color:var(--mute)}
+.gst.sel{border-color:var(--gold)}
+.pc b{font-size:11px;padding:3px 3px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .z{top:3px;left:3px;font-size:10px;padding:1px 6px;border-radius:6px}
+.pc .go{width:22px;height:22px;right:3px;top:3px}
+.pc .tg{position:absolute;left:0;right:0;bottom:19px;font:800 8.5px system-ui;letter-spacing:.08em;background:#7a5cffcc;color:#fff;text-align:center;font-style:normal;padding:1px 0}
+.pc .tg.o{background:#f5b731dd;color:#241500}
+.pc.as{border-color:#b5a4ff99}
+.trow{display:flex;align-items:center;gap:10px;border:1.5px dashed #ffffff33;border-radius:14px;padding:4px 10px}
+.trow.has{border:2px solid var(--gold);background:linear-gradient(135deg,#f5b73122,#ff4f8722)}
+.tnum{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:900 28px Georgia,serif;color:#ffffff66;background:#ffffff12;flex:none}
+.trow.has .tnum{background:linear-gradient(135deg,var(--gold),var(--org),var(--pink));color:#2a1100}
+.ttx{font-size:13px;color:var(--mute);flex:1;line-height:1.25}.trow.has .ttx{color:#fff}
+.sm{padding:6px 4px;font-size:13px;white-space:nowrap}
+.chg{margin-top:6px}.chg button{width:38px;height:38px;font-size:15px}
+.kit{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.k{padding:4px 7px;gap:6px;border-radius:12px;border-width:2px;min-height:38px}
+.k .ic{font-size:18px;width:22px}
+.k b{font-size:13px}.k small{font-size:11.5px}
+.k .ck{width:24px;height:24px;font-size:13px;border-width:2px}
+.blz{grid-column:1/-1}
+.stp button{width:36px;height:36px;font-size:22px}.stp span{font-size:21px;min-width:24px}
+.recv{margin-top:6px;padding:8px 12px;border-radius:12px}
+.sfoot{flex:none;display:flex;gap:8px;align-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#0c1430;border-top:1px solid var(--line)}
+.save{flex:1;min-height:52px;border:0;border-radius:15px;font:800 18px Georgia,serif;color:#04210f;background:linear-gradient(135deg,#46e58f,#2ee6c1);box-shadow:0 6px 18px #2ee6c155}
+.save.off{background:#ffffff1a;color:var(--mute);box-shadow:none;font-size:15px}
+.rm{flex:none;border:1.5px solid #ff4f8788;background:transparent;color:#ff9ab0;border-radius:12px;padding:12px 10px;font-size:13px}
+.ph0{padding:50px 20px}
 @media(max-width:959px){
- #ov{align-items:flex-end}
- .sheet{border-radius:0;max-height:none;height:100vh;height:100dvh}
- .kitrow .sm{white-space:nowrap}
- .kit{grid-template-columns:1fr}.blz{grid-column:auto}
- .pl{grid-template-columns:repeat(3,1fr)}
- .tb{aspect-ratio:1}
- .top h1{font-size:19px}
+ .sheet{border-radius:0;height:100vh;height:100dvh}
+ #ov{align-items:stretch}
 }
-@media(max-width:380px){.pl{grid-template-columns:repeat(2,1fr)}.st span{font-size:9.5px}.st b{font-size:17px}}
-@media(max-height:620px){#cer .pp{display:none}#cer .cr{width:110px;height:110px}}
+@media(max-width:340px){.pl{grid-template-columns:repeat(3,1fr)}.st span{font-size:9px}}
+@media(max-height:620px){#cer .pp{display:none}#cer .cr{width:110px;height:110px}.pc .ph{aspect-ratio:1/.7}}
 @media(min-width:960px){
- :root{--pw:min(580px,45vw)}
+ :root{--pw:min(600px,46vw)}
  .top h1{font-size:23px}
- .stats{position:absolute;left:50%;top:9px;transform:translateX(-50%);margin:0;width:min(560px,46vw);gap:8px}
- header{height:64px}
+ header{height:62px}
+ .stats{position:absolute;left:50%;top:9px;transform:translateX(-50%);margin:0;width:min(520px,44vw);gap:8px}
  .bar{position:absolute;left:0;right:0;bottom:0;height:4px;margin:0;border-radius:0}
- .tick{display:none!important}
+ main{padding:10px 14px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));grid-auto-rows:minmax(96px,1fr);gap:8px}
+ .tc .crest{width:52px}
+ .tc .tn{font-size:13px}.tc .sn{display:none}.tc .fn{display:inline}
  #ov{display:block!important;position:static;flex:none;width:var(--pw);background:var(--bg2);border-left:1px solid var(--line);overflow:hidden}
- .sheet{max-width:none;border-radius:0;max-height:none;height:100%;animation:none;padding-bottom:30px}
+ .sheet{max-width:none;border-radius:0;height:100%;animation:none}
  .x{display:none}
- .hero{padding-right:14px}
- .floor{grid-template-columns:repeat(16,1fr)}.tb{aspect-ratio:1;font-size:13px;border-radius:8px}
- .tb em{font-size:10px}
- .pop{top:54px}
+ .hero{padding-right:12px}
+ .pl{grid-template-columns:repeat(5,1fr)}
+ .kit{grid-template-columns:repeat(3,1fr)}
+ .pop{top:52px}
 }
-@media(min-width:960px) and (max-height:700px){.hero .crest{width:50px;height:50px}.hero h2{font-size:19px}.flip{height:92px}.fb b{font-size:54px}}
 </style>
 </body>
 </html>
