@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KNPL-7 Registration Desk</title>
+<meta name="claude:search" content="A check-in desk for a cricket league's auction day. Staff tap a team, get the next free table number in first-come order with a flip-card reveal, and tick off every item in the team kit. It has live counters, a table floor map and a kit progress ring in maroon and gold. Also called auction pass check-in or team registration desk.">
+<style>
+:root{--mar:#6e1f2e;--deep:#2b1620;--gold:#d9a52b;--gold2:#f3d27a;--cream:#fbf3e0;--ink:#2a1a1f;--ok:#1f8a4c;--line:#e8d9b8;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--cream:#1b1217;--card:#2a1c23;--ink:#f6ead6;--line:#4a3540}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,serif;margin:0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<style>
+header{background:linear-gradient(135deg,var(--deep),var(--mar));color:#fff;padding:14px 16px 18px;position:sticky;top:0;z-index:5;box-shadow:0 4px 16px #0004}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:22px;color:var(--gold2);letter-spacing:.02em}
+.top small{opacity:.8;display:block;font-size:12px;letter-spacing:.18em}
+.vol{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px}
+.vol input{border:1px solid #fff5;background:#ffffff18;color:#fff;border-radius:8px;padding:6px 9px;width:130px;font:inherit}
+.vol input::placeholder{color:#fffa}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.st{background:#ffffff14;border:1px solid #ffffff22;border-radius:12px;padding:8px 6px;text-align:center}
+.st b{display:block;font:700 22px Georgia,serif;color:var(--gold2)}
+.st span{font-size:11px;opacity:.85}
+.bar{height:6px;background:#ffffff22;border-radius:9px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .6s}
+</style>
+<header>
+ <div class="top"><div><h1>Registration Desk</h1><small>KNPL-7 MEGA AUCTION · CHECK-IN</small></div>
+ <label class="vol">Desk member <input id="vol" placeholder="Your name" maxlength="24"></label></div>
+ <div class="stats">
+  <div class="st"><b id="s1">0/16</b><span>Checked in</span></div>
+  <div class="st"><b id="s2">0/16</b><span>Tables issued</span></div>
+  <div class="st"><b id="s3">0/16</b><span>Kits complete</span></div>
+  <div class="st"><b id="s4">0</b><span>Bid Blazers out</span></div>
+ </div>
+ <div class="bar"><i id="pbar"></i></div>
+</header>
+
+<style>
+main{max-width:980px;margin:0 auto;padding:14px 14px 90px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input{flex:1;min-width:160px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 13px;font:inherit}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font-size:14px}
+.chip.on{background:var(--mar);color:#fff;border-color:var(--mar)}
+.floor{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:0 0 14px}
+.tb{aspect-ratio:1;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;font:700 15px Georgia,serif;color:#9a8a78;background:var(--card);transition:.4s}
+.tb.used{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--deep);border:2px solid var(--gold);transform:scale(1.04);box-shadow:0 3px 10px #d9a52b66}
+.tb.next{border-color:var(--mar);color:var(--mar);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #6e1f2e22}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.tc{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px;text-align:left;color:var(--ink);position:relative;transition:transform .15s,box-shadow .15s}
+.tc:active{transform:scale(.98)}
+.tc:hover{box-shadow:0 6px 18px #0002}
+.tc h3{font-size:16px;line-height:1.15;padding-right:46px}
+.tc p{margin:3px 0 8px;font-size:13px;opacity:.75}
+.badge{position:absolute;right:10px;top:10px;min-width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:700 19px Georgia,serif;background:#00000010;color:#9a8a78;border:2px dashed var(--line)}
+.tc.in .badge{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--deep);border:2px solid var(--gold)}
+.mini{height:7px;border-radius:9px;background:var(--line);overflow:hidden}
+.mini i{display:block;height:100%;background:var(--ok);width:0;transition:width .5s}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:#00000012;margin-right:4px}
+.tag.ok{background:#1f8a4c22;color:var(--ok);font-weight:600}
+.tag.go{background:#d9a52b33;color:#8a6200;font-weight:600}
+.tc.done{border-color:var(--ok)}
+.empty{opacity:.6;text-align:center;padding:30px}
+.note{font-size:12px;opacity:.7;margin-top:18px;text-align:center}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 12px;display:flex;gap:8px;justify-content:center;z-index:4}
+.foot button{border:1.5px solid var(--mar);background:transparent;color:var(--mar);border-radius:10px;padding:8px 12px;font-size:14px}
+</style>
+<main>
+ <div class="floor" id="floor" aria-label="Table floor map"></div>
+ <div class="tools"><input id="q" type="search" placeholder="Find a team or owner…">
+  <button class="chip on" data-f="all">All</button><button class="chip" data-f="wait">Not arrived</button><button class="chip" data-f="kit">Kit pending</button><button class="chip" data-f="done">Done</button></div>
+ <div class="grid" id="grid"></div>
+ <div class="note" id="sync">Saving on this device.</div>
+</main>
+<div class="foot"><button id="bCsv">Copy list (CSV)</button><button id="bMsg">Copy status message</button></div>
+
+<style>
+.ov{position:fixed;inset:0;background:#000a;display:none;z-index:20;align-items:flex-end;justify-content:center}
+.ov.show{display:flex}
+.sheet{background:var(--cream);width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px 26px;animation:up .28s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sh{display:flex;align-items:center;gap:10px}
+.sh h2{font-size:22px;color:var(--mar)}
+.x{margin-left:auto;border:0;background:#0001;width:38px;height:38px;border-radius:50%;font-size:20px;color:var(--ink)}
+.step{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.step h3{font-size:15px;letter-spacing:.06em;color:var(--mar);margin-bottom:8px}
+.big{width:100%;border:0;border-radius:14px;padding:16px;font:700 18px Georgia,serif;color:#fff;background:linear-gradient(135deg,var(--mar),#9a2b40);box-shadow:0 6px 16px #6e1f2e55}
+.big:active{transform:scale(.98)}
+.big.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--deep);box-shadow:0 6px 16px #d9a52b55}
+.big[disabled]{opacity:.5}
+.flip{perspective:900px;height:150px}
+.fi{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+.flip.on .fi{transform:rotateY(180deg)}
+.fa,.fb{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:grid;place-items:center;text-align:center}
+.fb{transform:rotateY(180deg);background:linear-gradient(135deg,var(--deep),var(--mar));color:var(--gold2);border:3px solid var(--gold)}
+.fb b{font:700 78px/1 Georgia,serif;display:block}
+.fb span{font-size:12px;letter-spacing:.25em;color:#fff}
+.fa{background:var(--card);border:2px dashed var(--line);color:#9a8a78;font-size:14px}
+.kit{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.k{display:flex;align-items:center;gap:9px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:11px;text-align:left;transition:.2s;position:relative}
+.k .ic{font-size:24px;width:34px;text-align:center}
+.k b{display:block;font-size:14px;line-height:1.15}
+.k small{opacity:.7;font-size:12px}
+.k .ck{margin-left:auto;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:15px;color:transparent;flex:none}
+.k.on{border-color:var(--ok);background:#1f8a4c14}
+.k.on .ck{background:var(--ok);border-color:var(--ok);color:#fff;animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.35)}}
+.k.lock{opacity:.5}
+.blz{grid-column:1/-1}
+.stp{display:flex;align-items:center;gap:8px;margin-left:auto}
+.stp button{width:38px;height:38px;border-radius:50%;border:2px solid var(--mar);background:transparent;color:var(--mar);font-size:22px;line-height:1}
+.stp span{min-width:26px;text-align:center;font:700 22px Georgia,serif}
+.ring{--p:0;width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:none;transition:.4s}
+.ring i{width:48px;height:48px;border-radius:50%;background:var(--cream);display:grid;place-items:center;font:700 14px system-ui;font-style:normal}
+.row{display:flex;gap:10px;align-items:center}
+.recv{width:100%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px;font:inherit;margin-top:8px}
+.stamp{margin-top:12px;text-align:center;border:3px double var(--ok);color:var(--ok);border-radius:14px;padding:12px;font:700 20px Georgia,serif;letter-spacing:.12em;transform:rotate(-2deg);animation:stampin .5s;display:none}
+.stamp.show{display:block}
+@keyframes stampin{from{transform:scale(2) rotate(-12deg);opacity:0}}
+.sm{border:0;background:transparent;color:var(--mar);text-decoration:underline;font-size:13px;padding:6px}
+.log{font-size:12px;opacity:.7;margin-top:8px}
+.mdl{background:var(--card);border-radius:18px;padding:18px;max-width:340px;margin:auto;text-align:center}
+.mdl .row{margin-top:12px}.mdl .row button{flex:1;padding:11px;border-radius:10px;border:1.5px solid var(--mar);background:transparent;color:var(--mar)}
+.mdl .row .y{background:var(--mar);color:#fff}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:40}
+.chg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chg button{width:40px;height:40px;border-radius:10px;border:2px solid var(--gold);background:var(--card);color:var(--ink);font:700 15px Georgia,serif}
+</style>
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<div class="ov" id="ov2" style="align-items:center"><div class="mdl" id="mdl"></div></div>
+<canvas id="cf"></canvas>
+
+<script>
+const TEAMS=[["Ayodhya Warriors","DM"],["Devils of Chithrakoot","Bala"],["Gandhara Giants","Nikhil"],["Guardians of Kamboja","Sunil"],["Jaguars of Jhansi","Hari"],["Kaaliyanz of Dwaraka","Jithu"],["Kalinga United","HK"],["Knights of Kanchi","Haridas"],["Kombans of Pataleeputhra","Ivish"],["Kurukshetra Yodhas","Harikuttan"],["Madhura Mavericks","Kris"],["Mighty Mithilas","HG"],["Panchaala Panthers","Midhun Pan"],["Spartans of Nalanda","Mampally"],["Vamos Vrindavan","Muttas"],["Varahas of Vijayanagara","Umesh"]].map((t,i)=>({id:"t"+String(i+1).padStart(2,"0"),name:t[0],owner:t[1]}));
+const KIT=[["baton","🏏","ATTENTION baton","1"],["legion","🧩","LEGION board","1 + puzzle blocks"],["planner","📒","Planner set","1 full set"],["pencils","✏️","Pencils","2"],["notepad","📝","Notepad","1"],["water","💧","Water bottles","3"],["card","🔢","Table number card","1"]];
+const N=16;
+let S={};            // id -> team state
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function blank(t){return {id:t.id,in:false,order:0,time:0,table:0,blz:0,kit:{},recv:"",by:"",kitTime:0}}
+function get(id){return S[id]||(S[id]=blank(TEAMS.find(t=>t.id===id)))}
+let vol="";try{vol=localStorage.getItem("knpl_desk_vol")||""}catch(e){}
+$("#vol").value=vol;$("#vol").oninput=e=>{vol=e.target.value;try{localStorage.setItem("knpl_desk_vol",vol)}catch(x){}};
+try{const j=JSON.parse(localStorage.getItem("knpl_desk_state")||"{}");S=j||{}}catch(e){S={}}
+let DB=null,coll=null;
+function persistLocal(){try{localStorage.setItem("knpl_desk_state",JSON.stringify(S))}catch(e){}}
+function save(id){persistLocal();if(coll){coll.doc(id).set(JSON.parse(JSON.stringify(S[id]))).catch(()=>setSync("Saved here only. Shared sync failed.",false))}}
+function setSync(m,ok){$("#sync").textContent=m;$("#sync").style.color=ok?"var(--ok)":""}
+(async()=>{try{DB=await claude.use("db");if(!DB)return;coll=DB.collection("desk_teams");
+ coll.onSnapshot(sn=>{sn.docs.forEach(d=>{const v=d.data();if(v&&v.id)S[v.id]=Object.assign({},v)});persistLocal();render();if(openId)drawSheet(false);setSync("Live: shared with all desk members.",true)},()=>setSync("Saving on this device only.",false))}catch(e){}})();
+
+function kitCount(t){let n=0;KIT.forEach(k=>{if(t.kit[k[0]])n++});return n+(t.blz>0&&t.kit.blz?1:0)}
+const KTOT=KIT.length+1;
+function kitDone(t){return t.in&&kitCount(t)===KTOT}
+function usedTables(){const u={};Object.values(S).forEach(t=>{if(t.in&&t.table)u[t.table]=t.id});return u}
+function nextFree(){const u=usedTables();for(let i=1;i<=N;i++)if(!u[i])return i;return 0}
+
+let filter="all";
+function render(){
+ const ts=TEAMS.map(t=>[t,get(t.id)]);
+ const ci=ts.filter(x=>x[1].in).length,kd=ts.filter(x=>kitDone(x[1])).length;
+ const bl=ts.reduce((a,x)=>a+(x[1].kit.blz?x[1].blz:0),0);
+ $("#s1").textContent=ci+"/16";$("#s2").textContent=ci+"/16";$("#s3").textContent=kd+"/16";$("#s4").textContent=bl;
+ const pct=Math.round(ts.reduce((a,x)=>a+(x[1].in?(1+kitCount(x[1])/KTOT):0),0)/(N*2)*100);$("#pbar").style.width=pct+"%";
+ const u=usedTables(),nf=nextFree();
+ $("#floor").innerHTML=Array.from({length:N},(_,i)=>{const n=i+1;return `<div class="tb ${u[n]?"used":""} ${n===nf?"next":""}" title="${u[n]?esc(TEAMS.find(t=>t.id===u[n]).name):"Free"}">${n}</div>`}).join("");
+ const q=$("#q").value.trim().toLowerCase();
+ const list=ts.filter(([t,s])=>{
+  if(q&&!(t.name+" "+t.owner).toLowerCase().includes(q))return false;
+  if(filter==="wait")return !s.in;if(filter==="kit")return s.in&&!kitDone(s);if(filter==="done")return kitDone(s);return true});
+ $("#grid").innerHTML=list.length?list.map(([t,s])=>{const kc=kitCount(s);
+  return `<button class="tc ${s.in?"in":""} ${kitDone(s)?"done":""}" data-id="${t.id}"><div class="badge">${s.in?s.table:"–"}</div><h3>${esc(t.name)}</h3><p>Owner: ${esc(t.owner)}</p>
+  ${s.in?`<span class="tag go">Table ${s.table}</span><span class="tag ${kitDone(s)?"ok":""}">${kitDone(s)?"Kit complete ✔":"Kit "+kc+"/"+KTOT}</span><div class="mini" style="margin-top:8px"><i style="width:${kc/KTOT*100}%"></i></div>`:`<span class="tag">Not arrived</span>`}</button>`}).join(""):`<div class="empty">No teams match.</div>`;
+ document.querySelectorAll(".tc").forEach(b=>b.onclick=()=>openSheet(b.dataset.id));
+}
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));c.classList.add("on");filter=c.dataset.f;render()});
+$("#q").oninput=render;
+
+let openId=null,justRevealed=false;
+function openSheet(id){openId=id;justRevealed=false;$("#ov").classList.add("show");drawSheet(true)}
+function closeSheet(){openId=null;$("#ov").classList.remove("show")}
+$("#ov").onclick=e=>{if(e.target.id==="ov")closeSheet()};
+function chime(f){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f||880;o.type="triangle";g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.35);o.stop(a.currentTime+.36)}catch(e){}}
+function stamp(){return vol||"Desk"}
+
+function drawSheet(first){
+ const t=TEAMS.find(x=>x.id===openId),s=get(openId);if(!t)return;
+ const kc=kitCount(s),pct=Math.round(kc/KTOT*100);
+ const timeTxt=s.time?new Date(s.time).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):"";
+ let h=`<div class="sh"><div><h2>${esc(t.name)}</h2><small>Owner: ${esc(t.owner)}</small></div><button class="x" id="cl" aria-label="Close">×</button></div>`;
+ h+=`<div class="step"><h3>1 · CHECK-IN &amp; TABLE</h3>`;
+ if(!s.in){const nf=nextFree();
+  h+=`<div class="flip"><div class="fi"><div class="fa">${nf?"Next free table: <b style='font:700 40px Georgia;margin-left:8px;color:var(--mar)'>"+nf+"</b>":"All tables are issued"}</div></div></div>
+  <button class="big" id="chk" style="margin-top:12px" ${nf?"":"disabled"}>Check in &amp; issue table ${nf||""}</button><div class="log">First come, first issued: the lowest free table goes to the team that checks in next.</div>`;
+ }else{
+  h+=`<div class="flip on" id="flp"><div class="fi"><div class="fa"></div><div class="fb"><div><span>YOUR TABLE</span><b>${s.table}</b></div></div></div></div>
+  <div class="log">Arrival #${s.order} · ${timeTxt} · by ${esc(s.by||"desk")}</div>
+  <button class="sm" id="chgb">Change table</button><button class="sm" id="undo">Undo check-in</button><div id="chgbox"></div>`;
+ }
+ h+=`</div>`;
+ if(s.in){
+  h+=`<div class="step"><div class="row"><div class="ring" style="--p:${pct}"><i>${kc}/${KTOT}</i></div><div><h3 style="margin:0">2 · TEAM KIT</h3><small>Tap each item as you hand it over</small></div><button class="sm" id="all" style="margin-left:auto">Tick all</button></div>
+  <div class="kit" style="margin-top:12px">
+   <div class="k blz ${s.kit.blz&&s.blz>0?"on":""}" id="kblz"><div class="ic">👕</div><div><b>Bid Blazer</b><small>One per attendee · no name or number</small></div><div class="stp"><button id="mn" aria-label="fewer">−</button><span>${s.blz}</span><button id="pl" aria-label="more">+</button></div><div class="ck">✓</div></div>
+   ${KIT.map(k=>`<button class="k ${s.kit[k[0]]?"on":""}" data-k="${k[0]}"><div class="ic">${k[1]}</div><div><b>${k[2]}</b><small>${k[3]}</small></div><div class="ck">✓</div></button>`).join("")}
+  </div><input class="recv" id="rcv" placeholder="Kit received by (name)" value="${esc(s.recv)}" maxlength="40">
+  <div class="stamp ${kitDone(s)?"show":""}" id="stm">KIT COMPLETE ✔</div></div>`;
+ }
+ $("#sheet").innerHTML=h;
+ $("#cl").onclick=closeSheet;
+ if(!s.in){const b=$("#chk");if(b)b.onclick=()=>{checkin()}}
+ else{
+  $("#undo").onclick=()=>confirmBox("Undo check-in for "+t.name+"? Table "+s.table+" will be free again and the kit ticks are cleared.",()=>{S[openId]=blank(t);save(openId);render();drawSheet(false)});
+  $("#chgb").onclick=()=>{const u=usedTables();let b="<div class='log'>Pick a free table:</div><div class='chg'>";for(let i=1;i<=N;i++)if(!u[i])b+=`<button data-n="${i}">${i}</button>`;$("#chgbox").innerHTML=b+"</div>";document.querySelectorAll("#chgbox button").forEach(x=>x.onclick=()=>{s.table=+x.dataset.n;save(openId);render();drawSheet(false)})};
+  document.querySelectorAll(".k[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;s.kit[k]=!s.kit[k];kitChanged(s);});
+  $("#pl").onclick=e=>{e.stopPropagation();s.blz=Math.min(12,s.blz+1);kitChanged(s)};
+  $("#mn").onclick=e=>{e.stopPropagation();s.blz=Math.max(0,s.blz-1);if(!s.blz)s.kit.blz=false;kitChanged(s)};
+  $("#kblz").onclick=e=>{if(e.target.closest(".stp"))return;if(s.blz<1){s.blz=1}s.kit.blz=!s.kit.blz;kitChanged(s)};
+  $("#all").onclick=()=>{if(s.blz<1){s.blz=1}KIT.forEach(k=>s.kit[k[0]]=true);s.kit.blz=true;kitChanged(s)};
+  $("#rcv").onchange=e=>{s.recv=e.target.value;save(openId)};
+ }
+}
+function checkin(){
+ const s=get(openId),nf=nextFree();if(!nf)return;
+ const cnt=Object.values(S).filter(x=>x.in).length;
+ s.in=true;s.table=nf;s.order=cnt+1;s.time=Date.now();s.by=stamp();s.kit=s.kit||{};
+ save(openId);chime(660);
+ // flip reveal
+ drawSheet(false);const f=$("#flp");if(f){f.classList.remove("on");setTimeout(()=>{f.classList.add("on");chime(990);burst()},60)}
+ render();
+}
+function kitChanged(s){
+ const wasDone=s.kitTime>0,nowDone=kitDone(s);
+ if(nowDone&&!wasDone){s.kitTime=Date.now();}
+ if(!nowDone)s.kitTime=0;
+ save(openId);render();drawSheet(false);chime(nowDone?1175:740);
+ if(nowDone&&!wasDone)burst();
+}
+function confirmBox(msg,yes){$("#mdl").innerHTML=`<div style="font-size:15px">${esc(msg)}</div><div class="row"><button id="n">Cancel</button><button class="y" id="y">Yes</button></div>`;$("#ov2").classList.add("show");$("#n").onclick=()=>$("#ov2").classList.remove("show");$("#y").onclick=()=>{$("#ov2").classList.remove("show");yes()}}
+
+// confetti
+function burst(){const c=$("#cf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+ const cols=["#d9a52b","#f3d27a","#6e1f2e","#fff","#1f8a4c"];
+ const P=Array.from({length:110},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:Math.random()*-12-3,r:Math.random()*5+3,c:cols[Math.random()*5|0],a:Math.random()*6}));
+ let f=0;(function tick(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()});if(++f<110)requestAnimationFrame(tick);else x.clearRect(0,0,c.width,c.height)})()}
+
+// export
+function rows(){return TEAMS.map(t=>{const s=get(t.id);return [t.name,t.owner,s.in?"Yes":"No",s.in?s.table:"",s.in?s.order:"",s.time?new Date(s.time).toLocaleTimeString():"",s.blz||0,kitCount(s)+"/"+KTOT,s.recv||"",s.by||""]})}
+async function copy(txt,btn,label){let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+ const old=btn.textContent;btn.textContent=ok?"Copied ✔":"Copy not allowed here";setTimeout(()=>btn.textContent=old,1800)}
+$("#bCsv").onclick=e=>copy(["Team,Owner,Checked in,Table,Arrival no,Time,Bid Blazers,Kit,Received by,Desk"].concat(rows().map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(","))).join("\n"),e.target);
+$("#bMsg").onclick=e=>{const ts=TEAMS.map(t=>[t,get(t.id)]);const ci=ts.filter(x=>x[1].in);const wait=ts.filter(x=>!x[1].in).map(x=>x[0].name);
+ copy("KNPL-7 check-in status\nChecked in: "+ci.length+"/16 · Kits complete: "+ts.filter(x=>kitDone(x[1])).length+"/16\n"+(wait.length?"Yet to arrive: "+wait.join(", "):"All teams are in."),e.target)};
+render();
+</script>
+</body>
+</html>
