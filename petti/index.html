@@ -101,6 +101,20 @@ header img{width:44px;height:44px;border-radius:50%;background:#fff;padding:3px}
 .go{background:linear-gradient(135deg,var(--gold),var(--coral));color:#2b1300;font-weight:800}
 .go:disabled{opacity:.5}
 .hint{max-width:828px;margin:6px auto 0;text-align:center;font-size:11px;color:var(--soft)}
+.wk{display:flex;justify-content:center;margin:-4px 0 16px}
+.wkb{display:inline-flex;align-items:center;gap:10px;font:700 15px var(--disp);color:#fff;background:linear-gradient(135deg,#8b6cff,#ff5fa2);border:0;border-radius:30px;padding:10px 18px 10px 10px;cursor:pointer;box-shadow:0 8px 22px rgba(139,108,255,.45)}
+.wkb i{font-style:normal;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:17px}
+.wkb small{display:block;font:500 11px var(--body);opacity:.85;text-align:left}
+.wkb.on{background:linear-gradient(135deg,#12b886,#2fd3c0);box-shadow:0 0 0 0 rgba(47,211,192,.6);animation:ring 1.8s infinite}
+@keyframes ring{70%{box-shadow:0 0 0 14px rgba(47,211,192,0)}100%{box-shadow:0 0 0 0 rgba(47,211,192,0)}}
+.wkbar{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:10px;background:rgba(13,19,56,.92);border:1px solid rgba(47,211,192,.6);border-radius:30px;padding:7px 14px 7px 7px;font:600 13px var(--body);color:#fff;box-shadow:0 10px 28px rgba(0,0,0,.4);width:max-content;max-width:calc(100% - 32px)}
+.wkbar[hidden]{display:none}#wkt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.wkbar img{width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid var(--gold)}
+.wkbar .eq{display:inline-flex;gap:3px;align-items:flex-end;height:16px}.wkbar .eq b{width:3px;border-radius:2px;background:var(--teal);animation:eq 1s infinite ease-in-out}.wkbar .eq b:nth-child(2){animation-delay:.2s}.wkbar .eq b:nth-child(3){animation-delay:.4s}.wkbar .eq b:nth-child(4){animation-delay:.1s}
+@keyframes eq{0%,100%{height:4px}50%{height:16px}}
+.wkbar.awake{border-color:var(--gold);background:rgba(60,40,0,.92)}.wkbar.awake .eq b{background:var(--gold)}
+.wkbar button{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:50%;width:26px;height:26px;cursor:pointer;flex:none}
+.m.t.woke img{animation:hop .6s ease}@keyframes hop{30%{transform:translateY(-22px) rotate(-4deg)}60%{transform:translateY(0)}}
+.app.chat .wk{display:none}
 .toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:50;background:#fff;color:#1d1b2e;font:700 13.5px var(--body);padding:10px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:560px){.m img{height:190px}.m.s img{height:172px}.stage .row{min-height:205px}.box{width:96px;height:104px}.box svg{width:96px;height:104px}.brand b{font-size:20px}.rb{display:none}.bub{display:none}.topics{grid-template-columns:1fr 1fr}.tp{font-size:13px;padding:10px}.tp i{width:30px;height:30px;font-size:17px}}
@@ -140,12 +154,14 @@ header img{width:44px;height:44px;border-radius:50%;background:#fff;padding:3px}
     <div class="tagline">സംശയം പെട്ടിയിലിടൂ, ഉത്തരം Thuppan തരും!<small>KNPL-7 Mega Auction Rule Book-ൽ നിന്ന് മാത്രം · ലളിതമായ മലയാളത്തിൽ</small></div>
   </section>
 
+  <div class="wk" id="wk" hidden><button class="wkb" id="wkb" type="button"><i>👂</i><span>"Thuppaa" എന്ന് വിളിക്കൂ<small>Hands-free · ഒരിക്കൽ ON ചെയ്താൽ മതി</small></span></button></div>
   <div class="sec tsec">ഇവ ചോദിച്ചു നോക്കൂ</div>
   <div class="topics" id="topics"></div>
 
   <main class="log" id="log" aria-live="polite"></main>
 </div>
 
+<div class="wkbar" id="wkbar" hidden><img src="thuppan-face.webp" alt=""><span class="eq"><b></b><b></b><b></b><b></b></span><span id="wkt">കേൾക്കുന്നു… "Thuppaa" എന്ന് വിളിക്കൂ</span><button type="button" id="wkx" aria-label="Stop listening">✕</button></div>
 <div class="dock">
   <form class="cmp" id="cmp" autocomplete="off">
     <button type="button" class="ib mic" id="mic" aria-label="Ask by voice" hidden>🎙️</button>
@@ -236,9 +252,9 @@ async function typeInto(el, text) {
 let VOICE = null;
 function pickVoice() { try { const v = speechSynthesis.getVoices(); VOICE = v.find((x) => /^ml/i.test(x.lang)) || null; } catch (e) {} }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-function speak(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); if (VOICE) u.voice = VOICE; u.lang = 'ml-IN'; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} }
+function speak(t) { return new Promise((res) => { try { if (!('speechSynthesis' in window)) return res(); speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); if (VOICE) u.voice = VOICE; u.lang = 'ml-IN'; u.rate = 0.95; let done = false; const fin = () => { if (!done) { done = true; res(); } }; u.onend = fin; u.onerror = fin; setTimeout(fin, Math.max(4000, t.length * 110)); speechSynthesis.speak(u); } catch (e) { res(); } }); }
 
-async function ask(q) {
+async function ask(q, voice) {
   q = String(q || '').trim(); if (!q || busy) return;
   busy = true; $('go').disabled = true; $('q').value = ''; autoGrow();
   app.classList.add('chat'); $('newb').hidden = false; sparkle();
@@ -265,6 +281,8 @@ async function ask(q) {
   if (r.more && r.more.length) { const m = document.createElement('div'); m.className = 'more'; m.innerHTML = r.more.map((x) => `<button data-q="${esc(x)}">${esc(x)}</button>`).join(''); m.onclick = (e) => { const b = e.target.closest('[data-q]'); if (b) ask(b.dataset.q); }; log.appendChild(m); }
   HIST.push({ q, a: r.t }); scrollEnd();
   busy = false; $('go').disabled = false;
+  if (voice) await speak(r.t + (r.found && r.s2 ? '. ' + r.s2.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, '') : ''));
+  return r;
 }
 $('cmp').onsubmit = (e) => { e.preventDefault(); ask($('q').value); };
 const qi = $('q');
@@ -278,14 +296,57 @@ if (SR) {
   const mic = $('mic'); mic.hidden = false; let rec = null;
   mic.onclick = () => {
     if (rec) { rec.stop(); return; }
+    if (typeof W !== 'undefined' && W.on) { W.state = 'busy'; try { W.rec && W.rec.abort(); } catch (e) {} }
     rec = new SR(); rec.lang = 'ml-IN'; rec.interimResults = true; rec.maxAlternatives = 1;
     mic.classList.add('on'); qi.placeholder = 'കേൾക്കുന്നു… പറഞ്ഞോളൂ 🎙️';
     rec.onresult = (e) => { let t = ''; for (const x of e.results) t += x[0].transcript; qi.value = t; autoGrow(); if (e.results[e.results.length - 1].isFinal) { rec.stop(); setTimeout(() => ask(qi.value), 300); } };
     rec.onerror = () => toast('Mic കിട്ടിയില്ല – type ചെയ്ത് ചോദിക്കൂ');
-    rec.onend = () => { mic.classList.remove('on'); qi.placeholder = 'നിങ്ങളുടെ സംശയം ഇവിടെ ചോദിക്കൂ…'; rec = null; };
+    rec.onend = () => { mic.classList.remove('on'); qi.placeholder = 'നിങ്ങളുടെ സംശയം ഇവിടെ ചോദിക്കൂ…'; rec = null; if (W.on && W.state === 'busy' && !busy) { W.state = 'wait'; wkListen(); } };
     try { rec.start(); } catch (e) { rec = null; mic.classList.remove('on'); }
   };
 }
+/* ---------- "Thuppaa" wake word: hands-free like Alexa / Gemini (works while this page is open) */
+const WAKE = /((?:ത്)?തുപ്പ(?:ാ|ൻ|നേ|ാനേ|േ)?|ടുപ്പ|thu?p+a+n?|tup+a+n?)/i;
+const W = { on: false, rec: null, state: 'wait', timer: 0, ac: null };
+function chime(up) { try { W.ac = W.ac || new (window.AudioContext || window.webkitAudioContext)(); const a = W.ac, t = a.currentTime; [up ? 660 : 880, up ? 990 : 590].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; o.type = 'sine'; g.gain.setValueAtTime(0.0001, t + i * 0.13); g.gain.exponentialRampToValueAtTime(0.25, t + i * 0.13 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.13 + 0.22); o.connect(g).connect(a.destination); o.start(t + i * 0.13); o.stop(t + i * 0.13 + 0.25); }); } catch (e) {} }
+function wkUI(txt, awake) { const b = $('wkbar'); b.hidden = !W.on; b.classList.toggle('awake', !!awake); $('wkt').textContent = txt; $('wkb').classList.toggle('on', W.on); $('wkb').querySelector('span').firstChild.textContent = W.on ? 'Thuppan കേൾക്കുന്നുണ്ട്' : '"Thuppaa" എന്ന് വിളിക്കൂ'; }
+function wkListen() {
+  if (!W.on || busy) return;
+  try { W.rec && W.rec.abort(); } catch (e) {}
+  const rec = new SR(); W.rec = rec; rec.lang = 'ml-IN'; rec.continuous = true; rec.interimResults = true;
+  rec.onresult = (e) => {
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript.trim(), fin = e.results[i].isFinal;
+      if (W.state === 'wait') {
+        const m = t.match(WAKE); if (!m) continue;
+        W.state = 'q'; chime(true); const th = document.querySelector('.m.t'); if (th) { th.classList.remove('woke'); void th.offsetWidth; th.classList.add('woke'); }
+        wkUI('ആ, പറഞ്ഞോളൂ… 🙂', true); clearTimeout(W.timer); W.timer = setTimeout(() => { if (W.state === 'q') { W.state = 'wait'; chime(false); wkUI('ഒന്നും കേട്ടില്ല. വീണ്ടും "Thuppaa" എന്ന് വിളിക്കൂ'); } }, 9000);
+        const rest = t.slice(m.index + m[0].length).replace(/^[\s,.!?ഏ]+/, '');
+        if (fin && rest.length > 3) return wkSend(rest);
+      } else if (W.state === 'q') {
+        const q = t.replace(WAKE, '').replace(/^[\s,.!?]+/, '');
+        if (q) { qi.value = q; autoGrow(); }
+        if (fin && q.length > 2) return wkSend(q);
+      }
+    }
+  };
+  rec.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { W.on = false; wkUI(''); toast('Mic അനുമതി കിട്ടിയില്ല. Browser settings-ൽ Mic allow ചെയ്യൂ.'); } };
+  rec.onend = () => { if (W.on && !busy && W.state !== 'busy') setTimeout(wkListen, 250); };
+  try { rec.start(); } catch (e) {}
+}
+async function wkSend(q) {
+  clearTimeout(W.timer); W.state = 'busy'; try { W.rec && W.rec.abort(); } catch (e) {}
+  wkUI('Thuppan ഉത്തരം പറയുന്നു…', true);
+  await ask(q, true);
+  W.state = 'wait'; if (W.on) { wkUI('കേൾക്കുന്നു… "Thuppaa" എന്ന് വിളിക്കൂ'); wkListen(); }
+}
+function wkToggle() {
+  W.on = !W.on; W.state = 'wait';
+  if (W.on) { chime(true); speak('നമസ്കാരം! സംശയം ഉണ്ടെങ്കിൽ, തുപ്പാ എന്ന് വിളിച്ചോളൂ.'); wkUI('കേൾക്കുന്നു… "Thuppaa" എന്ന് വിളിക്കൂ'); setTimeout(wkListen, 300); }
+  else { try { W.rec && W.rec.abort(); } catch (e) {} clearTimeout(W.timer); wkUI(''); }
+}
+if (SR) { $('wk').hidden = false; $('wkb').onclick = wkToggle; $('wkx').onclick = () => { if (W.on) wkToggle(); }; }
+document.addEventListener('visibilitychange', () => { if (W.on && !document.hidden && W.state === 'wait') wkListen(); });
 const pq = new URLSearchParams(location.search).get('q'); if (pq) setTimeout(() => ask(pq), 600);
 </script>
 </body>
