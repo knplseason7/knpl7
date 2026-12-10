@@ -293,6 +293,7 @@ export class GoingDO extends DurableObject {
       r.status = STATUS[b.status] ? b.status : ''; r.at = Date.now(); r.byAdmin = true; if (!r.status) { this.del('r:' + id); } else this.put('r:' + id, r);
       return this.adminView();
     }
+    if (fn === 'aDeskTable' || fn === 'aDeskTableSet' || fn === 'aDeskTableClear' || fn === 'aDeskKit') return this.deskOp(fn, b);
     if (fn === 'aCheckin') {
       const ck = this.get('checkin', {}); const id = String(b.id); if (b.undo) delete ck[id]; else ck[id] = Date.now(); this.put('checkin', ck); return this.adminView();
     }
@@ -313,8 +314,39 @@ export class GoingDO extends DurableObject {
     const roles = (Array.isArray(x.roles) ? x.roles : String(x.roles || x.role || '').split(/\s*[&,\/]\s*/)).map((r) => clean(r, 30)).filter(Boolean);
     return { id: clean(x.id, 20), name: clean(x.name, 60), roles, team: clean(x.team, 40), ph: String(x.ph || '').replace(/\D/g, '').slice(-10), pass: clean(x.pass || x.id, 20), cat: clean(x.cat, 30), pic: /^KNPL7-\d{4}$/.test(String(x.pic || '')) ? String(x.pic) : (/^KNPL7-\d{4}$/.test(String(x.id || '')) ? String(x.id) : ''), src: clean(x.src, 40), reg: /^KNPL7-\d{4}$/.test(String(x.reg || '')) ? String(x.reg) : '', typed: clean(x.typed, 60) };
   }
+  /* Registration desk: one table per team (first come, first issued: lowest free number of 16) and the team kit ticks.
+   * The Durable Object runs one request at a time, so two desks can never be given the same table. */
+  deskOp(fn, b) {
+    const d = this.get('desk', { tables: {}, kit: {}, seq: 0 }), team = clean(b.team, 60), by = clean(b.by, 30);
+    if (!team) throw err('Team missing.');
+    if (fn === 'aDeskTable') {
+      if (!d.tables[team]) {
+        const used = new Set(Object.values(d.tables).map((x) => x.n)); let n = 0;
+        for (let i = 1; i <= 16; i++) if (!used.has(i)) { n = i; break; }
+        if (!n) throw err('All 16 tables are already issued.');
+        d.seq = (d.seq || 0) + 1; d.tables[team] = { n, t: Date.now(), by, o: d.seq };
+      }
+    } else if (fn === 'aDeskTableSet') {
+      const n = Math.round(Number(b.n)); if (!(n >= 1 && n <= 16)) throw err('Table must be 1 to 16.');
+      const o = Object.keys(d.tables).find((k) => k !== team && d.tables[k].n === n); if (o) throw err('Table ' + n + ' is already issued to ' + o + '.');
+      const cur = d.tables[team]; if (!cur) d.seq = (d.seq || 0) + 1;
+      d.tables[team] = Object.assign({ t: Date.now(), o: d.seq }, cur || {}, { n, by });
+    } else if (fn === 'aDeskTableClear') {
+      delete d.tables[team];
+    } else {
+      const ITEMS = ['blz', 'baton', 'legion', 'planner', 'pencils', 'notepad', 'water', 'card'];
+      const k = d.kit[team] || { items: {}, blz: 0, recv: '', t: 0 };
+      if (b.item) { if (!ITEMS.includes(b.item)) throw err('Unknown item.'); k.items[b.item] = !!b.on; }
+      if (b.blz != null) k.blz = Math.max(0, Math.min(30, Math.round(Number(b.blz)) || 0));
+      if (b.recv != null) k.recv = clean(b.recv, 40);
+      if (b.all) { ITEMS.forEach((i) => (k.items[i] = true)); }
+      const done = k.blz > 0 && ITEMS.every((i) => k.items[i]);
+      k.t = done ? (k.t || Date.now()) : 0; k.by = by; d.kit[team] = k;
+    }
+    this.put('desk', d); return this.adminView();
+  }
   adminView() {
     const rs = this.allResp(), ck = this.get('checkin', {});
-    return { people: this.people().map((p) => Object.assign({}, p, { resp: rs[p.id] || null, checkin: ck[p.id] || 0 })), settings: this.settings(), bb: this.get('bb', { sz: {}, off: {}, inc: {}, extra: [] }), now: Date.now() };
+    return { people: this.people().map((p) => Object.assign({}, p, { resp: rs[p.id] || null, checkin: ck[p.id] || 0 })), settings: this.settings(), bb: this.get('bb', { sz: {}, off: {}, inc: {}, extra: [] }), desk: this.get('desk', { tables: {}, kit: {}, seq: 0 }), now: Date.now() };
   }
 }
