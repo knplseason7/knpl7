@@ -31,7 +31,7 @@ ${RULES}
 const SCHEMA = { type: 'OBJECT', properties: { found: { type: 'BOOLEAN' }, s1: { type: 'STRING' }, t: { type: 'STRING' }, s2: { type: 'STRING' }, ref: { type: 'STRING' }, more: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['found', 's1', 't', 's2', 'ref', 'more'] };
 const call = async (env, m, payload, signal) => {
   const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: payload, signal });
-  if (!r.ok) throw new Error(m + ' ' + r.status);
+  if (!r.ok) { let em = ''; try { em = ((await r.json()).error || {}).message || ''; } catch (e) {} throw new Error(m + ' ' + r.status + ' ' + em.slice(0, 140)); }
   const j = await r.json(), t = (((j.candidates || [])[0] || {}).content || {}).parts;
   const txt = (t || []).map((p) => p.text || '').join(''), mm = txt.match(/\{[\s\S]*\}/);
   if (!mm) throw new Error(m + ' no json');
@@ -57,12 +57,12 @@ export async function petti(body, env, req, ctx) {
   contents.push({ role: 'user', parts: [{ text: q }] });
   const payload = JSON.stringify({ systemInstruction: { parts: [{ text: SYS }] }, contents, generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.3, maxOutputTokens: 900, thinkingConfig: { thinkingLevel: 'minimal' } } });
   const payload2 = JSON.stringify({ systemInstruction: { parts: [{ text: SYS }] }, contents, generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.3, maxOutputTokens: 1200 } });
-  let out = null; const ac = new AbortController(), t0 = Date.now();
-  try { out = await Promise.any(RACE.map((m) => call(env, m, payload, ac.signal).catch(() => call(env, m, payload2, ac.signal)))); } catch (e) {}
+  let out = null; const ac = new AbortController(), t0 = Date.now(), why = [];
+  try { out = await Promise.any(RACE.map((m) => call(env, m, payload, ac.signal).catch((e) => { why.push(String(e.message)); return call(env, m, payload2, ac.signal).catch((e2) => { why.push(String(e2.message)); throw e2; }); }))); } catch (e) {}
   ac.abort();
-  if (!out) for (const m of BACKUP) { try { out = await call(env, m, payload2); break; } catch (e) {} }
+  if (!out) for (const m of BACKUP) { try { out = await call(env, m, payload2); break; } catch (e) { why.push(String(e.message)); } }
   if (out) out.ms = Date.now() - t0;
-  if (!out || !out.t) return { mode: 'bank', busy: true };
+  if (!out || !out.t) return { mode: 'bank', busy: true, why: why.slice(0, 6) };
   if (!hist.length) ctx.waitUntil(cache.put(ck, new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=21600' } })));
   return Object.assign(out, { mode: 'ai' });
 }
