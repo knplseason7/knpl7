@@ -2,37 +2,179 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1124">
 <title>KNPL-7 Registration Desk · Auction Pass</title>
-<meta name="claude:search" content="A check-in desk for a cricket league's auction day. Staff tap a team, get the next free table number in first-come order with a flip-card reveal, and tick off every item in the team kit. It has live counters, a table floor map and a kit progress ring in maroon and gold. Also called auction pass check-in or team registration desk.">
+<meta name="robots" content="noindex">
 <style>
-:root{--mar:#6e1f2e;--deep:#2b1620;--gold:#d9a52b;--gold2:#f3d27a;--cream:#fbf3e0;--ink:#2a1a1f;--ok:#1f8a4c;--line:#e8d9b8;--card:#fff}
-@media(prefers-color-scheme:dark){:root{--cream:#1b1217;--card:#2a1c23;--ink:#f6ead6;--line:#4a3540}}
+:root{--bg:#0a1124;--bg2:#111a36;--bg3:#18244a;--ink:#f4f1ea;--mute:#9fb0d6;--gold:#f5b731;--gold2:#ffd97a;--org:#ff7a3d;--pink:#ff4f87;--teal:#2ee6c1;--ok:#2fd27a;--line:#ffffff1f;--hh:150px;--pw:min(560px,44vw)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-h1,h2,h3{font-family:Georgia,serif;margin:0}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 10% -10%,#2a1a5e55,transparent),radial-gradient(900px 500px at 100% 0,#ff7a3d22,transparent),var(--bg);color:var(--ink);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+img{display:block}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-button{font:inherit;cursor:pointer}
+.rb{background:linear-gradient(90deg,var(--gold),var(--org),var(--pink),var(--teal),var(--gold));background-size:300% 100%;animation:slide 8s linear infinite}
+@keyframes slide{to{background-position:300% 0}}
+
+/* header */
+header{background:linear-gradient(135deg,#1b1052,#3a1458 55%,#6b1d3a);padding:12px 16px 12px;position:sticky;top:0;z-index:8;box-shadow:0 8px 24px #0008;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,var(--gold),var(--org),var(--pink),var(--teal)) 1}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top img{width:46px;height:46px;object-fit:contain}
+.top h1{font-size:25px;color:var(--gold2);line-height:1}
+.top small{display:block;font-size:11.5px;letter-spacing:.22em;color:var(--mute);margin-top:3px}
+.vol{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.vol input{border:1px solid #fff4;background:#ffffff14;color:#fff;border-radius:10px;padding:8px 10px;width:140px;font:inherit}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.st{border-radius:14px;padding:8px 6px;text-align:center;color:#12122a;position:relative;overflow:hidden}
+.st:nth-child(1){background:linear-gradient(135deg,#ffd97a,#ff9e3d)}
+.st:nth-child(2){background:linear-gradient(135deg,#7df3d8,#2ee6c1)}
+.st:nth-child(3){background:linear-gradient(135deg,#ff9fc0,#ff4f87)}
+.st:nth-child(4){background:linear-gradient(135deg,#b5a4ff,#7a5cff)}
+.st b{display:block;font:800 26px Georgia,serif;line-height:1.1}
+.st span{font-size:12px;font-weight:700;opacity:.8}
+.bar{height:7px;background:#ffffff22;border-radius:9px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;transition:width .7s}
+.tick{margin-top:8px;overflow:hidden;white-space:nowrap;font-size:14px;color:var(--gold2);border-radius:10px;background:#00000033;padding:5px 0;display:none}
+.tick.show{display:block}
+.tick span{display:inline-block;padding-left:100%;animation:mq 26s linear infinite}
+@keyframes mq{to{transform:translateX(-100%)}}
+
+/* main */
+main{max-width:1100px;margin:0 auto;padding:14px 14px 100px}
+.banner{background:#4a3a0a;color:#ffe9a6;border:1px solid #a0841f;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px;display:none}
+.banner.show{display:block}
+.floor{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:0 0 14px}
+.tb{aspect-ratio:1;border-radius:12px;border:2px dashed #ffffff33;display:grid;place-items:center;font:800 17px Georgia,serif;color:#ffffff66;background:#ffffff08;position:relative;overflow:hidden;transition:.4s}
+.tb img{position:absolute;inset:14% 14% 22% 14%;width:72%;height:64%;object-fit:contain;animation:pop .6s}
+.tb em{position:absolute;bottom:2px;left:0;right:0;text-align:center;font:800 12px Georgia,serif;font-style:normal;color:#fff}
+.tb.used{border:2px solid var(--gold);background:linear-gradient(160deg,#ffffff1c,#ffffff08);box-shadow:0 4px 14px #f5b73144}
+.tb.next{border-color:var(--teal);color:var(--teal);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px #2ee6c133}}
+@keyframes pop{from{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.2)}}
+.tools{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.tools input{flex:1;min-width:0;border:1.5px solid var(--line);background:#ffffff10;color:var(--ink);border-radius:14px;padding:12px 14px;font:inherit}
+.tools input::placeholder{color:var(--mute)}
+.fl{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.chip{flex:none;white-space:nowrap;border:1.5px solid var(--line);background:#ffffff10;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600}
+.chip.on{background:linear-gradient(135deg,var(--gold),var(--org));border-color:transparent;color:#1a1030}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.tc{--tc:#4b5fd0;position:relative;text-align:left;border:2px solid #ffffff1c;border-radius:20px;padding:14px;background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 55%,#0d1430),#0d1430 78%);overflow:hidden;transition:transform .15s,box-shadow .2s;min-height:150px}
+.tc::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--tc) 70%,#fff) 0,transparent 70%);opacity:.35}
+.tc:hover{transform:translateY(-2px);box-shadow:0 12px 28px #0009}
+.tc:active{transform:scale(.98)}
+.tc.sel{border-color:var(--gold);box-shadow:0 0 0 3px #f5b73155}
+.tc.in{border-color:color-mix(in srgb,var(--tc) 60%,#fff)}
+.tc.done::before{content:"KIT ✔";position:absolute;left:10px;bottom:10px;font:800 11px system-ui;letter-spacing:.14em;color:#0b2a1a;background:var(--ok);padding:3px 8px;border-radius:8px;z-index:2}
+.tr{display:flex;gap:12px;align-items:center;position:relative;z-index:1}
+.crest{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 8px #0008)}
+.tc h3{font-size:19px;line-height:1.15;color:#fff}
+.tc p{margin:3px 0 0;font-size:13.5px;color:#dfe6ff}
+.tb2{margin-left:auto;flex:none;min-width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font:800 28px Georgia,serif;background:#ffffff14;color:#ffffff66;border:2px dashed #ffffff44}
+.tc.in .tb2{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#2a1800;border:2px solid #fff;box-shadow:0 6px 16px #f5b73166;animation:pop .6s}
+.av{display:flex;margin-top:12px;position:relative;z-index:1;min-height:34px;padding-bottom:6px}
+.av .a{width:34px;height:34px;border-radius:50%;border:2px solid #ffffff55;object-fit:cover;margin-left:-8px;background:#2a3566;display:grid;place-items:center;font:700 12px system-ui;color:#fff;filter:grayscale(1) opacity(.55);flex:none}
+.av .a:first-child{margin-left:0}
+.av .a.on{filter:none;border-color:var(--ok);box-shadow:0 0 0 2px #2fd27a55}
+.av .more{margin-left:6px;align-self:center;font-size:12px;color:#dfe6ff}
+.mini{height:7px;border-radius:9px;background:#ffffff22;overflow:hidden;margin-top:8px;position:relative;z-index:1}
+.mini i{display:block;height:100%;transition:width .5s}
+.empty{color:var(--mute);text-align:center;padding:36px}
+.note{font-size:12.5px;color:var(--mute);margin-top:18px;text-align:center}
+.foot{position:fixed;left:0;right:0;bottom:0;background:#0a1124ee;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;z-index:7}
+.foot button{border:1.5px solid #ffffff44;background:#ffffff10;border-radius:12px;padding:9px 14px;font-size:14px}
+
+/* sheet */
+.ov{position:fixed;inset:0;background:#000b;display:none;z-index:20;align-items:flex-end;justify-content:center}
+.ov.show{display:flex}
+.sheet{--tc:#4b5fd0;background:var(--bg2);width:100%;max-width:680px;max-height:96vh;overflow:auto;border-radius:24px 24px 0 0;animation:up .3s ease-out;padding-bottom:30px}
+@keyframes up{from{transform:translateY(50px);opacity:0}}
+.hero{position:relative;padding:18px 16px 18px;background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 75%,#000),#0d1430);display:flex;gap:14px;align-items:center;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--tc) 60%,#fff) 0,transparent 70%);opacity:.4}
+.hero .crest{width:84px;height:84px;position:relative;z-index:1}
+.hero h2{font-size:26px;color:#fff;position:relative;z-index:1}
+.hero small{color:#e6ecff;font-size:14px;position:relative;z-index:1}
+.x{position:absolute;right:12px;top:12px;border:0;background:#0006;width:40px;height:40px;border-radius:50%;font-size:22px;color:#fff;z-index:3}
+.sec{margin:14px 14px 0;background:var(--bg3);border:1.5px solid var(--line);border-radius:18px;padding:14px}
+.sec h3{font-size:14px;letter-spacing:.14em;color:var(--gold2);margin-bottom:10px;text-transform:uppercase}
+.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.pc{position:relative;border:2.5px solid #ffffff22;border-radius:16px;overflow:hidden;background:#0d1430;padding:0;text-align:center;transition:.2s;color:#fff}
+.pc .ph{aspect-ratio:1;width:100%;object-fit:cover;background:linear-gradient(135deg,#27346d,#4b3a8c);display:grid;place-items:center;font:800 30px Georgia,serif;color:#fff;filter:grayscale(.85) brightness(.7);transition:.3s}
+.pc b{display:block;font-size:14px;line-height:1.2;padding:7px 6px 2px}
+.pc small{display:block;font-size:12px;color:var(--mute);padding:0 6px 8px}
+.pc .z{position:absolute;top:6px;left:6px;background:var(--gold);color:#241500;font:800 12px system-ui;padding:2px 8px;border-radius:8px}
+.pc .z.no{background:#ffffff33;color:#fff}
+.pc .go{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff66}
+.pc.in{border-color:var(--ok);box-shadow:0 0 0 3px #2fd27a44,0 10px 22px #2fd27a33;transform:translateY(-2px)}
+.pc.in .ph{filter:none}
+.pc.in .go{background:var(--ok);border-color:#fff;display:grid;place-items:center}
+.pc.in .go::after{content:"✓";color:#05260f;font-weight:900}
+.pc:active{transform:scale(.96)}
+.hint{font-size:13.5px;color:var(--mute);margin:-4px 0 10px}
+.flip{perspective:900px;height:150px}
+.fi{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+.flip.on .fi{transform:rotateY(180deg)}
+.fa,.fb{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:grid;place-items:center;text-align:center}
+.fa{border:2px dashed #ffffff44;color:var(--mute);font-size:15px}
+.fb{transform:rotateY(180deg);background:linear-gradient(135deg,var(--gold),var(--org) 60%,var(--pink));color:#2a1100}
+.fb b{font:900 84px/1 Georgia,serif;display:block}
+.fb span{font-size:12px;letter-spacing:.3em;font-weight:800}
+.big{width:100%;min-height:58px;border:0;border-radius:16px;font:800 19px Georgia,serif;color:#1a1030;background:linear-gradient(135deg,var(--gold),var(--org),var(--pink));box-shadow:0 8px 20px #ff7a3d55;margin-top:12px}
+.big[disabled]{opacity:.45}
+.sm{border:0;background:transparent;color:var(--gold2);text-decoration:underline;font-size:14px;padding:8px 6px}
+.log{font-size:13px;color:var(--mute);margin-top:8px}
+.kit{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.k{--kc:#7a5cff;display:flex;align-items:center;gap:10px;border:2px solid #ffffff22;background:linear-gradient(135deg,color-mix(in srgb,var(--kc) 28%,#0d1430),#0d1430);border-radius:16px;padding:12px;text-align:left;position:relative;transition:.2s;color:#fff}
+.k .ic{font-size:28px;width:38px;text-align:center;flex:none}
+.k b{display:block;font-size:15px;line-height:1.15}
+.k small{color:#c9d4f5;font-size:12.5px}
+.k .ck{margin-left:auto;width:30px;height:30px;border-radius:50%;border:2.5px solid #ffffff55;display:grid;place-items:center;font-size:16px;color:transparent;flex:none}
+.k.on{border-color:var(--ok);background:linear-gradient(135deg,#2fd27a33,#0d1430)}
+.k.on .ck{background:var(--ok);border-color:#fff;color:#05260f;font-weight:900;animation:pop .4s}
+.blz{grid-column:1/-1;--kc:#ff7a3d}
+.stp{display:flex;align-items:center;gap:8px;margin-left:auto}
+.stp button{width:42px;height:42px;border-radius:50%;border:2px solid var(--gold);background:transparent;color:var(--gold);font-size:24px;line-height:1}
+.stp span{min-width:28px;text-align:center;font:800 24px Georgia,serif}
+.kitrow{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.ring{--p:0;width:70px;height:70px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),#ffffff22 0);display:grid;place-items:center;flex:none;transition:.4s}
+.ring i{width:54px;height:54px;border-radius:50%;background:var(--bg3);display:grid;place-items:center;font:800 15px system-ui;font-style:normal}
+.recv{width:100%;border:1.5px solid var(--line);background:#ffffff10;color:var(--ink);border-radius:12px;padding:12px;font:inherit;margin-top:10px}
+.stamp{margin-top:12px;text-align:center;border:3px double var(--ok);color:var(--ok);border-radius:14px;padding:12px;font:800 22px Georgia,serif;letter-spacing:.14em;transform:rotate(-2deg);display:none}
+.stamp.show{display:block;animation:stampin .5s}
+@keyframes stampin{from{transform:scale(2.2) rotate(-14deg);opacity:0}}
+.chg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chg button{width:44px;height:44px;border-radius:12px;border:2px solid var(--gold);background:transparent;color:var(--gold2);font:800 16px Georgia,serif}
+.ph0{text-align:center;color:var(--mute);padding:70px 24px}
+.ph0 b{display:block;font:800 26px Georgia,serif;margin-bottom:8px;color:var(--gold2)}
+
+/* modal + ceremony */
+.mdl{background:var(--bg3);border-radius:18px;padding:20px;max-width:340px;margin:auto;text-align:center}
+.mdl .row{display:flex;gap:10px;margin-top:14px}.mdl .row button{flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--gold);background:transparent;color:var(--gold2)}
+.mdl .row .y{background:var(--gold);color:#241500}
+#cer{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px;overflow:hidden;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--tc,#4b5fd0) 70%,#000),#080d22 75%);color:#fff}
+#cer.show{display:flex;animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+#cer::before{content:"";position:absolute;left:50%;top:32%;width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(from 0deg,#ffffff14 0 6deg,transparent 6deg 18deg);animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#cer>*{position:relative}
+#cer .wl{letter-spacing:.5em;font-size:15px;color:var(--gold2);font-weight:800;animation:fade .6s}
+#cer .cr{width:min(190px,34vh);height:min(190px,34vh);object-fit:contain;margin:10px 0;animation:zoom .9s cubic-bezier(.2,1.5,.4,1);filter:drop-shadow(0 10px 24px #000a)}
+@keyframes zoom{from{transform:scale(0) rotate(-30deg)}}
+#cer h2{font-size:clamp(28px,7vw,52px);line-height:1.05;text-shadow:0 4px 18px #0008}
+#cer .tn{margin-top:14px;background:linear-gradient(135deg,var(--gold),var(--org),var(--pink));color:#2a1100;border-radius:22px;padding:8px 34px 10px;box-shadow:0 14px 40px #ff7a3d66;animation:zoom .8s .5s both cubic-bezier(.2,1.5,.4,1)}
+#cer .tn small{display:block;letter-spacing:.4em;font-weight:800;font-size:13px}
+#cer .tn b{font:900 clamp(70px,16vw,130px)/1 Georgia,serif}
+#cer .pp{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+#cer .pp div{width:64px;text-align:center;font-size:11.5px;animation:zoom .6s both;line-height:1.1}
+#cer .pp img,#cer .pp span{width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);display:grid;place-items:center;background:#27346d;margin:0 auto 3px;font-weight:800}
+#cer .tap{position:absolute;bottom:18px;left:0;right:0;font-size:13px;color:#ffffffaa}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:70}
 </style>
 </head>
 <body>
-<style>
-header{background:linear-gradient(135deg,var(--deep),var(--mar));color:#fff;padding:14px 16px 18px;position:sticky;top:0;z-index:5;box-shadow:0 4px 16px #0004}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.top h1{font-size:22px;color:var(--gold2);letter-spacing:.02em}
-.top small{opacity:.8;display:block;font-size:12px;letter-spacing:.18em}
-.vol{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px}
-.vol input{border:1px solid #fff5;background:#ffffff18;color:#fff;border-radius:8px;padding:6px 9px;width:130px;font:inherit}
-.vol input::placeholder{color:#fffa}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-.st{background:#ffffff14;border:1px solid #ffffff22;border-radius:12px;padding:8px 6px;text-align:center}
-.st b{display:block;font:700 22px Georgia,serif;color:var(--gold2)}
-.st span{font-size:11px;opacity:.85}
-.bar{height:6px;background:#ffffff22;border-radius:9px;margin-top:10px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .6s}
-</style>
 <header>
- <div class="top"><div><h1>Registration Desk</h1><small>KNPL-7 MEGA AUCTION · CHECK-IN</small></div>
+ <div class="top"><img src="../bidcast/knpl-logo.png" alt=""><div><h1>Registration Desk</h1><small>KNPL-7 MEGA AUCTION · 12 DEC</small></div>
  <label class="vol">Desk member <input id="vol" placeholder="Your name" maxlength="24"></label></div>
  <div class="stats">
   <div class="st"><b id="s1">0/0</b><span>People in</span></div>
@@ -40,168 +182,46 @@ header{background:linear-gradient(135deg,var(--deep),var(--mar));color:#fff;padd
   <div class="st"><b id="s3">0/16</b><span>Kits complete</span></div>
   <div class="st"><b id="s4">0</b><span>Bid Blazers out</span></div>
  </div>
- <div class="bar"><i id="pbar"></i></div>
+ <div class="bar"><i id="pbar" class="rb"></i></div>
+ <div class="tick" id="tick"><span id="tickt"></span></div>
 </header>
-
-<style>
-main{max-width:980px;margin:0 auto;padding:14px 14px 90px}
-.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.tools input{flex:1;min-width:160px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 13px;font:inherit}
-.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font-size:14px}
-.chip.on{background:var(--mar);color:#fff;border-color:var(--mar)}
-.floor{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:0 0 14px}
-.tb{aspect-ratio:1;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;font:700 15px Georgia,serif;color:#9a8a78;background:var(--card);transition:.4s}
-.tb.used{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--deep);border:2px solid var(--gold);transform:scale(1.04);box-shadow:0 3px 10px #d9a52b66}
-.tb.next{border-color:var(--mar);color:var(--mar);animation:pulse 1.6s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 6px #6e1f2e22}}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.tc{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px;text-align:left;color:var(--ink);position:relative;transition:transform .15s,box-shadow .15s}
-.tc:active{transform:scale(.98)}
-.tc:hover{box-shadow:0 6px 18px #0002}
-.tc h3{font-size:16px;line-height:1.15;padding-right:46px}
-.tc p{margin:3px 0 8px;font-size:13px;opacity:.75}
-.badge{position:absolute;right:10px;top:10px;min-width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:700 19px Georgia,serif;background:#00000010;color:#9a8a78;border:2px dashed var(--line)}
-.tc.in .badge{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--deep);border:2px solid var(--gold)}
-.mini{height:7px;border-radius:9px;background:var(--line);overflow:hidden}
-.mini i{display:block;height:100%;background:var(--ok);width:0;transition:width .5s}
-.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:#00000012;margin-right:4px}
-.tag.ok{background:#1f8a4c22;color:var(--ok);font-weight:600}
-.tag.go{background:#d9a52b33;color:#8a6200;font-weight:600}
-.tc.done{border-color:var(--ok)}
-.empty{opacity:.6;text-align:center;padding:30px}
-.note{font-size:12px;opacity:.7;margin-top:18px;text-align:center}
-.foot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 12px;display:flex;gap:8px;justify-content:center;z-index:4}
-.foot button{border:1.5px solid var(--mar);background:transparent;color:var(--mar);border-radius:10px;padding:8px 12px;font-size:14px}
-</style>
 <main>
  <div class="banner" id="bn"></div>
- <div class="how"><span><b>1 · Check in</b>Open a team, tap each person who has arrived.</span><span><b>2 · Table</b>The first arrival gets the next free table.</span><span><b>3 · Kit</b>Tick every item as you hand it over.</span></div>
  <div class="floor" id="floor" aria-label="Table floor map"></div>
- <div class="tools"><input id="q" type="search" placeholder="Find a team or owner…">
-  <button class="chip on" data-f="all">All</button><button class="chip" data-f="wait">Not arrived</button><button class="chip" data-f="kit">Kit pending</button><button class="chip" data-f="done">Done</button></div>
+ <div class="tools"><input id="q" type="search" placeholder="Find a team or player…"></div>
+ <div class="fl" style="margin-bottom:12px"><button class="chip on" data-f="all">All teams</button><button class="chip" data-f="wait">Not arrived</button><button class="chip" data-f="kit">Kit pending</button><button class="chip" data-f="done">Done</button></div>
  <div class="grid" id="grid"></div>
  <div class="note" id="sync">Connecting…</div>
 </main>
 <div class="foot"><button id="bCsv">Copy list (CSV)</button><button id="bMsg">Copy status message</button><button id="bOut">Sign out</button></div>
 
-<style>
-.ov{position:fixed;inset:0;background:#000a;display:none;z-index:20;align-items:flex-end;justify-content:center}
-.ov.show{display:flex}
-.sheet{background:var(--cream);width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px 26px;animation:up .28s ease-out}
-@keyframes up{from{transform:translateY(40px);opacity:0}}
-.sh{display:flex;align-items:center;gap:10px}
-.sh h2{font-size:22px;color:var(--mar)}
-.x{margin-left:auto;border:0;background:#0001;width:38px;height:38px;border-radius:50%;font-size:20px;color:var(--ink)}
-.step{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
-.step h3{font-size:15px;letter-spacing:.06em;color:var(--mar);margin-bottom:8px}
-.big{width:100%;border:0;border-radius:14px;padding:16px;font:700 18px Georgia,serif;color:#fff;background:linear-gradient(135deg,var(--mar),#9a2b40);box-shadow:0 6px 16px #6e1f2e55}
-.big:active{transform:scale(.98)}
-.big.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--deep);box-shadow:0 6px 16px #d9a52b55}
-.big[disabled]{opacity:.5}
-.flip{perspective:900px;height:150px}
-.fi{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
-.flip.on .fi{transform:rotateY(180deg)}
-.fa,.fb{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:grid;place-items:center;text-align:center}
-.fb{transform:rotateY(180deg);background:linear-gradient(135deg,var(--deep),var(--mar));color:var(--gold2);border:3px solid var(--gold)}
-.fb b{font:700 78px/1 Georgia,serif;display:block}
-.fb span{font-size:12px;letter-spacing:.25em;color:#fff}
-.fa{background:var(--card);border:2px dashed var(--line);color:#9a8a78;font-size:14px}
-.kit{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.k{display:flex;align-items:center;gap:9px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:11px;text-align:left;transition:.2s;position:relative}
-.k .ic{font-size:24px;width:34px;text-align:center}
-.k b{display:block;font-size:14px;line-height:1.15}
-.k small{opacity:.7;font-size:12px}
-.k .ck{margin-left:auto;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:15px;color:transparent;flex:none}
-.k.on{border-color:var(--ok);background:#1f8a4c14}
-.k.on .ck{background:var(--ok);border-color:var(--ok);color:#fff;animation:pop .35s}
-@keyframes pop{50%{transform:scale(1.35)}}
-.k.lock{opacity:.5}
-.blz{grid-column:1/-1}
-.stp{display:flex;align-items:center;gap:8px;margin-left:auto}
-.stp button{width:38px;height:38px;border-radius:50%;border:2px solid var(--mar);background:transparent;color:var(--mar);font-size:22px;line-height:1}
-.stp span{min-width:26px;text-align:center;font:700 22px Georgia,serif}
-.ring{--p:0;width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:none;transition:.4s}
-.ring i{width:48px;height:48px;border-radius:50%;background:var(--cream);display:grid;place-items:center;font:700 14px system-ui;font-style:normal}
-.row{display:flex;gap:10px;align-items:center}
-.recv{width:100%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px;font:inherit;margin-top:8px}
-.stamp{margin-top:12px;text-align:center;border:3px double var(--ok);color:var(--ok);border-radius:14px;padding:12px;font:700 20px Georgia,serif;letter-spacing:.12em;transform:rotate(-2deg);animation:stampin .5s;display:none}
-.stamp.show{display:block}
-@keyframes stampin{from{transform:scale(2) rotate(-12deg);opacity:0}}
-.sm{border:0;background:transparent;color:var(--mar);text-decoration:underline;font-size:13px;padding:6px}
-.log{font-size:12px;opacity:.7;margin-top:8px}
-.mdl{background:var(--card);border-radius:18px;padding:18px;max-width:340px;margin:auto;text-align:center}
-.mdl .row{margin-top:12px}.mdl .row button{flex:1;padding:11px;border-radius:10px;border:1.5px solid var(--mar);background:transparent;color:var(--mar)}
-.mdl .row .y{background:var(--mar);color:#fff}
-#cf{position:fixed;inset:0;pointer-events:none;z-index:40}
-.chg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chg button{width:40px;height:40px;border-radius:10px;border:2px solid var(--gold);background:var(--card);color:var(--ink);font:700 15px Georgia,serif}
-</style>
-<style>
-.gate{position:fixed;inset:0;background:linear-gradient(135deg,var(--deep),var(--mar));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:50;color:#fff;padding:20px;text-align:center}
-.gate h2{color:var(--gold2);font-size:26px}.gate input{border:0;border-radius:12px;padding:14px;font:inherit;width:min(300px,90%);text-align:center}
-.gate button{border:0;border-radius:12px;padding:13px 26px;font:700 16px Georgia,serif;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--deep)}
-.gate .e{color:#ffb3b3;min-height:18px;font-size:13px}
-.mem{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:9px 10px;margin-top:8px}
-.mem.in{border-color:var(--ok);background:#1f8a4c12}
-.mem .n{flex:1;min-width:0}.mem .n b{display:block;font-size:15px}.mem .n small{opacity:.7;font-size:12px}
-.sz{display:inline-block;font:700 12px system-ui;padding:2px 8px;border-radius:8px;background:var(--gold2);color:var(--deep);margin-left:6px}
-.sz.none{background:#0001;color:#9a8a78}
-.cki{border:2px solid var(--mar);background:transparent;color:var(--mar);border-radius:12px;padding:9px 13px;font:700 14px system-ui;min-width:96px}
-.cki.on{background:var(--ok);border-color:var(--ok);color:#fff}
-.av2{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--mar);color:#fff;display:grid;place-items:center;font:700 13px system-ui;flex:none}
-</style>
-<style>
-/* professional layout: bigger type, clear hierarchy, two-pane on laptops */
-:root{--hh:150px}
-body{font-size:17px}
-header{padding:12px 16px 14px}
-.top h1{font-size:24px}
-.st b{font-size:24px}.st span{font-size:12px}
-main{padding:14px 14px 96px}
-.tc{padding:14px}.tc h3{font-size:18px}.tc p{font-size:14px}
-.tc.sel{outline:3px solid var(--mar);outline-offset:1px}
-.tag{font-size:12.5px;padding:3px 9px}
-.k b{font-size:15px}.k small{font-size:13px}
-.mem .n b{font-size:16px}.mem .n small{font-size:13px}
-.cki{min-height:46px;font-size:15px}
-.big{min-height:56px}
-.step h3{font-size:14px}
-.banner{background:#fff3cd;color:#664d03;border:1px solid #ffe08a;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px;display:none}
-.banner.show{display:block}
-.ph{display:none;text-align:center;opacity:.7;padding:60px 24px}
-.ph b{display:block;font:700 22px Georgia,serif;margin-bottom:8px;color:var(--mar)}
-.how{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
-.how span{flex:1;min-width:130px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13.5px}
-.how b{display:block;color:var(--mar);font-family:Georgia,serif;font-size:15px}
-@media(max-width:380px){.stats{gap:5px}.st b{font-size:20px}.st span{font-size:10.5px}.kit{grid-template-columns:1fr}.vol input{width:100px}}
-@media(max-width:959px){header{position:static}.how{display:none}.floor{gap:4px}.tb{font-size:13px;border-radius:8px}.tools{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tools input{min-width:140px;flex:none;width:44%}.chip{flex:none;white-space:nowrap}.stats{margin-top:8px}.st{padding:6px 4px}.vol{margin-left:0;width:100%}.vol input{flex:1;width:auto}}
-@media(min-width:960px){
- :root{--pw:min(540px,44vw)}
- main{max-width:none;margin:0;padding:18px 24px 40px;margin-right:var(--pw)}
- .foot{right:var(--pw)}
- #ov{display:block!important;background:var(--cream);position:fixed;top:var(--hh);right:0;bottom:0;left:auto;width:var(--pw);border-left:1px solid var(--line);z-index:6}
- .sheet{max-width:none;border-radius:0;max-height:none;height:100%;animation:none;padding:20px 22px 40px}
- .x{display:none}
- .ph.show{display:block}
- .grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
- .floor{grid-template-columns:repeat(16,1fr)}.tb{font-size:14px;border-radius:8px}
-}
-</style>
-<div class="gate" id="gate"><h2>Registration Desk</h2><div style="opacity:.85">KNPL-7 Mega Auction · Auction Pass</div><input id="code" type="password" inputmode="numeric" placeholder="Admin mobile number" autocomplete="off"><div class="e" id="ge"></div><button id="gin">Open desk</button></div>
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
 <div class="ov" id="ov2" style="align-items:center"><div class="mdl" id="mdl"></div></div>
+<div id="cer"></div>
 <canvas id="cf"></canvas>
+
+<div id="gate" style="position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#4b1d7a,#0a1124 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:90;text-align:center;padding:20px">
+ <img src="../bidcast/knpl-logo.png" alt="" style="width:110px;height:110px;object-fit:contain">
+ <h2 style="color:var(--gold2);font-size:30px">Registration Desk</h2><div style="color:var(--mute)">KNPL-7 Mega Auction · Auction Pass</div>
+ <input id="code" type="password" inputmode="numeric" placeholder="Admin mobile number" autocomplete="off" style="border:0;border-radius:14px;padding:15px;font:inherit;width:min(320px,90%);text-align:center">
+ <div id="ge" style="color:#ff9ab0;min-height:20px;font-size:14px"></div>
+ <button id="gin" class="big" style="max-width:320px;margin:0">Open desk</button>
+</div>
 
 <script>
 const API='https://knpl7-finance-api.sobhapremierleague2020.workers.dev/going';
+const TID={"Ayodhya Warriors":"t02","Devils of Chithrakoot":"t01","Gandhara Giants":"t13","Guardians of Kamboja":"t15","Jaguars of Jhansi":"t07","Kaaliyanz of Dwaraka":"t10","Kalinga United":"t05","Knights of Kanchi":"t08","Kombans of Pataleeputhra":"t09","Kurukshetra Yodhas":"t06","Madhura Mavericks":"t11","Mighty Mithilas":"t04","Panchaala Panthers":"t12","Spartans of Nalanda":"t03","Vamos Vrindavan":"t14","Varahas of Vijayanagara":"t16"};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const KIT=[["baton","🏏","ATTENTION baton","1"],["legion","🧩","LEGION board","1 + puzzle blocks"],["planner","📒","Planner set","1 full set"],["pencils","✏️","Pencils","2"],["notepad","📝","Notepad","1"],["water","💧","Water bottles","3"],["card","🔢","Table number card","1"]];
+const KIT=[["baton","🏏","ATTENTION baton","1","#ff7a3d"],["legion","🧩","LEGION board","1 + puzzle blocks","#7a5cff"],["planner","📒","Planner set","1 full set","#2ee6c1"],["pencils","✏️","Pencils","2","#f5b731"],["notepad","📝","Notepad","1","#ff4f87"],["water","💧","Water bottles","3","#3da5ff"],["card","🔢","Table number card","1","#9be15d"]];
 const KTOT=KIT.length+1,N=16;
 const ls={get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
-let CODE=ls.get("goAdm"),D=null,vol=ls.get("knpl_desk_vol");
+let CODE=ls.get("goAdm"),D=null,vol=ls.get("knpl_desk_vol"),LOCAL=false;
 $("#vol").value=vol;$("#vol").oninput=e=>{vol=e.target.value;ls.set("knpl_desk_vol",vol)};
-let LOCAL=false;
+const crest=t=>TID[t]?"../spa/t/"+TID[t]+".png":"../bidcast/knpl-logo.png";
+const dispTeam=t=>t||"Committee & Guests";
+
+/* ---- data layer: server, with a device-local fallback if the backend has no desk functions ---- */
 function lget(){try{return JSON.parse(localStorage.getItem("knpl_desk_local")||"null")||{tables:{},kit:{},seq:0}}catch(e){return {tables:{},kit:{},seq:0}}}
 function lput(d){try{localStorage.setItem("knpl_desk_local",JSON.stringify(d))}catch(e){}}
 function localOp(b){const d=lget(),t=b.team,by=b.by;
@@ -210,87 +230,102 @@ function localOp(b){const d=lget(),t=b.team,by=b.by;
  else if(b.fn==="aDeskTableClear"){delete d.tables[t]}
  else{const IT=["blz","baton","legion","planner","pencils","notepad","water","card"];const k=d.kit[t]||{items:{},blz:0,recv:"",t:0};if(b.item)k.items[b.item]=!!b.on;if(b.blz!=null)k.blz=Math.max(0,Math.min(30,Math.round(+b.blz)||0));if(b.recv!=null)k.recv=String(b.recv).slice(0,40);if(b.all)IT.forEach(i=>k.items[i]=true);k.t=(k.blz>0&&IT.every(i=>k.items[i]))?(k.t||Date.now()):0;k.by=by;d.kit[t]=k}
  lput(d);return Object.assign({},D,{desk:d})}
-async function api(b){if(LOCAL&&/^aDesk/.test(b.fn))return localOp(Object.assign({by:vol||"desk"},b));
- const r0=await api0(b);if(LOCAL&&r0&&!r0.desk)r0.desk=lget();return r0}
 async function api0(b){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({admin:CODE,by:vol||"desk"},b))});const j=await r.json();if(!j.ok)throw new Error(j.error||"Failed");return j.result}
+async function api(b){if(LOCAL&&/^aDesk/.test(b.fn))return localOp(Object.assign({by:vol||"desk"},b));const r=await api0(b);if(LOCAL&&r&&!r.desk)r.desk=lget();return r}
 function banner(){const b=$("#bn");b.textContent=LOCAL?"Backend update pending: table and kit ticks are saved on THIS device only (check-ins are shared). Use one desk device until the update is live.":"";b.classList.toggle("show",LOCAL)}
-function setSync(m,ok){$("#sync").textContent=m;$("#sync").style.color=ok?"var(--ok)":"var(--mar)"}
-async function load(first){try{const d=await api({fn:"aList"});LOCAL=!("desk" in d);if(LOCAL)d.desk=lget();D=d;banner();setSync("Live · updates every few seconds · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"}),true);return true}catch(e){if(first)throw e;setSync("Cannot reach the server: "+e.message,false);return false}}
+function setSync(m,ok){$("#sync").textContent=m;$("#sync").style.color=ok?"var(--ok)":"var(--gold2)"}
+async function load(first){try{const d=await api({fn:"aList"});LOCAL=!("desk" in d);if(LOCAL)d.desk=lget();D=d;banner();setSync("● Live · updates every few seconds · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"}),true);return true}catch(e){if(first)throw e;setSync("Cannot reach the server: "+e.message,false);return false}}
 $("#gin").onclick=async()=>{CODE=$("#code").value.trim();$("#ge").textContent="";try{await load(true);ls.set("goAdm",CODE);start()}catch(e){$("#ge").textContent=e.message}};
 $("#code").onkeydown=e=>{if(e.key==="Enter")$("#gin").click()};
 $("#bOut").onclick=()=>{ls.set("goAdm","");location.reload()};
 if(CODE)load(true).then(start).catch(()=>{});
-function start(){$("#gate").style.display="none";fixHH();render();if(wide()){$("#ov").classList.add("show");drawSheet()}setInterval(async()=>{const a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.id!=="q")return;if(await load(false)){render();if(openTeam)drawSheet()}},7000)}
+const wide=()=>matchMedia("(min-width:960px)").matches;
+function fixHH(){document.documentElement.style.setProperty("--hh",$("header").offsetHeight+"px")}
+function start(){$("#gate").style.display="none";fixHH();render();if(wide()){$("#ov").classList.add("show");drawSheet()}
+ setInterval(async()=>{if(document.activeElement&&document.activeElement.tagName==="INPUT")return;if(await load(false)){render();if(openTeam!==null)drawSheet()}},6000)}
+addEventListener("resize",()=>{fixHH();if(!wide()&&openTeam===null)$("#ov").classList.remove("show")});
 
+/* ---- helpers ---- */
 const dk=()=>D.desk||{tables:{},kit:{}};
-function teamNames(){const s=new Set();D.people.forEach(p=>{if(p.team)s.add(p.team)});return [...s].sort()}
-const mem=t=>D.people.filter(p=>p.team===t).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+function teamNames(){const s=new Set();D.people.forEach(p=>{s.add(p.team||"")});const a=[...s].filter(Boolean).sort();if(s.has(""))a.push("");return a}
+const mem=t=>D.people.filter(p=>(p.team||"")===t).sort((a,b)=>(b.roles||[]).includes("Owner")-(a.roles||[]).includes("Owner")||(a.name||"").localeCompare(b.name||""));
 const szOf=p=>(D.bb&&D.bb.sz&&D.bb.sz[p.id])||"";
-function kitOf(t){return (dk().kit[t])||{items:{},blz:0,recv:"",t:0}}
+const kitOf=t=>dk().kit[t]||{items:{},blz:0,recv:"",t:0};
 function kitCount(t){const k=kitOf(t);let n=0;KIT.forEach(x=>{if(k.items[x[0]])n++});return n+(k.items.blz&&k.blz>0?1:0)}
-const kitDone=t=>kitCount(t)===KTOT;
+const kitDone=t=>t&&kitCount(t)===KTOT;
 const inCount=t=>mem(t).filter(p=>p.checkin).length;
+const isTeam=t=>!!t;
 function nextFree(){const u=new Set(Object.values(dk().tables).map(x=>x.n));for(let i=1;i<=N;i++)if(!u.has(i))return i;return 0}
-function ini(n){return String(n||"?").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()}
-function avatar(p){const id=p.pic||(/^KNPL7-\d{4}$/.test(p.id)?p.id:"");return id?`<img class="av2" src="../spa/p/${esc(id)}.jpg" alt="" loading="lazy" data-i="${esc(ini(p.name))}" onerror="var s=document.createElement('span');s.className='av2';s.textContent=this.dataset.i;this.replaceWith(s)">`:`<span class="av2">${esc(ini(p.name))}</span>`}
+const ini=n=>String(n||"?").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const photoId=p=>p.pic||(/^KNPL7-\d{4}$/.test(p.id)?p.id:"");
+function photo(p,cls){const id=photoId(p);return id?`<img class="${cls}" src="../spa/p/${esc(id)}.jpg" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;${cls}&quot;>${esc(ini(p.name))}</span>'">`:`<span class="${cls}">${esc(ini(p.name))}</span>`}
+/* team colour taken from the crest itself */
+const COL={};
+function colz(img){try{const t=img.dataset.t;if(!t)return;if(!COL[t]){const c=document.createElement("canvas");c.width=c.height=24;const x=c.getContext("2d");x.drawImage(img,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){const a=d[i+3];if(a<200)continue;const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);if(mx-mn<40||mx<60)continue;r+=d[i];g+=d[i+1];b+=d[i+2];n++}COL[t]=n?`rgb(${r/n|0},${g/n|0},${b/n|0})`:"#4b5fd0"}
+ const el=img.closest("[data-tc]");if(el)el.style.setProperty("--tc",COL[t])}catch(e){}}
+window.colz=colz;
+const colorOf=t=>COL[t]||"#4b5fd0";
 
-let filter="all";
+/* ---- list screen ---- */
+let filter="all",openTeam=null;
 function render(){
- const teams=teamNames(),tb=dk().tables;
+ const teams=teamNames().filter(isTeam),tb=dk().tables,all=teamNames();
  const peopleIn=D.people.filter(p=>p.checkin).length,conf=D.people.filter(p=>p.resp&&p.resp.status==="in").length;
- $("#s1").textContent=peopleIn+"/"+conf;
- $("#s2").textContent=Object.keys(tb).length+"/16";
- const kd=teams.filter(kitDone).length;$("#s3").textContent=kd+"/"+teams.length;
+ $("#s1").textContent=peopleIn+"/"+conf;$("#s2").textContent=Object.keys(tb).length+"/16";
+ $("#s3").textContent=teams.filter(kitDone).length+"/"+teams.length;
  $("#s4").textContent=teams.reduce((a,t)=>a+(kitOf(t).items.blz?kitOf(t).blz:0),0);
  const pct=teams.length?Math.round(teams.reduce((a,t)=>a+((tb[t]?1:0)+kitCount(t)/KTOT)/2,0)/teams.length*100):0;$("#pbar").style.width=pct+"%";
  const used={};Object.keys(tb).forEach(t=>{used[tb[t].n]=t});const nf=nextFree();
- $("#floor").innerHTML=Array.from({length:N},(_,i)=>{const n=i+1;return `<div class="tb ${used[n]?"used":""} ${n===nf?"next":""}" title="${used[n]?esc(used[n]):"Free"}">${n}</div>`}).join("");
+ $("#floor").innerHTML=Array.from({length:N},(_,i)=>{const n=i+1,t=used[n];return `<div class="tb ${t?"used":""} ${n===nf?"next":""}" title="${t?esc(t):"Free"}">${t?`<img src="${crest(t)}" alt=""><em>${n}</em>`:n}</div>`}).join("");
+ const arr=Object.keys(tb).sort((a,b)=>tb[b].t-tb[a].t).slice(0,6);
+ $("#tick").classList.toggle("show",arr.length>0);$("#tickt").textContent=arr.map(t=>"🎉 "+t+" arrived · Table "+tb[t].n).join("      ✦      ");
  const q=$("#q").value.trim().toLowerCase();
- const list=teams.filter(t=>{if(q&&!(t+" "+mem(t).map(p=>p.name).join(" ")).toLowerCase().includes(q))return false;
-  if(filter==="wait")return !inCount(t);if(filter==="kit")return inCount(t)&&!kitDone(t);if(filter==="done")return kitDone(t);return true});
+ const list=all.filter(t=>{if(q&&!(dispTeam(t)+" "+mem(t).map(p=>p.name).join(" ")).toLowerCase().includes(q))return false;
+  if(filter==="wait")return !inCount(t);if(filter==="kit")return isTeam(t)&&inCount(t)&&!kitDone(t);if(filter==="done")return kitDone(t);return true});
  $("#grid").innerHTML=list.length?list.map(t=>{const c=inCount(t),m=mem(t),kc=kitCount(t),tab=tb[t];
-  return `<button class="tc ${tab?"in":""} ${kitDone(t)?"done":""} ${openTeam===t?"sel":""}" data-t="${esc(t)}"><div class="badge">${tab?tab.n:"–"}</div><h3>${esc(t)}</h3><p>${c}/${m.length} people checked in</p>
-  ${c||tab?`<span class="tag go">${tab?"Table "+tab.n:"No table yet"}</span><span class="tag ${kitDone(t)?"ok":""}">${kitDone(t)?"Kit complete ✔":"Kit "+kc+"/"+KTOT}</span><div class="mini" style="margin-top:8px"><i style="width:${kc/KTOT*100}%"></i></div>`:`<span class="tag">Not arrived</span>`}</button>`}).join(""):`<div class="empty">No teams match.</div>`;
+  const av=m.slice(0,7).map(p=>photo(p,"a"+(p.checkin?" on":""))).join("");
+  return `<button class="tc ${tab?"in":""} ${kitDone(t)?"done":""} ${openTeam===t?"sel":""}" data-t="${esc(t)}" data-tc style="--tc:${colorOf(t)}">
+   <div class="tr"><img class="crest" src="${crest(t)}" alt="" data-t="${esc(t)}" onload="colz(this)"><div><h3>${esc(dispTeam(t))}</h3><p>${c} of ${m.length} players in</p></div>${isTeam(t)?`<div class="tb2">${tab?tab.n:"–"}</div>`:""}</div>
+   <div class="av">${av}${m.length>7?`<span class="more">+${m.length-7}</span>`:""}</div>
+   ${isTeam(t)?`<div class="mini"><i class="rb" style="width:${kc/KTOT*100}%"></i></div>`:""}</button>`}).join(""):`<div class="empty">No teams match.</div>`;
  document.querySelectorAll(".tc").forEach(b=>b.onclick=()=>openSheet(b.dataset.t));
 }
 document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));c.classList.add("on");filter=c.dataset.f;render()});
 $("#q").oninput=render;
 
-let openTeam=null;
-const wide=()=>matchMedia("(min-width:960px)").matches;
+/* ---- team sheet ---- */
 function openSheet(t){openTeam=t;$("#ov").classList.add("show");drawSheet();render()}
 function closeSheet(){openTeam=null;if(!wide())$("#ov").classList.remove("show");else drawSheet();render()}
-function fixHH(){document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px")}
-addEventListener("resize",()=>{fixHH();if(!wide()&&!openTeam)$("#ov").classList.remove("show")});
 $("#ov").onclick=e=>{if(e.target.id==="ov")closeSheet()};
-function chime(f){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f||880;o.type="triangle";g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.35);o.stop(a.currentTime+.36)}catch(e){}}
-async function act(body,after){try{D=await api(body);render();if(openTeam)drawSheet();if(after)after()}catch(e){toast(e.message)}}
-function toast(m){const t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#2b1620;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;max-width:90%";document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
-
+function toast(m){const t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#ff4f87;color:#fff;padding:11px 18px;border-radius:14px;z-index:95;font-size:15px;max-width:90%;box-shadow:0 10px 30px #000a";document.body.appendChild(t);setTimeout(()=>t.remove(),3000)}
+async function act(body,after){try{D=await api(body);render();if(openTeam!==null)drawSheet();if(after)after()}catch(e){toast(e.message)}}
 function drawSheet(){
- const t=openTeam;if(!D)return;if(!t){$("#sheet").innerHTML='<div class="ph show"><b>Select a team</b>Pick a team on the left to check people in, issue the table and hand over the kit.</div>';return}
- const m=mem(t),tab=dk().tables[t],k=kitOf(t),kc=kitCount(t),pct=Math.round(kc/KTOT*100),c=inCount(t);
+ const t=openTeam;if(!D)return;
+ if(t===null){$("#sheet").innerHTML='<div class="ph0"><b>Pick a team</b>Tap a team to welcome its players, issue the table and hand over the kit.</div>';return}
+ const m=mem(t),tab=dk().tables[t],k=kitOf(t),kc=kitCount(t),pct=Math.round(kc/KTOT*100),c=inCount(t),team=isTeam(t);
  const sizes={};m.filter(p=>p.checkin).forEach(p=>{const z=szOf(p)||"no size";sizes[z]=(sizes[z]||0)+1});
  const szTxt=Object.keys(sizes).map(z=>sizes[z]+"× "+z).join(" · ")||"nobody checked in yet";
- let h=`<div class="sh"><div><h2>${esc(t)}</h2><small>${c}/${m.length} checked in</small></div><button class="x" id="cl" aria-label="Close">×</button></div>`;
- h+=`<div class="step"><h3>1 · CHECK-IN</h3><div class="log" style="margin:0 0 4px">Tap when the person arrives. The first check-in gives the team the next free table.</div>`;
- h+=m.map(p=>{const st=p.resp&&p.resp.status;return `<div class="mem ${p.checkin?"in":""}">${avatar(p)}<div class="n"><b>${esc(p.name)}</b><small>${esc((p.roles||[]).join(", ")||"")}${st==="in"?"":" · walk-in"}</small></div><span class="sz ${szOf(p)?"":"none"}">${esc(szOf(p)||"size?")}</span><button class="cki ${p.checkin?"on":""}" data-id="${esc(p.id)}" data-on="${p.checkin?1:0}">${p.checkin?"✔ In":"Check in"}</button></div>`}).join("");
- h+=`</div><div class="step"><h3>2 · TABLE</h3>`;
- if(tab){h+=`<div class="flip on" id="flp"><div class="fi"><div class="fa"></div><div class="fb"><div><span>YOUR TABLE</span><b>${tab.n}</b></div></div></div></div><div class="log">Arrival #${tab.o||"-"} · ${new Date(tab.t).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} · by ${esc(tab.by||"desk")}</div><button class="sm" id="chgb">Change table</button><button class="sm" id="clr">Take table back</button><div id="chgbox"></div>`}
- else{const nf=nextFree();h+=`<div class="flip"><div class="fi"><div class="fa">${nf?"Next free table: <b style='font:700 40px Georgia;margin-left:8px;color:var(--mar)'>"+nf+"</b>":"All tables are issued"}</div></div></div><button class="big" id="tkt" style="margin-top:12px" ${nf?"":"disabled"}>Issue table ${nf||""} now</button>`}
+ let h=`<div class="sheet-in" data-tc style="--tc:${colorOf(t)}"><div class="hero"><img class="crest" src="${crest(t)}" alt="" data-t="${esc(t)}" onload="colz(this)"><div><h2>${esc(dispTeam(t))}</h2><small>${c} of ${m.length} players checked in${tab?" · Table "+tab.n:""}</small></div><button class="x" id="cl" aria-label="Close">×</button></div>`;
+ h+=`<div class="sec"><h3>1 · Welcome the players</h3><div class="hint">Tap each player as he arrives${team?". The first arrival gets the team its table.":"."}</div><div class="pl">`+m.map(p=>`<button class="pc ${p.checkin?"in":""}" data-id="${esc(p.id)}" data-on="${p.checkin?1:0}">${photo(p,"ph")}<span class="go"></span><span class="z ${szOf(p)?"":"no"}">${esc(szOf(p)||"size?")}</span><b>${esc(p.name)}</b><small>${esc((p.roles||[]).join(", ")||"Guest")}${p.resp&&p.resp.status==="in"?"":" · walk-in"}</small></button>`).join("")+`</div></div>`;
+ if(team){
+  h+=`<div class="sec"><h3>2 · Table</h3>`;
+  if(tab){h+=`<div class="flip on"><div class="fi"><div class="fa"></div><div class="fb"><div><span>YOUR TABLE</span><b>${tab.n}</b></div></div></div></div><div class="log">Arrival #${tab.o||"-"} · ${new Date(tab.t).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} · by ${esc(tab.by||"desk")}</div><button class="sm" id="chgb">Change table</button><button class="sm" id="clr">Take table back</button><div id="chgbox"></div>`}
+  else{const nf=nextFree();h+=`<div class="flip"><div class="fi"><div class="fa">${nf?"Next free table: <b style='font:800 42px Georgia;margin-left:10px;color:var(--teal)'>"+nf+"</b>":"All tables are issued"}</div></div></div><button class="big" id="tkt" ${nf?"":"disabled"}>Issue table ${nf||""} now</button>`}
+  h+=`</div>`;
+  if(c||tab){
+   h+=`<div class="sec"><div class="kitrow"><div class="ring" style="--p:${pct}"><i>${kc}/${KTOT}</i></div><div><h3 style="margin:0">3 · Team kit</h3><div class="hint" style="margin:2px 0 0">Tap each item as you hand it over</div></div><button class="sm" id="all" style="margin-left:auto">Tick all</button></div>
+   <div class="kit"><div class="k blz ${k.items.blz&&k.blz>0?"on":""}" id="kblz"><div class="ic">👕</div><div><b>Bid Blazer</b><small>${esc(szTxt)}</small></div><div class="stp"><button id="mn" aria-label="fewer">−</button><span>${k.blz}</span><button id="pl" aria-label="more">+</button></div><div class="ck">✓</div></div>
+   ${KIT.map(x=>`<button class="k ${k.items[x[0]]?"on":""}" data-k="${x[0]}" style="--kc:${x[4]}"><div class="ic">${x[1]}</div><div><b>${x[2]}</b><small>${x[3]}</small></div><div class="ck">✓</div></button>`).join("")}</div>
+   <input class="recv" id="rcv" placeholder="Kit received by (name)" value="${esc(k.recv)}" maxlength="40"><div class="stamp ${kitDone(t)?"show":""}">KIT COMPLETE ✔</div></div>`}
+ }
  h+=`</div>`;
- if(c||tab){
-  h+=`<div class="step"><div class="row"><div class="ring" style="--p:${pct}"><i>${kc}/${KTOT}</i></div><div><h3 style="margin:0">3 · TEAM KIT</h3><small>Tap each item as you hand it over</small></div><button class="sm" id="all" style="margin-left:auto">Tick all</button></div>
-  <div class="kit" style="margin-top:12px"><div class="k blz ${k.items.blz&&k.blz>0?"on":""}" id="kblz"><div class="ic">👕</div><div><b>Bid Blazer</b><small>${esc(szTxt)}</small></div><div class="stp"><button id="mn" aria-label="fewer">−</button><span>${k.blz}</span><button id="pl" aria-label="more">+</button></div><div class="ck">✓</div></div>
-  ${KIT.map(x=>`<button class="k ${k.items[x[0]]?"on":""}" data-k="${x[0]}"><div class="ic">${x[1]}</div><div><b>${x[2]}</b><small>${x[3]}</small></div><div class="ck">✓</div></button>`).join("")}</div>
-  <input class="recv" id="rcv" placeholder="Kit received by (name)" value="${esc(k.recv)}" maxlength="40"><div class="stamp ${kitDone(t)?"show":""}">KIT COMPLETE ✔</div></div>`}
  $("#sheet").innerHTML=h;
  $("#cl").onclick=closeSheet;
- document.querySelectorAll(".cki").forEach(b=>b.onclick=async()=>{const on=b.dataset.on==="1";b.disabled=true;
+ document.querySelectorAll(".pc").forEach(b=>b.onclick=async()=>{const on=b.dataset.on==="1";b.disabled=true;
   try{D=await api({fn:"aCheckin",id:b.dataset.id,undo:on});
-   if(!on){chime(660);if(!dk().tables[t]){D=await api({fn:"aDeskTable",team:t});reveal()}}
+   if(!on){chime([523,659]);if(team&&!dk().tables[t]){D=await api({fn:"aDeskTable",team:t});ceremony(t)}}
    render();drawSheet()}catch(e){toast(e.message);b.disabled=false}});
- const tk=$("#tkt");if(tk)tk.onclick=()=>act({fn:"aDeskTable",team:t},reveal);
+ const tk=$("#tkt");if(tk)tk.onclick=()=>act({fn:"aDeskTable",team:t},()=>ceremony(t));
  const cb=$("#chgb");if(cb)cb.onclick=()=>{const u=new Set(Object.values(dk().tables).map(x=>x.n));let b="<div class='log'>Pick a free table:</div><div class='chg'>";for(let i=1;i<=N;i++)if(!u.has(i))b+=`<button data-n="${i}">${i}</button>`;$("#chgbox").innerHTML=b+"</div>";document.querySelectorAll("#chgbox button").forEach(x=>x.onclick=()=>act({fn:"aDeskTableSet",team:t,n:+x.dataset.n}))};
  const cr=$("#clr");if(cr)cr.onclick=()=>confirmBox("Take table "+tab.n+" back from "+t+"? It goes to the next team that checks in.",()=>act({fn:"aDeskTableClear",team:t}));
  document.querySelectorAll(".k[data-k]").forEach(b=>b.onclick=()=>kit({item:b.dataset.k,on:!k.items[b.dataset.k]}));
@@ -299,15 +334,41 @@ function drawSheet(){
   $("#all").onclick=()=>kit({all:true,blz:k.blz||Math.max(1,c)});
   $("#rcv").onchange=e=>act({fn:"aDeskKit",team:t,recv:e.target.value})}
 }
-function kit(extra){const t=openTeam,was=kitDone(t);act(Object.assign({fn:"aDeskKit",team:t},extra),()=>{const now=kitDone(t);chime(now?1175:740);if(now&&!was)burst()})}
-function reveal(){const f=$("#flp");chime(990);if(f){f.classList.remove("on");setTimeout(()=>f.classList.add("on"),60)}burst()}
-function confirmBox(msg,yes){$("#mdl").innerHTML=`<div style="font-size:15px">${esc(msg)}</div><div class="row"><button id="n">Cancel</button><button class="y" id="y">Yes</button></div>`;$("#ov2").classList.add("show");$("#n").onclick=()=>$("#ov2").classList.remove("show");$("#y").onclick=()=>{$("#ov2").classList.remove("show");yes()}}
-function burst(){const c=$("#cf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const cols=["#d9a52b","#f3d27a","#6e1f2e","#fff","#1f8a4c"];
- const P=Array.from({length:110},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:Math.random()*-12-3,r:Math.random()*5+3,c:cols[Math.random()*5|0],a:Math.random()*6}));
- let f=0;(function tick(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()});if(++f<110)requestAnimationFrame(tick);else x.clearRect(0,0,c.width,c.height)})()}
+function kit(extra){const t=openTeam,was=kitDone(t);act(Object.assign({fn:"aDeskKit",team:t},extra),()=>{const now=kitDone(t);chime(now?[784,988,1175]:[740]);if(now&&!was){burst(160);speak("Kit complete for "+t)}})}
+function confirmBox(msg,yes){$("#mdl").innerHTML=`<div style="font-size:16px">${esc(msg)}</div><div class="row"><button id="n">Cancel</button><button class="y" id="y">Yes</button></div>`;$("#ov2").classList.add("show");$("#n").onclick=()=>$("#ov2").classList.remove("show");$("#y").onclick=()=>{$("#ov2").classList.remove("show");yes()}}
+
+/* ---- sound, voice, confetti, arrival ceremony ---- */
+let AC=null;
+function chime(freqs){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();freqs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=f;g.gain.value=.0001;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+i*.11;g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.start(t);o.stop(t+.55)})}catch(e){}}
+function speak(txt){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(txt);u.rate=.95;u.pitch=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function burst(n){const c=$("#cf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const cols=["#f5b731","#ffd97a","#ff7a3d","#ff4f87","#2ee6c1","#7a5cff","#fff"];
+ const P=Array.from({length:n||130},()=>({x:innerWidth/2,y:innerHeight*.4,vx:(Math.random()-.5)*18,vy:Math.random()*-15-3,r:Math.random()*5+3,c:cols[Math.random()*cols.length|0],a:Math.random()*6}));
+ let f=0;(function tick(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()});if(++f<130)requestAnimationFrame(tick);else x.clearRect(0,0,c.width,c.height)})()}
+let cerT=0;
+function ceremony(t){const tab=dk().tables[t];if(!tab)return;const m=mem(t).filter(p=>p.checkin);
+ const el=$("#cer");el.style.setProperty("--tc",colorOf(t));
+ el.innerHTML=`<div class="wl">WELCOME</div><img class="cr" src="${crest(t)}" alt=""><h2>${esc(t)}</h2><div class="tn"><small>YOUR TABLE</small><b>${tab.n}</b></div><div class="pp">${m.slice(0,8).map((p,i)=>`<div style="animation-delay:${.8+i*.15}s">${photo(p,"")}${esc(String(p.name).split(" ")[0])}</div>`).join("")}</div><div class="tap">Tap anywhere to continue</div>`;
+ el.classList.add("show");chime([523,659,784,1047]);setTimeout(()=>burst(170),500);speak("Welcome "+t+". Your table is number "+tab.n);
+ clearTimeout(cerT);cerT=setTimeout(closeCer,9000)}
+function closeCer(){$("#cer").classList.remove("show");try{speechSynthesis.cancel()}catch(e){}}
+$("#cer").onclick=closeCer;
+
 async function copy(txt,btn){let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}const o=btn.textContent;btn.textContent=ok?"Copied ✔":"Copy not allowed";setTimeout(()=>btn.textContent=o,1800)}
-$("#bCsv").onclick=e=>{const tb=dk().tables;copy(["Team,Table,People in,People,Kit,Bid Blazers,Received by"].concat(teamNames().map(t=>[t,tb[t]?tb[t].n:"",inCount(t),mem(t).length,kitCount(t)+"/"+KTOT,kitOf(t).blz,kitOf(t).recv].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(","))).join("\n"),e.target)};
-$("#bMsg").onclick=e=>{const T=teamNames(),w=T.filter(t=>!inCount(t));copy("KNPL-7 check-in status\nPeople in: "+D.people.filter(p=>p.checkin).length+" · Tables issued: "+Object.keys(dk().tables).length+"/16 · Kits complete: "+T.filter(kitDone).length+"/"+T.length+"\n"+(w.length?"Yet to arrive: "+w.join(", "):"All teams are in."),e.target)};
+$("#bCsv").onclick=e=>{const tb=dk().tables;copy(["Team,Table,Players in,Players,Kit,Bid Blazers,Received by"].concat(teamNames().filter(isTeam).map(t=>[t,tb[t]?tb[t].n:"",inCount(t),mem(t).length,kitCount(t)+"/"+KTOT,kitOf(t).blz,kitOf(t).recv].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(","))).join("\n"),e.target)};
+$("#bMsg").onclick=e=>{const T=teamNames().filter(isTeam),w=T.filter(t=>!inCount(t));copy("KNPL-7 check-in status\nPlayers in: "+D.people.filter(p=>p.checkin).length+" · Tables issued: "+Object.keys(dk().tables).length+"/16 · Kits complete: "+T.filter(kitDone).length+"/"+T.length+"\n"+(w.length?"Yet to arrive: "+w.join(", "):"All teams are in."),e.target)};
 </script>
+<style>
+@media(max-width:959px){header{position:static}.top h1{font-size:22px}.vol{margin-left:0;width:100%}.vol input{flex:1;width:auto}.floor{gap:4px}.tb{border-radius:9px;font-size:13px}.tb em{font-size:10px}.grid{grid-template-columns:1fr}.kit{grid-template-columns:1fr}.blz{grid-column:auto}.pl{grid-template-columns:repeat(3,1fr)}.sheet{border-radius:22px 22px 0 0}.st b{font-size:22px}.st span{font-size:11px}}
+@media(max-width:380px){.pl{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:960px){
+ main{max-width:none;margin:0 var(--pw) 0 0;padding:18px 22px 40px}
+ .foot{right:var(--pw)}
+ #ov{display:block!important;background:var(--bg2);position:fixed;top:var(--hh);right:0;bottom:0;left:auto;width:var(--pw);border-left:1px solid var(--line);z-index:6}
+ .sheet{max-width:none;border-radius:0;max-height:none;height:100%;animation:none;padding-bottom:50px}
+ .x{display:none}
+ .floor{grid-template-columns:repeat(16,1fr)}.tb{font-size:14px;border-radius:9px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+}
+</style>
 </body>
 </html>
