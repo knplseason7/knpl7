@@ -59,6 +59,7 @@ export class GoingDO extends DurableObject {
     if (fn === 'regUpload') return this.regUpload(b);
     if (fn === 'info') return this.info();
     if (fn === 'tboard') return this.tboard();
+    if (fn === 'dnaInfo') return this.dnaWin();
     if (fn === 'login') return this.login(b);
     const me = this.who(b.token);
     if (fn === 'me') return this.view(me);
@@ -192,13 +193,14 @@ export class GoingDO extends DurableObject {
     if (!c.n.includes(driverId)) { if (c.n.length >= 30) throw err('Daily limit reached. Please try again tomorrow.'); c.n.push(driverId); this.put(k, c); }
     return { ph: q.ph || '', name: q.name };
   }
-  dnaGet(p) { if (!(p.roles || []).includes('Owner')) throw err('This quiz is for franchise owners.'); return { a: this.get('dna:' + p.id, null), until: DNA_END, name: p.name, team: p.team || '' }; }
+  dnaWin() { const w = this.get('dnaSet', { on: true, end: DNA_END }); return { on: !!w.on, end: w.end || DNA_END, open: !!w.on && Date.now() < (w.end || DNA_END) }; }
+  dnaGet(p) { if (!(p.roles || []).includes('Owner')) throw err('This quiz is for franchise owners.'); const w = this.dnaWin(); return { a: this.get('dna:' + p.id, null), until: w.end, open: w.open, name: p.name, team: p.team || '' }; }
   dnaSave(p, a) {
     if (!(p.roles || []).includes('Owner')) throw err('This quiz is for franchise owners.');
-    if (Date.now() > DNA_END) throw err('The quiz has closed. Thank you!');
+    if (!this.dnaWin().open) throw err('The quiz has closed. Thank you!');
     const o = { at: Date.now() }; for (const k in DNA_KEYS) o[k] = clean(a[k], DNA_KEYS[k]);
     if (!o.call || !o.hero || !o.mantra) throw err('Please answer the questions marked *.');
-    this.put('dna:' + p.id, o); return { a: o, until: DNA_END };
+    this.put('dna:' + p.id, o); return { a: o, until: this.dnaWin().end };
   }
   travelOpen() { if (Date.now() > TRAVEL_END) throw err('Travel plans are closed.'); }
   /* change only the travel plan (allowed till the return trip, even after replies close) */
@@ -302,7 +304,14 @@ export class GoingDO extends DurableObject {
     }
     if (fn === 'aDNA') {
       const out = []; for (const r of this.sql.exec("SELECT k, v FROM g WHERE k LIKE 'dna:%'").toArray()) { const id = r.k.slice(4), q = this.people().find((x) => x.id === id) || {}; out.push(Object.assign({ id, name: q.name || id, team: q.team || '', pic: q.pic || '' }, JSON.parse(r.v))); }
-      return { dna: out, owners: this.people().filter((x) => (x.roles || []).includes('Owner')).map((x) => ({ id: x.id, name: x.name, team: x.team || '', pic: x.pic || '' })) };
+      return { dna: out, win: this.dnaWin(), owners: this.people().filter((x) => (x.roles || []).includes('Owner')).map((x) => ({ id: x.id, name: x.name, team: x.team || '', pic: x.pic || '', ph: x.ph || '' })) };
+    }
+    if (fn === 'aDNASet') { const w = this.get('dnaSet', { on: true, end: DNA_END }); if ('on' in b) w.on = !!b.on; if (b.end) w.end = Number(b.end) || w.end; this.put('dnaSet', w); return this.admin('aDNA', b); }
+    if (fn === 'aDNAClear') { this.del('dna:' + String(b.id)); return this.admin('aDNA', b); }
+    if (fn === 'aDNAPut') {
+      const id = String(b.id), q = this.people().find((x) => x.id === id); if (!q) throw err('Not found.');
+      const old = this.get('dna:' + id, { at: Date.now() }), a = b.a || {}; for (const k in DNA_KEYS) if (k in a) old[k] = clean(a[k], DNA_KEYS[k]);
+      old.note = clean(a.note != null ? a.note : old.note, 400); old.ed = Date.now(); this.put('dna:' + id, old); return this.admin('aDNA', b);
     }
     if (fn === 'aSetStatus') {
       const id = String(b.id); if (!this.people().some((x) => x.id === id)) throw err('Not found.');

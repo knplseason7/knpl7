@@ -54,6 +54,8 @@
 .dnaq .stars button{font-size:30px;background:none;border:0;cursor:pointer;color:var(--line);padding:0 3px}.dnaq .stars button.on{color:#f0b400}
 .dnaq .pin{display:flex;gap:10px;margin:12px 0}.dnaq .pin input{width:54px;height:58px;text-align:center;font:700 24px var(--body);border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .dnaq .err{color:var(--red);font-weight:600;min-height:20px}.dnaq .nv{display:flex;justify-content:space-between;gap:8px;margin-top:8px}`;
+  let OPEN = Date.now() < END, ENDT = END;
+  const endTxt = () => new Date(ENDT).toLocaleString(LANG === 'ml' ? 'ml-IN' : 'en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
   let OWN = null, TOK = null, A = {}, I = 0, box = null, card = null;
   const thuppan = '../thuppan/thuppan.png';
   function mount() {
@@ -66,9 +68,10 @@
   let DONE = false;
   function cardView(done) {
     if (done != null) DONE = done; done = DONE;
-    const open = Date.now() < END, ml = LANG === 'ml';
-    const t = ml ? (done ? '✓ നന്ദി! നിങ്ങളുടെ Cricket DNA കിട്ടി. ശനിയാഴ്ച Mega Auction-ൽ കാണാം!' : 'Owners-നുള്ള 2 മിനിറ്റ് fun quiz – KNPL-7 Souvenir-ന്. വെള്ളി, 11 Dec, വൈകിട്ട് 6 വരെ.')
-      : (done ? '✓ Thank you! Your Cricket DNA is in. See you at the Mega Auction on Saturday!' : 'Owners\' edition · a 2-minute fun quiz for the KNPL-7 Souvenir. Open till Fri, 11 Dec, 6 PM.');
+    const open = OPEN, ml = LANG === 'ml';
+    card.hidden = !open && !done;
+    const t = ml ? (done ? '✓ നന്ദി! നിങ്ങളുടെ Cricket DNA കിട്ടി. ശനിയാഴ്ച Mega Auction-ൽ കാണാം!' : 'Owners-നുള്ള 2 മിനിറ്റ് fun quiz – KNPL-7 Souvenir-ന്. ' + endTxt() + ' വരെ.')
+      : (done ? '✓ Thank you! Your Cricket DNA is in. See you at the Mega Auction on Saturday!' : 'Owners\' edition · a 2-minute fun quiz for the KNPL-7 Souvenir. Open till ' + endTxt() + '.');
     card.innerHTML = `<img src="${thuppan}" alt="" onerror="this.remove()"><div class="tx"><b class="h">🧬 Thuppan's Cricket DNA</b><span class="${ml ? 'ml' : ''}">${t}</span><div style="margin-top:6px">${langSw()}</div></div>${open && !done ? `<button class="btn or" type="button" id="dnaGo">${ml ? 'തുടങ്ങാം ▶' : 'Start ▶'}</button>` : ''}`;
     if ($('dnaGo')) $('dnaGo').onclick = begin;
     bindLang(card, () => { cardView(); if (!box.hidden && box.dataset.v) VIEWS[box.dataset.v](); });
@@ -135,6 +138,7 @@
   }
   window.dnaInit = async function (r) {
     try {
+      try { const w = await api({ fn: 'dnaInfo' }); OPEN = !!w.open; ENDT = w.end || END; } catch (e) {}
       OWN = 'KNPL7-' + String(r.ownerId || '').replace(/\D/g, '').slice(-4).padStart(4, '0'); mount(); cardView(false);
       if (await check()) { try { const g = await api({ fn: 'dnaGet', token: TOK }); if (g.a) cardView(true); } catch (e) {} }
     } catch (e) {}
