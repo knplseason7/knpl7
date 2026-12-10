@@ -116,6 +116,20 @@ main{max-width:1280px;margin:0 auto;padding:12px 16px calc(84px + env(safe-area-
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;background:#fff;color:#0a1124;font-weight:800;padding:10px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:13.5px;max-width:90vw;text-align:center}
 .help{font-size:12px;color:var(--mute);margin-top:6px}
 .ride{display:flex;align-items:center;gap:10px}
+.map{position:relative;height:240px;border-radius:14px;overflow:hidden;background:#e8e4dc;touch-action:none;margin-top:8px;user-select:none;-webkit-user-select:none;cursor:grab}
+@media(min-width:760px){.map{height:280px}}
+.map .tl,.map .pl{position:absolute;inset:0}.map .tl img{position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;pointer-events:none}
+.map .ov{position:absolute;left:0;top:0;pointer-events:none}
+.mp{position:absolute;left:0;top:0;pointer-events:none}.mp i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);font-style:normal}
+.mp span{position:absolute;left:12px;top:-22px;white-space:nowrap;background:rgba(10,17,36,.88);color:#fff;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px}
+.mp.ven i{left:-15px;top:-15px;width:30px;height:30px;background:#0a1124;border-color:var(--gold);font-size:15px;line-height:24px;text-align:center}
+.mp.pk i{left:-13px;top:-13px;width:26px;height:26px;background:var(--green);color:#03231a;font:800 13px/20px Inter;text-align:center}
+.mp.rd i{background:var(--gold)}
+.map .zm{position:absolute;right:8px;top:8px;display:grid;gap:4px;z-index:2}.map .zm button{width:34px;height:34px;border-radius:9px;background:#fff;color:#0a1124;font:800 20px/1 Inter;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.map .att{position:absolute;right:0;bottom:0;background:rgba(255,255,255,.8);color:#333;font-size:10px;padding:1px 5px;border-radius:6px 0 0 0;text-decoration:none;z-index:2}
+.map .mh{position:absolute;left:8px;top:8px;background:rgba(10,17,36,.85);color:#fff;font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;pointer-events:none}
+.pkb{display:flex;align-items:flex-start;gap:10px}.pkb .e{width:30px;height:30px;border-radius:50%;background:var(--green);color:#03231a;font:800 15px/30px Inter;text-align:center;flex:none}
+.locb{display:flex;align-items:center;gap:10px}.locb .t{flex:1;min-width:0}.locb .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:420px){.stats{gap:6px}.st b{font-size:19px}.st span{font-size:10px}.lead h1{font-size:19px}}
 </style>
 </head>
@@ -126,7 +140,7 @@ main{max-width:1280px;margin:0 auto;padding:12px 16px calc(84px + env(safe-area-
   <button class="mebtn" id="meBtn" hidden></button>
 </div>
 <main>
-  <div class="lead"><div><h1>Who's coming <em>how</em></h1><p>Find a seat from your area, or offer one. Tap any name. Please keep your plan correct – it helps everyone.</p><div class="gline" id="gl">🌱 Pool a ride, earn the Green Traveller badge</div></div><div class="live" id="live"><i></i>Live</div></div>
+  <div class="lead"><div><h1>Who's coming <em>how</em></h1><p>Find a seat from your area, or offer one. Tap any name. Please keep your plan correct – it helps everyone.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn gr" id="near" style="padding:8px 12px;font-size:13px;margin-top:6px">📍 Rides near me</button><div class="gline" id="gl">🌱 Pool a ride, earn the Green Traveller badge</div></div></div><div class="live" id="live"><i></i>Live</div></div>
   <div class="stats" id="stats"></div>
   <div class="tools">
     <div class="srch">🔍<input id="q" placeholder="Search a name" autocomplete="off"></div>
@@ -238,7 +252,7 @@ const head = (p, sub) => `<div class="sh">${av(p)}<div style="min-width:0"><b>${
 function planBox(p) {
   if (!p.mode || p.mode === 'own') return `<div class="box"><div class="k">TRAVEL PLAN</div>👍 Coming on their own</div>`;
   const riders = (p.riders || []).map(byId).filter(Boolean), w = p.with && byId(p.with);
-  return `<div class="box"><div class="k">TRAVEL PLAN</div><div class="kv"><i>Mode</i><span>${p.mode === 'car' ? '🚗 Car' : p.mode === 'bike' ? '🏍️ Bike' : '🙋 Needs a ride'}${w ? ' · with ' + esc(w.name) : ''}</span><i>From</i><span>${esc(p.area)}</span><i>Leaving</i><span>${esc(whenTxt(p) || 'Time flexible')}</span><i>Pickup</i><span>${esc(p.pick || '–')}</span><i>Return</i><span>${p.ret ? 'Yes, after the group photo' : 'No'}</span>${isDrv(p) ? `<i>Seats</i><span>${free(p)} free of ${p.cap}<span class="seats">${Array.from({ length: p.cap }, (_, i) => `<i class="${i < riders.length ? 't' : ''}"></i>`).join('')}</span></span>` : ''}</div>${riders.length ? `<div class="riders" style="margin:8px 0 0"><span class="stk">${riders.map((r) => av(r, 's')).join('')}</span>with ${riders.map((r) => esc(first(r.name))).join(', ')}</div>` : ''}</div>`;
+  return `<div class="box"><div class="k">TRAVEL PLAN</div><div class="kv"><i>Mode</i><span>${p.mode === 'car' ? '🚗 Car' : p.mode === 'bike' ? '🏍️ Bike' : '🙋 Needs a ride'}${w ? ' · with ' + esc(w.name) : ''}</span><i>From</i><span>${esc(p.area)}</span><i>Leaving</i><span>${esc(whenTxt(p) || 'Time flexible')}</span><i>Pickup</i><span>${esc(p.pick || '–')}</span>${p.km ? `<i>Route</i><span>${p.km} km · ~${fmtT(p.min)} to the venue</span>` : ''}<i>Return</i><span>${p.ret ? 'Yes, after the group photo' : 'No'}</span>${isDrv(p) ? `<i>Seats</i><span>${free(p)} free of ${p.cap}<span class="seats">${Array.from({ length: p.cap }, (_, i) => `<i class="${i < riders.length ? 't' : ''}"></i>`).join('')}</span></span>` : ''}</div>${riders.length ? `<div class="riders" style="margin:8px 0 0"><span class="stk">${riders.map((r) => av(r, 's')).join('')}</span>with ${riders.map((r) => esc(first(r.name))).join(', ')}</div>` : ''}</div>`;
 }
 function openPerson(id) {
   const p = byId(id); if (!p) return; OPEN = id;
@@ -276,12 +290,28 @@ function pinFor(p, next) {
   }
   $('pgo').onclick = go;
 }
-function confirmJoin(d) {
-  const me = byId(ME.me.id) || { name: ME.me.name };
-  const was = me.mode === 'car' || me.mode === 'bike' ? 'your own ' + me.mode : me.mode === 'own' ? 'your own way' : me.with ? first((byId(me.with) || {}).name) + "'s ride" : '';
-  sheet(head(d) + `<div class="box"><div class="k">JOIN THIS RIDE?</div>Your plan will change to <b>🙋 Riding with ${esc(first(d.name))}</b> – ${esc(d.area)}, ${esc(whenTxt(d) || 'time to fix')}${d.pick ? ', pickup: ' + esc(d.pick) : ''}${d.ret ? ', return too' : ''}.${was ? `<div class="help">Instead of ${esc(was)}.</div>` : ''}</div><div class="btns"><button class="btn g w" id="yes">✅ Yes, join ${esc(first(d.name))}</button><button class="btn w" id="no">Not now</button></div>`);
-  $('no').onclick = closeSheet;
-  $('yes').onclick = async () => { $('yes').disabled = true; try { ME = await api({ fn: 'join', token: TOK, driver: d.id }); await load(); toast('🎉 You are riding with ' + first(d.name) + '!'); mySheet(); } catch (e) { toast(e.message); $('yes').disabled = false; } };
+async function confirmJoin(d, over) {
+  const me = byId(ME.me.id) || { name: ME.me.name }, t = myT(), loc = over ? over.loc : t.loc, myRt = over ? over.rt : t.rt, f1 = first(d.name);
+  const was = me.mode === 'car' || me.mode === 'bike' ? 'your own ' + me.mode : me.mode === 'own' ? 'your own way' : me.with && me.with !== d.id ? first((byId(me.with) || {}).name) + "'s ride" : '';
+  const top = head(d) + `<div class="box"><div class="k">JOIN THIS RIDE?</div>Your plan will change to <b>🙋 Riding with ${esc(f1)}</b> – ${esc(d.area)}, ${esc(whenTxt(d) || 'time to fix')}${d.ret ? ', return too' : ''}.${was ? `<div class="help">Instead of ${esc(was)}.</div>` : ''}</div>`;
+  const setLoc = () => pickLoc({ title: '📍 Where will you start from?', sub: `We will suggest the nearest pickup point on ${f1}'s way.`, loc, rt: myRt, done: (l, r) => confirmJoin(d, { loc: l, rt: r }), back: () => confirmJoin(d, over) });
+  let pick = null;
+  const go = async () => { $('yes').disabled = true; try { ME = await api({ fn: 'join', token: TOK, driver: d.id, loc: loc || null, rt: myRt || null, pick }); await load(); toast('🎉 You are riding with ' + f1 + '!'); mySheet(); } catch (e) { toast(e.message); $('yes').disabled = false; } };
+  if (!loc) {
+    sheet(top + `<div class="box nudge"><b>📍 Where should ${esc(f1)} pick you up?</b><div class="help" style="margin:2px 0 8px">Give your start point – we suggest the nearest pickup point on ${esc(f1)}'s way to the venue.</div><button class="btn gr w" id="setl">📍 Set my start point</button></div><div class="btns"><button class="btn w" id="yes">Join now – fix pickup on WhatsApp</button><button class="btn w" id="no" style="background:none">Not now</button></div>`);
+    $('setl').onclick = setLoc; $('no').onclick = closeSheet; $('yes').onclick = go; return;
+  }
+  sheet(top + `<div class="box" id="pk"><div class="k">SUGGESTED PICKUP POINT</div><div class="help" style="margin:0">Finding the nearest point on ${esc(f1)}'s way…</div></div><div class="btns"><button class="btn g w" id="yes" disabled>✅ Yes, join ${esc(f1)}</button><button class="btn w" id="chl">📍 Change my start point</button><button class="btn w" id="no" style="background:none">Not now</button></div>`);
+  $('no').onclick = closeSheet; $('chl').onclick = setLoc; $('yes').onclick = go;
+  let R = null; try { R = (await getRoutes(true)).find((x) => x.id === d.id); } catch (e) {}
+  if (!$('pk')) return;
+  if (!R || !R.pts) { $('pk').innerHTML = `<div class="k">PICKUP POINT</div>${esc(f1)} has not set his exact start point yet, so we cannot suggest one. Fix the pickup with him on WhatsApp after joining.<div class="help">📍 You start from ${esc(loc.lb)}</div>`; $('yes').disabled = false; return; }
+  const n = nearOn(R.pts, loc.lat, loc.lng); n.lb = await revGeo(n.lat, n.lng); if (!$('pk')) return; pick = n;
+  const far = n.d > 15000, mode = n.d < 2500 ? 'walking' : 'driving';
+  $('pk').innerHTML = `<div class="k">SUGGESTED PICKUP POINT</div><div class="pkb"><span class="e">P</span><div style="flex:1;min-width:0"><b>near ${esc(n.lb)}</b><div class="help" style="margin:1px 0 0">${n.d < 200 ? '✨ The ride passes right by you' : '📍 ' + fmtD(n.d) + ' from your start point'} · on ${esc(f1)}'s way to the venue</div>${far ? `<div class="help" style="color:var(--amber)">⚠️ This ride passes far from you. <a href="#" id="oth">See rides nearer to you</a></div>` : ''}</div></div><div id="pkm"></div><div class="help">🟡 ${esc(f1)}'s route · 🔵 you · 🅿 pickup · 🏁 venue. Final spot & time: agree on WhatsApp.</div><a class="btn w" style="margin-top:8px" href="${gDir([loc.lat, loc.lng], [n.lat, n.lng], null, mode)}" target="_blank" rel="noopener">🧭 ${mode === 'walking' ? 'Walk' : 'Route'} to the pickup in Google Maps</a>`;
+  pickupMap($('pkm'), R, loc, n);
+  if ($('oth')) $('oth').onclick = (e) => { e.preventDefault(); ridesNear(); };
+  $('yes').disabled = false; $('yes').textContent = '✅ Yes, join · pickup near ' + n.lb.split(',')[0];
 }
 async function leave() { try { await api({ fn: 'leave', token: TOK }); await loadMe(); await load(); toast('Seat released'); mySheet(); } catch (e) { toast(e.message); } }
 
@@ -291,13 +321,13 @@ function mySheet() {
   let rideBox = '';
   if (ride && ride.role === 'rider') rideBox = `<div class="box"><div class="k">YOUR RIDE</div><div class="ride">${av(ride, 's')}<div style="flex:1">With <b>${esc(ride.name)}</b> ${ride.mode === 'bike' ? '🏍️' : '🚗'}</div></div><div class="btns" style="grid-template-columns:1fr 1fr"><a class="btn gr" href="https://wa.me/91${esc(ride.ph)}" target="_blank" rel="noopener">💬 WhatsApp</a><button class="btn" id="lv">Leave ride</button></div></div>`;
   if (ride && ride.role === 'driver' && ride.riders.length) rideBox = `<div class="box"><div class="k">RIDING WITH YOU</div>${ride.riders.map((r) => `<div class="ride" style="margin:6px 0">${av(r, 's')}<div style="flex:1">${esc(r.name)}</div><a class="btn gr" style="padding:7px 10px" href="https://wa.me/91${esc(r.ph)}" target="_blank" rel="noopener">💬</a></div>`).join('')}</div>`;
-  let h = head(p, 'Your plan · ' + [roleOf(p), p.team || 'Committee'].join(' · ')) + planBox(Object.assign({}, p, { mode: t.mode, area: t.area, date: t.date, time: t.time, pick: t.note, ret: t.ret, cap: t.mode === 'bike' ? 1 : t.mode === 'car' ? (t.seats || 0) : 0, riders: ride && ride.role === 'driver' ? ride.riders.map((r) => r.id) : [] })) + rideBox;
+  let h = head(p, 'Your plan · ' + [roleOf(p), p.team || 'Committee'].join(' · ')) + planBox(Object.assign({}, p, { mode: t.mode, area: t.area, date: t.date, time: t.time, pick: t.pick && t.pick.lb ? 'near ' + t.pick.lb.split(',')[0] : t.note, ret: t.ret, cap: t.mode === 'bike' ? 1 : t.mode === 'car' ? (t.seats || 0) : 0, riders: ride && ride.role === 'driver' ? ride.riders.map((r) => r.id) : [], km: t.rt ? t.rt.km : 0, min: t.rt ? t.rt.min : 0 })) + rideBox + '<div id="rtb"></div>';
   const gr = (ride && ride.role === 'rider') || (ride && ride.role === 'driver' && ride.riders.length > 0);
   if (gr) h += `<div class="box green"><span class="e">🌱</span><div><b style="color:var(--green)">You're a Green Traveller!</b><div class="help" style="margin:0">Sharing your ride saves fuel, money and parking. Thank you.</div></div></div>`;
   else if (t.mode === 'own') h += `<div class="box nudge"><b>🤝 Coming with a friend?</b><div class="help" style="margin:2px 0 8px">If you are sharing a car or bike with someone, mark it – you earn the 🌱 <b>Green Traveller</b> badge and the count stays correct.</div><div class="btns" style="margin:0"><button class="btn gr w" id="pool">🤝 I'm riding with someone</button><button class="btn w" id="drv">🚗 I'm driving – add my car / bike</button></div></div>`;
   else if (t.mode === 'need' && !(ride && ride.role === 'rider')) h += `<div class="box nudge"><b>🌱 Find a seat, earn the Green Traveller badge</b><div class="help" style="margin:2px 0 0">Pick a car or bike below and tap "I'd like to join".</div></div>`;
   else if (t.mode === 'car' || t.mode === 'bike') h += `<div class="box nudge"><b>🌱 Take a rider, earn the Green Traveller badge</b><div class="help" style="margin:2px 0 0">People who need a ride from your area can join you here. Keep your time and pickup point correct.</div></div>`;
-  h += `<div class="btns"><button class="btn g w" id="chg">✏️ Change my plan</button>${t.mode === 'need' && !(ride && ride.role === 'rider') ? `<button class="btn w" id="fnd">🔍 Find a ride from ${esc(t.area || 'my area')}</button>` : ''}</div>`;
+  h += `<div class="btns"><button class="btn g w" id="chg">✏️ Change my plan</button>${t.mode === 'need' && !(ride && ride.role === 'rider') ? `<button class="btn w" id="fnd">📍 Find the rides nearest to me</button>` : ''}</div>`;
   h += `<div class="box" style="display:flex;align-items:center;gap:12px"><div style="font-size:30px">👕</div><div style="flex:1"><div class="k" style="margin:0">YOUR BID BLAZER SIZE</div><b style="font:700 24px var(--disp);color:var(--gold)">${esc(ME.size || 'Not set yet')}</b><div class="help" style="margin:2px 0 0">Taken from your team jersey details.</div></div><button class="btn" id="szc" style="padding:8px 10px;font-size:12.5px">Change?</button></div><div class="box" id="szm" hidden style="border-color:rgba(255,184,77,.5);background:rgba(255,184,77,.1)">🔒 Sizes have already been given to the <b>Bid Blazer manufacturer</b>, so they cannot be changed here.<br>Please contact <b>Krishnadas</b> – <a href="tel:+919986218725">99862 18725</a> · <a href="https://wa.me/919986218725" target="_blank" rel="noopener">WhatsApp</a></div>`;
   h += `<div class="btns"><button class="btn w" id="out" style="background:none">Sign out</button></div>`;
   sheet(h);
@@ -306,25 +336,34 @@ function mySheet() {
   if ($('pool')) $('pool').onclick = pickPool;
   if ($('drv')) $('drv').onclick = () => editPlan('car');
   $('szc').onclick = () => { $('szm').hidden = false; $('szc').hidden = true; $('szm').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
-  if ($('fnd')) $('fnd').onclick = () => { closeSheet(); F = { q: '', area: t.area || '', date: '', kind: 'seats' }; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); toast('Rides with free seats' + (t.area ? ' from ' + t.area : '') + ' – tap one to join'); };
+  if ($('fnd')) $('fnd').onclick = () => ridesNear();
+  routeBox(t, ride);
   $('out').onclick = () => { TOK = null; ME = null; store.set('knplPassTok', null); closeSheet(); draw(); };
 }
-/* "I'm riding with someone": pick the driver (cars and bikes on the board, my area first) */
-function pickPool() {
-  const myA = ((ME.resp && ME.resp.travel) || {}).area || '';
-  const L = B.people.filter((p) => isDrv(p) && p.id !== ME.me.id).sort((a, b) => (b.area === myA) - (a.area === myA) || (free(b) > 0) - (free(a) > 0) || a.name.localeCompare(b.name));
-  sheet(`<div class="sh"><div><b>Who are you riding with?</b><span>Tap the driver – you join his car or bike</span></div><button class="x">✕</button></div><div class="srch"><span>🔍</span><input id="pq" placeholder="Driver's name" autocomplete="off"></div><div class="who" id="pl"></div><div class="help" style="margin-top:10px">Not in the list? Your driver has not added his car yet – ask him to mark <b>🚗 Car</b> on this page, then come back. Or if you are driving: <a href="#" id="pdr">add my car / bike</a>.</div>`);
-  const fill = () => { const q = $('pq').value.trim().toLowerCase(); $('pl').innerHTML = L.filter((p) => !q || p.name.toLowerCase().includes(q)).map((p) => `<button data-p="${p.id}" ${free(p) ? '' : 'disabled style="opacity:.5"'}>${av(p)}<div style="flex:1"><b>${p.mode === 'bike' ? '🏍️' : '🚗'} ${esc(p.name)}</b><div class="help" style="margin:0">${esc(p.area)} · ${esc(whenTxt(p) || 'time to fix')}</div></div><span class="tag ${free(p) ? 'car' : 'full'}">${free(p) ? free(p) + ' free' : 'Full'}</span></button>`).join('') || '<div class="help">No cars or bikes yet.</div>'; $('pl').querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => confirmJoin(byId(b.dataset.p)))); };
-  $('pq').oninput = fill; fill();
-  $('pdr').onclick = (e) => { e.preventDefault(); editPlan('car'); };
+/* "I'm riding with someone": pick the driver – nearest rides first */
+function pickPool() { ridesNear('Who are you riding with?', 'Tap the driver – you join his car or bike'); }
+/* my start point, route and pickups on a map (in "My plan") */
+async function routeBox(t, ride) {
+  const el = $('rtb'); if (!el) return;
+  const again = () => pickLoc({ loc: t.loc, rt: t.rt, done: async (l, r) => { await saveLoc(l, r); mySheet(); }, back: mySheet });
+  if (!t.loc) { el.innerHTML = `<div class="box nudge"><b>📍 Add your exact start point</b><div class="help" style="margin:2px 0 8px">See your route and time to the venue${t.mode === 'car' || t.mode === 'bike' ? ' – and riders on your way can find you' : t.mode === 'need' ? ' – and get the nearest pickup point suggested' : ''}.</div><button class="btn gr w" id="adl">📍 Set my start point</button></div>`; $('adl').onclick = again; return; }
+  const rider = ride && ride.role === 'rider', drv = ride && ride.role === 'driver' && ride.riders.length;
+  const pk = rider && ride.pick, wps = drv ? ride.riders.filter((r) => r.pick) : [];
+  el.innerHTML = `<div class="box"><div class="k">${rider ? 'YOUR PICKUP' : 'YOUR ROUTE TO THE VENUE'}</div><div class="locb"><div class="t"><b>📍 ${esc(t.loc.lb)}</b><div class="help" style="margin:0">${rider ? (pk ? '🅿 Pickup near <b>' + esc(pk.lb) + '</b> · ' + fmtD(pk.d) + ' from you' : 'Pickup: fix with ' + esc(first(ride.name)) + ' on WhatsApp') : esc(rtTxt(t.rt))}</div></div><button class="btn" id="chs" style="padding:7px 10px;font-size:12px">Change</button></div><div id="mym"></div>${wps.length ? `<div class="help">🅿 Pickups: ${wps.map((r) => esc(first(r.name)) + ' – near ' + esc(r.pick.lb.split(',')[0])).join(' · ')}</div>` : ''}<a class="btn w" style="margin-top:8px" target="_blank" rel="noopener" href="${pk ? gDir([t.loc.lat, t.loc.lng], [pk.lat, pk.lng], null, pk.d < 2500 ? 'walking' : 'driving') : gDir([t.loc.lat, t.loc.lng], VEN, wps.map((r) => [r.pick.lat, r.pick.lng]))}">🧭 ${pk ? 'Go to the pickup' : wps.length ? 'Route with pickups' : 'Route to ' + VNAME} in Google Maps</a></div>`;
+  $('chs').onclick = again;
+  if (rider) { let R = null; try { R = (await getRoutes()).find((x) => x.id === ride.id); } catch (e) {} if (!$('mym')) return;
+    if (R && R.pts) pickupMap($('mym'), R, t.loc, pk); else { const m = mapIn($('mym')); m.set({ lines: t.rt ? [{ pts: t.rt.pts, c: '#1a73e8' }] : [], pins: [VPIN, { lat: t.loc.lat, lng: t.loc.lng, t: 'me', lb: 'You' }] }, [[t.loc.lat, t.loc.lng], VEN]); } return; }
+  const m = mapIn($('mym'));
+  m.set({ lines: t.rt ? [{ pts: t.rt.pts, c: t.mode === 'car' || t.mode === 'bike' ? '#e0a106' : '#1a73e8' }] : [], pins: [VPIN, { lat: t.loc.lat, lng: t.loc.lng, t: 'me', lb: 'Start' }].concat(wps.map((r) => ({ lat: r.pick.lat, lng: r.pick.lng, t: 'pk', e: 'P', lb: first(r.name) }))) }, [[t.loc.lat, t.loc.lng], VEN]);
 }
-function editPlan(pre) {
+function editPlan(pre, keep) {
   const old = (ME.resp && ME.resp.travel) || {};
-  const T = { mode: pre || old.mode || '', seats: old.seats || 3, area: old.area || '', date: old.date || 'Sat, 12 Dec', time: old.time || '', ret: old.ret !== false, note: old.note || '' };
+  const T = keep || { mode: pre || old.mode || '', seats: old.seats || 3, area: old.area || '', date: old.date || 'Sat, 12 Dec', time: old.time || '', ret: old.ret !== false, note: old.note || '', loc: old.loc || null, rt: old.rt || null };
   const opt = (id, list, v) => `<div class="opts" id="${id}">${list.map((x) => `<button class="opt${x === v ? ' on' : ''}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
   const render = () => {
     const m = T.mode;
     let h = `<div class="sh"><div><b>Change my plan</b><span>Tap your choices – no typing</span></div><button class="x">✕</button></div><div class="modes" id="md">${[['car', '🚗', 'Car', 'I have seats'], ['bike', '🏍️', 'Bike', 'Pillion free'], ['need', '🙋', 'Need a ride', 'Car or bike OK'], ['own', '👍', 'Own way', 'All sorted']].map((x) => `<button class="mode${m === x[0] ? ' on' : ''}" data-v="${x[0]}"><span class="e">${x[1]}</span><div><b>${x[2]}</b><span>${x[3]}</span></div></button>`).join('')}</div>`;
+    if (m) h += `<div class="lb">EXACT START POINT${m === 'own' ? ' (OPTIONAL)' : ''}</div>${T.loc ? `<div class="box locb" style="margin:0"><div class="t"><b>📍 ${esc(T.loc.lb)}</b><div class="help" style="margin:0">${esc(rtTxt(T.rt))}</div></div><button class="btn" id="stl" style="padding:7px 10px;font-size:12px">Change</button></div>` : `<button class="btn gr w" id="stl">📍 Set my start point – search or GPS</button><div class="help">Shows your route to the venue${m === 'car' || m === 'bike' ? ' and lets riders on your way find you' : m === 'need' ? ' and finds the nearest pickup point for you' : ''}.</div>`}`;
     if (m && m !== 'own') {
       if (m === 'car') h += `<div class="lb">FREE SEATS</div><div class="step"><button id="sm">−</button><b id="sv">${T.seats}</b><button id="sp">+</button></div>`;
       h += `<div class="lb">STARTING FROM</div>${opt('ar', AREAS, T.area)}<div class="lb">DATE</div>${opt('dt', DATES, T.date)}<div class="lb">${m === 'need' ? 'PREFERRED TIME' : 'LEAVING AT'}</div>${opt('tm', TIMES[T.date] || [], T.time)}<div class="lb">${m === 'need' ? 'PICK ME UP AT' : 'PICKUP POINT'}</div>${opt('nt', PICKS, T.note)}<button class="tog${T.ret ? ' on' : ''}" id="rt"><i></i>Return trip too <span class="help" style="margin:0">(after the 6 PM group photo)</span></button>`;
@@ -332,8 +371,9 @@ function editPlan(pre) {
     h += `<div class="msg e" id="em"></div><div class="btns"><button class="btn g w" id="sv2">Save my plan</button><button class="btn w" id="cn">Cancel</button></div>`;
     $('sheet').innerHTML = h; $('sheet').querySelector('.x').onclick = closeSheet;
     $('md').querySelectorAll('.mode').forEach((b) => (b.onclick = () => { T.mode = b.dataset.v; render(); }));
+    if ($('stl')) $('stl').onclick = () => pickLoc({ loc: T.loc, rt: T.rt, done: (l, r) => { T.loc = l; T.rt = r; if (!T.area || T.areaAuto) { T.area = nearArea(l.lat, l.lng); T.areaAuto = true; } editPlan(null, T); }, back: () => editPlan(null, T) });
     const bind = (id, k) => { const el = $(id); if (el) el.querySelectorAll('.opt').forEach((b) => (b.onclick = () => { T[k] = b.dataset.v; if (k === 'date' && !(TIMES[T.date] || []).includes(T.time)) T.time = ''; render(); })); };
-    bind('ar', 'area'); bind('dt', 'date'); bind('tm', 'time'); bind('nt', 'note');
+    bind('ar', 'area'); if ($('ar')) $('ar').addEventListener('click', () => (T.areaAuto = false), true); bind('dt', 'date'); bind('tm', 'time'); bind('nt', 'note');
     if ($('sm')) { $('sm').onclick = () => { T.seats = Math.max(1, T.seats - 1); $('sv').textContent = T.seats; }; $('sp').onclick = () => { T.seats = Math.min(6, T.seats + 1); $('sv').textContent = T.seats; }; }
     if ($('rt')) $('rt').onclick = () => { T.ret = !T.ret; $('rt').classList.toggle('on', T.ret); };
     $('cn').onclick = mySheet;
@@ -350,6 +390,156 @@ function editPlan(pre) {
   render(); $('sheet').scrollTop = 0;
 }
 
+/* ================= maps: exact start point, route to the venue, nearest pickup (OpenStreetMap, no keys) ================= */
+const VEN = [10.23402, 76.39299], VNAME = 'Chola Farm Resorts';
+const AREA_C = { 'Kochi / Ernakulam': [9.98, 76.29], 'Aluva / Angamaly': [10.15, 76.37], 'Perumbavoor / Kalady': [10.13, 76.47], 'Muvattupuzha / Thodupuzha': [9.95, 76.63], 'Kottayam': [9.59, 76.52], 'Thrissur': [10.52, 76.21], 'Chalakudy / Irinjalakuda': [10.32, 76.28], 'Guruvayur / Kunnamkulam': [10.6, 76.06], 'Palakkad': [10.78, 76.65], 'Ottapalam / Shoranur': [10.77, 76.34], 'Malappuram / Perinthalmanna': [11.02, 76.1], 'Kozhikode': [11.25, 75.78], 'Alappuzha': [9.5, 76.34], 'Thiruvananthapuram': [8.52, 76.94], 'Kannur': [11.87, 75.37], 'Bengaluru': [12.97, 77.59] };
+const TILE = (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+const hav = (a, b) => { const R = 6371000, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r; const h = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const fmtD = (m) => (m < 1000 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(m < 10000 ? 1 : 0) + ' km');
+const fmtT = (min) => (min < 60 ? Math.round(min) + ' min' : Math.floor(min / 60) + ' h ' + String(Math.round(min % 60)).padStart(2, '0') + ' min');
+const rtTxt = (rt) => (rt ? `${rt.km} km · ${rt.ap ? 'about ' : '~'}${fmtT(rt.min)} to the venue` : '');
+const nearArea = (lat, lng) => { let b = 'Other', bd = 45000; for (const a in AREA_C) { const d = hav([lat, lng], AREA_C[a]); if (d < bd) { bd = d; b = a; } } return b; };
+const gDir = (o, d, wp, mode) => `https://www.google.com/maps/dir/?api=1&origin=${o[0]},${o[1]}&destination=${d[0]},${d[1]}${wp && wp.length ? '&waypoints=' + encodeURIComponent(wp.map((p) => p[0] + ',' + p[1]).join('|')) : ''}&travelmode=${mode || 'driving'}`;
+const LX = (lng, z) => ((lng + 180) / 360) * 256 * 2 ** z;
+const LY = (lat, z) => { const s = Math.sin((lat * Math.PI) / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256 * 2 ** z; };
+const UX = (x, z) => (x / (256 * 2 ** z)) * 360 - 180;
+const UY = (y, z) => (180 / Math.PI) * Math.atan(Math.sinh(Math.PI - (2 * Math.PI * y) / (256 * 2 ** z)));
+/* a small slippy map: drag, pinch, +/-, tap */
+function mapIn(el, o) {
+  o = o || {};
+  el.className = 'map'; el.innerHTML = `<div class="tl"></div><svg class="ov"></svg><div class="pl"></div><div class="zm"><button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="-1" aria-label="Zoom out">−</button></div><a class="att" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>${o.hint ? `<div class="mh">${esc(o.hint)}</div>` : ''}`;
+  const tl = el.querySelector('.tl'), ov = el.querySelector('.ov'), pl = el.querySelector('.pl'), cache = new Map();
+  const M = { z: 9, cx: LX(VEN[1], 9), cy: LY(VEN[0], 9), d: { lines: [], pins: [] } };
+  let raf = 0; const req = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
+  function draw() {
+    const w = el.clientWidth || 300, h = el.clientHeight || 220, z = M.z, n = 2 ** z, x0 = M.cx - w / 2, y0 = M.cy - h / 2, seen = new Set();
+    for (let tx = Math.floor(x0 / 256); tx <= Math.floor((x0 + w) / 256); tx++) for (let ty = Math.floor(y0 / 256); ty <= Math.floor((y0 + h) / 256); ty++) {
+      if (ty < 0 || ty >= n) continue; const k = z + '/' + tx + '/' + ty; seen.add(k); let im = cache.get(k);
+      if (!im) { im = new Image(); im.alt = ''; im.draggable = false; im.src = TILE(z, ((tx % n) + n) % n, ty); cache.set(k, im); tl.appendChild(im); }
+      im.style.transform = `translate(${tx * 256 - x0}px,${ty * 256 - y0}px)`;
+    }
+    for (const [k, im] of cache) if (!seen.has(k)) { im.remove(); cache.delete(k); }
+    ov.setAttribute('width', w); ov.setAttribute('height', h);
+    ov.innerHTML = (M.d.lines || []).map((L) => `<polyline points="${L.pts.map((p) => (LX(p[1], z) - x0).toFixed(1) + ',' + (LY(p[0], z) - y0).toFixed(1)).join(' ')}" fill="none" stroke="${L.c}" stroke-width="${L.w || 5}" stroke-linecap="round" stroke-linejoin="round"${L.dash ? ' stroke-dasharray="1 9"' : ''} opacity="${L.o || 0.92}"/>`).join('');
+    pl.innerHTML = (M.d.pins || []).map((P) => `<div class="mp ${P.t}" style="transform:translate(${(LX(P.lng, z) - x0).toFixed(1)}px,${(LY(P.lat, z) - y0).toFixed(1)}px)"><i>${P.e || ''}</i>${P.lb ? `<span>${esc(P.lb)}</span>` : ''}</div>`).join('');
+  }
+  function center(lat, lng, z) { if (z != null) M.z = z; M.cx = LX(lng, M.z); M.cy = LY(lat, M.z); draw(); }
+  function fit(pts, maxZ) {
+    pts = (pts || []).filter(Boolean); if (!pts.length) return; const w = (el.clientWidth || 300) - 60, h = (el.clientHeight || 220) - 70;
+    const la = pts.map((p) => p[0]), ln = pts.map((p) => p[1]), a = Math.min(...la), b = Math.max(...la), c = Math.min(...ln), d = Math.max(...ln);
+    let z = maxZ || 16; while (z > 5 && (LX(d, z) - LX(c, z) > w || LY(a, z) - LY(b, z) > h)) z--;
+    M.z = z; M.cx = (LX(c, z) + LX(d, z)) / 2; M.cy = (LY(a, z) + LY(b, z)) / 2 + 8; draw();
+  }
+  function zoomBy(dz) { const lat = UY(M.cy, M.z), lng = UX(M.cx, M.z); M.z = Math.max(5, Math.min(18, M.z + dz)); center(lat, lng); }
+  el.querySelector('.zm').onclick = (e) => { const b = e.target.closest('button'); if (b) zoomBy(+b.dataset.z); };
+  const ptrs = new Map(); let moved = 0, pin0 = 0, wt = 0;
+  el.addEventListener('pointerdown', (e) => { if (e.target.closest('.zm,.att')) return; try { el.setPointerCapture(e.pointerId); } catch (x) {} ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size === 1) moved = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pin0 = Math.hypot(a.x - b.x, a.y - b.y); moved = 99; } });
+  el.addEventListener('pointermove', (e) => { const p = ptrs.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    if (ptrs.size === 1) { M.cx -= dx; M.cy -= dy; moved += Math.abs(dx) + Math.abs(dy); req(); }
+    else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pin0 && d / pin0 > 1.45) { zoomBy(1); pin0 = d; } else if (pin0 && d / pin0 < 0.68) { zoomBy(-1); pin0 = d; } } });
+  const up = (e) => { const had = ptrs.delete(e.pointerId); if (had && !ptrs.size && moved < 8 && o.onTap && e.type === 'pointerup') { const r = el.getBoundingClientRect(), x = M.cx - r.width / 2 + (e.clientX - r.left), y = M.cy - r.height / 2 + (e.clientY - r.top); o.onTap(UY(y, M.z), UX(x, M.z)); } };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('wheel', (e) => { e.preventDefault(); if (Date.now() - wt < 250) return; wt = Date.now(); zoomBy(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+  draw();
+  return { set(d, fitPts, maxZ) { M.d = d || { lines: [], pins: [] }; if (fitPts) fit(fitPts, maxZ); else draw(); }, center, fit, get z() { return M.z; } };
+}
+const VPIN = { lat: VEN[0], lng: VEN[1], t: 'ven', e: '🏁', lb: 'Venue' };
+/* place search & names: Photon (OpenStreetMap), Nominatim as a fallback */
+const phLabel = (p) => [...new Set([p.name, p.street && p.street !== p.name ? p.street : '', p.city || p.town || p.village || p.locality || p.district || p.county].filter(Boolean))].slice(0, 3).join(', ');
+async function geoSearch(q) {
+  try { const j = await (await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=7&lang=en&lat=10.2&lon=76.4&bbox=74.5,8,78.5,13.6`)).json();
+    const r = (j.features || []).map((f) => ({ lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], lb: phLabel(f.properties), sub: [f.properties.district || f.properties.county, f.properties.state].filter(Boolean).join(', ') })).filter((x) => x.lb); if (r.length) return r; } catch (e) {}
+  try { const j = await (await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=in&limit=7&q=${encodeURIComponent(q)}`)).json();
+    return j.map((x) => { const p = x.display_name.split(',').map((s) => s.trim()); return { lat: +x.lat, lng: +x.lon, lb: p.slice(0, 3).join(', '), sub: p.slice(3, 5).join(', ') }; }); } catch (e) { return null; }
+}
+async function revGeo(lat, lng) {
+  try { const j = await (await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&lang=en`)).json(); const f = (j.features || [])[0]; if (f && phLabel(f.properties)) return phLabel(f.properties); } catch (e) {}
+  try { const j = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat=${lat}&lon=${lng}`)).json(); if (j.display_name) return j.display_name.split(',').slice(0, 3).map((s) => s.trim()).join(', '); } catch (e) {}
+  return lat.toFixed(4) + ', ' + lng.toFixed(4);
+}
+/* road route to the venue (OSRM); a straight line as the last resort */
+function simplify(pts) {
+  const rdp = (P, eps) => { if (P.length < 3) return P; let md = 0, mi = 0; const [a, b] = [P[0], P[P.length - 1]];
+    for (let i = 1; i < P.length - 1; i++) { const dx = b[1] - a[1], dy = b[0] - a[0], L = Math.hypot(dx, dy) || 1e-9, d = Math.abs(dy * (P[i][1] - a[1]) - dx * (P[i][0] - a[0])) / L; if (d > md) { md = d; mi = i; } }
+    return md > eps ? rdp(P.slice(0, mi + 1), eps).slice(0, -1).concat(rdp(P.slice(mi), eps)) : [a, b]; };
+  let eps = 0.00012, out = rdp(pts, eps); while (out.length > 380) { eps *= 1.6; out = rdp(pts, eps); } return out;
+}
+async function routeTo(lat, lng) {
+  try { const j = await (await fetch(`https://router.project-osrm.org/route/v1/driving/${lng},${lat};${VEN[1]},${VEN[0]}?overview=full&geometries=geojson`)).json(); const R = j.routes[0];
+    return { pts: simplify(R.geometry.coordinates.map((c) => [+c[1].toFixed(5), +c[0].toFixed(5)])), km: Math.round(R.distance / 100) / 10, min: Math.round(R.duration / 60) }; }
+  catch (e) { const d = hav([lat, lng], VEN) / 1000; return { pts: [[lat, lng], VEN], km: Math.round(d * 13) / 10, min: Math.round(((d * 1.3) / 38) * 60), ap: true }; }
+}
+/* the nearest point on a route to me = suggested pickup */
+function nearOn(pts, lat, lng) {
+  const k = Math.cos((lat * Math.PI) / 180); let best = null;
+  for (let i = 0; i < pts.length - 1; i++) { const ax = (pts[i][1] - lng) * k, ay = pts[i][0] - lat, bx = (pts[i + 1][1] - lng) * k, by = pts[i + 1][0] - lat, dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+    const t = L2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L2)) : 0, px = ax + t * dx, py = ay + t * dy, d2 = px * px + py * py; if (!best || d2 < best.d2) best = { d2, lat: lat + py, lng: lng + px / k }; }
+  return best && { lat: +best.lat.toFixed(5), lng: +best.lng.toFixed(5), d: Math.round(hav([lat, lng], [best.lat, best.lng])) };
+}
+let RTS = null, RTT = 0;
+async function getRoutes(force) { if (!RTS || force || Date.now() - RTT > 60000) { RTS = (await api({ fn: 'routes', token: TOK })).routes || []; RTT = Date.now(); } return RTS; }
+const myT = () => (ME && ME.resp && ME.resp.travel) || {};
+
+/* the start-point picker: search, GPS, tap the map to fine-tune; shows the route and time to the venue */
+function pickLoc(o) {
+  let L = o.loc ? Object.assign({}, o.loc) : null, R = o.rt || null, seq = 0, tq = 0;
+  sheet(`<div class="sh"><div><b>${esc(o.title || '📍 Where do you start from?')}</b><span>${esc(o.sub || 'Search a place or use where you are now. Then tap the map to fine-tune.')}</span></div><button class="x" aria-label="Close">✕</button></div>
+<div class="srch"><span>🔍</span><input id="lq" placeholder="House name, landmark, junction or town" autocomplete="off" enterkeyhint="search"></div><div class="who" id="lr" style="max-height:34vh"></div>
+<button class="btn w" id="gps" style="margin-top:8px">📍 Use my current location</button><div id="lm"></div><div class="box" id="ls" style="margin:8px 0 0"></div>
+<div class="btns"><button class="btn g w" id="lok" disabled>✔ Use this start point</button><button class="btn w" id="lbk">Back</button></div>`);
+  const mp = mapIn($('lm'), { hint: 'Tap the map to move the pin', onTap: (a, b) => setPt(a, b, '', false) });
+  function show(fitIt) {
+    $('ls').innerHTML = L ? `<div class="k">YOUR START POINT</div><b>📍 ${esc(L.lb)}</b><div class="help" style="margin:2px 0 0">${R ? '🚗 ' + esc(rtTxt(R)) : 'Finding the road route…'}</div>` : '<div class="help" style="margin:0">Search above, or use your current location.</div>';
+    const d = { lines: R ? [{ pts: R.pts, c: '#1a73e8', w: 5 }] : [], pins: (L ? [{ lat: L.lat, lng: L.lng, t: 'me', lb: 'Start' }] : []).concat([VPIN]) };
+    if (fitIt === 'pt' && L) { mp.set(d); mp.center(L.lat, L.lng, 16); } else mp.set(d, fitIt ? [L && [L.lat, L.lng], VEN] : null);
+  }
+  async function setPt(lat, lng, lb, zoom) {
+    const my = ++seq; L = { lat: +(+lat).toFixed(5), lng: +(+lng).toFixed(5), lb: lb || 'Finding the place name…' }; R = null; $('lok').disabled = true; show(zoom ? 'pt' : false);
+    const [label, rt] = await Promise.all([lb || revGeo(L.lat, L.lng), routeTo(L.lat, L.lng)]); if (my !== seq || !$('ls')) return;
+    L.lb = label; R = rt; $('lok').disabled = false; show(false);
+  }
+  $('lq').oninput = () => { clearTimeout(tq); const q = $('lq').value.trim(); if (q.length < 3) { $('lr').innerHTML = ''; return; } $('lr').innerHTML = '<div class="help">Searching…</div>';
+    tq = setTimeout(async () => { const r = await geoSearch(q); if (!$('lr') || $('lq').value.trim() !== q) return;
+      $('lr').innerHTML = r == null ? '<div class="help">Search is not reachable now. Use your current location, or tap the map.</div>' : r.length ? r.map((x, i) => `<button data-i="${i}"><span style="font-size:18px">📍</span><div><b>${esc(x.lb)}</b><div class="help" style="margin:0">${esc(x.sub)}</div></div></button>`).join('') : '<div class="help">No place found. Try a nearby junction or town.</div>';
+      $('lr').querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => { const x = r[+b.dataset.i]; $('lr').innerHTML = ''; $('lq').value = x.lb; $('lq').blur(); setPt(x.lat, x.lng, x.lb, true); })); }, 450); };
+  $('gps').onclick = () => {
+    if (!navigator.geolocation) return toast('Location is not available on this phone. Please search.');
+    $('gps').disabled = true; $('gps').textContent = '📍 Finding you…';
+    navigator.geolocation.getCurrentPosition((p) => { $('gps').disabled = false; $('gps').textContent = '📍 Use my current location'; setPt(p.coords.latitude, p.coords.longitude, '', true); },
+      () => { $('gps').disabled = false; $('gps').textContent = '📍 Use my current location'; toast('Could not get your location. Please allow location, or search.'); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  };
+  $('lok').onclick = () => { if (L && R) o.done(L, R); };
+  $('lbk').onclick = () => (o.back ? o.back() : closeSheet());
+  show(L ? 'pt' : true);
+}
+/* rides sorted by how close they pass to my start point */
+async function ridesNear(title, sub) {
+  const t = myT();
+  if (!t.loc) return pickLoc({ title: '📍 Where do you start from?', sub: 'We will show the rides passing closest to you.', done: async (l, r) => { await saveLoc(l, r); ridesNear(title, sub); }, back: mySheet });
+  sheet(`<div class="sh"><div><b>${esc(title || 'Rides nearest to you')}</b><span>${esc(sub || 'Sorted by the pickup point closest to you')}</span></div><button class="x" aria-label="Close">✕</button></div><div class="help">📍 From <b>${esc(t.loc.lb)}</b> · <a href="#" id="chl">change</a></div><div class="srch" style="margin-top:8px"><span>🔍</span><input id="pq" placeholder="Or type the driver's name" autocomplete="off"></div><div class="who" id="pl"><div class="help">Finding rides on your way…</div></div><div class="help" style="margin-top:10px">Not in the list? Your driver has not added his car yet – ask him to mark <b>🚗 Car</b> on this page. Driving yourself? <a href="#" id="pdr">Add my car / bike</a>.</div>`);
+  $('chl').onclick = (e) => { e.preventDefault(); pickLoc({ loc: t.loc, rt: t.rt, done: async (l, r) => { await saveLoc(l, r); ridesNear(title, sub); }, back: () => ridesNear(title, sub) }); };
+  $('pdr').onclick = (e) => { e.preventDefault(); editPlan('car'); };
+  let RS = []; try { RS = await getRoutes(true); } catch (e) {}
+  const L = B.people.filter((p) => isDrv(p) && p.id !== ME.me.id).map((p) => { const R = RS.find((x) => x.id === p.id), n = R && R.pts ? nearOn(R.pts, t.loc.lat, t.loc.lng) : null; return { p, n }; })
+    .sort((a, b) => (free(b.p) > 0) - (free(a.p) > 0) || (a.n ? a.n.d : 9e9) - (b.n ? b.n.d : 9e9) || a.p.name.localeCompare(b.p.name));
+  const fill = () => { if (!$('pl')) return; const q = $('pq').value.trim().toLowerCase();
+    $('pl').innerHTML = L.filter((x) => !q || x.p.name.toLowerCase().includes(q)).map(({ p, n }) => `<button data-p="${p.id}" ${free(p) ? '' : 'disabled style="opacity:.5"'}>${av(p)}<div style="flex:1;min-width:0"><b>${p.mode === 'bike' ? '🏍️' : '🚗'} ${esc(p.name)}</b><div class="help" style="margin:0">${n ? `📍 <b style="color:${n.d < 3000 ? 'var(--green)' : n.d < 10000 ? 'var(--amber)' : 'var(--soft)'}">pickup ${fmtD(n.d)} from you</b> · ` : '<i>start point not set</i> · '}${esc(whenTxt(p) || 'time to fix')}</div></div><span class="tag ${free(p) ? 'car' : 'full'}">${free(p) ? free(p) + ' free' : 'Full'}</span></button>`).join('') || '<div class="help">No cars or bikes yet.</div>';
+    $('pl').querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => confirmJoin(byId(b.dataset.p)))); };
+  $('pq').oninput = fill; fill();
+}
+async function saveLoc(l, r) {
+  const t = myT();
+  try { ME = await api({ fn: 'plan', token: TOK, travel: Object.assign({}, t, { loc: l, rt: r, area: t.mode === 'own' ? t.area : t.area || nearArea(l.lat, l.lng) }) }); await load(); toast('📍 Start point saved'); }
+  catch (e) { toast(e.message); ME.resp.travel = Object.assign({}, t, { loc: l, rt: r }); }
+}
+function pickupMap(el, drv, me, pk) {
+  const m = mapIn(el);
+  m.set({ lines: [{ pts: drv.pts, c: '#e0a106', w: 5 }].concat(me && pk ? [{ pts: [[me.lat, me.lng], [pk.lat, pk.lng]], c: '#1a73e8', w: 4, dash: 1 }] : []), pins: [VPIN].concat(me ? [{ lat: me.lat, lng: me.lng, t: 'me', lb: 'You' }] : [], pk ? [{ lat: pk.lat, lng: pk.lng, t: 'pk', e: 'P', lb: 'Pickup' }] : []) },
+    me && pk ? [[me.lat, me.lng], [pk.lat, pk.lng]] : drv.pts, 16);
+  return m;
+}
+
+$('near').onclick = () => (ME && ME.me ? ridesNear() : pickWho((p) => pinFor(p, () => ridesNear()), 'Find rides near you – first, your name'));
 $('q').oninput = (e) => { F.q = e.target.value; draw(); };
 /* live: the board refreshes every 10 s (and at once when the page comes back into view); my own status every 30 s */
 let TICK = 0;

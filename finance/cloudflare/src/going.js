@@ -15,6 +15,14 @@ const MODES = { car: 1, bike: 1, need: 1, own: 1 };
 function err(msg) { const e = new Error(msg); e.user = true; return e; }
 const sha = (s) => createHash('sha256').update(String(s)).digest('hex');
 const tidy = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/(^|[\s.(-])([a-z])/g, (a, b, c) => b + c.toUpperCase()).replace(/\b([A-Za-z])\b(?=\s|$)/g, (a) => a.toUpperCase()).slice(0, 60);
+/* exact start point, route to the venue, pickup point: numbers checked, rounded to ~1 m */
+const num = (x, a, b) => { x = Number(x); return Number.isFinite(x) && x >= a && x <= b ? Math.round(x * 1e5) / 1e5 : null; };
+const locOf = (o) => { if (!o || typeof o !== 'object') return null; const lat = num(o.lat, 6, 20), lng = num(o.lng, 72, 82); return lat == null || lng == null ? null : { lat, lng, lb: clean(o.lb, 70) }; };
+const rtOf = (o) => { if (!o || !Array.isArray(o.pts)) return null; const pts = []; for (const q of o.pts.slice(0, 400)) { if (!Array.isArray(q)) continue; const a = num(q[0], 6, 20), b = num(q[1], 72, 82); if (a != null && b != null) pts.push([a, b]); } return pts.length > 1 ? { pts, km: num(o.km, 0, 3000) || 0, min: num(o.min, 0, 5000) || 0, ap: !!o.ap } : null; };
+const pickOf = (o) => { const l = locOf(o); if (!l) return null; l.d = Math.round(num(o.d, 0, 500000) || 0); return l; };
+const hav = (a, b) => { const R = 6371000, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r; const h = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+/* a route shown to others starts ~800 m after the driver's door: his home is never shown */
+const trimRt = (pts) => { let d = 0, i = 0; while (i < pts.length - 2 && d < 800) { d += hav(pts[i], pts[i + 1]); i++; } return pts.slice(i); };
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n || 80);
 
 export class GoingDO extends DurableObject {
@@ -56,7 +64,8 @@ export class GoingDO extends DurableObject {
     if (fn === 'take') return this.take(me, String(b.driver || ''));
     if (fn === 'leave') return this.leave(me);
     if (fn === 'plan') return this.plan(me, b.travel || {});
-    if (fn === 'join') return this.join(me, String(b.driver || ''));
+    if (fn === 'join') return this.join(me, String(b.driver || ''), b);
+    if (fn === 'routes') return this.routes(me);
     throw err('Bad request.');
   }
 
@@ -93,8 +102,8 @@ export class GoingDO extends DurableObject {
   view(p) {
     const r = this.resp(p.id); const s = this.settings();
     const out = { me: { id: p.id, name: p.name, roles: p.roles, team: p.team || '', pic: p.pic || '', pass: p.pass || p.id }, resp: r, locked: Date.now() > s.lockAfter, board: !!s.board, size: (this.get('bb', {}).sz || {})[p.id] || '' };
-    if (r && r.with) { const d = this.people().find((x) => x.id === r.with), dr = this.resp(r.with); if (d && dr) out.ride = { role: 'rider', id: d.id, pic: d.pic || '', name: d.name, ph: d.ph, mode: dr.travel.mode, area: dr.travel.area, date: dr.travel.date, time: dr.travel.time }; }
-    if (r && r.riders && r.riders.length) out.ride = { role: 'driver', riders: r.riders.map((i) => { const q = this.people().find((x) => x.id === i); return q ? { id: q.id, pic: q.pic || '', name: q.name, ph: q.ph } : null; }).filter(Boolean) };
+    if (r && r.with) { const d = this.people().find((x) => x.id === r.with), dr = this.resp(r.with); if (d && dr) out.ride = { role: 'rider', id: d.id, pic: d.pic || '', name: d.name, ph: d.ph, mode: dr.travel.mode, area: dr.travel.area, date: dr.travel.date, time: dr.travel.time, pick: (r.travel && r.travel.pick) || null }; }
+    if (r && r.riders && r.riders.length) out.ride = { role: 'driver', riders: r.riders.map((i) => { const q = this.people().find((x) => x.id === i); const qr = this.resp(i); return q ? { id: q.id, pic: q.pic || '', name: q.name, ph: q.ph, pick: (qr && qr.travel && qr.travel.pick) || null } : null; }).filter(Boolean) };
     return out;
   }
 
@@ -110,6 +119,7 @@ export class GoingDO extends DurableObject {
       if (!MODES[mode]) throw err('Please tell us how you are coming.');
       r.travel = { mode, seats: mode === 'car' ? Math.max(1, Math.min(6, parseInt(t.seats, 10) || 1)) : mode === 'bike' ? 1 : 0,
         area: clean(t.area, 40), date: clean(t.date, 16), time: clean(t.time, 10), ret: !!t.ret, note: clean(t.note, 80) };
+      const ot = old.travel || {}; if (ot.loc) { r.travel.loc = ot.loc; if (ot.rt) r.travel.rt = ot.rt; } if (mode === 'need' && ot.pick) r.travel.pick = ot.pick;
       if (mode !== 'own' && !r.travel.area) throw err('Please choose where you start from.');
       if (mode !== 'own' && !r.travel.date) throw err('Please choose your departure date.');
     }
@@ -153,9 +163,17 @@ export class GoingDO extends DurableObject {
   tboard() {
     const ppl = this.people(), rs = this.allResp(), out = [];
     for (const q of ppl) { const r = rs[q.id]; if (!r || r.status !== 'in') continue; const t = r.travel || {};
-      out.push({ id: q.id, name: q.name, pic: q.pic || '', team: q.team || '', roles: q.roles || [], mode: t.mode || '', area: t.area || '', date: t.date || '', time: t.time || '', ret: !!t.ret, pick: t.note || '',
+      out.push({ id: q.id, name: q.name, pic: q.pic || '', team: q.team || '', roles: q.roles || [], mode: t.mode || '', area: t.area || '', date: t.date || '', time: t.time || '', ret: !!t.ret, pick: t.pick && t.pick.lb ? 'near ' + t.pick.lb : t.note || '', km: t.rt ? t.rt.km : 0, min: t.rt ? t.rt.min : 0, loc: !!t.loc,
         cap: this.cap(r), riders: (t.mode === 'car' || t.mode === 'bike') ? (r.riders || []) : [], with: r.with || '' }); }
     return { now: Date.now(), until: TRAVEL_END, people: out, total: ppl.length };
+  }
+  /* signed-in members: every car / bike route to the venue (trimmed at the start), to suggest the nearest pickup */
+  routes(p) {
+    const ppl = this.people(), rs = this.allResp(), out = [];
+    for (const q of ppl) { const r = rs[q.id]; if (!r || r.status !== 'in' || !r.travel) continue; const t = r.travel;
+      if (!(t.mode === 'car' || t.mode === 'bike')) continue;
+      out.push(t.rt ? { id: q.id, pts: q.id === p.id ? t.rt.pts : trimRt(t.rt.pts), km: t.rt.km, min: t.rt.min } : { id: q.id, pts: null }); }
+    return { routes: out };
   }
   travelOpen() { if (Date.now() > TRAVEL_END) throw err('Travel plans are closed.'); }
   /* change only the travel plan (allowed till the return trip, even after replies close) */
@@ -164,6 +182,8 @@ export class GoingDO extends DurableObject {
     const r = this.resp(p.id); if (!r || r.status !== 'in') throw err('Please confirm you are coming on the Auction Pass first.');
     const mode = String(t.mode || ''); if (!MODES[mode]) throw err('Please choose how you are coming.');
     const tv = { mode, seats: mode === 'car' ? Math.max(1, Math.min(6, parseInt(t.seats, 10) || 1)) : mode === 'bike' ? 1 : 0, area: clean(t.area, 40), date: clean(t.date, 16), time: clean(t.time, 10), ret: !!t.ret, note: clean(t.note, 80) };
+    const L = locOf(t.loc); if (L) { tv.loc = L; const R = rtOf(t.rt); if (R) tv.rt = R; }
+    if (mode === 'need' && r.with && r.travel && r.travel.pick) tv.pick = r.travel.pick;
     if (mode !== 'own' && !tv.area) throw err('Please choose where you start from.');
     if (mode !== 'own' && !tv.date) throw err('Please choose your departure date.');
     r.travel = tv; r.riders = r.riders || []; r.at = Date.now();
@@ -175,7 +195,8 @@ export class GoingDO extends DurableObject {
     return this.view(p);
   }
   /* "I'd like to join": my plan becomes "Need a ride" on that driver's trip, and I take his seat */
-  join(p, driverId) {
+  join(p, driverId, b) {
+    b = b || {};
     this.travelOpen();
     const me = this.resp(p.id); if (!me || me.status !== 'in') throw err('Please confirm you are coming on the Auction Pass first.');
     if (driverId === p.id) throw err('That is your own ride.');
@@ -184,7 +205,9 @@ export class GoingDO extends DurableObject {
     if ((d.riders || []).length >= this.cap(d)) throw err('Sorry, that ride is full. Pick another one.');
     if ((me.riders || []).length && me.travel && (me.travel.mode === 'car' || me.travel.mode === 'bike')) throw err('People are riding with you. Ask them to change first, or keep driving.');
     if (me.with) this.unlink(me.with, p.id);
-    const t = d.travel; me.travel = { mode: 'need', seats: 0, area: t.area, date: t.date, time: t.time, ret: !!t.ret, note: t.note }; me.riders = [];
+    const t = d.travel, ot = me.travel || {}; me.travel = { mode: 'need', seats: 0, area: t.area, date: t.date, time: t.time, ret: !!t.ret, note: t.note }; me.riders = [];
+    const L = locOf(b.loc) || ot.loc; if (L) { me.travel.loc = L; if (ot.rt && ot.loc && ot.loc.lat === L.lat && ot.loc.lng === L.lng) me.travel.rt = ot.rt; else { const R = rtOf(b.rt); if (R) me.travel.rt = R; } }
+    const K = pickOf(b.pick); if (K) me.travel.pick = K;
     d.riders = (d.riders || []).concat(p.id); this.put('r:' + driverId, d);
     me.with = driverId; me.at = Date.now(); this.put('r:' + p.id, me);
     return this.view(p);
