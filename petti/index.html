@@ -266,12 +266,16 @@ async function ask(q, voice) {
   bubble('u', q);
   const th = bubble('t', `<span class="typing"><i></i><i></i><i></i></span><span class="flip">Rule book മറിക്കുന്നു…</span>`);
   let r = null;
-  try {
+  const quick = fromBank(q);
+  const fl = th.querySelector('.flip'), steps = ['Rule book മറിക്കുന്നു…', 'ശരിയായ rule കണ്ടെത്തുന്നു…', 'ഉത്തരം ഒന്നുകൂടി ഉറപ്പാക്കുന്നു…', 'ഏകദേശം ആയി…'];
+  let si = 0; const tick = setInterval(() => { si = Math.min(si + 1, steps.length - 1); if (fl) fl.textContent = steps[si]; }, 3500);
+  if (quick.found) { r = quick; await sleep(700); } else try {
     const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, hist: HIST.slice(-3) }) });
     const j = await res.json(); if (!j.ok) throw new Error(j.error || ''); r = j.result;
     if (r.mode !== 'ai') r = fromBank(q);
-  } catch (e) { if (e.message && /[ഀ-ൿ]/.test(e.message)) { th.remove(); bubble('t', esc(e.message)); busy = false; $('go').disabled = false; return; } r = fromBank(q); }
-  await sleep(350);
+  } catch (e) { if (e.message && /[ഀ-ൿ]/.test(e.message)) { clearInterval(tick); th.remove(); bubble('t', esc(e.message)); busy = false; $('go').disabled = false; return; } r = fromBank(q); }
+  clearInterval(tick);
+  await sleep(250);
   th.remove();
   if (r.s1) { const s = bubble('s', ''); await typeInto(s.querySelector('.tx'), r.s1); await sleep(250); }
   const t = bubble('t', ''); const tx = t.querySelector('.tx'); await typeInto(tx, r.t);
