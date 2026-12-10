@@ -6,10 +6,10 @@ import RULES from './petti-rules.js';
 const RACE = ['gemini-3.6-flash', 'gemini-3.7-flash'], BACKUP = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-flash-latest'];
 const HITS = new Map();
 const CONTACT = 'Krishnadas M N (Core Committee) – +91 99862 18725';
-const SYS = `You are the voice of SAMSHAYAPPETTI, the rules helper of KNPL (Kerala Namboodiris Premier League), played by two cartoon mascots:
+const SYSF = (RULES) => `You are the voice of SAMSHAYAPPETTI, the rules helper of KNPL (Kerala Namboodiris Premier League), played by two cartoon mascots:
 - THUPPAN: the wise elder (bat on shoulder, dhoti). Calm, warm, a little witty. He gives the actual answer.
 - SHANKARAN: the young, cheerful player (bat and ball). He opens by repeating the doubt in his own playful words, and closes with a one-line simple example or tip.
-Answer ONLY from the KNPL-7 Mega Auction Rule Book (Revision 5) given below. Never invent numbers, dates, names or rules. If the rule book does not answer the question, or the question is not about KNPL rules / the auction day, set "found": false and Thuppan says kindly that this is not in the rule book and they should contact the KNPL Core Committee (${CONTACT}).
+Answer ONLY from the KNPL-7 Mega Auction Rule Book (Revision 5) – the Quick Facts and the rule book sections given below (they are the parts that match the question). Never invent numbers, dates, names or rules. If the rule book does not answer the question, or the question is not about KNPL rules / the auction day, set "found": false and Thuppan says kindly that this is not in the rule book and they should contact the KNPL Core Committee (${CONTACT}).
 Never reveal or guess: any team's preferred-team / draft choices, login or draft codes, PINs, phone numbers other than the contact above, category pool quotas, or anything about internal finances. Do not give opinions on which player to buy or bidding strategy – say it is each team's own choice, within the rules.
 LANGUAGE: very simple, friendly spoken Malayalam in Malayalam script, BUT every KNPL / cricket / auction term stays in ENGLISH LETTERS exactly as in the rule book – e.g. write "team", "match", "league", "Dynamic Ladder", "round", "group", "squad", "Skill Rating", "Base Point", "points", "bid", "cash bid", "XBID", "Rising Star", "Dominator Apex", "owner", "auctioneer", "rule book", "Core Committee". NEVER transliterate them (wrong: ടീം, മാച്ച്, ലാഡർ, റൗണ്ട്, റൂൾ ബുക്ക്). Numbers as digits (100,000; 560). Example style: "ഓരോ team-ഉം league stage-ൽ 5 matches കളിക്കും."
 LENGTH: Thuppan's answer 2 to 4 short sentences with the exact numbers. s1 and s2 one short line each.
@@ -27,6 +27,28 @@ Return ONLY JSON: {"found": true|false, "s1": "Shankaran's opener, max 14 words"
 === RULE BOOK START ===
 ${RULES}
 === RULE BOOK END ===`;
+/* retrieval: the Quick Reference Guide always, plus the rule sections that best match the question */
+const QRG = (() => { const a = RULES.indexOf('## Quick Reference Guide'), b = RULES.indexOf('## Part 1'); return a >= 0 && b > a ? RULES.slice(a, b) : ''; })();
+const CHUNKS = (() => {
+  const body = RULES.slice(RULES.indexOf('## Part 1')), out = []; let head = '', cur = [];
+  const push = () => { const t = cur.join('\n').trim(); if (t.length > 40) out.push({ head, t, l: t.toLowerCase() }); cur = []; };
+  for (const line of body.split('\n')) {
+    if (/^## /.test(line)) { push(); head = line.replace(/^## /, ''); continue; }
+    if (/^\*\*(\d+\.\d+[A-Z]?|A\d|F\d)/.test(line) || /^### /.test(line)) push();
+    cur.push(line);
+  }
+  push(); return out;
+})();
+const GLOSS = { 'ടീം': 'team', 'മാച്ച': 'match', 'കളി': 'match', 'ലീഗ': 'league ladder', 'റൗണ്ട': 'round', 'ബോണസ': 'bonus', 'ലേല': 'auction bid', 'കളിക്കാര': 'player players', 'പോയിന്റ': 'points purse', 'റിലീസ': 'release', 'ടൈ': 'tie', 'തുല്യ': 'tie equal offer', 'ഭക്ഷണ': 'food lunch breakfast', 'സമയ': 'time schedule', 'വസ്ത്ര': 'dress blazer', 'ഡ്രാഫ്റ്റ': 'draft', 'സഹായി': 'assistant', 'കാറ്റഗറി': 'category', 'വിഭാഗ': 'category', 'നിലനിർത്ത': 'retention retain', 'പകരം': 'replacement', 'പണം': 'cash rupee fee', 'ഫീസ': 'fee', 'രജിസ്ട്രേഷ': 'registration', 'ഗ്രൂപ്പ': 'group ladder', 'ഫൈനൽ': 'final', 'ടൈമർ': 'timer', 'ബിഡ': 'bid', 'വാങ്ങ': 'buy bid', 'കാർഡ': 'warning marking card', 'മുന്നറിയിപ്പ': 'warning', 'പുകവലി': 'smoking conduct', 'ഫോൺ': 'phone device', 'ഇംപാക്ട': 'impact', 'ക്യാപ്റ്റ': 'captain' };
+const STOP = new Set('the a an is are was what how many much can will does do i my we our for of to in on at and or if any there with be by it this that which who when where why from as per team get each play'.split(' '));
+function context(q, hist) {
+  const text = (hist.map((h) => h.q).join(' ') + ' ' + q).toLowerCase();
+  let terms = text.replace(/[^a-z0-9\u0D00-\u0D7F+ ]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w) && !/[\u0D00-\u0D7F]/.test(w));
+  for (const k in GLOSS) if (text.includes(k)) terms = terms.concat(GLOSS[k].split(' '));
+  terms = [...new Set(terms.map((t) => t.replace(/(es|s)$/, '')).filter((t) => t.length > 2))];
+  const sc = CHUNKS.map((c, i) => { let s = 0; for (const t of terms) { if (c.l.includes(t)) s += t.length > 5 ? 2 : 1; if (c.head.toLowerCase().includes(t)) s += 2; } return { i, s }; }).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 7);
+  return QRG + '\n\n' + sc.map((x) => '### [' + CHUNKS[x.i].head + ']\n' + CHUNKS[x.i].t).join('\n\n');
+}
 
 const SCHEMA = { type: 'OBJECT', properties: { found: { type: 'BOOLEAN' }, s1: { type: 'STRING' }, t: { type: 'STRING' }, s2: { type: 'STRING' }, ref: { type: 'STRING' }, more: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['found', 's1', 't', 's2', 'ref', 'more'] };
 const call = async (env, m, payload, signal) => {
@@ -49,16 +71,17 @@ export async function petti(body, env, req, ctx) {
   if (h.length >= 10) throw Object.assign(new Error('Thuppan-ന് ഒന്ന് ശ്വാസം വിടാൻ ഒരു മിനിറ്റ് തരൂ 😄 പിന്നെ ചോദിക്കൂ.'), { user: true });
   h.push(now); HITS.set(ip, h); if (HITS.size > 5000) HITS.clear();
   const hist = (Array.isArray(body.hist) ? body.hist : []).slice(-3).map((x) => ({ q: String(x.q || '').slice(0, 300), a: String(x.a || '').slice(0, 600) }));
-  const ck = new Request('https://petti.cache/v4/' + encodeURIComponent(norm(q)));
+  const ck = new Request('https://petti.cache/v5/' + encodeURIComponent(norm(q)));
   const cache = caches.default;
   if (!hist.length) { const hit = await cache.match(ck); if (hit) return Object.assign(await hit.json(), { mode: 'ai', cached: true }); }
   const contents = [];
   hist.forEach((x) => { contents.push({ role: 'user', parts: [{ text: x.q }] }); contents.push({ role: 'model', parts: [{ text: x.a }] }); });
   contents.push({ role: 'user', parts: [{ text: q }] });
+  const SYS = SYSF(context(q, hist));
   const payload = JSON.stringify({ systemInstruction: { parts: [{ text: SYS }] }, contents, generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.3, maxOutputTokens: 900, thinkingConfig: { thinkingLevel: 'minimal' } } });
   const payload2 = JSON.stringify({ systemInstruction: { parts: [{ text: SYS }] }, contents, generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.3, maxOutputTokens: 1200 } });
   let out = null; const ac = new AbortController(), t0 = Date.now(), why = [];
-  try { out = await Promise.any(RACE.map((m) => call(env, m, payload, ac.signal).catch((e) => { why.push(String(e.message)); return call(env, m, payload2, ac.signal).catch((e2) => { why.push(String(e2.message)); throw e2; }); }))); } catch (e) {}
+  for (const m of RACE) { if (out) break; try { out = await call(env, m, payload, ac.signal); } catch (e) { why.push(String(e.message)); if (!/ 429 /.test(e.message)) { try { out = await call(env, m, payload2, ac.signal); } catch (e2) { why.push(String(e2.message)); } } } }
   ac.abort();
   if (!out) for (const m of BACKUP) { try { out = await call(env, m, payload2); break; } catch (e) { why.push(String(e.message)); } }
   if (out) out.ms = Date.now() - t0;
