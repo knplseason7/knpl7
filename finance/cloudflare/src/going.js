@@ -8,6 +8,7 @@ const ADMIN_HASH = 'bc75eaf7eff5606f6043cb1a3c48a9986c7c88e06aa4c97a05ac6109a2a2
 const REG_KEY_HASH = '251c43454d519239830445ea860fc831984babd2b284740961428eded858a6c2';  // sha256('knpl7-reg:' + import key) – loads the registration lookup (Reg ID by mobile)
 const DEADLINE = Date.UTC(2026, 11, 10, 15, 0);      // 10 Dec 2026, 8:30 PM IST: replies close
 const EVENT = Date.UTC(2026, 11, 12, 1, 45);         // 12 Dec 2026, 7:15 AM IST
+const TRAVEL_END = Date.UTC(2026, 11, 12, 12, 30);   // 12 Dec 2026, 6:00 PM IST: travel plans can change till the return trip
 const STATUS = { in: 1, maybe: 1, no: 1 };
 const MODES = { car: 1, bike: 1, need: 1, own: 1 };
 
@@ -46,6 +47,7 @@ export class GoingDO extends DurableObject {
     }
     if (fn === 'regUpload') return this.regUpload(b);
     if (fn === 'info') return this.info();
+    if (fn === 'tboard') return this.tboard();
     if (fn === 'login') return this.login(b);
     const me = this.who(b.token);
     if (fn === 'me') return this.view(me);
@@ -53,6 +55,8 @@ export class GoingDO extends DurableObject {
     if (fn === 'board') return this.board(me);
     if (fn === 'take') return this.take(me, String(b.driver || ''));
     if (fn === 'leave') return this.leave(me);
+    if (fn === 'plan') return this.plan(me, b.travel || {});
+    if (fn === 'join') return this.join(me, String(b.driver || ''));
     throw err('Bad request.');
   }
 
@@ -88,7 +92,7 @@ export class GoingDO extends DurableObject {
   }
   view(p) {
     const r = this.resp(p.id); const s = this.settings();
-    const out = { me: { id: p.id, name: p.name, roles: p.roles, team: p.team || '', pic: p.pic || '', pass: p.pass || p.id }, resp: r, locked: Date.now() > s.lockAfter, board: !!s.board };
+    const out = { me: { id: p.id, name: p.name, roles: p.roles, team: p.team || '', pic: p.pic || '', pass: p.pass || p.id }, resp: r, locked: Date.now() > s.lockAfter, board: !!s.board, size: (this.get('bb', {}).sz || {})[p.id] || '' };
     if (r && r.with) { const d = this.people().find((x) => x.id === r.with), dr = this.resp(r.with); if (d && dr) out.ride = { role: 'rider', id: d.id, pic: d.pic || '', name: d.name, ph: d.ph, mode: dr.travel.mode, area: dr.travel.area, date: dr.travel.date, time: dr.travel.time }; }
     if (r && r.riders && r.riders.length) out.ride = { role: 'driver', riders: r.riders.map((i) => { const q = this.people().find((x) => x.id === i); return q ? { id: q.id, pic: q.pic || '', name: q.name, ph: q.ph } : null; }).filter(Boolean) };
     return out;
@@ -145,6 +149,46 @@ export class GoingDO extends DurableObject {
   }
   leave(p) { const me = this.resp(p.id); if (me && me.with) { this.unlink(me.with, p.id); me.with = ''; this.put('r:' + p.id, me); } return this.board(p); }
 
+  /* ---------- Travel Board: everyone's plan on one public page (names, photos, areas, times – never mobile numbers) */
+  tboard() {
+    const ppl = this.people(), rs = this.allResp(), out = [];
+    for (const q of ppl) { const r = rs[q.id]; if (!r || r.status !== 'in') continue; const t = r.travel || {};
+      out.push({ id: q.id, name: q.name, pic: q.pic || '', team: q.team || '', roles: q.roles || [], mode: t.mode || '', area: t.area || '', date: t.date || '', time: t.time || '', ret: !!t.ret, pick: t.note || '',
+        cap: this.cap(r), riders: (t.mode === 'car' || t.mode === 'bike') ? (r.riders || []) : [], with: r.with || '' }); }
+    return { now: Date.now(), until: TRAVEL_END, people: out, total: ppl.length };
+  }
+  travelOpen() { if (Date.now() > TRAVEL_END) throw err('Travel plans are closed.'); }
+  /* change only the travel plan (allowed till the return trip, even after replies close) */
+  plan(p, t) {
+    this.travelOpen();
+    const r = this.resp(p.id); if (!r || r.status !== 'in') throw err('Please confirm you are coming on the Auction Pass first.');
+    const mode = String(t.mode || ''); if (!MODES[mode]) throw err('Please choose how you are coming.');
+    const tv = { mode, seats: mode === 'car' ? Math.max(1, Math.min(6, parseInt(t.seats, 10) || 1)) : mode === 'bike' ? 1 : 0, area: clean(t.area, 40), date: clean(t.date, 16), time: clean(t.time, 10), ret: !!t.ret, note: clean(t.note, 80) };
+    if (mode !== 'own' && !tv.area) throw err('Please choose where you start from.');
+    if (mode !== 'own' && !tv.date) throw err('Please choose your departure date.');
+    r.travel = tv; r.riders = r.riders || []; r.at = Date.now();
+    const isDriver = mode === 'car' || mode === 'bike';
+    if (!isDriver && r.riders.length) { for (const i of r.riders) { const q = this.resp(i); if (q) { q.with = ''; this.put('r:' + i, q); } } r.riders = []; }
+    if (isDriver && r.riders.length > this.cap(r)) { for (const i of r.riders.slice(this.cap(r))) { const q = this.resp(i); if (q) { q.with = ''; this.put('r:' + i, q); } } r.riders = r.riders.slice(0, this.cap(r)); }
+    if (r.with && mode !== 'need') { this.unlink(r.with, p.id); r.with = ''; }
+    this.put('r:' + p.id, r);
+    return this.view(p);
+  }
+  /* "I'd like to join": my plan becomes "Need a ride" on that driver's trip, and I take his seat */
+  join(p, driverId) {
+    this.travelOpen();
+    const me = this.resp(p.id); if (!me || me.status !== 'in') throw err('Please confirm you are coming on the Auction Pass first.');
+    if (driverId === p.id) throw err('That is your own ride.');
+    const d = this.resp(driverId); if (!d || d.status !== 'in' || !d.travel || !(d.travel.mode === 'car' || d.travel.mode === 'bike')) throw err('That ride is no longer offered.');
+    if (me.with === driverId) return this.view(p);
+    if ((d.riders || []).length >= this.cap(d)) throw err('Sorry, that ride is full. Pick another one.');
+    if ((me.riders || []).length && me.travel && (me.travel.mode === 'car' || me.travel.mode === 'bike')) throw err('People are riding with you. Ask them to change first, or keep driving.');
+    if (me.with) this.unlink(me.with, p.id);
+    const t = d.travel; me.travel = { mode: 'need', seats: 0, area: t.area, date: t.date, time: t.time, ret: !!t.ret, note: t.note }; me.riders = [];
+    d.riders = (d.riders || []).concat(p.id); this.put('r:' + driverId, d);
+    me.with = driverId; me.at = Date.now(); this.put('r:' + p.id, me);
+    return this.view(p);
+  }
   /* ---------- KNPL registration lookup: mobile -> Reg ID + registered name (kept here only, never public) */
   regUpload(b) {
     if (sha('knpl7-reg:' + String(b.key || '')) !== REG_KEY_HASH) throw err('Not allowed.');

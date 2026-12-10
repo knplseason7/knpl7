@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KNPL-7 Travel Board · Mega Auction, 12 Dec</title>
+<meta name="description" content="Who is coming how to the KNPL-7 Mega Auction – find a seat, share a ride.">
+<meta name="theme-color" content="#0a1124">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a1124;--card:rgba(255,255,255,.05);--card2:rgba(255,255,255,.08);--line:rgba(185,196,220,.16);--soft:#c9d2e6;--mute:#8f9bb8;--gold:#f0c04c;--gold2:#f6d47c;--green:#12cc7e;--red:#ff6b5e;--amber:#ffb84d;--disp:'Space Grotesk',Inter,system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:radial-gradient(90% 30% at 50% 0%,#1f3270 0%,rgba(10,17,36,0) 70%) no-repeat fixed,var(--bg);color:#fff;font:14px/1.45 Inter,system-ui,-apple-system,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:var(--gold2)}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:rgba(10,17,36,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar img{width:34px;height:34px}
+.bar .tt{flex:1;min-width:0}.bar .tt b{display:block;font:700 17px/1.1 var(--disp)}.bar .tt span{font-size:11px;color:var(--mute);font-weight:700;letter-spacing:.05em}
+.mebtn{display:flex;align-items:center;gap:8px;padding:5px 10px 5px 5px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-weight:700;font-size:13px;max-width:46%}
+.mebtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{max-width:1280px;margin:0 auto;padding:12px 16px calc(84px + env(safe-area-inset-bottom))}
+.lead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 10px}
+.lead h1{margin:0;font:700 22px/1.15 var(--disp)}.lead h1 em{font-style:normal;color:var(--gold)}
+.lead p{margin:2px 0 0;color:var(--mute);font-size:12.5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 6px;text-align:center;transition:.15s}
+.st b{display:block;font:700 22px/1.1 var(--disp)}.st span{font-size:11px;color:var(--mute);font-weight:700}
+.st.on{border-color:var(--gold);background:rgba(240,192,76,.1)}
+.st.g b{color:var(--green)}.st.y b{color:var(--amber)}
+.tools{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.srch{flex:1;min-width:180px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.srch input{flex:1;background:none;border:0;color:#fff;font:inherit;padding:10px 0;outline:none;min-width:0}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{padding:7px 11px;border-radius:9px;font-weight:700;font-size:12.5px;color:var(--soft);white-space:nowrap}
+.seg button.on{background:var(--gold);color:#1c1400}
+.areas{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}.areas::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:6px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:12px;color:var(--soft);white-space:nowrap}
+.chip.on{background:rgba(240,192,76,.16);border-color:var(--gold);color:var(--gold2)}
+.board{columns:1;column-gap:12px}
+@media(min-width:760px){.board{columns:2}}
+@media(min-width:1120px){.board{columns:3}}
+.ar{break-inside:avoid;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin:0 0 12px}
+.ar h3{margin:0 0 6px;display:flex;align-items:center;gap:8px;font:700 14px/1.2 var(--disp)}
+.ar h3 small{margin-left:auto;font:600 11px Inter;color:var(--mute);white-space:nowrap}
+.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:7px 6px;border-radius:12px;transition:background .15s}
+.row:hover{background:var(--card2)}
+.row.me{background:rgba(240,192,76,.1);outline:1px solid rgba(240,192,76,.35)}
+.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:#24305a;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--soft)}
+.av.s{width:26px;height:26px;font-size:10px;border:2px solid var(--bg)}
+.row .i{flex:1;min-width:0}
+.row .n{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .d{font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .d i{font-style:normal;color:var(--mute)}
+.tag{flex:none;font-size:11px;font-weight:800;padding:4px 8px;border-radius:8px;white-space:nowrap}
+.tag.car{background:rgba(18,204,126,.14);color:var(--green)}
+.tag.full{background:rgba(255,255,255,.08);color:var(--mute)}
+.tag.need{background:rgba(255,184,77,.15);color:var(--amber)}
+.tag.ok{background:rgba(18,204,126,.14);color:var(--green)}
+.riders{display:flex;align-items:center;margin:-2px 0 4px 56px;gap:6px;font-size:11.5px;color:var(--mute)}
+.riders .stk{display:flex}.riders .stk>*{margin-left:-6px}.riders .stk>*:first-child{margin-left:0}
+.seats{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}.seats i{width:9px;height:9px;border-radius:3px;background:var(--green)}.seats i.t{background:rgba(255,255,255,.2)}
+.own{display:flex;flex-wrap:wrap;gap:6px;padding:6px 4px 2px;border-top:1px dashed var(--line);margin-top:4px}
+.own .lbl{width:100%;font-size:11px;color:var(--mute);font-weight:700}
+.own button{display:flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:999px;background:var(--card2);font-size:12px;font-weight:600}
+.own button.me{outline:1px solid var(--gold)}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(9,14,31,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.foot .in{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.foot .in .t{flex:1;min-width:0;font-size:13px;color:var(--soft)}.foot .in .t b{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:12px;font-weight:800;font-size:14px;background:var(--card2);border:1px solid var(--line);white-space:nowrap;text-decoration:none;color:#fff}
+.btn.g{background:var(--gold);color:#1c1400;border-color:var(--gold)}
+.btn.gr{background:var(--green);color:#03231a;border-color:var(--green)}
+.btn.w{width:100%}
+.btn:disabled{opacity:.5}
+/* sheet */
+.shade{position:fixed;inset:0;z-index:50;background:rgba(3,6,16,.6);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .18s}
+.shade.on{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#111a36;border:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .2s}
+.shade.on .sheet{transform:none}
+@media(min-width:760px){.shade{align-items:center}.sheet{border-radius:22px;padding-bottom:18px}}
+.sh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.sh .av{width:56px;height:56px;font-size:17px}
+.sh b{display:block;font:700 18px/1.2 var(--disp)}.sh span{font-size:12.5px;color:var(--mute)}
+.sh .x{margin-left:auto;width:36px;height:36px;border-radius:50%;background:var(--card2);font-size:16px;flex:none}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
+.box .k{font-size:11px;color:var(--mute);font-weight:800;letter-spacing:.08em;margin-bottom:4px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px}.kv i{font-style:normal;color:var(--mute)}
+.pin{display:flex;gap:10px;justify-content:center;margin:14px 0 6px}
+.pin input{width:54px;height:60px;text-align:center;font:700 26px var(--disp);background:var(--card2);border:1px solid var(--line);border-radius:14px;color:#fff;outline:none}
+.pin input:focus{border-color:var(--gold)}
+.msg{text-align:center;font-size:13px;min-height:18px;margin:4px 0 8px}.msg.e{color:var(--red)}
+.who{display:grid;gap:6px;max-height:46vh;overflow:auto;margin-top:8px}
+.who button{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;background:var(--card);text-align:left}
+.who button .av{width:34px;height:34px}
+.lb{font-size:11px;color:var(--mute);font-weight:800;letter-spacing:.08em;margin:12px 0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{padding:8px 11px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-weight:700;font-size:12.5px}
+.opt.on{background:var(--gold);color:#1c1400;border-color:var(--gold)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode{padding:10px;border-radius:14px;background:var(--card2);border:1px solid var(--line);text-align:left;display:flex;gap:10px;align-items:center}
+.mode .e{font-size:22px}.mode b{display:block;font-size:14px}.mode span{font-size:11.5px;color:var(--mute)}
+.mode.on{border-color:var(--gold);background:rgba(240,192,76,.12)}
+.step{display:flex;align-items:center;gap:14px}.step button{width:40px;height:40px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:20px;font-weight:800}.step b{font:700 22px var(--disp);min-width:20px;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:700}.tog i{width:42px;height:24px;border-radius:12px;background:var(--card2);border:1px solid var(--line);position:relative;flex:none}.tog i::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--mute);transition:.15s}.tog.on i{background:var(--green)}.tog.on i::after{left:20px;background:#fff}
+.sizes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.sizes button{padding:9px 0;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-weight:800;font-size:13px}
+.sizes button.on{background:var(--gold);color:#1c1400;border-color:var(--gold)}
+.btns{display:grid;gap:8px;margin-top:12px}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;background:#fff;color:#0a1124;font-weight:800;padding:10px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:13.5px;max-width:90vw;text-align:center}
+.help{font-size:12px;color:var(--mute);margin-top:6px}
+.ride{display:flex;align-items:center;gap:10px}
+@media(max-width:420px){.stats{gap:6px}.st b{font-size:19px}.st span{font-size:10px}.lead h1{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <img src="../spa/knpl-logo.png" alt="" onerror="this.remove()">
+  <div class="tt"><b>Travel Board</b><span>KNPL-7 MEGA AUCTION · SAT 12 DEC</span></div>
+  <button class="mebtn" id="meBtn" hidden></button>
+</div>
+<main>
+  <div class="lead"><div><h1>Who's coming <em>how</em></h1><p>Find a seat from your area, or offer one. Tap any name.</p></div></div>
+  <div class="stats" id="stats"></div>
+  <div class="tools">
+    <div class="srch">🔍<input id="q" placeholder="Search a name" autocomplete="off"></div>
+    <div class="seg" id="dates"></div>
+  </div>
+  <div class="areas" id="areas"></div>
+  <div class="board" id="board"><div class="empty">Loading travel plans…</div></div>
+</main>
+<div class="foot"><div class="in" id="foot"></div></div>
+<div class="shade" id="shade"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<script>
+'use strict';
+const API = 'https://knpl7-finance-api.sobhapremierleague2020.workers.dev/going';
+const AREAS = ['Kochi / Ernakulam','Aluva / Angamaly','Perumbavoor / Kalady','Muvattupuzha / Thodupuzha','Kottayam','Thrissur','Chalakudy / Irinjalakuda','Guruvayur / Kunnamkulam','Palakkad','Ottapalam / Shoranur','Malappuram / Perinthalmanna','Kozhikode','Alappuzha','Thiruvananthapuram','Kannur','Bengaluru','Other'];
+const DATES = ['Fri, 11 Dec', 'Sat, 12 Dec'];
+const TIMES = { 'Fri, 11 Dec': ['12.00 PM','2.00 PM','4.00 PM','5.00 PM','6.00 PM','7.00 PM','8.00 PM','9.00 PM','10.00 PM'], 'Sat, 12 Dec': ['4.30 AM','5.00 AM','5.15 AM','5.30 AM','5.45 AM','6.00 AM','6.15 AM','6.30 AM','6.45 AM','7.00 AM','7.15 AM'] };
+const PICKS = ['Bus stand', 'Railway station', 'Highway junction', 'My home', 'Will call & fix'];
+const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
+const $ = (i) => document.getElementById(i);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+const initials = (n) => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+function picOf(p) { const id = p && (p.pic || (/^KNPL7-\d{4}$/.test(p.id || '') ? p.id : '')); return id ? '../spa/p/' + id + '.jpg' : ''; }
+function avFail(img) { const s = document.createElement('span'); s.className = img.className; s.textContent = img.dataset.i || '?'; img.replaceWith(s); }
+function av(p, cls) { const u = picOf(p); return u ? `<img class="av ${cls || ''}" src="${u}" alt="" loading="lazy" data-i="${esc(initials(p.name))}" onerror="avFail(this)">` : `<span class="av ${cls || ''}">${esc(initials(p && p.name))}</span>`; }
+const first = (n) => String(n || '').split(' ')[0];
+const roleOf = (p) => { const r = p.roles || []; return r.includes('Owner') ? 'Owner' : r.includes('Drafted') ? 'Drafted' : r.includes('Auction Assistant') ? 'Assistant' : r.includes('Core Committee') ? 'Core Committee' : r.includes('Sub Committee') ? 'Sub Committee' : (r[0] || ''); };
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2800); }
+async function api(b) {
+  let r; try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); } catch (e) { throw new Error('No internet. Please try again.'); }
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Please try again.'); return j.result;
+}
+
+let B = null, ME = null, TOK = store.get('knplPassTok'), F = { q: '', area: '', date: '', kind: '' }, OPEN = null;
+const byId = (id) => (B ? B.people.find((p) => p.id === id) : null);
+const isDrv = (p) => p.mode === 'car' || p.mode === 'bike';
+const free = (p) => Math.max(0, (p.cap || 0) - (p.riders || []).length);
+const whenTxt = (p) => [p.date ? p.date.replace(', ', ' ') : '', p.time].filter(Boolean).join(' · ');
+
+async function load() { try { B = await api({ fn: 'tboard' }); draw(); } catch (e) { if (!B) $('board').innerHTML = `<div class="empty">${esc(e.message)}</div>`; } }
+async function loadMe() { if (!TOK) return; try { ME = await api({ fn: 'me', token: TOK }); } catch (e) { if (/sign in/i.test(e.message)) { TOK = null; store.set('knplPassTok', null); ME = null; } } }
+
+function draw() {
+  if (!B) return;
+  const P = B.people, cnt = { drv: 0, seats: 0, need: 0, own: 0 };
+  P.forEach((p) => { if (isDrv(p)) { cnt.drv++; cnt.seats += free(p); } else if (p.mode === 'need' && !p.with) cnt.need++; else if (p.mode === 'own' || !p.mode) cnt.own++; });
+  const tiles = [['drv', cnt.drv, 'Cars & bikes', ''], ['seats', cnt.seats, 'Seats free', 'g'], ['need', cnt.need, 'Need a ride', 'y'], ['own', cnt.own, 'Own way', '']];
+  $('stats').innerHTML = tiles.map((t) => `<button class="st ${t[3]}${F.kind === t[0] ? ' on' : ''}" data-k="${t[0]}"><b>${t[1]}</b><span>${t[2]}</span></button>`).join('');
+  $('stats').querySelectorAll('.st').forEach((b) => (b.onclick = () => { F.kind = F.kind === b.dataset.k ? '' : b.dataset.k; draw(); }));
+  $('dates').innerHTML = [['', 'All days'], ['Fri, 11 Dec', 'Fri 11'], ['Sat, 12 Dec', 'Sat 12']].map((d) => `<button class="${F.date === d[0] ? 'on' : ''}" data-d="${d[0]}">${d[1]}</button>`).join('');
+  $('dates').querySelectorAll('button').forEach((b) => (b.onclick = () => { F.date = b.dataset.d; draw(); }));
+  const used = [...new Set(P.filter((p) => p.mode !== 'own' && p.area).map((p) => p.area))].sort((a, b) => AREAS.indexOf(a) - AREAS.indexOf(b));
+  $('areas').innerHTML = [['', 'All areas']].concat(used.map((a) => [a, a])).map((a) => `<button class="chip${F.area === a[0] ? ' on' : ''}" data-a="${esc(a[0])}">${esc(a[1])}</button>`).join('');
+  $('areas').querySelectorAll('.chip').forEach((b) => (b.onclick = () => { F.area = b.dataset.a; draw(); }));
+  const q = F.q.trim().toLowerCase(), me = ME && ME.me ? ME.me.id : '';
+  const show = (p) => (!q || (p.name + ' ' + p.team).toLowerCase().includes(q)) && (!F.date || p.date === F.date || p.mode === 'own') && (!F.area || p.area === F.area)
+    && (!F.kind || (F.kind === 'drv' && isDrv(p)) || (F.kind === 'seats' && isDrv(p) && free(p) > 0) || (F.kind === 'need' && p.mode === 'need' && !p.with) || (F.kind === 'own' && (p.mode === 'own' || !p.mode)));
+  const groups = {}; const owns = [];
+  P.filter(show).forEach((p) => { if (p.mode === 'own' || !p.mode) owns.push(p); else (groups[p.area || 'Other'] = groups[p.area || 'Other'] || []).push(p); });
+  const keys = Object.keys(groups).sort((a, b) => AREAS.indexOf(a) - AREAS.indexOf(b));
+  let h = '';
+  keys.forEach((a) => {
+    const L = groups[a], drv = L.filter(isDrv).sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time)), need = L.filter((p) => p.mode === 'need' && !p.with);
+    const seats = drv.reduce((s, d) => s + free(d), 0);
+    h += `<section class="ar"><h3>📍 ${esc(a)} <small>${drv.length ? drv.length + (drv.length > 1 ? ' rides' : ' ride') + ' · ' + seats + ' free' : 'no ride yet'}${need.length ? ' · ' + need.length + ' need' : ''}</small></h3>`;
+    drv.forEach((d) => {
+      const f = free(d), riders = (d.riders || []).map(byId).filter(Boolean);
+      h += `<button class="row${d.id === me ? ' me' : ''}" data-id="${d.id}">${av(d)}<div class="i"><div class="n">${d.mode === 'bike' ? '🏍️' : '🚗'} ${esc(d.name)}</div><div class="d">${esc(whenTxt(d) || 'Time not set')}${d.pick ? ' <i>· ' + esc(d.pick) + '</i>' : ''}${d.ret ? ' <i>· ↩ return</i>' : ''}</div></div>${f ? `<span class="tag car">${f} seat${f > 1 ? 's' : ''} free</span>` : '<span class="tag full">Full</span>'}</button>`;
+      if (riders.length) h += `<div class="riders"><span class="stk">${riders.map((r) => av(r, 's')).join('')}</span>with ${riders.map((r) => esc(first(r.name))).join(', ')}</div>`;
+    });
+    need.forEach((p) => { h += `<button class="row${p.id === me ? ' me' : ''}" data-id="${p.id}">${av(p)}<div class="i"><div class="n">🙋 ${esc(p.name)}</div><div class="d">${esc(whenTxt(p) || 'Time flexible')}${p.pick ? ' <i>· ' + esc(p.pick) + '</i>' : ''}</div></div><span class="tag need">Needs a ride</span></button>`; });
+    h += '</section>';
+  });
+  if (owns.length) h += `<section class="ar"><h3>👍 Coming on their own <small>${owns.length}</small></h3><div class="own" style="border:0;margin:0;padding-top:0">${owns.map((p) => `<button data-id="${p.id}" class="${p.id === me ? 'me' : ''}">${av(p, 's')}${esc(p.name)}</button>`).join('')}</div></section>`;
+  $('board').innerHTML = h || '<div class="empty">No one matches. Clear the search or filters.</div>';
+  $('board').querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => openPerson(b.dataset.id)));
+  foot();
+}
+
+function foot() {
+  const me = ME && ME.me, r = ME && ME.resp, t = r && r.travel;
+  $('meBtn').hidden = !me;
+  if (me) { $('meBtn').innerHTML = av(me, 's') + `<span>${esc(first(me.name))}</span>`; $('meBtn').onclick = () => openPerson(me.id); }
+  if (!me) { $('foot').innerHTML = `<div class="t"><b>Tap your own name</b> to change your plan, join a ride or see your Bid Blazer size.</div>`; return; }
+  const ride = ME.ride, plan = !t ? 'No plan yet' : t.mode === 'own' ? '👍 Own way' : t.mode === 'need' ? (ride && ride.role === 'rider' ? '✅ Riding with ' + first(ride.name) : '🙋 Needs a ride') : (t.mode === 'bike' ? '🏍️ Bike' : '🚗 Car') + ' · ' + (ride && ride.role === 'driver' ? ride.riders.length : 0) + ' joined';
+  $('foot').innerHTML = `${av(me)}<div class="t"><b>${esc(first(me.name))}</b> · ${esc(plan)}<br>👕 Bid Blazer: <b>${esc(ME.size || 'size not set')}</b></div><button class="btn g" id="myBtn">My plan</button>`;
+  $('myBtn').onclick = () => openPerson(me.id);
+}
+
+/* ---------- sheet */
+function sheet(h) { $('sheet').innerHTML = h; $('shade').classList.add('on'); const x = $('sheet').querySelector('.x'); if (x) x.onclick = closeSheet; }
+function closeSheet() { $('shade').classList.remove('on'); OPEN = null; }
+$('shade').onclick = (e) => { if (e.target === $('shade')) closeSheet(); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+const head = (p, sub) => `<div class="sh">${av(p)}<div style="min-width:0"><b>${esc(p.name)}</b><span>${esc(sub || [roleOf(p), p.team || 'Committee'].filter(Boolean).join(' · '))}</span></div><button class="x" aria-label="Close">✕</button></div>`;
+function planBox(p) {
+  if (!p.mode || p.mode === 'own') return `<div class="box"><div class="k">TRAVEL PLAN</div>👍 Coming on their own</div>`;
+  const riders = (p.riders || []).map(byId).filter(Boolean), w = p.with && byId(p.with);
+  return `<div class="box"><div class="k">TRAVEL PLAN</div><div class="kv"><i>Mode</i><span>${p.mode === 'car' ? '🚗 Car' : p.mode === 'bike' ? '🏍️ Bike' : '🙋 Needs a ride'}${w ? ' · with ' + esc(w.name) : ''}</span><i>From</i><span>${esc(p.area)}</span><i>Leaving</i><span>${esc(whenTxt(p) || 'Time flexible')}</span><i>Pickup</i><span>${esc(p.pick || '–')}</span><i>Return</i><span>${p.ret ? 'Yes, after the group photo' : 'No'}</span>${isDrv(p) ? `<i>Seats</i><span>${free(p)} free of ${p.cap}<span class="seats">${Array.from({ length: p.cap }, (_, i) => `<i class="${i < riders.length ? 't' : ''}"></i>`).join('')}</span></span>` : ''}</div>${riders.length ? `<div class="riders" style="margin:8px 0 0"><span class="stk">${riders.map((r) => av(r, 's')).join('')}</span>with ${riders.map((r) => esc(first(r.name))).join(', ')}</div>` : ''}</div>`;
+}
+function openPerson(id) {
+  const p = byId(id); if (!p) return; OPEN = id;
+  const me = ME && ME.me;
+  if (me && me.id === id) return mySheet();
+  const canJoin = isDrv(p) && free(p) > 0, inIt = me && (p.riders || []).includes(me.id);
+  let h = head(p) + planBox(p) + '<div class="btns">';
+  if (inIt) h += `<div class="box" style="margin:0">✅ You are riding with ${esc(first(p.name))}.</div>${ME.ride && ME.ride.ph ? `<a class="btn gr w" href="https://wa.me/91${esc(ME.ride.ph)}" target="_blank" rel="noopener">💬 WhatsApp ${esc(first(p.name))}</a>` : ''}<button class="btn w" id="lv">Leave this ride</button>`;
+  else if (canJoin) h += `<button class="btn g w" id="jn">🙋 I'd like to join this ride</button>`;
+  else if (isDrv(p)) h += `<div class="help" style="text-align:center">This ride is full.</div>`;
+  if (!me) h += `<button class="btn w" id="isme">This is me – manage my plan</button>`;
+  h += '</div>';
+  sheet(h);
+  if ($('jn')) $('jn').onclick = () => me ? confirmJoin(p) : pickWho((meP) => pinFor(meP, () => confirmJoin(p)), 'To join ' + first(p.name) + "'s ride, find your name");
+  if ($('isme')) $('isme').onclick = () => pinFor(p, () => mySheet());
+  if ($('lv')) $('lv').onclick = leave;
+}
+function pickWho(next, title) {
+  const L = B.people.slice().sort((a, b) => a.name.localeCompare(b.name));
+  sheet(`<div class="sh"><div><b>${esc(title)}</b><span>Then the last 4 digits of your mobile</span></div><button class="x">✕</button></div><div class="srch"><span>🔍</span><input id="wq" placeholder="Type your name" autocomplete="off"></div><div class="who" id="wl"></div>`);
+  const fill = () => { const q = $('wq').value.trim().toLowerCase(); $('wl').innerHTML = L.filter((p) => !q || p.name.toLowerCase().includes(q)).slice(0, 40).map((p) => `<button data-w="${p.id}">${av(p)}<div><b>${esc(p.name)}</b><div class="help" style="margin:0">${esc([roleOf(p), p.team || 'Committee'].join(' · '))}</div></div></button>`).join('') || '<div class="help">Not on the list? Confirm on the <a href="./">Auction Pass</a> first.</div>'; $('wl').querySelectorAll('[data-w]').forEach((b) => (b.onclick = () => next(byId(b.dataset.w)))); };
+  $('wq').oninput = fill; fill(); setTimeout(() => $('wq').focus(), 200);
+}
+function pinFor(p, next) {
+  sheet(head(p, 'Enter the last 4 digits of your registered mobile') + `<div class="pin">${[0, 1, 2, 3].map((i) => `<input inputmode="numeric" pattern="[0-9]*" maxlength="1" id="p${i}" autocomplete="one-time-code">`).join('')}</div><div class="msg" id="pm"></div><button class="btn g w" id="pgo">Continue</button><div class="help" style="text-align:center">Only you can change your plan. Your number is never shown.</div>`);
+  const ins = [0, 1, 2, 3].map((i) => $('p' + i));
+  ins.forEach((el, i) => { el.oninput = () => { el.value = el.value.replace(/\D/g, '').slice(-1); if (el.value && i < 3) ins[i + 1].focus(); if (ins.every((x) => x.value)) go(); }; el.onkeydown = (e) => { if (e.key === 'Backspace' && !el.value && i) ins[i - 1].focus(); }; el.onpaste = (e) => { const t = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(-4); if (t.length === 4) { e.preventDefault(); t.split('').forEach((c, k) => (ins[k].value = c)); go(); } }; });
+  setTimeout(() => ins[0].focus(), 200);
+  let busy = false;
+  async function go() {
+    if (busy) return; const pin = ins.map((x) => x.value).join(''); if (pin.length !== 4) return; busy = true; $('pm').className = 'msg'; $('pm').textContent = 'Checking…';
+    try { const r = await api({ fn: 'login', id: p.id, pin }); TOK = r.token; store.set('knplPassTok', TOK); ME = r; draw(); next(); }
+    catch (e) { $('pm').className = 'msg e'; $('pm').textContent = e.message; ins.forEach((x) => (x.value = '')); ins[0].focus(); }
+    busy = false;
+  }
+  $('pgo').onclick = go;
+}
+function confirmJoin(d) {
+  const me = byId(ME.me.id) || { name: ME.me.name };
+  const was = me.mode === 'car' || me.mode === 'bike' ? 'your own ' + me.mode : me.mode === 'own' ? 'your own way' : me.with ? first((byId(me.with) || {}).name) + "'s ride" : '';
+  sheet(head(d) + `<div class="box"><div class="k">JOIN THIS RIDE?</div>Your plan will change to <b>🙋 Riding with ${esc(first(d.name))}</b> – ${esc(d.area)}, ${esc(whenTxt(d) || 'time to fix')}${d.pick ? ', pickup: ' + esc(d.pick) : ''}${d.ret ? ', return too' : ''}.${was ? `<div class="help">Instead of ${esc(was)}.</div>` : ''}</div><div class="btns"><button class="btn g w" id="yes">✅ Yes, join ${esc(first(d.name))}</button><button class="btn w" id="no">Not now</button></div>`);
+  $('no').onclick = closeSheet;
+  $('yes').onclick = async () => { $('yes').disabled = true; try { ME = await api({ fn: 'join', token: TOK, driver: d.id }); await load(); toast('🎉 You are riding with ' + first(d.name) + '!'); mySheet(); } catch (e) { toast(e.message); $('yes').disabled = false; } };
+}
+async function leave() { try { await api({ fn: 'leave', token: TOK }); await loadMe(); await load(); toast('Seat released'); mySheet(); } catch (e) { toast(e.message); } }
+
+function mySheet() {
+  const me = ME.me, p = byId(me.id) || Object.assign({ name: me.name, id: me.id, pic: me.pic, roles: me.roles, team: me.team }, {});
+  const t = (ME.resp && ME.resp.travel) || {}, ride = ME.ride;
+  let rideBox = '';
+  if (ride && ride.role === 'rider') rideBox = `<div class="box"><div class="k">YOUR RIDE</div><div class="ride">${av(ride, 's')}<div style="flex:1">With <b>${esc(ride.name)}</b> ${ride.mode === 'bike' ? '🏍️' : '🚗'}</div></div><div class="btns" style="grid-template-columns:1fr 1fr"><a class="btn gr" href="https://wa.me/91${esc(ride.ph)}" target="_blank" rel="noopener">💬 WhatsApp</a><button class="btn" id="lv">Leave ride</button></div></div>`;
+  if (ride && ride.role === 'driver' && ride.riders.length) rideBox = `<div class="box"><div class="k">RIDING WITH YOU</div>${ride.riders.map((r) => `<div class="ride" style="margin:6px 0">${av(r, 's')}<div style="flex:1">${esc(r.name)}</div><a class="btn gr" style="padding:7px 10px" href="https://wa.me/91${esc(r.ph)}" target="_blank" rel="noopener">💬</a></div>`).join('')}</div>`;
+  let h = head(p, 'Your plan · ' + [roleOf(p), p.team || 'Committee'].join(' · ')) + planBox(Object.assign({}, p, { mode: t.mode, area: t.area, date: t.date, time: t.time, pick: t.note, ret: t.ret })) + rideBox;
+  h += `<div class="btns"><button class="btn g w" id="chg">✏️ Change my plan</button>${t.mode !== 'car' && t.mode !== 'bike' ? `<button class="btn w" id="fnd">🔍 Find a ride from ${esc(t.area || 'my area')}</button>` : ''}</div>`;
+  h += `<div class="box" style="display:flex;align-items:center;gap:12px"><div style="font-size:30px">👕</div><div style="flex:1"><div class="k" style="margin:0">YOUR BID BLAZER SIZE</div><b style="font:700 24px var(--disp);color:var(--gold)">${esc(ME.size || 'Not set yet')}</b><div class="help" style="margin:2px 0 0">Taken from your team jersey details. Anything wrong? Call the committee: <a href="tel:+919995117684">99951 17684</a></div></div></div>`;
+  h += `<div class="btns"><button class="btn w" id="out" style="background:none">Sign out</button></div>`;
+  sheet(h);
+  if ($('lv')) $('lv').onclick = leave;
+  $('chg').onclick = () => editPlan();
+  if ($('fnd')) $('fnd').onclick = () => { closeSheet(); F = { q: '', area: t.area || '', date: '', kind: 'seats' }; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); toast('Rides with free seats' + (t.area ? ' from ' + t.area : '') + ' – tap one to join'); };
+  $('out').onclick = () => { TOK = null; ME = null; store.set('knplPassTok', null); closeSheet(); draw(); };
+}
+function editPlan() {
+  const old = (ME.resp && ME.resp.travel) || {};
+  const T = { mode: old.mode || '', seats: old.seats || 3, area: old.area || '', date: old.date || 'Sat, 12 Dec', time: old.time || '', ret: old.ret !== false, note: old.note || '' };
+  const opt = (id, list, v) => `<div class="opts" id="${id}">${list.map((x) => `<button class="opt${x === v ? ' on' : ''}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  const render = () => {
+    const m = T.mode;
+    let h = `<div class="sh"><div><b>Change my plan</b><span>Tap your choices – no typing</span></div><button class="x">✕</button></div><div class="modes" id="md">${[['car', '🚗', 'Car', 'I have seats'], ['bike', '🏍️', 'Bike', 'Pillion free'], ['need', '🙋', 'Need a ride', 'Car or bike OK'], ['own', '👍', 'Own way', 'All sorted']].map((x) => `<button class="mode${m === x[0] ? ' on' : ''}" data-v="${x[0]}"><span class="e">${x[1]}</span><div><b>${x[2]}</b><span>${x[3]}</span></div></button>`).join('')}</div>`;
+    if (m && m !== 'own') {
+      if (m === 'car') h += `<div class="lb">FREE SEATS</div><div class="step"><button id="sm">−</button><b id="sv">${T.seats}</b><button id="sp">+</button></div>`;
+      h += `<div class="lb">STARTING FROM</div>${opt('ar', AREAS, T.area)}<div class="lb">DATE</div>${opt('dt', DATES, T.date)}<div class="lb">${m === 'need' ? 'PREFERRED TIME' : 'LEAVING AT'}</div>${opt('tm', TIMES[T.date] || [], T.time)}<div class="lb">${m === 'need' ? 'PICK ME UP AT' : 'PICKUP POINT'}</div>${opt('nt', PICKS, T.note)}<button class="tog${T.ret ? ' on' : ''}" id="rt"><i></i>Return trip too <span class="help" style="margin:0">(after the 6 PM group photo)</span></button>`;
+    }
+    h += `<div class="msg e" id="em"></div><div class="btns"><button class="btn g w" id="sv2">Save my plan</button><button class="btn w" id="cn">Cancel</button></div>`;
+    $('sheet').innerHTML = h; $('sheet').querySelector('.x').onclick = closeSheet;
+    $('md').querySelectorAll('.mode').forEach((b) => (b.onclick = () => { T.mode = b.dataset.v; render(); }));
+    const bind = (id, k) => { const el = $(id); if (el) el.querySelectorAll('.opt').forEach((b) => (b.onclick = () => { T[k] = b.dataset.v; if (k === 'date' && !(TIMES[T.date] || []).includes(T.time)) T.time = ''; render(); })); };
+    bind('ar', 'area'); bind('dt', 'date'); bind('tm', 'time'); bind('nt', 'note');
+    if ($('sm')) { $('sm').onclick = () => { T.seats = Math.max(1, T.seats - 1); $('sv').textContent = T.seats; }; $('sp').onclick = () => { T.seats = Math.min(6, T.seats + 1); $('sv').textContent = T.seats; }; }
+    if ($('rt')) $('rt').onclick = () => { T.ret = !T.ret; $('rt').classList.toggle('on', T.ret); };
+    $('cn').onclick = mySheet;
+    $('sv2').onclick = async () => {
+      if (!T.mode) return ($('em').textContent = 'Choose how you are coming.');
+      if (T.mode !== 'own' && !T.area) return ($('em').textContent = 'Choose where you start from.');
+      if (T.mode !== 'own' && !T.time) return ($('em').textContent = 'Choose a time.');
+      const riders = ME.ride && ME.ride.role === 'driver' ? ME.ride.riders.length : 0;
+      if (riders && T.mode !== 'car' && T.mode !== 'bike' && !confirm(riders + ' people are riding with you. Changing will release their seats. Continue?')) return;
+      $('sv2').disabled = true;
+      try { ME = await api({ fn: 'plan', token: TOK, travel: T }); await load(); toast('✔ Plan saved'); mySheet(); } catch (e) { $('em').textContent = e.message; $('sv2').disabled = false; }
+    };
+  };
+  render(); $('sheet').scrollTop = 0;
+}
+
+$('q').oninput = (e) => { F.q = e.target.value; draw(); };
+(async () => { await Promise.all([load(), loadMe()]); draw(); setInterval(async () => { if ($('shade').classList.contains('on')) return; await load(); }, 20000); })();
+</script>
+</body>
+</html>
