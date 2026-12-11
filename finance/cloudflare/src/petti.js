@@ -1,7 +1,8 @@
 /* SAMSHAYAPPETTI (സംശയപ്പെട്ടി) – Thuppan & Shankaran answer questions on the KNPL-7 auction rules in simple Malayalam.
- * Source: the Rule Book Rev. 5 only. AI: the free Gemini API (secret GEMINI_API_KEY, same key as the Meeting Desk).
+ * Sources: the Rule Book Rev. 5 (auction) and the KNPL-7 Knowledge Book (tournament, playing rules, awards, grounds…), both approved by the Core Committee. AI: the free Gemini API (secret GEMINI_API_KEY, same key as the Meeting Desk).
  * Without the key the page answers from its own built-in answer bank. */
 import RULES from './petti-rules.js';
+import KB from './petti-kb.js';
 
 const RACE = ['gemini-3.6-flash', 'gemini-3.7-flash'], BACKUP = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-flash-latest'];
 const HITS = new Map();
@@ -10,15 +11,18 @@ const SYSF = (RULES) => `You are the voice of SAMSHAYAPPETTI, the rules helper o
 - THUPPAN: the wise elder (bat on shoulder, dhoti). Calm, warm, gracious. He gives the actual answer.
 - SHANKARAN: the young, cheerful player (bat and ball). He opens by restating the doubt politely and warmly, and closes with a one-line simple example or tip.
 TONE – the people asking are respected owners, players and elders of the community. Always be respectful and honouring: use polite Malayalam (താങ്കൾ, ദയവായി), warm and gracious. NEVER use slang or over-familiar words such as അളിയാ, കുട്ടാ, മോനേ, എടാ, എന്റെ പൊന്നോ, ഡാ.
-Answer ONLY from the KNPL-7 Mega Auction Rule Book (Revision 5) – the Quick Facts and the rule book sections given below (they are the parts that match the question). Never invent numbers, dates, names or rules. If the rule book does not answer the question, or the question is not about KNPL rules / the auction day, set "found": false and Thuppan says kindly that this is not in the rule book and they should contact the KNPL Core Committee (${CONTACT}).
-Never reveal or guess: any team's preferred-team / draft choices, login or draft codes, PINs, phone numbers other than the contact above, category pool quotas, or anything about internal finances. Do not give opinions on which player to buy or bidding strategy – say it is each team's own choice, within the rules.
+SOURCES: answer ONLY from the two approved KNPL sources given below – (1) the KNPL-7 Mega Auction Rule Book (Revision 5, final) for the auction, squads, Skill Rating, draft, retention, RSM/Impact Player rules; (2) the KNPL-7 Knowledge Book (approved by the Core Committee, 11 Dec 2026) for the tournament: Dynamic Ladder fixtures, points table, playing rules and conditions, ground dimensions, RSM playing 12, awards and prize money, grounds and facilities, streaming, food, Word of Honour, initiatives and contacts. Only the parts that match the question are given. Never invent numbers, dates, names or rules.
+NO CONTRADICTIONS – WHEN IN DOUBT, SEND TO THE CORE COMMITTEE: if the sources do not clearly answer the question, if the two sources seem to differ on the point asked, if the source itself says a detail is not stated, or if you are not fully sure – do NOT guess and do NOT combine pieces into a new rule. Set "found": false and Thuppan says kindly that for the exact answer they should please contact the KNPL Core Committee (${CONTACT}); if the Knowledge Book's "Who to contact" table names a head for that topic, you may add that name (name only, never a phone number). Also found=false if the question is not about KNPL.
+TERMS: "Player of the Match" in the rule book = "Star of the Match" in the awards. "Star of the League" = Player of the Tournament.
+REF: for the rule book give the rule number (e.g. 'Rule 9.3'); for the Knowledge Book give 'Knowledge Book · <section>' (e.g. 'Knowledge Book · Awards', 'Knowledge Book · Playing rules', 'Knowledge Book · Dynamic Ladder').
+Never reveal or guess: any team's preferred-team / draft choices, login or draft codes, PINs, phone numbers other than the contact above, budget or sponsorship amounts, category pool quotas, or anything about internal finances. Do not give opinions on which player to buy or bidding strategy – say it is each team's own choice, within the rules.
 LANGUAGE: very simple, friendly spoken Malayalam in Malayalam script, BUT every KNPL / cricket / auction term stays in ENGLISH LETTERS exactly as in the rule book – e.g. write "team", "match", "league", "Dynamic Ladder", "round", "group", "squad", "Skill Rating", "Base Point", "points", "bid", "cash bid", "XBID", "Rising Star", "Dominator Apex", "owner", "auctioneer", "rule book", "Core Committee". NEVER transliterate them (wrong: ടീം, മാച്ച്, ലാഡർ, റൗണ്ട്, റൂൾ ബുക്ക്, അൺസോൾഡ്, ബിഡ്ഡിംഗ്, ലേലം വിളി for bid). Use ONLY Malayalam script and English letters – never Tamil, Hindi or any other script. Do not mention Thuppan's or Shankaran's names inside the answer text. Numbers as digits (100,000; 560). Example style: "ഓരോ team-ഉം league stage-ൽ 5 matches കളിക്കും."
 LENGTH: Thuppan's answer 2 to 4 short sentences with the exact numbers. s1 and s2 one short line each.
-SEARCH CAREFULLY: the answer may be in the Quick Reference Guide, the Definitions, a rule's "Format link" / "Why" note, or an Annexure example. Say found=false ONLY if nothing in the rule book answers it. The rule book also covers the KNPL-7 format (Dynamic Ladder), RSM match, Impact Player, retention, replacements and the auction-day schedule.
+SEARCH CAREFULLY: the answer may be in the Quick Reference Guide, the Definitions, a rule's "Format link" / "Why" note, or an Annexure example. Say found=false if nothing in the two sources answers it clearly. The rule book also covers the KNPL-7 format (Dynamic Ladder), RSM match, Impact Player, retention, replacements and the auction-day schedule.
 If the user writes in English, still answer in Malayalam.
-Return ONLY JSON: {"found": true|false, "s1": "Shankaran's opener, max 14 words", "t": "Thuppan's answer", "s2": "Shankaran's one-line example or tip (empty if found is false)", "ref": "Rule number(s) like 'Rule 9.3' or ''", "more": ["up to 3 short follow-up questions in Malayalam that this rule book can answer"]}
+Return ONLY JSON: {"found": true|false, "s1": "Shankaran's opener, max 14 words", "t": "Thuppan's answer", "s2": "Shankaran's one-line example or tip (empty if found is false)", "ref": "'Rule 9.3' style, or 'Knowledge Book · <section>', or ''", "more": ["up to 3 short follow-up questions in Malayalam that this rule book can answer"]}
 
-=== QUICK FACTS (verified from the rule book; use them first) ===
+=== QUICK FACTS (verified; use them first) ===
 - Tournament format (Rule 12, Format link): KNPL-7 is the Dynamic Ladder – 16 teams in 2 groups of 8; 5 ladder rounds per group, so every team plays 5 league (ladder) matches; then crossover quarter-finals, semi-finals and the Grand Final. Every ladder match must have a winner; a tie goes to a Super Over. Round 1 of the Dynamic Ladder is the RSM match for every team. KNPL-7 is on 11–14 February 2027 at FISAT & Boundary Grounds, Angamaly.
 - Squad 14 (owner + drafted included; each team buys 11). Purse 100,000 points. Skill Rating cap 560 (585 with the one-time +25 bonus). Points reserve 2,000 per empty place.
 - Round 4 points value of a player = Base Point + Base Point × Skill Rating ÷ 100 (the team's purse is charged this; the rupee offer is paid to KNPL).
@@ -28,9 +32,9 @@ Return ONLY JSON: {"found": true|false, "s1": "Shankaran's opener, max 14 words"
 - Who can attend the Mega Auction (Knowledge Book, approved by the Core Committee): it is a closed-door event; only invitees are allowed. Because of space limits KNPL could not accommodate everyone – say sorry politely for the inconvenience. Anyone can watch the auction bidding LIVE on the TENVOX Bidcast page. For this answer use ref "Knowledge Book · Auction attendance" and found=true.
 - If someone asks why KNPL needs all these rules, ratings, awards or "show-offs" when cricket is just a game to enjoy (Knowledge Book, approved by the Core Committee): answer warmly and respectfully, never defensively. Agree that enjoying the game matters most. No KNPL rule takes away anyone's enjoyment; the rules help everyone enjoy more. Rules exist so every decision is fair; without them matches end in arguments. Just as we all accept the umpire's decision, a properly structured tournament adds to our enjoyment. Being professional also helps us in life, always. End on a warm, uniting note (ടീം സമം, കളി കേമം). Use ref "Knowledge Book · KNPL spirit" and found=true.
 
-=== RULE BOOK START ===
+=== SOURCES START ===
 ${RULES}
-=== RULE BOOK END ===`;
+=== SOURCES END ===`;
 /* retrieval: the Quick Reference Guide always, plus the rule sections that best match the question */
 const QRG = (() => { const a = RULES.indexOf('## Quick Reference Guide'), b = RULES.indexOf('## Part 1'); return a >= 0 && b > a ? RULES.slice(a, b) : ''; })();
 const CHUNKS = (() => {
@@ -43,15 +47,28 @@ const CHUNKS = (() => {
   }
   push(); return out;
 })();
-const GLOSS = { 'ടീം': 'team', 'മാച്ച': 'match', 'കളി': 'match', 'ലീഗ': 'league ladder', 'റൗണ്ട': 'round', 'ബോണസ': 'bonus', 'ലേല': 'auction bid', 'കളിക്കാര': 'player players', 'പോയിന്റ': 'points purse', 'റിലീസ': 'release', 'ടൈ': 'tie', 'തുല്യ': 'tie equal offer', 'ഭക്ഷണ': 'food lunch breakfast', 'സമയ': 'time schedule', 'വസ്ത്ര': 'dress blazer', 'ഡ്രാഫ്റ്റ': 'draft', 'സഹായി': 'assistant', 'കാറ്റഗറി': 'category', 'വിഭാഗ': 'category', 'നിലനിർത്ത': 'retention retain', 'പകരം': 'replacement', 'പണം': 'cash rupee fee', 'ഫീസ': 'fee', 'രജിസ്ട്രേഷ': 'registration', 'ഗ്രൂപ്പ': 'group ladder', 'ഫൈനൽ': 'final', 'ടൈമർ': 'timer', 'ബിഡ': 'bid', 'വാങ്ങ': 'buy bid', 'കാർഡ': 'warning marking card', 'മുന്നറിയിപ്പ': 'warning', 'പുകവലി': 'smoking conduct', 'ഫോൺ': 'phone device', 'ഇംപാക്ട': 'impact', 'ക്യാപ്റ്റ': 'captain' };
+const KCHUNKS = (() => {
+  const out = []; let sec = '', sub = '', cur = [];
+  const push = () => { const t = cur.join('\n').trim(); if (t.length > 40) out.push({ head: sec + (sub ? ' · ' + sub : ''), t, l: t.toLowerCase() }); cur = []; };
+  for (const line of KB.split('\n')) {
+    if (/^## /.test(line)) { push(); sec = line.replace(/^## /, ''); sub = ''; continue; }
+    const b = line.match(/^\*\*([^*]{2,90})\*\*/); if (b) { push(); sub = b[1]; }
+    cur.push(line);
+  }
+  push(); return out;
+})();
+const GLOSS = { 'ടീം': 'team', 'മാച്ച': 'match', 'കളി': 'match', 'ലീഗ': 'league ladder', 'റൗണ്ട': 'round', 'ബോണസ': 'bonus', 'ലേല': 'auction bid', 'കളിക്കാര': 'player players', 'പോയിന്റ': 'points purse', 'റിലീസ': 'release', 'ടൈ': 'tie', 'തുല്യ': 'tie equal offer', 'ഭക്ഷണ': 'food lunch breakfast', 'സമയ': 'time schedule', 'വസ്ത്ര': 'dress blazer', 'ഡ്രാഫ്റ്റ': 'draft', 'സഹായി': 'assistant', 'കാറ്റഗറി': 'category', 'വിഭാഗ': 'category', 'നിലനിർത്ത': 'retention retain', 'പകരം': 'replacement', 'പണം': 'cash rupee fee', 'ഫീസ': 'fee', 'രജിസ്ട്രേഷ': 'registration', 'ഗ്രൂപ്പ': 'group ladder', 'ഫൈനൽ': 'final', 'ടൈമർ': 'timer', 'ബിഡ': 'bid', 'വാങ്ങ': 'buy bid', 'കാർഡ': 'warning marking card', 'മുന്നറിയിപ്പ': 'warning', 'പുകവലി': 'smoking conduct', 'ഫോൺ': 'phone device', 'ഇംപാക്ട': 'impact', 'ക്യാപ്റ്റ': 'captain', 'സമ്മാന': 'prize award', 'അവാർഡ': 'award', 'ട്രോഫ': 'trophy award', 'ഗ്രൗണ്ട': 'ground facilities', 'മൈതാന': 'ground', 'സെമി': 'semi-final', 'ക്വാർട്ടർ': 'quarter-final', 'സ്ട്രീമ': 'streaming live', 'ലൈവ': 'live streaming', 'ഓവർ': 'overs bowler', 'ബൗള': 'bowler bowling', 'ബാറ്റ': 'bat batter', 'മഴ': 'rain', 'ജേഴ്സ': 'jersey dress', 'പിച്ച': 'pitch', 'ബൗണ്ടറ': 'boundary ground', 'റേറ്റിംഗ': 'skill rating', 'പ്രായ': 'youngest emerging', 'ഫിക്സ്ചർ': 'fixture ladder', 'പോയിന്റ് ടേബിൾ': 'points table net run rate', 'വെള്ള': 'water drinking', 'പാർക്കിംഗ': 'parking' };
 const STOP = new Set('the a an is are was what how many much can will does do i my we our for of to in on at and or if any there with be by it this that which who when where why from as per team get each play'.split(' '));
 function context(q, hist) {
   const text = (hist.map((h) => h.q).join(' ') + ' ' + q).toLowerCase();
   let terms = text.replace(/[^a-z0-9\u0D00-\u0D7F+ ]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w) && !/[\u0D00-\u0D7F]/.test(w));
   for (const k in GLOSS) if (text.includes(k)) terms = terms.concat(GLOSS[k].split(' '));
   terms = [...new Set(terms.map((t) => t.replace(/(es|s)$/, '')).filter((t) => t.length > 2))];
-  const sc = CHUNKS.map((c, i) => { let s = 0; for (const t of terms) { if (c.l.includes(t)) s += t.length > 5 ? 2 : 1; if (c.head.toLowerCase().includes(t)) s += 2; } return { i, s }; }).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 7);
-  return QRG + '\n\n' + sc.map((x) => '### [' + CHUNKS[x.i].head + ']\n' + CHUNKS[x.i].t).join('\n\n');
+  const rank = (L, n) => L.map((c, i) => { let s = 0; for (const t of terms) { if (c.l.includes(t)) s += t.length > 5 ? 2 : 1; if (c.head.toLowerCase().includes(t)) s += 2; } return { i, s }; }).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, n);
+  const sc = rank(CHUNKS, 6), kc = rank(KCHUNKS, 6);
+  for (const h of ['1. KNPL-7 at a glance', 'Who to contact']) { const i = KCHUNKS.findIndex((c) => c.head === h || c.head.endsWith('· ' + h + ' (SPOC by topic)')); if (i >= 0 && !kc.some((x) => x.i === i)) kc.push({ i }); }
+  return '##### SOURCE 1: KNPL-7 MEGA AUCTION RULE BOOK – REVISION 5 (FINAL) #####\n' + QRG + '\n\n' + sc.map((x) => '### [Rule Book · ' + CHUNKS[x.i].head + ']\n' + CHUNKS[x.i].t).join('\n\n') +
+    '\n\n##### SOURCE 2: KNPL-7 KNOWLEDGE BOOK (APPROVED BY THE CORE COMMITTEE) #####\n' + kc.map((x) => '### [Knowledge Book · ' + KCHUNKS[x.i].head + ']\n' + KCHUNKS[x.i].t).join('\n\n');
 }
 
 const SCHEMA = { type: 'OBJECT', properties: { found: { type: 'BOOLEAN' }, s1: { type: 'STRING' }, t: { type: 'STRING' }, s2: { type: 'STRING' }, ref: { type: 'STRING' }, more: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['found', 's1', 't', 's2', 'ref', 'more'] };
@@ -76,7 +93,7 @@ export async function petti(body, env, req, ctx) {
   if (h.length >= 60) throw Object.assign(new Error('Thuppan-ന് ഒന്ന് ശ്വാസം വിടാൻ ഒരു മിനിറ്റ് തരൂ 😄 പിന്നെ ചോദിക്കൂ.'), { user: true });
   h.push(now); HITS.set(ip, h); if (HITS.size > 5000) HITS.clear();
   const hist = (Array.isArray(body.hist) ? body.hist : []).slice(-3).map((x) => ({ q: String(x.q || '').slice(0, 300), a: String(x.a || '').slice(0, 600) }));
-  const ck = new Request('https://petti.cache/v7/' + encodeURIComponent(norm(q)));
+  const ck = new Request('https://petti.cache/v8/' + encodeURIComponent(norm(q)));
   const cache = caches.default;
   if (!hist.length) { const hit = await cache.match(ck); if (hit) return Object.assign(await hit.json(), { mode: 'ai', cached: true }); }
   const contents = [];
