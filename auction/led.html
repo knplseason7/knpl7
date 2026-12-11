@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KNPL-7 · LED Wall</title>
+<style>
+@font-face{font-family:Anton;src:url(ledv/fonts/Anton.woff) format('woff');font-display:block}
+@font-face{font-family:IN;font-weight:600;src:url(ledv/fonts/Inter-SemiBold.woff) format('woff');font-display:block}
+@font-face{font-family:IN;font-weight:700;src:url(ledv/fonts/Inter-Bold.woff) format('woff');font-display:block}
+@font-face{font-family:IN;font-weight:800;src:url(ledv/fonts/Inter-ExtraBold.woff) format('woff');font-display:block}
+@font-face{font-family:ML;font-weight:700;src:url(ledv/fonts/Manjari-Bold.woff) format('woff');font-display:block}
+:root{--g:#f2c14e;--g2:#ffdf8a;--b:#2f6bff;--x:#13D080;--r:#ff3b4f;--mu:#9fb0d0;--tc:#f2c14e}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;cursor:none}
+body.remote{cursor:auto;overflow:auto;background:#0b1020}
+#stage{position:absolute;left:50%;top:50%;width:800px;height:640px;transform-origin:0 0;overflow:hidden;background:#050816;color:#fff;font-family:IN,'Inter',sans-serif}
+body.px #stage{left:0;top:0}
+canvas#bg{position:absolute;inset:0;width:800px;height:640px}
+.sc{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;pointer-events:none}
+.sc.on{opacity:1}
+body.render .sc{transition:none}
+.ml{font-family:ML,sans-serif;font-weight:700}
+.an{font-family:Anton,sans-serif;font-weight:400;letter-spacing:.01em}
+.c{position:absolute;left:0;right:0;text-align:center}
+.gold{color:var(--g)}
+.logo{position:absolute;left:50%;width:120px;height:127px;margin-left:-60px;background:url(ledv/knpl.png) center/contain no-repeat;filter:drop-shadow(0 6px 24px rgba(242,193,78,.35))}
+.pill{display:inline-block;padding:8px 22px;border-radius:40px;background:rgba(242,193,78,.12);border:2px solid rgba(242,193,78,.55);color:#fff;font:700 26px IN}
+.kick{font:800 17px IN;letter-spacing:.32em;color:var(--g);text-transform:uppercase}
+.rule{position:absolute;left:50%;height:3px;background:linear-gradient(90deg,transparent,var(--g),transparent)}
+.foot{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:800 16px IN;letter-spacing:.28em;color:rgba(255,255,255,.7)}
+.foot .ml{letter-spacing:0;font-size:20px;color:var(--g2)}
+/* ---------- live */
+#live .hd{position:absolute;left:0;right:0;top:0;height:74px;display:flex;align-items:center;gap:12px;padding:0 18px;background:linear-gradient(180deg,rgba(5,8,22,.95),rgba(5,8,22,.6));border-bottom:2px solid rgba(242,193,78,.35)}
+#live .hd .k{width:54px;height:57px;background:url(ledv/knpl.png) center/contain no-repeat}
+#live .hd h1{font:400 30px Anton;line-height:1;letter-spacing:.02em}
+#live .hd h1 small{display:block;font:800 15px IN;letter-spacing:.14em;color:var(--g);margin-top:5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;max-width:470px;text-overflow:ellipsis}
+#live .hd .sp{flex:1}
+#live .hd .lv{display:flex;align-items:center;gap:7px;font:800 16px IN;letter-spacing:.12em;color:#fff;background:var(--r);padding:6px 12px;border-radius:6px}
+#live .hd .lv i{width:10px;height:10px;border-radius:50%;background:#fff;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+#live .hd .xb{height:44px;width:112px;background:url(ledv/xbid.png) center/contain no-repeat}
+#pcard{position:absolute;left:20px;top:88px;width:250px;height:312px;border-radius:16px;overflow:hidden;border:3px solid var(--g);background:#111 center/cover no-repeat;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#pcat{position:absolute;left:20px;top:410px;width:250px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#pcat .ch{font:800 18px IN;padding:7px 12px;border-radius:8px;background:var(--g);color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+#pcat .sr{font:800 15px IN;color:var(--mu)}#pcat .sr b{font:400 40px Anton;color:#fff;margin-left:4px;vertical-align:-4px}
+#pname{position:absolute;left:292px;top:84px;width:490px;font:400 62px Anton;line-height:1.02;text-transform:uppercase;max-height:130px;overflow:hidden}
+#pmeta{position:absolute;left:292px;top:220px;width:490px;font:700 19px IN;color:#d7e0f3;line-height:1.35}
+#pmeta b{color:#fff;font-weight:800}
+#blab{position:absolute;left:292px;top:278px;font:800 20px IN;letter-spacing:.2em;color:var(--g);text-transform:uppercase}
+#bamt{position:absolute;left:288px;top:300px;font:400 124px Anton;line-height:1;color:#fff;text-shadow:0 0 30px color-mix(in srgb,var(--tc) 60%,transparent)}
+#blead{position:absolute;left:292px;top:426px;width:400px;height:52px;display:flex;align-items:center;gap:12px;font:800 26px IN;white-space:nowrap}
+#blead img{width:52px;height:52px;border-radius:50%;background:#fff;object-fit:cover;border:3px solid var(--tc)}
+#ring{position:absolute;right:22px;top:300px;width:112px;height:112px}
+#ring svg{width:112px;height:112px;transform:rotate(-90deg)}
+#ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 46px Anton}
+#going{position:absolute;right:16px;top:420px;width:126px;text-align:center;font:400 30px Anton;color:var(--g);letter-spacing:.04em;opacity:0}
+#going.on{opacity:1;animation:bl .8s infinite}
+#tgrid{position:absolute;left:12px;right:12px;bottom:8px;height:146px;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:1fr 1fr;gap:6px}
+#tgrid .t{position:relative;border-radius:10px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden;text-align:center}
+#tgrid .t img{width:26px;height:26px;border-radius:50%;background:#fff;flex:none;object-fit:cover}
+#tgrid .t div{line-height:1}#tgrid .t>div{display:flex;flex-direction:column;align-items:center}
+#tgrid .t .p{font:400 21px Anton;letter-spacing:.01em}
+#tgrid .t .q{position:absolute;right:5px;top:4px;font:800 11px IN;color:var(--mu)}#tgrid .t .p{margin-top:4px}
+#tgrid .t.ld{border-color:var(--g);background:rgba(242,193,78,.18);box-shadow:0 0 18px rgba(242,193,78,.45)}
+#tgrid .t.full{opacity:.45}
+#idle{position:absolute;left:0;right:0;top:90px;height:390px;text-align:center;opacity:0;transition:opacity .4s}
+#idle.on{opacity:1}
+#idle .an{font-size:64px;line-height:1.05;margin-top:16px}
+#idle .s{font:800 22px IN;color:var(--g);letter-spacing:.18em;text-transform:uppercase;margin-top:14px}
+#idle .ml{font-size:30px;color:#fff;margin-top:12px}
+#idle .ls{display:flex;justify-content:center;gap:14px;margin-top:26px;font:700 18px IN;color:#d7e0f3;flex-wrap:wrap;padding:0 30px}
+#idle .ls span{background:rgba(255,255,255,.07);border-radius:30px;padding:7px 14px}
+#idle .ls img{width:28px;height:28px;border-radius:50%;vertical-align:-8px;margin-right:6px;background:#fff}
+#hero{transition:opacity .4s}
+#hero.off{opacity:0}
+#ov{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--tc) 45%,#050816) 0,#050816 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;transition:opacity .35s;padding:0 30px}
+#ov.on{opacity:1}
+#ov .w{font:400 150px Anton;line-height:.95;color:var(--g);text-shadow:0 0 40px rgba(242,193,78,.5)}
+#ov.on .w{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+#ov img{width:190px;height:190px;border-radius:50%;background:#fff;object-fit:cover;border:6px solid var(--tc);margin:14px 0 10px;box-shadow:0 0 50px color-mix(in srgb,var(--tc) 70%,transparent)}
+#ov .n{font:400 48px Anton;text-transform:uppercase;line-height:1.05}
+#ov .t{font:800 26px IN;color:#d7e0f3;margin-top:8px}
+#ov .a{font:400 64px Anton;color:#fff;margin-top:6px}
+#ov .ts{display:flex;gap:14px;margin:18px 0 6px;flex-wrap:wrap;justify-content:center}
+#ov .ts img{width:96px;height:96px;margin:0}
+#ov .cd{font:400 70px Anton;color:#fff}
+#post{position:absolute;inset:0;opacity:0;transition:opacity .5s}
+#post.on{opacity:1}
+#conn{position:absolute;right:140px;top:24px;font:800 12px IN;background:#b00020;padding:4px 10px;border-radius:6px;display:none}
+/* ---------- owners / jersey */
+.card .lg{position:absolute;left:50%;top:96px;width:250px;height:250px;margin-left:-125px;border-radius:50%;background:#fff center/cover no-repeat;box-shadow:0 0 0 7px var(--c1),0 0 60px var(--c1)}
+.card .op{position:absolute;left:50%;top:232px;width:120px;height:120px;margin-left:78px;border-radius:50%;background:#222 center/cover no-repeat;border:5px solid #fff;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+.card .tn{top:372px;font:400 52px Anton;text-transform:uppercase;line-height:1}
+.card .on2{top:440px;font:800 18px IN;letter-spacing:.3em;color:var(--g)}
+.card .onm{top:466px;font:400 46px Anton;text-transform:uppercase}
+.card .bar{position:absolute;left:0;right:0;bottom:0;height:12px;display:flex}
+.card .bar i{flex:1}
+.card .cnt{position:absolute;right:22px;top:20px;font:800 16px IN;color:var(--mu);letter-spacing:.12em}
+/* ---------- remote */
+#rem{display:none;padding:18px;color:#fff;font:600 14px IN,'Inter',sans-serif;max-width:1100px;margin:0 auto}
+body.remote #rem{display:block}
+body.remote #stage{display:none}
+#rem h1{font:400 30px Anton;letter-spacing:.02em}
+#rem h1 small{font:700 13px IN;color:var(--mu);margin-left:10px;letter-spacing:.06em}
+#rem .bar{display:flex;gap:10px;align-items:center;margin:12px 0;flex-wrap:wrap}
+#rem button{font:800 14px IN;border:0;border-radius:10px;padding:12px 14px;background:#1b2747;color:#fff;cursor:pointer;text-align:left}
+#rem button:hover{background:#26365f}
+#rem button.on{background:var(--g);color:#111}
+#rem button.big{background:var(--x);color:#062}
+#rem .grp{margin-top:14px}
+#rem .grp h3{font:800 12px IN;color:var(--g);letter-spacing:.2em;text-transform:uppercase;margin-bottom:6px}
+#rem .row{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+#rem .row button small{display:block;font:700 11px IN;color:var(--mu);margin-top:3px}
+#rem button.on small{color:#333}
+#rem .now{background:#111a33;border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#rem .now b{font:400 22px Anton;color:var(--g)}
+#rem .tip{color:var(--mu);font:600 12px IN;margin-top:8px;line-height:1.5}
+#rem kbd{background:#26365f;border-radius:4px;padding:1px 6px;font:800 11px IN}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="bg" width="800" height="640"></canvas>
+  <div id="scenes"></div>
+</div>
+<div id="rem"></div>
+<script src="engine.js?v=16"></script><script src="common.js?v=37"></script>
+<script>
+/* KNPL-7 Mega Auction LED wall – 800 x 640 (10 x 8 ft, P3.6).
+   led.html            → the wall (open on the LED display, full screen)
+   led.html?remote=1   → cue panel for the operator (same laptop, same browser)
+   led.html?px=1       → pixel-exact 800x640 at the top-left (when the LED processor maps a window)
+   led.html?render=ID  → used only to render the backup MP4 videos */
+var Q = new URLSearchParams(location.search), REMOTE = Q.has('remote'), RENDER = Q.get('render'), PX = Q.has('px');
+if (REMOTE) document.body.className = 'remote'; if (PX) document.body.classList.add('px'); if (RENDER) document.body.classList.add('render');
+var W = 800, H = 640, $ = function (i) { return document.getElementById(i); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function cl(x, a, b) { return Math.max(a, Math.min(b, x)); }
+function ease(x) { x = cl(x, 0, 1); return 1 - Math.pow(1 - x, 3); }
+function inout(x) { x = cl(x, 0, 1); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+function seg01(t, a, b) { return cl((t - a) / (b - a), 0, 1); }
+function textW(el) { var r = document.createRange(); r.selectNodeContents(el); var bb = el.getBoundingClientRect(), k = el.offsetWidth ? bb.width / el.offsetWidth : 1; var rw = 0; Array.prototype.forEach.call(r.getClientRects(), function (q) { rw = Math.max(rw, q.width); }); return rw / (k || 1); }
+function fitText(el, max, min, w) { var s = max; el.style.fontSize = s + 'px'; w = w || el.clientWidth; while (s > min && textW(el) > w) { s -= 2; el.style.fontSize = s + 'px'; } }
+
+/* ---------------- background (deterministic in t; seamless over loop L) */
+var BG = $('bg').getContext('2d');
+var PTS = (function () { var a = [], s = 7; function r() { s = (s * 16807) % 2147483647; return s / 2147483647; } for (var i = 0; i < 80; i++) a.push({ x: r() * W, y: r() * H, z: .3 + r() * .7, k: 1 + Math.floor(r() * 2), p: r() * 6.28 }); return a; })();
+function drawBg(t, L, o) {
+  o = o || {}; L = L || 20; var c = BG, w = W, h = H, ph = (t % L) / L * Math.PI * 2;
+  var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, o.top || '#060a1d'); g.addColorStop(1, o.bot || '#0c1736'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  // glow
+  var gx = w / 2 + Math.sin(ph) * 40, gy = (o.gy || 240) + Math.cos(ph) * 14, rg = c.createRadialGradient(gx, gy, 10, gx, gy, 460);
+  rg.addColorStop(0, o.glow || 'rgba(242,193,78,.20)'); rg.addColorStop(.45, 'rgba(47,107,255,.10)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = rg; c.fillRect(0, 0, w, h);
+  // light beams from the floor
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (var i = 0; i < 6; i++) {
+    var a = -Math.PI / 2 + (i - 2.5) * .28 + Math.sin(ph + i * 1.1) * .12, bx = w / 2 + (i - 2.5) * 70, by = h + 30;
+    c.save(); c.translate(bx, by); c.rotate(a + Math.PI / 2);
+    var bg = c.createLinearGradient(0, 0, 0, -h * 1.2); bg.addColorStop(0, 'rgba(255,225,150,' + (.10 * (o.beam == null ? 1 : o.beam)) + ')'); bg.addColorStop(1, 'rgba(255,225,150,0)');
+    c.fillStyle = bg; c.beginPath(); c.moveTo(-8, 0); c.lineTo(8, 0); c.lineTo(70, -h * 1.2); c.lineTo(-70, -h * 1.2); c.closePath(); c.fill(); c.restore();
+  }
+  // diagonal sweeping streaks
+  c.strokeStyle = 'rgba(242,193,78,.07)'; c.lineWidth = 2;
+  for (var j = 0; j < 9; j++) { var off = ((j * 140 + (t % L) / L * 140 * 2) % (w + h + 300)) - 300; c.beginPath(); c.moveTo(off, 0); c.lineTo(off - h * .6, h); c.stroke(); }
+  // particles (rise k*H per loop – seamless)
+  for (var p = 0; p < PTS.length; p++) {
+    var q = PTS[p], y = ((q.y - (t % L) / L * h * q.k) % h + h) % h, a2 = .25 + .55 * Math.abs(Math.sin(ph * q.k + q.p));
+    c.fillStyle = 'rgba(255,230,170,' + (a2 * q.z * .8) + ')'; c.beginPath(); c.arc(q.x + Math.sin(ph + q.p) * 8, y, 1.1 + q.z * 1.4, 0, 6.283); c.fill();
+  }
+  c.restore();
+  // vignette
+  var vg = c.createRadialGradient(w / 2, h / 2, h * .35, w / 2, h / 2, h * .85); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.65)'); c.fillStyle = vg; c.fillRect(0, 0, w, h);
+  if (o.dark) { c.fillStyle = 'rgba(0,0,0,' + o.dark + ')'; c.fillRect(0, 0, w, h); }
+}
+
+/* ---------------- content */
+var SEG = {
+  intro: { t: 'Introduction', ml: 'ആമുഖം', who: 'Ajaya Ghosh C I', at: 'Opening Meeting · 8.00 AM' },
+  welcome: { t: 'Welcome Speech', ml: 'സ്വാഗത പ്രസംഗം', who: 'Unnikrishnan S', at: 'Opening Meeting · 8.03 AM' },
+  owners: { t: 'Introducing the Owners', ml: 'ടീം ഉടമകളെ പരിചയപ്പെടാം', who: 'Anish Indira Vasudev', at: 'Opening Meeting · 8.07 AM' },
+  jersey: { t: 'Jersey Unveiling', ml: 'ജേഴ്സി പ്രകാശനം', who: 'Team Owners', at: 'Opening Meeting · 8.17 AM' },
+  guest: { t: 'Welcoming the Chief Guest', ml: 'മുഖ്യാതിഥിക്ക് സ്വാഗതം', who: 'Shri Ajay Thampy', by: 'Welcome by Sooraj Mullanezhy', at: 'Opening Meeting · 8.22 AM' },
+  jolly: { t: 'Welcoming Mr. Jolly', ml: 'Mr. Jolly-ക്ക് സ്വാഗതം', who: 'Takshan Creations', by: 'Our trophy craftsman', at: 'Opening Meeting · 8.25 AM' },
+  felic: { t: 'Felicitation', ml: 'Mr. Jolly-യെ ആദരിക്കുന്നു', who: 'Mr. Jolly · Takshan Creations', by: 'Felicitated by Shri Ajay Thampy', at: 'Opening Meeting · 8.27 AM' },
+  troph: { t: 'The Ever-Rolling Trophy', ml: 'Ever-Rolling Trophy അനാച്ഛാദനം', who: 'Unveiling', at: 'Opening Meeting · 8.30 AM' },
+  journ: { t: 'The KNPL Journey', ml: 'KNPL-ന്റെ യാത്ര', at: 'Opening Meeting · 8.34 AM' },
+  pledg: { t: 'Pledge by the KNPL Family', ml: 'KNPL കുടുംബത്തിന്റെ പ്രതിജ്ഞ', at: 'Opening Meeting · 8.38 AM' },
+  words: { t: 'A Few Words', ml: 'ആശംസകൾ', who: 'Shri Ajay Thampy · Mr. Jolly', at: 'Opening Meeting · 8.40 AM' },
+  closing: { t: 'Closing Meeting', ml: 'സമാപന യോഗം', at: 'KNPL-7 Mega Auction · 5.30 PM' }
+};
+var BRK = {
+  breakfast: { t: 'Breakfast', ml: 'പ്രഭാതഭക്ഷണം', s: 'Opening Meeting begins at 8.00 AM', ic: 'MORNING' },
+  tea1: { t: 'Tea Break', ml: 'ചായ ഇടവേള', s: 'Auction resumes at 11.15 AM', ic: 'SHORT BREAK' },
+  lunch: { t: 'Lunch Break', ml: 'ഉച്ചഭക്ഷണം', s: 'Auction resumes at 1.45 PM', ic: 'LUNCH' },
+  tea2: { t: 'Tea Break', ml: 'ചായ ഇടവേള', s: 'Auction resumes at 3.45 PM', ic: 'SHORT BREAK' }
+};
+var PLEDGE = [
+  ['We, the KNPL family, take this pledge', 'KNPL കുടുംബമായ ഞങ്ങൾ പ്രതിജ്ഞ ചെയ്യുന്നു'],
+  ['to play fair and respect every decision', 'നീതിയോടെ കളിക്കുമെന്നും എല്ലാ തീരുമാനങ്ങളെയും മാനിക്കുമെന്നും'],
+  ['to keep our word – our word is our wicket', 'നൽകിയ വാക്ക് പാലിക്കുമെന്നും'],
+  ['to stand together as one community', 'ഒരു സമുദായമായി ഒരുമിച്ച് നിൽക്കുമെന്നും'],
+  ['to bid bold, play fair and keep the spirit of cricket alive', 'Cricket-ന്റെ spirit എന്നും കാത്തുസൂക്ഷിക്കുമെന്നും'],
+  ['We are One.', 'ടീം സമം, കളി കേമം!']
+];
+var JOURNEY = [
+  ['KNPL', 'Kerala Namboodiris Premier League'], ['6', 'Seasons played'], ['4', 'Qualifying leagues · SPL · CBL · NPL · YPL'], ['3rd', 'Mega Auction · today'],
+  ['16', 'Franchise teams'], ['248', 'Players in the pool'], ['1', 'Ever-Rolling Trophy · 15 seasons'], ['KNPL-7', '11–14 Feb 2027 · FISAT & Boundary Grounds, Angamaly']
+];
+var TAGS = [['WE ARE ONE', 0], ['ടീം സമം, കളി കേമം', 1], ['DREAM BIG, ACHIEVE BIG', 0], ['MAKING THE IMPOSSIBLE A REALITY', 0], ['16 TEAMS · 248 PLAYERS · ONE TROPHY', 0]];
+var DATA = null, TEAMS = [];   // filled from data.json (team names, logos, owners)
+
+/* ---------------- scenes: build(el) once, draw(el, t) every frame. L = loop length for video */
+var SC = {}, ORDER = [];
+function scene(id, o) { o.id = id; SC[id] = o; ORDER.push(id); }
+function plateHTML(k, d) {
+  return '<div class="logo" style="top:46px"></div><div class="c kick" style="top:196px" data-a>' + esc(d.at || '') + '</div>' +
+    '<div class="c an" style="top:228px;font-size:76px;line-height:1.02;padding:0 40px;text-transform:uppercase" data-t>' + esc(d.t) + '</div>' +
+    '<div class="rule" style="top:338px" data-r></div>' +
+    '<div class="c ml" style="top:356px;font-size:36px;color:var(--g2)" data-m>' + esc(d.ml) + '</div>' +
+    (d.who ? '<div class="c" style="top:426px" data-w><span class="pill">' + esc(d.who) + '</span>' + (d.by ? '<div style="font:700 19px IN;color:var(--mu);margin-top:12px">' + esc(d.by) + '</div>' : '') + '</div>' : '') +
+    '<div class="foot">WE ARE ONE &nbsp;·&nbsp; <span class="ml">ടീം സമം, കളി കേമം</span></div>';
+}
+function plateDraw(el, t) {
+  var a = ease(seg01(t, .2, 1.2)), b = ease(seg01(t, .6, 1.6)), c2 = ease(seg01(t, 1, 2)), d = ease(seg01(t, 1.4, 2.4));
+  var lg = el.querySelector('.logo'); lg.style.opacity = a; lg.style.transform = 'scale(' + (.85 + .15 * a + .02 * Math.sin(t * 1.2)) + ')';
+  var q = el.querySelector('[data-a]'); q.style.opacity = b; q.style.letterSpacing = (.6 - .28 * b) + 'em';
+  q = el.querySelector('[data-t]'); q.style.opacity = b; q.style.transform = 'translateY(' + (30 * (1 - b)) + 'px)';
+  q = el.querySelector('[data-r]'); var rw = 520 * c2; q.style.width = rw + 'px'; q.style.marginLeft = (-rw / 2) + 'px';
+  q = el.querySelector('[data-m]'); q.style.opacity = c2;
+  q = el.querySelector('[data-w]'); if (q) { q.style.opacity = d; q.style.transform = 'translateY(' + (20 * (1 - d)) + 'px)'; }
+}
+Object.keys(SEG).forEach(function (k) {
+  scene('seg_' + k, { name: SEG[k].t, L: 15, bg: { glow: k === 'troph' ? 'rgba(242,193,78,.28)' : null },
+    build: function (el) { el.innerHTML = plateHTML(k, SEG[k]); fitText(el.querySelector('[data-t]'), 76, 44, 720); },
+    draw: plateDraw });
+});
+Object.keys(BRK).forEach(function (k) {
+  var d = BRK[k];
+  scene('brk_' + k, { name: d.t + ' · ' + d.s.replace(/^.* at /, ''), L: 20, bg: { beam: .5 },
+    build: function (el) {
+      el.innerHTML = '<div class="logo" style="top:60px"></div><div class="c kick" style="top:212px">' + esc(d.ic) + '</div>' +
+        '<div class="c an" style="top:244px;font-size:96px;text-transform:uppercase" data-t>' + esc(d.t) + '</div>' +
+        '<div class="c ml" style="top:362px;font-size:40px;color:var(--g2)">' + esc(d.ml) + '</div>' +
+        '<div class="c" style="top:432px"><span class="pill" style="font-size:28px">' + esc(d.s) + '</span></div>' +
+        '<div class="foot">KNPL-7 MEGA AUCTION &nbsp;·&nbsp; CHOLA FARM RESORTS, KARUKUTTY</div>';
+    },
+    draw: function (el, t) { var lg = el.querySelector('.logo'), s = 1 + .03 * Math.sin(t / 20 * 6.283 * 2); lg.style.transform = 'scale(' + s + ')'; el.querySelector('[data-t]').style.textShadow = '0 0 ' + (20 + 14 * Math.sin(t / 20 * 6.283 * 2)) + 'px rgba(242,193,78,.35)'; }
+  });
+});
+/* holding loop – before the event, breakfast, any gap */
+scene('hold', { name: 'Holding loop · Welcome', L: 20,
+  build: function (el) {
+    el.innerHTML = '<div class="logo" style="top:52px;width:150px;height:158px;margin-left:-75px"></div>' +
+      '<div class="c kick" style="top:226px">Kerala Namboodiris Premier League</div>' +
+      '<div class="c an" style="top:256px;font-size:112px;line-height:1">KNPL-7</div>' +
+      '<div class="c an" style="top:366px;font-size:58px;line-height:1;color:var(--g)">MEGA AUCTION</div>' +
+      '<div class="c" style="top:440px;font:800 21px IN;letter-spacing:.14em;color:#d7e0f3">SATURDAY · 12 DECEMBER 2026 · CHOLA FARM RESORTS</div>' +
+      '<div class="c" style="top:490px;height:50px" data-tags>' + TAGS.map(function (x) { return '<div class="c ' + (x[1] ? 'ml' : 'an') + '" style="top:0;font-size:' + (x[1] ? 36 : 36) + 'px;letter-spacing:' + (x[1] ? 0 : '.04em') + ';opacity:0">' + esc(x[0]) + '</div>'; }).join('') + '</div>' +
+      '<div style="position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;align-items:center;gap:16px;font:800 13px IN;letter-spacing:.22em;color:var(--mu)">LIVE ON <span style="width:90px;height:36px;background:url(ledv/xbid.png) center/contain no-repeat;display:inline-block"></span> · TENVOX BIDCAST</div>';
+  },
+  draw: function (el, t) {
+    var L = 20, k = (t % L) / L * 6.283, lg = el.querySelector('.logo'); lg.style.transform = 'scale(' + (1 + .035 * Math.sin(k * 2)) + ')';
+    var tags = el.querySelectorAll('[data-tags]>div'), n = tags.length, per = L / n, tt = t % L;
+    for (var i = 0; i < n; i++) { var u = tt - i * per, op = u < 0 || u > per ? 0 : Math.min(1, u / .5, (per - u) / .5); tags[i].style.opacity = op; tags[i].style.transform = 'translateY(' + (10 * (1 - Math.min(1, u / .6 || 0))) + 'px)'; }
+  } });
+/* live countdown to the opening meeting (wall only; video uses the holding loop) */
+scene('count', { name: 'Countdown to 8.00 AM', L: 20, live: true,
+  build: function (el) {
+    el.innerHTML = '<div class="logo" style="top:56px"></div><div class="c kick" style="top:206px">Opening Meeting begins in</div>' +
+      '<div class="c an" style="top:236px;font-size:170px;line-height:1" data-cd>--:--</div>' +
+      '<div class="c ml" style="top:432px;font-size:34px;color:var(--g2)">ഉദ്ഘാടന സമ്മേളനം ഉടൻ ആരംഭിക്കും</div>' +
+      '<div class="c" style="top:490px"><span class="pill">Please take your seats · Team tables are marked</span></div>' +
+      '<div class="foot">KNPL-7 MEGA AUCTION &nbsp;·&nbsp; 12 DEC 2026</div>';
+  },
+  draw: function (el, t) {
+    var tgt = Date.UTC(2026, 11, 12, 2, 30), left = Math.max(0, tgt - Date.now()), m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60;
+    var cd = el.querySelector('[data-cd]'); cd.textContent = left > 0 ? (m > 99 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s) : 'NOW';
+    cd.style.textShadow = '0 0 ' + (24 + 10 * Math.sin(t * 3)) + 'px rgba(242,193,78,.5)';
+  } });
+/* opening stinger 12 s → holds */
+scene('open', { name: 'Opening title (12 s, then holds)', L: 12, once: true,
+  build: function (el) {
+    el.innerHTML = '<div style="position:absolute;inset:0;background:#000" data-bk></div><div class="logo" style="top:150px;width:200px;height:211px;margin-left:-100px"></div>' +
+      '<div class="c an" style="top:376px;font-size:120px;line-height:1" data-a>KNPL-7</div><div class="c an" style="top:494px;font-size:52px;color:var(--g);letter-spacing:.12em" data-b>MEGA AUCTION</div>' +
+      '<div class="c" style="top:566px;font:800 18px IN;letter-spacing:.3em;color:#d7e0f3" data-c>THE OPENING · 12 · 12 · 2026</div><div style="position:absolute;inset:0;background:#fff;opacity:0" data-f></div>';
+  },
+  draw: function (el, t) {
+    var bk = el.querySelector('[data-bk]'), lg = el.querySelector('.logo'), a = el.querySelector('[data-a]'), b = el.querySelector('[data-b]'), c = el.querySelector('[data-c]'), f = el.querySelector('[data-f]');
+    bk.style.opacity = 1 - ease(seg01(t, 1.2, 3));
+    var z = ease(seg01(t, .4, 2.6)); lg.style.opacity = z; lg.style.transform = 'scale(' + (.3 + .7 * z) + ') rotate(' + (-20 * (1 - z)) + 'deg)';
+    var mv = inout(seg01(t, 5.2, 6.4)); lg.style.top = (150 - 104 * mv) + 'px'; lg.style.transform += ' scale(' + (1 - .32 * mv) + ')';
+    f.style.opacity = t > 2.4 && t < 3.2 ? .5 * (1 - seg01(t, 2.4, 3.2)) : 0;
+    var aa = ease(seg01(t, 5.6, 6.6)); a.style.opacity = aa; a.style.transform = 'scale(' + (1.6 - .6 * aa) + ')'; a.style.top = (376 - 150 * mv) + 'px';
+    var bb = ease(seg01(t, 6.4, 7.4)); b.style.opacity = bb; b.style.letterSpacing = (.6 - .48 * bb) + 'em'; b.style.top = (494 - 150 * mv) + 'px';
+    var cc = ease(seg01(t, 7.4, 8.4)); c.style.opacity = cc; c.style.top = (566 - 150 * mv) + 'px';
+  } });
+/* owners – one card per team, operator steps (← →); video auto-steps */
+scene('owners', { name: 'Owners · 16 cards (← → to step)', L: 96, step: true, n: 16, per: 6,
+  build: function (el) { el.innerHTML = '<div class="card" style="position:absolute;inset:0"></div>'; },
+  show: function (el, i) {
+    var t = TEAMS[i]; if (!t) return; var c = t.col || ['#f2c14e'];
+    el.style.setProperty('--c1', c[1] || c[0]);
+    el.firstChild.innerHTML = '<div class="cnt">' + (i + 1) + ' / ' + TEAMS.length + '</div><div class="c kick" style="top:44px">Introducing the Owners</div>' +
+      '<div class="lg" style="background-image:url(' + t.logo + ')"></div><div class="op" style="background-image:url(' + t.photo + ')"></div>' +
+      '<div class="c an tn" data-n>' + esc(t.n) + '</div><div class="c on2">OWNER</div><div class="c an onm">' + esc(t.owner) + '</div>' +
+      '<div class="bar">' + c.map(function (x) { return '<i style="background:' + x + '"></i>'; }).join('') + '</div>';
+    fitText(el.querySelector('[data-n]'), 52, 34, 740);
+  },
+  draw: function (el, t, u) {
+    var a = ease(seg01(u, 0, .7)), b = ease(seg01(u, .3, 1)), c = ease(seg01(u, .6, 1.3));
+    var lg = el.querySelector('.lg'); if (!lg) return; lg.style.transform = 'scale(' + (.6 + .4 * a) + ')'; lg.style.opacity = a;
+    var op = el.querySelector('.op'); op.style.opacity = c; op.style.transform = 'translateX(' + (40 * (1 - c)) + 'px)';
+    el.querySelector('.tn').style.opacity = b; el.querySelector('.on2').style.opacity = c; var o = el.querySelector('.onm'); o.style.opacity = c; o.style.transform = 'translateY(' + (16 * (1 - c)) + 'px)';
+  } });
+/* jersey unveiling – team by team */
+scene('jersey', { name: 'Jersey unveiling · 16 teams (← →)', L: 80, step: true, n: 16, per: 5,
+  build: function (el) { el.innerHTML = '<div class="card" style="position:absolute;inset:0"></div>'; },
+  show: function (el, i) {
+    var t = TEAMS[i]; if (!t) return; var c = t.col || ['#f2c14e'];
+    el.style.setProperty('--c1', c[1] || c[0]);
+    el.firstChild.innerHTML = '<div class="cnt">' + (i + 1) + ' / ' + TEAMS.length + '</div><div data-sw style="position:absolute;inset:0;background:linear-gradient(120deg,' + c.concat(c[0]).join(',') + ');opacity:.0"></div>' +
+      '<div class="c kick" style="top:44px">KNPL-7 Jersey Unveiling</div><div class="lg" style="background-image:url(' + t.logo + ')"></div>' +
+      '<div class="c an tn" data-n>' + esc(t.n) + '</div><div class="c an" style="top:444px;font-size:64px;color:var(--g)" data-u>UNVEILED!</div>' +
+      '<div class="c ml" style="top:530px;font-size:30px;color:#fff" data-m>ജേഴ്സി പ്രകാശനം</div><div class="bar">' + c.map(function (x) { return '<i style="background:' + x + '"></i>'; }).join('') + '</div>';
+    fitText(el.querySelector('[data-n]'), 52, 34, 740);
+  },
+  draw: function (el, t, u) {
+    var lg = el.querySelector('.lg'); if (!lg) return; var a = ease(seg01(u, 0, .7)), b = ease(seg01(u, .5, 1.1));
+    lg.style.transform = 'scale(' + (.6 + .4 * a) + ') rotate(' + (-30 * (1 - a)) + 'deg)'; lg.style.opacity = a;
+    el.querySelector('[data-sw]').style.opacity = .22 * (1 - seg01(u, .2, 1.6)) + .06;
+    var un = el.querySelector('[data-u]'); un.style.opacity = b; un.style.transform = 'scale(' + (1.5 - .5 * b) + ')';
+    el.querySelector('.tn').style.opacity = a; el.querySelector('[data-m]').style.opacity = b;
+  } });
+/* trophy reveal 20 s → holds */
+scene('trophy', { name: 'Trophy reveal (20 s, then holds)', L: 20, once: true, bg: { glow: 'rgba(242,193,78,.32)', gy: 300 },
+  build: function (el) {
+    el.innerHTML = '<div style="position:absolute;inset:0;background:#000" data-bk></div><div data-rays style="position:absolute;left:50%;top:300px;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(rgba(255,215,130,.13) 0 6deg,transparent 6deg 18deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);mask:radial-gradient(circle,#000 20%,transparent 65%)"></div>' +
+      '<img src="ledv/trophy.png" data-tr style="position:absolute;left:50%;top:70px;height:390px;margin-left:-129px;filter:drop-shadow(0 0 30px rgba(242,193,78,.55))">' +
+      '<div class="c kick" style="top:30px" data-k>Unveiling</div>' +
+      '<div class="c an" style="top:470px;font-size:46px;line-height:1.05" data-a>KNPL CHAMPIONS<br><span style="color:var(--g)">EVER-ROLLING TROPHY</span></div>' +
+      '<div class="c" style="top:576px;font:700 16px IN;color:#d7e0f3;letter-spacing:.08em" data-b>Carved in teak · for 15 seasons, KNPL-7 to KNPL-21 · Crafted by Takshan Creations</div>' +
+      '<div class="c" style="top:604px;font:700 14px IN;color:var(--mu);letter-spacing:.06em" data-c>In loving memory of Shri K Sreejayan Thampy</div>';
+  },
+  draw: function (el, t) {
+    el.querySelector('[data-bk]').style.opacity = 1 - ease(seg01(t, 2, 5));
+    var r = el.querySelector('[data-rays]'); r.style.opacity = ease(seg01(t, 3, 6)); r.style.transform = 'rotate(' + (t * 6) + 'deg)';
+    var tr = el.querySelector('[data-tr]'), u = ease(seg01(t, 1, 6)); tr.style.opacity = u; tr.style.transform = 'translateY(' + (60 * (1 - u)) + 'px) scale(' + (.9 + .1 * u + .015 * Math.sin(t * 1.3)) + ')';
+    el.querySelector('[data-k]').style.opacity = ease(seg01(t, 1, 2)) * (1 - seg01(t, 7, 8)) + seg01(t, 9, 10);
+    var a = el.querySelector('[data-a]'), aa = ease(seg01(t, 6, 7.5)); a.style.opacity = aa; a.style.transform = 'translateY(' + (20 * (1 - aa)) + 'px)';
+    el.querySelector('[data-b]').style.opacity = ease(seg01(t, 8, 9)); el.querySelector('[data-c]').style.opacity = ease(seg01(t, 9.5, 10.5));
+  } });
+/* journey – numbers */
+scene('journey', { name: 'KNPL Journey (40 s loop)', L: 40,
+  build: function (el) {
+    el.innerHTML = '<div class="logo" style="top:40px;width:100px;height:106px;margin-left:-50px"></div><div class="c kick" style="top:162px">The KNPL Journey</div>' +
+      JOURNEY.map(function (j, i) { return '<div class="c" data-j style="top:220px;opacity:0"><div class="an" style="font-size:150px;line-height:1;color:var(--g)">' + esc(j[0]) + '</div><div style="font:800 26px IN;margin-top:16px;padding:0 40px">' + esc(j[1]) + '</div></div>'; }).join('') +
+      '<div class="foot">FROM ONE COMMUNITY · ONE LEAGUE · <span class="ml">ടീം സമം, കളി കേമം</span></div>';
+    el.querySelectorAll('[data-j] .an').forEach(function (x) { fitText(x, 150, 60, 720); });
+  },
+  draw: function (el, t) {
+    var js = el.querySelectorAll('[data-j]'), per = 40 / js.length, tt = t % 40;
+    for (var i = 0; i < js.length; i++) { var u = tt - i * per, op = u < 0 || u > per ? 0 : Math.min(1, u / .6, (per - u) / .6); js[i].style.opacity = op; js[i].style.transform = 'scale(' + (.92 + .08 * ease(u / 1)) + ')'; }
+  } });
+/* pledge – lines, operator steps (→ adds a line) */
+scene('pledge', { name: 'Pledge · 6 lines (→ next line)', L: 48, step: true, n: PLEDGE.length, per: 8, keep: true,
+  build: function (el) {
+    el.innerHTML = '<div class="logo" style="top:24px;width:86px;height:91px;margin-left:-43px"></div><div class="c kick" style="top:124px">Pledge by the KNPL Family</div>' +
+      PLEDGE.map(function (p, i) { return '<div class="c" data-p style="top:' + (164 + i * 74) + 'px;opacity:.12"><div style="font:800 25px IN;line-height:1.15;padding:0 30px">' + esc(p[0]) + '</div><div class="ml" style="font-size:22px;color:var(--g2);margin-top:4px">' + esc(p[1]) + '</div></div>'; }).join('');
+  },
+  show: function () {},
+  draw: function (el, t, u, i) {
+    var ps = el.querySelectorAll('[data-p]');
+    for (var k = 0; k < ps.length; k++) { var on = k < i ? 1 : k === i ? ease(seg01(u, 0, .8)) : 0; ps[k].style.opacity = .12 + .88 * on; ps[k].style.transform = 'translateX(' + (k === i ? 30 * (1 - on) : 0) + 'px)'; ps[k].querySelector('div').style.color = k === i ? '#fff' : '#d7e0f3'; }
+  } });
+/* auction begins stinger 10 s → then the operator goes LIVE */
+scene('go', { name: 'Auction begins (10 s stinger)', L: 10, once: true,
+  build: function (el) {
+    el.innerHTML = '<div class="c an" style="top:170px;font-size:260px;line-height:1;color:var(--g)" data-n></div>' +
+      '<div class="c an" style="top:150px;font-size:92px;line-height:1" data-a>LET THE<br>BIDDING BEGIN</div>' +
+      '<div style="position:absolute;left:50%;top:372px;width:260px;height:103px;margin-left:-130px;background:url(ledv/xbid.png) center/contain no-repeat" data-x></div>' +
+      '<div class="c" style="top:500px;font:800 30px IN;letter-spacing:.2em" data-b>BID BOLD. PLAY FAIR.</div>' +
+      '<div class="c ml" style="top:550px;font-size:30px;color:var(--g2)" data-m>ടീം സമം, കളി കേമം</div>';
+  },
+  draw: function (el, t) {
+    var n = el.querySelector('[data-n]'), k = Math.floor(t); n.textContent = t < 3 ? String(3 - k) : ''; var f = t % 1; n.style.opacity = t < 3 ? 1 - f * .7 : 0; n.style.transform = 'scale(' + (1.4 - .4 * ease(f)) + ')';
+    var a = el.querySelector('[data-a]'), aa = ease(seg01(t, 3, 3.8)); a.style.opacity = aa; a.style.transform = 'scale(' + (1.5 - .5 * aa) + ')';
+    var x = el.querySelector('[data-x]'), xx = ease(seg01(t, 4.4, 5.2)); x.style.opacity = xx; x.style.transform = 'translateY(' + (20 * (1 - xx)) + 'px)';
+    el.querySelector('[data-b]').style.opacity = ease(seg01(t, 5.6, 6.4)); el.querySelector('[data-m]').style.opacity = ease(seg01(t, 6.4, 7.2));
+  } });
+/* group photo backdrop – calm, centred, nothing moving fast */
+scene('photo', { name: 'Group photo backdrop', L: 30, bg: { beam: .35 },
+  build: function (el) {
+    el.innerHTML = '<div class="logo" style="top:70px;width:180px;height:190px;margin-left:-90px"></div><div class="c an" style="top:290px;font-size:84px;line-height:1">KNPL-7</div>' +
+      '<div class="c an" style="top:380px;font-size:44px;color:var(--g);letter-spacing:.08em">MEGA AUCTION · 12.12.2026</div><div class="c an" style="top:450px;font-size:56px;letter-spacing:.1em">WE ARE ONE</div>' +
+      '<div class="c ml" style="top:526px;font-size:34px;color:var(--g2)">ടീം സമം, കളി കേമം</div>';
+  },
+  draw: function () {} });
+scene('thanks', { name: 'Thank you', L: 20,
+  build: function (el) {
+    el.innerHTML = '<div class="logo" style="top:56px;width:140px;height:148px;margin-left:-70px"></div><div class="c an" style="top:230px;font-size:120px;line-height:1">THANK YOU</div>' +
+      '<div class="c ml" style="top:358px;font-size:46px;color:var(--g2)">നന്ദി</div><div class="c" style="top:432px;font:800 24px IN;letter-spacing:.06em">See you at KNPL-7</div>' +
+      '<div class="c" style="top:470px;font:700 21px IN;color:#d7e0f3">11–14 February 2027 · FISAT &amp; Boundary Grounds, Angamaly</div><div class="foot">WE ARE ONE &nbsp;·&nbsp; <span class="ml">ടീം സമം, കളി കേമം</span></div>';
+  },
+  draw: function (el, t) { el.querySelector('.an').style.textShadow = '0 0 ' + (24 + 12 * Math.sin(t / 20 * 6.283 * 2)) + 'px rgba(242,193,78,.45)'; } });
+scene('black', { name: 'Black (screen off)', L: 2, bg: { dark: 1 }, build: function (el) { el.innerHTML = '<div style="position:absolute;inset:0;background:#000"></div>'; }, draw: function () {} });
+
+/* ---------------- LIVE auction on the wall */
+var S = null, CN = null, SHOWN = null;
+scene('live', { name: 'LIVE AUCTION (XBID)', L: 10, live: true, bg: { beam: .45, glow: 'rgba(47,107,255,.16)' },
+  build: function (el) {
+    el.id = 'live';
+    el.innerHTML = '<div class="hd"><div class="k"></div><h1>KNPL-7 MEGA AUCTION<small id="lstep">Live on XBID</small></h1><div class="sp"></div><div class="lv"><i></i>LIVE</div><div class="xb"></div></div>' +
+      '<div id="hero" class="off"><div id="pcard"></div><div id="pcat"><span class="ch" id="pch"></span><span class="sr">SR<b id="psr"></b></span></div><div id="pname"></div><div id="pmeta"></div>' +
+      '<div id="blab"></div><div id="bamt"></div><div id="blead"></div><div id="ring"><svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="49" stroke="rgba(255,255,255,.12)" stroke-width="10" fill="none"/><circle id="rc" cx="56" cy="56" r="49" stroke="var(--g)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="308" stroke-dashoffset="0"/></svg><b id="rs"></b></div><div id="going">GOING…</div></div>' +
+      '<div id="idle"></div><div id="tgrid"></div><div id="ov"></div><div id="post"></div><div id="conn">Reconnecting…</div>';
+    if (RENDER) return;
+    KA.load().then(function () {
+      CN = new KA.Conn({ role: 'view', onStatus: function (s) { $('conn').style.display = s === 'online' || s === 'online-http' ? 'none' : 'block'; }, onState: function (s) { S = s; liveRender(s); } });
+    });
+  },
+  draw: function () { if (S) liveTick(S); } });
+function tcol(i) { var c = (KA.team(i).col || []); return c[1] || c[0] || '#f2c14e'; }
+function fmt(n) { return KA.fmt(n); }
+function liveRender(s) {
+  var P = KA.P, cur = s.cur, ph = s.phase, pl = cur && ph !== 'idle' ? P[cur.pid] : null, st = document.documentElement.style;
+  $('lstep').textContent = KA.stepName(s.step) + (s.mode && s.mode[s.step] === 'rand' ? ' · random' : '') + (s.msg ? ' · ' + s.msg : '');
+  $('hero').className = pl ? '' : 'off';
+  if (pl && SHOWN !== pl.id) {
+    SHOWN = pl.id; $('pcard').style.backgroundImage = 'url(' + KA.photo(pl.id) + ')'; $('pname').textContent = pl.n; fitText($('pname'), 62, 40, 490); $('pmeta').style.top = Math.min(220, 84 + $('pname').offsetHeight + 10) + 'px';
+    $('pch').textContent = pl.c; $('psr').textContent = pl.s; var x = pl.st || {};
+    $('pmeta').innerHTML = [pl.sty ? esc(pl.sty) : '', x.m ? '<b>' + x.m + '</b> matches' : '', x.runs ? '<b>' + fmt(x.runs) + '</b> runs' : '', x.wk ? '<b>' + x.wk + '</b> wickets' : '', x.pom ? '<b>' + x.pom + '</b> PoM' : ''].filter(Boolean).join(' · ');
+  }
+  if (!pl) SHOWN = null;
+  if (pl) {
+    $('blab').textContent = cur.bid == null ? 'Opening bid' : ph === 'sold' ? 'Sold for' : 'Current bid';
+    $('bamt').textContent = fmt(cur.bid == null ? cur.open : cur.bid);
+    st.setProperty('--tc', cur.by != null ? tcol(cur.by) : '#f2c14e');
+    $('blead').innerHTML = cur.by == null ? '<span style="color:var(--mu);font-size:22px">' + (ph === 'presented' ? 'Bidding opens soon' : 'Waiting for the first bid') + '</span>' : '<img src="' + KA.team(cur.by).logo + '">' + esc(KA.team(cur.by).n);
+    $('going').className = ph === 'going' ? 'on' : '';
+  }
+  // idle panel
+  var idle = $('idle');
+  if (!pl) {
+    var nr = KA.nextRound(s), done = (s.pools[s.step] || 0) === 0;
+    idle.innerHTML = '<div class="kick">' + esc(KA.stepName(s.step)) + '</div><div class="an">' + (done && nr ? 'ROUND COMPLETE' : 'NEXT PLAYER<br>COMING UP') + '</div>' +
+      '<div class="s">' + esc(done && nr ? 'Next: ' + nr : 'Bidding resumes soon') + '</div>' + lastSold(s);
+    idle.className = 'on';
+  } else idle.className = '';
+  // teams strip
+  var lead = cur && (ph === 'bidding' || ph === 'going') ? cur.by : null;
+  $('tgrid').innerHTML = s.teams.map(function (tm, i) { var t = KA.team(i); return '<div class="t' + (lead === i ? ' ld' : '') + (tm.squad.length >= 14 ? ' full' : '') + '"><img src="' + t.logo + '"><div><div class="p">' + fmt(KEngine.PURSE - tm.pts) + '</div><div class="q">' + tm.squad.length + '/14</div></div></div>'; }).join('');
+  // overlays
+  var ov = $('ov'), h = '';
+  if (ph === 'sold' && s.last && s.last.team != null) { st.setProperty('--tc', tcol(s.last.team)); h = '<div class="w">SOLD!</div><img src="' + KA.team(s.last.team).logo + '"><div class="n">' + esc(P[s.last.pid].n) + '</div><div class="t">to ' + esc(KA.team(s.last.team).n) + (s.last.viaCash ? ' · won the sealed cash bid' + (s.last.draw ? ' (draw of lots)' : '') : '') + '</div><div class="a">' + fmt(s.last.amt) + '</div>'; }
+  else if (s.cash && cur) { var tt = s.cash.stage === 'equal' ? s.cash.eq : s.cash.teams; h = '<div class="w" style="font-size:96px">' + (s.cash.r4 ? 'ROUND 4' : 'CASH BID') + '</div><div class="t">' + esc(P[cur.pid].n) + (s.cash.r4 ? ' · released player' : ' · tied at ' + fmt(cur.bid)) + '</div><div class="ts">' + (tt || []).slice(0, 12).map(function (t) { return '<img src="' + KA.team(t).logo + '">'; }).join('') + '</div><div class="cd" id="ccd"></div><div class="t" style="color:var(--mu)">' + ({ review: 'Window closed · checking offers', equal: 'Equal offers · auctioneer deciding', spin: 'Draw of lots' }[s.cash.stage] || 'Sealed offers on the teams’ own screens') + '</div>'; }
+  else if (cur && ph === 'going' && s.ties && s.ties.length) { h = '<div class="w">TIE</div><div class="ts">' + [cur.by].concat(s.ties).map(function (t) { return '<img src="' + KA.team(t).logo + '">'; }).join('') + '</div><div class="t">at ' + fmt(cur.bid) + ' · auctioneer deciding</div>'; }
+  else if (ph === 'unsold' && s.last) { st.setProperty('--tc', '#5b6785'); h = '<div class="w" style="color:#c9d3ea">UNSOLD</div><div class="n" style="margin-top:20px">' + esc(P[s.last.pid].n) + '</div><div class="t">' + (s.step === 'R4' ? 'Goes to the reserve pool' : 'Comes back later') + '</div>'; }
+  if (h) { if (ov.dataset.h !== h) { ov.dataset.h = h; ov.innerHTML = h; ov.className = ''; void ov.offsetWidth; ov.className = 'on'; } } else { ov.className = ''; ov.dataset.h = ''; }
+  // posters chosen by the auctioneer in XBID (welcome, lunch, tea, pause, round, stats, thanks)
+  var po = $('post'), ph2 = '';
+  if (s.poster && KA.PINFO[s.poster.k]) { var pi = KA.PINFO[s.poster.k], sub = s.poster.note || (s.poster.k === 'round' ? (KA.nextRound(s) ? 'Next: ' + KA.nextRound(s) : '') : pi.s);
+    ph2 = '<div style="position:absolute;inset:0;background:rgba(5,8,22,.94)"></div><div class="logo" style="top:70px"></div><div class="c an" style="top:236px;font-size:92px;line-height:1">' + esc(pi.t) + '</div>' + (pi.ml ? '<div class="c ml" style="top:350px;font-size:38px;color:var(--g2)">' + esc(pi.ml) + '</div>' : '') + (sub ? '<div class="c" style="top:420px"><span class="pill">' + esc(sub) + '</span></div>' : '') + '<div class="foot">KNPL-7 MEGA AUCTION &nbsp;·&nbsp; LIVE ON XBID</div>'; }
+  else if (ph === 'paused') ph2 = '<div style="position:absolute;inset:0;background:rgba(5,8,22,.94)"></div><div class="logo" style="top:80px"></div><div class="c an" style="top:250px;font-size:84px">SHORT PAUSE</div><div class="c ml" style="top:360px;font-size:36px;color:var(--g2)">ഒരു നിമിഷം</div><div class="c" style="top:430px"><span class="pill">Bidding resumes soon</span></div>';
+  if (po.dataset.h !== ph2) { po.dataset.h = ph2; po.innerHTML = ph2; po.className = ph2 ? 'on' : ''; }
+  liveTick(s);
+}
+function lastSold(s) {
+  var r = (s.results || []).filter(function (x) { return x.r === 'sold'; }).slice(-3).reverse(); if (!r.length) return '';
+  return '<div class="ls">' + r.map(function (x) { return '<span><img src="' + KA.team(x.team).logo + '">' + esc(KA.P[x.pid].n) + ' · ' + fmt(x.amt) + '</span>'; }).join('') + '</div>';
+}
+function liveTick(s) {
+  var cur = s.cur; if (!cur) return; var now = CN && CN.now ? CN.now() : Date.now();
+  if (s.cash && $('ccd')) { var l = Math.max(0, (s.cash.deadline || 0) - now); $('ccd').textContent = s.cash.stage === 'open' ? Math.floor(l / 60000) + ':' + ('0' + Math.floor(l / 1000) % 60).slice(-2) : ''; }
+  var ring = $('ring'); if (!ring) return;
+  if ((s.phase === 'bidding') && cur.deadline) {
+    var tot = cur.bid == null ? KEngine.FIRST_MS : KEngine.NEXT_MS, left = Math.max(0, cur.deadline - now), f = left / tot;
+    ring.style.opacity = 1; $('rc').style.strokeDashoffset = (308 * (1 - f)).toFixed(1); $('rc').style.stroke = f < .34 ? 'var(--r)' : 'var(--g)'; $('rs').textContent = Math.ceil(left / 1000);
+  } else ring.style.opacity = s.phase === 'presented' ? .25 : 0;
+}
+
+/* ---------------- runtime: one scene on, others off */
+var CUR = null, T0 = 0, IDX = 0, U0 = 0, BUILT = {};
+function el(id) { var e = BUILT[id]; if (!e) { e = document.createElement('div'); e.className = 'sc'; $('scenes').appendChild(e); SC[id].build(e); BUILT[id] = e; } return e; }
+function go(id, idx) {
+  if (!SC[id]) return; var e = el(id);
+  if (CUR !== id) { Object.keys(BUILT).forEach(function (k) { BUILT[k].className = 'sc' + (k === id ? ' on' : ''); }); CUR = id; T0 = performance.now(); }
+  if (SC[id].step) { IDX = cl(idx == null ? 0 : idx, 0, SC[id].n - 1); U0 = performance.now(); if (SC[id].show) SC[id].show(e, IDX); }
+  if (id === 'live' && S) liveRender(S);
+  try { localStorage.setItem('knplLed', JSON.stringify({ id: id, i: IDX })); } catch (x) {}
+}
+function frame(now) {
+  if (CUR) { var sc = SC[CUR], t = (now - T0) / 1000, tl = sc.once ? Math.min(t, sc.L) : t;
+    drawBg(t, sc.L > 2 ? 20 : 20, sc.bg || {}); sc.draw(BUILT[CUR], tl, (now - U0) / 1000, IDX); }
+  requestAnimationFrame(frame);
+}
+/* video render: draw scene id at time t (seconds) */
+window.renderAt = function (id, t) {
+  var sc = SC[id], e = el(id);
+  if (CUR !== id) { Object.keys(BUILT).forEach(function (k) { BUILT[k].className = 'sc' + (k === id ? ' on' : ''); }); CUR = id; }
+  var bgL = sc.L;
+  if (sc.step) { var i = Math.min(sc.n - 1, Math.floor(t / sc.per)); if (i !== IDX || !e.dataset.s) { IDX = i; e.dataset.s = 1; sc.show && sc.show(e, i); } drawBg(t, bgL, sc.bg || {}); sc.draw(e, t, t - i * sc.per, i); }
+  else { drawBg(t, bgL, sc.bg || {}); sc.draw(e, t, t, 0); }
+};
+window.SCENES = SC; window.ORDER = ORDER;
+
+/* ---------------- teams + owners from data.json */
+function loadTeams() {
+  return fetch('data.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+    DATA = d; var P = {}; d.players.forEach(function (p) { P[p.id] = p; });
+    TEAMS = d.teams.map(function (t) { var o = (t.init || []).filter(function (x) { return x.role === 'Owner'; })[0] || {}; return { n: t.n, c: t.c, logo: t.logo, col: t.col, owner: (P[o.id] || {}).n || '', photo: o.id ? '../spa/p/' + o.id + '.jpg' : '' }; })
+      .sort(function (a, b) { return a.n.localeCompare(b.n); });
+  });
+}
+
+/* ---------------- control: remote panel <-> wall (BroadcastChannel, same browser) + keyboard */
+var BC = null; try { BC = new BroadcastChannel('knpl-led'); } catch (x) {}
+function send(m) { if (BC) BC.postMessage(m); if (!REMOTE) apply(m); }
+function apply(m) {
+  if (m.cmd === 'go') go(m.id, m.i);
+  else if (m.cmd === 'step' && CUR && SC[CUR].step) go(CUR, IDX + m.d);
+  else if (m.cmd === 'ping' && BC) BC.postMessage({ cmd: 'state', id: CUR, i: IDX });
+}
+var KEYS = { '0': 'black', '1': 'hold', '2': 'count', '3': 'open', '9': 'go', 'l': 'live', 'L': 'live', 't': 'thanks', 'p': 'photo' };
+if (!REMOTE && !RENDER) {
+  if (BC) BC.onmessage = function (e) { apply(e.data); if (e.data.cmd !== 'ping') BC.postMessage({ cmd: 'state', id: CUR, i: IDX }); };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { apply({ cmd: 'step', d: 1 }); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') apply({ cmd: 'step', d: -1 });
+    else if (e.key === 'f' || e.key === 'F') { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+    else if (KEYS[e.key]) go(KEYS[e.key]);
+    if (BC) BC.postMessage({ cmd: 'state', id: CUR, i: IDX });
+  });
+  document.addEventListener('dblclick', function () { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); });
+}
+function fitStage() { if (PX) { $('stage').style.transform = 'none'; return; } var k = Math.min(innerWidth / W, innerHeight / H); $('stage').style.transform = 'scale(' + k + ') translate(-50%,-50%)'; $('stage').style.transformOrigin = '0 0'; $('stage').style.left = '50%'; $('stage').style.top = '50%'; $('stage').style.transform = 'translate(-50%,-50%) scale(' + k + ')'; $('stage').style.transformOrigin = 'center'; }
+addEventListener('resize', fitStage);
+
+/* ---------------- remote panel */
+var RUN = [
+  ['Before the event · 7.30 AM', [['hold', 'Holding loop', '7.30 · registration, breakfast'], ['brk_breakfast', 'Breakfast', '7.45 · opening at 8.00'], ['count', 'Countdown', 'last 15 min before 8.00']]],
+  ['Opening Meeting · 8.00 – 8.45 AM', [['open', 'Opening title', '8.00 · plays once, holds'], ['seg_intro', 'Introduction', '8.00 · Ajaya Ghosh C I'], ['seg_welcome', 'Welcome Speech', '8.03 · Unnikrishnan S'], ['seg_owners', 'Introducing the Owners', '8.07 · title plate'], ['owners', 'Owner cards', '→ next owner'], ['seg_jersey', 'Jersey Unveiling', '8.17 · title plate'], ['jersey', 'Jersey team cards', '→ next team'], ['seg_guest', 'Chief Guest', '8.22 · Shri Ajay Thampy'], ['seg_jolly', 'Welcoming Mr. Jolly', '8.25 · Takshan Creations'], ['seg_felic', 'Felicitation', '8.27'], ['seg_troph', 'Trophy · title plate', '8.30'], ['trophy', 'TROPHY REVEAL', 'on the unveil moment'], ['seg_journ', 'KNPL Journey · title', '8.34'], ['journey', 'Journey numbers', 'loop while presenting'], ['seg_pledg', 'Pledge · title', '8.38'], ['pledge', 'Pledge lines', '→ next line'], ['seg_words', 'A Few Words', '8.40 · Chief Guest · Mr. Jolly']]],
+  ['Auction · 8.45 AM – 5.30 PM', [['go', 'AUCTION BEGINS', '10 s · then press LIVE'], ['live', 'LIVE AUCTION', 'follows XBID automatically'], ['brk_tea1', 'Tea Break', '11.00 · resumes 11.15'], ['brk_lunch', 'Lunch Break', '1.00 · resumes 1.45'], ['brk_tea2', 'Tea Break', '3.30 · resumes 3.45']]],
+  ['Close · 5.30 PM', [['seg_closing', 'Closing Meeting', '5.30'], ['photo', 'Group Photo backdrop', '6.00'], ['thanks', 'Thank you', 'end'], ['black', 'Black', 'screen off']]]
+];
+function remote() {
+  var h = '<h1>KNPL-7 LED WALL · CUE PANEL<small>800 × 640 · P3.6 · 10 × 8 ft</small></h1>' +
+    '<div class="bar"><button class="big" id="openw">① Open the LED window</button><span class="tip">Drag it to the LED display, then double-click inside it for full screen. Keep this panel on your laptop screen.</span></div>' +
+    '<div class="now">ON THE WALL: <b id="nw">–</b><button id="pv">◀ Prev</button><button id="nx">Next ▶</button><span class="tip" style="margin:0">Keys on this panel: <kbd>→</kbd>/<kbd>Space</kbd> next · <kbd>←</kbd> prev · <kbd>L</kbd> live · <kbd>0</kbd> black</span></div>';
+  RUN.forEach(function (g) { h += '<div class="grp"><h3>' + g[0] + '</h3><div class="row">' + g[1].map(function (b) { return '<button data-id="' + b[0] + '">' + esc(b[1]) + '<small>' + esc(b[2]) + '</small></button>'; }).join('') + '</div></div>'; });
+  h += '<div class="tip" style="margin-top:16px">During the auction the wall follows XBID by itself: player, live bid, timer, SOLD / UNSOLD, tie and cash bid, and the posters the auctioneer chooses (tea, lunch, short pause, round complete, thank you). No touch needed until the closing meeting.</div>';
+  $('rem').innerHTML = h;
+  $('openw').onclick = function () { window.open('led.html' + (PX ? '?px=1' : ''), 'knplled', 'popup,width=800,height=640'); };
+  $('rem').querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { send({ cmd: 'go', id: b.dataset.id, i: 0 }); mark(b.dataset.id, 0); }; });
+  $('nx').onclick = function () { send({ cmd: 'step', d: 1 }); }; $('pv').onclick = function () { send({ cmd: 'step', d: -1 }); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === ' ') { send({ cmd: 'step', d: 1 }); e.preventDefault(); } else if (e.key === 'ArrowLeft') send({ cmd: 'step', d: -1 }); else if (KEYS[e.key]) { send({ cmd: 'go', id: KEYS[e.key], i: 0 }); mark(KEYS[e.key], 0); } });
+  if (BC) BC.onmessage = function (e) { if (e.data.cmd === 'state') mark(e.data.id, e.data.i); };
+  send({ cmd: 'ping' });
+}
+function mark(id, i) { $('rem').querySelectorAll('[data-id]').forEach(function (b) { b.className = b.dataset.id === id ? 'on' : ''; }); var sc = SC[id]; $('nw').textContent = sc ? sc.name.replace(/ \(.*$/, '') + (sc.step ? ' · ' + ((i || 0) + 1) + '/' + sc.n : '') : '–'; }
+
+/* ---------------- start */
+if (REMOTE) { loadTeams().then(remote); }
+else {
+  fitStage();
+  var ready = Promise.all([loadTeams(), document.fonts && document.fonts.load ? Promise.all(['400 40px Anton', '700 20px IN', '800 20px IN', '600 20px IN', '700 20px ML'].map(function (f) { return document.fonts.load(f, f.indexOf('ML') > 0 ? 'ടീം' : 'A'); })) : null]);
+  ready.then(function () {
+    window.READY = true;
+    if (RENDER) return;
+    var last = null; try { last = JSON.parse(localStorage.getItem('knplLed') || 'null'); } catch (x) {}
+    go(last && SC[last.id] ? last.id : 'hold', last ? last.i : 0);
+    requestAnimationFrame(frame);
+    if (BC) BC.postMessage({ cmd: 'state', id: CUR, i: IDX });
+  });
+}
+</script>
+</body>
+</html>
