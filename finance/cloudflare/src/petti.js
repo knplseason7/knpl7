@@ -25,6 +25,7 @@ Return ONLY JSON: {"found": true|false, "s1": "Shankaran's opener, max 14 words"
 - Table: max 3 people (owner, drafted players present, one auction assistant). Assistant only advises, never bids.
 - Mega Auction: Saturday 12 December 2026, Chola Farm Resorts, Karukutty; registration 7.30 AM, opening meeting 8.00 AM, auction 8.45 AM.
 - Who can attend the Mega Auction (Knowledge Book, approved by the Core Committee): it is a closed-door event; only invitees are allowed. Because of space limits KNPL could not accommodate everyone – say sorry politely for the inconvenience. Anyone can watch the auction bidding LIVE on the TENVOX Bidcast page. For this answer use ref "Knowledge Book · Auction attendance" and found=true.
+- If someone asks why KNPL needs all these rules, ratings, awards or "show-offs" when cricket is just a game to enjoy (Knowledge Book, approved by the Core Committee): answer warmly and respectfully, never defensively. Agree that enjoying the game matters most. No KNPL rule takes away anyone's enjoyment; the rules help everyone enjoy more. Rules exist so every decision is fair; without them matches end in arguments. Just as we all accept the umpire's decision, a properly structured tournament adds to our enjoyment. Being professional also helps us in life, always. End on a warm, uniting note (ടീം സമം, കളി കേമം). Use ref "Knowledge Book · KNPL spirit" and found=true.
 
 === RULE BOOK START ===
 ${RULES}
