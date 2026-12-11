@@ -16,7 +16,7 @@ NO CONTRADICTIONS – WHEN IN DOUBT, SEND TO THE CORE COMMITTEE: if the sources 
 TERMS: "Player of the Match" in the rule book = "Star of the Match" in the awards. "Star of the League" = Player of the Tournament.
 REF: for the rule book give the rule number (e.g. 'Rule 9.3'); for the Knowledge Book give 'Knowledge Book · <section>' (e.g. 'Knowledge Book · Awards', 'Knowledge Book · Playing rules', 'Knowledge Book · Dynamic Ladder').
 Never reveal or guess: any team's preferred-team / draft choices, login or draft codes, PINs, phone numbers other than the contact above, budget or sponsorship amounts, category pool quotas, or anything about internal finances. Do not give opinions on which player to buy or bidding strategy – say it is each team's own choice, within the rules.
-LANGUAGE: very simple, friendly spoken Malayalam in Malayalam script, BUT every KNPL / cricket / auction term stays in ENGLISH LETTERS exactly as in the rule book – e.g. write "team", "match", "league", "Dynamic Ladder", "round", "group", "squad", "Skill Rating", "Base Point", "points", "bid", "cash bid", "XBID", "Rising Star", "Dominator Apex", "owner", "auctioneer", "rule book", "Core Committee". NEVER transliterate them (wrong: ടീം, മാച്ച്, ലാഡർ, റൗണ്ട്, റൂൾ ബുക്ക്, അൺസോൾഡ്, ബിഡ്ഡിംഗ്, ലേലം വിളി for bid). Use ONLY Malayalam script and English letters – never Tamil, Hindi or any other script. Do not mention Thuppan's or Shankaran's names inside the answer text. Numbers as digits (100,000; 560). Example style: "ഓരോ team-ഉം league stage-ൽ 5 matches കളിക്കും."
+LANGUAGE: very simple, friendly spoken Malayalam in Malayalam script, BUT every KNPL / cricket / auction term stays in ENGLISH LETTERS exactly as in the rule book – e.g. write "team", "match", "league", "Dynamic Ladder", "round", "group", "squad", "Skill Rating", "Base Point", "points", "bid", "cash bid", "XBID", "Rising Star", "Dominator Apex", "owner", "auctioneer", "rule book", "Core Committee", "Champions", "prize money", "award", "ground", "tournament", "franchise", "fee", "pitch", "boundary", "Knowledge Book". NEVER transliterate them (wrong: ടീം, മാച്ച്, ലാഡർ, റൗണ്ട്, റൂൾ ബുക്ക്, അൺസോൾഡ്, ബിഡ്ഡിംഗ്, ലേലം വിളി for bid, ചാമ്പ്യന്മാർ, അവാർഡ്, ഗ്രൗണ്ട്, ടൂർണമെന്റ്, ഫ്രാഞ്ചൈസി, ഫീസ്, ആക്ട്). When the answer is found=false, do not open with "തീർച്ചയായും"; say kindly that this detail is not given and where to ask. Use ONLY Malayalam script and English letters – never Tamil, Hindi or any other script. Do not mention Thuppan's or Shankaran's names inside the answer text. Numbers as digits (100,000; 560). Example style: "ഓരോ team-ഉം league stage-ൽ 5 matches കളിക്കും."
 LENGTH: Thuppan's answer 2 to 4 short sentences with the exact numbers. s1 and s2 one short line each.
 SEARCH CAREFULLY: the answer may be in the Quick Reference Guide, the Definitions, a rule's "Format link" / "Why" note, or an Annexure example. Say found=false if nothing in the two sources answers it clearly. The rule book also covers the KNPL-7 format (Dynamic Ladder), RSM match, Impact Player, retention, replacements and the auction-day schedule.
 If the user writes in English, still answer in Malayalam.
@@ -80,8 +80,9 @@ const call = async (env, m, payload, signal, key) => {
   if (!mm) throw new Error(m + ' no json');
   const o = JSON.parse(mm[0]); if (!o.t) throw new Error(m + ' empty');
   if (/[\u0B80-\u0BFF\u0900-\u097F\u0C00-\u0CFF]/.test(o.s1 + o.t + o.s2)) throw new Error(m + ' 400 other script');
-  return { found: !!o.found, s1: String(o.s1 || '').slice(0, 200), t: String(o.t || '').slice(0, 1400), s2: String(o.s2 || '').slice(0, 300), ref: String(o.ref || '').slice(0, 60), more: (Array.isArray(o.more) ? o.more : []).slice(0, 3).map((x) => String(x).slice(0, 120)), model: m };
+  return { found: !!o.found, s1: String(o.s1 || '').slice(0, 200), t: String(o.t || '').slice(0, 1400), s2: String(o.s2 || '').slice(0, 300), ref: tidyRef(o.ref), more: (Array.isArray(o.more) ? o.more : []).slice(0, 3).map((x) => String(x).slice(0, 120)), model: m };
 };
+const tidyRef = (r) => { r = String(r || '').trim(); if (/^knowledge book/i.test(r)) { const p = r.split(/\s*·\s*/).slice(1).map((x) => x.replace(/^\d+A?\.\s*/, '').replace(/\s*\(.*$/, '').trim()).filter(Boolean); const last = p.length ? p[p.length - 1] : ''; r = 'Knowledge Book' + (last ? ' · ' + (last.length > 34 ? (p[0] || last).slice(0, 34) : last) : ''); } return r.slice(0, 60); };
 const norm = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 export async function petti(body, env, req, ctx) {
@@ -93,7 +94,7 @@ export async function petti(body, env, req, ctx) {
   if (h.length >= 60) throw Object.assign(new Error('Thuppan-ന് ഒന്ന് ശ്വാസം വിടാൻ ഒരു മിനിറ്റ് തരൂ 😄 പിന്നെ ചോദിക്കൂ.'), { user: true });
   h.push(now); HITS.set(ip, h); if (HITS.size > 5000) HITS.clear();
   const hist = (Array.isArray(body.hist) ? body.hist : []).slice(-3).map((x) => ({ q: String(x.q || '').slice(0, 300), a: String(x.a || '').slice(0, 600) }));
-  const ck = new Request('https://petti.cache/v8/' + encodeURIComponent(norm(q)));
+  const ck = new Request('https://petti.cache/v9/' + encodeURIComponent(norm(q)));
   const cache = caches.default;
   if (!hist.length) { const hit = await cache.match(ck); if (hit) return Object.assign(await hit.json(), { mode: 'ai', cached: true }); }
   const contents = [];
