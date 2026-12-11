@@ -407,7 +407,7 @@ scene('thanks', { name: 'Thank you', L: 20,
 scene('black', { name: 'Black (screen off)', L: 2, bg: { dark: 1 }, build: function (el) { el.innerHTML = '<div style="position:absolute;inset:0;background:#000"></div>'; }, draw: function () {} });
 
 /* ---------------- LIVE auction on the wall */
-var S = null, CN = null, SHOWN = null;
+var S = null, CN = null, SHOWN = null, PHK = '', PHAT = 0, AFTER = false;
 scene('live', { name: 'LIVE AUCTION (XBID)', L: 10, live: true, bg: { beam: .45, glow: 'rgba(47,107,255,.16)' },
   build: function (el) {
     el.id = 'live';
@@ -424,7 +424,9 @@ scene('live', { name: 'LIVE AUCTION (XBID)', L: 10, live: true, bg: { beam: .45,
 function tcol(i) { var c = (KA.team(i).col || []); return c[1] || c[0] || '#f2c14e'; }
 function fmt(n) { return KA.fmt(n); }
 function liveRender(s) {
-  var P = KA.P, cur = s.cur, ph = s.phase, pl = cur && ph !== 'idle' ? P[cur.pid] : null, st = document.documentElement.style;
+  var P = KA.P, cur = s.cur, ph = s.phase, st = document.documentElement.style, k = ph + '|' + (cur ? cur.pid : '');
+  if (k !== PHK) { PHK = k; PHAT = Date.now(); AFTER = false; }
+  var pl = cur && ph !== 'idle' && !AFTER ? P[cur.pid] : null;
   $('lstep').textContent = KA.stepName(s.step) + (s.mode && s.mode[s.step] === 'rand' ? ' · random' : '') + (s.msg ? ' · ' + s.msg : '');
   $('hero').className = pl ? '' : 'off';
   if (pl && SHOWN !== pl.id) {
@@ -457,6 +459,7 @@ function liveRender(s) {
   else if (s.cash && cur) { var tt = s.cash.stage === 'equal' ? s.cash.eq : s.cash.teams; h = '<div class="w" style="font-size:96px">' + (s.cash.r4 ? 'ROUND 4' : 'CASH BID') + '</div><div class="t">' + esc(P[cur.pid].n) + (s.cash.r4 ? ' · released player' : ' · tied at ' + fmt(cur.bid)) + '</div><div class="ts">' + (tt || []).slice(0, 12).map(function (t) { return '<img src="' + KA.team(t).logo + '">'; }).join('') + '</div><div class="cd" id="ccd"></div><div class="t" style="color:var(--mu)">' + ({ review: 'Window closed · checking offers', equal: 'Equal offers · auctioneer deciding', spin: 'Draw of lots' }[s.cash.stage] || 'Sealed offers on the teams’ own screens') + '</div>'; }
   else if (cur && ph === 'going' && s.ties && s.ties.length) { h = '<div class="w">TIE</div><div class="ts">' + [cur.by].concat(s.ties).map(function (t) { return '<img src="' + KA.team(t).logo + '">'; }).join('') + '</div><div class="t">at ' + fmt(cur.bid) + ' · auctioneer deciding</div>'; }
   else if (ph === 'unsold' && s.last) { st.setProperty('--tc', '#5b6785'); h = '<div class="w" style="color:#c9d3ea">UNSOLD</div><div class="n" style="margin-top:20px">' + esc(P[s.last.pid].n) + '</div><div class="t">' + (s.step === 'R4' ? 'Goes to the reserve pool' : 'Comes back later') + '</div>'; }
+  if (AFTER) h = '';
   if (h) { if (ov.dataset.h !== h) { ov.dataset.h = h; ov.innerHTML = h; ov.className = ''; void ov.offsetWidth; ov.className = 'on'; } } else { ov.className = ''; ov.dataset.h = ''; }
   // posters chosen by the auctioneer in XBID (welcome, lunch, tea, pause, round, stats, thanks)
   var po = $('post'), ph2 = '';
@@ -471,6 +474,7 @@ function lastSold(s) {
   return '<div class="ls">' + r.map(function (x) { return '<span><img src="' + KA.team(x.team).logo + '">' + esc(KA.P[x.pid].n) + ' · ' + fmt(x.amt) + '</span>'; }).join('') + '</div>';
 }
 function liveTick(s) {
+  if (!AFTER && (s.phase === 'sold' || s.phase === 'unsold') && Date.now() - PHAT > 9000) { AFTER = true; liveRender(s); return; }
   var cur = s.cur; if (!cur) return; var now = CN && CN.now ? CN.now() : Date.now();
   if (s.cash && $('ccd')) { var l = Math.max(0, (s.cash.deadline || 0) - now); $('ccd').textContent = s.cash.stage === 'open' ? Math.floor(l / 60000) + ':' + ('0' + Math.floor(l / 1000) % 60).slice(-2) : ''; }
   var ring = $('ring'); if (!ring) return;
