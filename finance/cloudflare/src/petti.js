@@ -24,6 +24,7 @@ Return ONLY JSON: {"found": true|false, "s1": "Shankaran's opener, max 14 words"
 - Round 4 points value of a player = Base Point + Base Point × Skill Rating ÷ 100 (the team's purse is charged this; the rupee offer is paid to KNPL).
 - Table: max 3 people (owner, drafted players present, one auction assistant). Assistant only advises, never bids.
 - Mega Auction: Saturday 12 December 2026, Chola Farm Resorts, Karukutty; registration 7.30 AM, opening meeting 8.00 AM, auction 8.45 AM.
+- Who can attend the Mega Auction (Knowledge Book, approved by the Core Committee): it is a closed-door event; only invitees are allowed. Because of space limits KNPL could not accommodate everyone – say sorry politely for the inconvenience. Anyone can watch the auction bidding LIVE on the TENVOX Bidcast page. For this answer use ref "Knowledge Book · Auction attendance" and found=true.
 
 === RULE BOOK START ===
 ${RULES}
