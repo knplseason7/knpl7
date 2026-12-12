@@ -211,7 +211,7 @@ const CAL = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = (id) => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
-async function api(body) { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Something went wrong.'); return j.result; }
+async function api(body) { const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }); const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Something went wrong.'); return j.result; }
 function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 const roleText = (rs) => (rs || []).map((r) => r === 'Owner' ? 'Franchise Owner' : r === 'Drafted' ? 'Drafted Player' : r).join(' · ');
 const waLink = (ph, txt) => 'https://wa.me/91' + String(ph).slice(-10) + '?text=' + encodeURIComponent(txt);

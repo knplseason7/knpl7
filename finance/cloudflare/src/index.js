@@ -19,8 +19,9 @@ function userError(msg, code) { const e = new Error(msg); e.user = true; if (cod
 
 function cors(env, req) {
   const o = req.headers.get('Origin') || '';
-  const ok = o === env.ALLOWED_ORIGIN || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
-  return { 'Access-Control-Allow-Origin': ok ? o : env.ALLOWED_ORIGIN, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' };
+  const ok = o === env.ALLOWED_ORIGIN || /^https:\/\/knplseason7\.github\.io$/i.test(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
+  const pub = /^\/(going|petti)\/?$/.test(new URL(req.url).pathname);   // Auction Pass / Registration Desk / Samshayappetti: no cookies, codes travel in the body → any origin (Safari on Mac, saved copies)
+  return { 'Access-Control-Allow-Origin': ok ? o : pub ? '*' : env.ALLOWED_ORIGIN, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' };
 }
 function reply(env, req, obj, status) { return new Response(JSON.stringify(obj), { status: status || 200, headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, cors(env, req)) }); }
 
@@ -47,7 +48,8 @@ export default {
       catch (e) { return reply(env, req, { ok: false, error: e.user ? e.message : 'Thuppan is busy. Please try again.' }); }
     }
     if (new URL(req.url).pathname.replace(/\/+$/, '') === '/going') {                     // KNPL-7 Auction Pass (own Durable Object)
-      return reply(env, req, await env.GOING.get(env.GOING.idFromName('knpl7'), { locationHint: 'apac' }).run(body));
+      try { return reply(env, req, await env.GOING.get(env.GOING.idFromName('knpl7'), { locationHint: 'apac' }).run(body)); }
+      catch (e) { return reply(env, req, { ok: false, error: 'Server busy – please try again.' }, 200); }
     }
     if (new URL(req.url).pathname.replace(/\/+$/, '') === '/food') {                      // Food Arrangement (same Worker, its own Durable Object)
       const f = env.FOOD.get(env.FOOD.idFromName('main'), { locationHint: 'apac' });

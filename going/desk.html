@@ -248,7 +248,7 @@ function localOp(b){const d=lget(),t=b.team,by=b.by;
  else if(b.fn==="aDeskTableClear"){delete d.tables[t]}
  else{const IT=["blz","baton","legion","planner","pencils","notepad","water","card"];const k=d.kit[t]||{items:{},blz:0,recv:"",t:0};if(b.item)k.items[b.item]=!!b.on;if(b.blz!=null)k.blz=Math.max(0,Math.min(30,Math.round(+b.blz)||0));if(b.recv!=null)k.recv=String(b.recv).slice(0,40);if(b.all)IT.forEach(i=>k.items[i]=true);k.t=(k.blz>0&&IT.every(i=>k.items[i]))?(k.t||Date.now()):0;k.by=by;d.kit[t]=k}
  lput(d);return Object.assign({},D,{desk:d})}
-async function api0(b){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({admin:CODE,by:vol||"desk"},b))});const j=await r.json();if(!j.ok)throw new Error(j.error||"Failed");return j.result}
+async function api0(b){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({admin:CODE,by:vol||"desk"},b))});const j=await r.json();if(!j.ok)throw new Error(j.error||"Failed");return j.result}
 async function api(b){if(LOCAL&&/^aDesk/.test(b.fn))return localOp(Object.assign({by:vol||"desk"},b));const r=await api0(b);if(LOCAL&&r&&!r.desk)r.desk=lget();return r}
 function banner(){const b=$("#bn");b.textContent=LOCAL?"Backend update pending: table and kit ticks are saved on THIS device only (check-ins are shared). Use one desk device until the update is live.":"";b.classList.toggle("show",LOCAL)}
 function setSync(m,ok){$("#sync").textContent=m;$("#sync").style.color=ok?"var(--ok)":"var(--gold2)"}

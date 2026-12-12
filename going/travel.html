@@ -174,7 +174,7 @@ const first = (n) => String(n || '').split(' ')[0];
 const roleOf = (p) => { const r = p.roles || []; return r.includes('Owner') ? 'Owner' : r.includes('Drafted') ? 'Drafted' : r.includes('Auction Assistant') ? 'Assistant' : r.includes('Core Committee') ? 'Core Committee' : r.includes('Sub Committee') ? 'Sub Committee' : (r[0] || ''); };
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2800); }
 async function api(b) {
-  let r; try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); } catch (e) { throw new Error('No internet. Please try again.'); }
+  let r; try { r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(b) }); } catch (e) { throw new Error('No internet. Please try again.'); }
   const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Please try again.'); return j.result;
 }
 
