@@ -110,7 +110,7 @@ export class GoingDO extends DurableObject {
   }
   view(p) {
     const r = this.resp(p.id); const s = this.settings();
-    const out = { me: { id: p.id, name: p.name, roles: p.roles, team: p.team || '', pic: p.pic || '', pass: p.pass || p.id }, resp: r, locked: Date.now() > s.lockAfter, board: !!s.board, size: (this.get('bb', {}).sz || {})[p.id] || '', reached: (this.get('reach', {}))[p.id] || 0 };
+    const out = { me: { id: p.id, name: p.name, roles: p.roles, team: p.team || '', pic: p.pic || '', pass: p.pass || p.id }, resp: r, locked: Date.now() > s.lockAfter, board: !!s.board, size: (this.get('bb', {}).sz || {})[p.id] || '', reached: this.rchAt(p.id) };
     if (r && r.with) { const d = this.people().find((x) => x.id === r.with), dr = this.resp(r.with); if (d && dr) out.ride = { role: 'rider', id: d.id, pic: d.pic || '', name: d.name, ph: d.ph, mode: dr.travel.mode, area: dr.travel.area, date: dr.travel.date, time: dr.travel.time, pick: (r.travel && r.travel.pick) || null }; }
     if (r && r.riders && r.riders.length) out.ride = { role: 'driver', riders: r.riders.map((i) => { const q = this.people().find((x) => x.id === i); const qr = this.resp(i); return q ? { id: q.id, pic: q.pic || '', name: q.name, ph: q.ph, pick: (qr && qr.travel && qr.travel.pick) || null } : null; }).filter(Boolean) };
     return out;
@@ -169,6 +169,8 @@ export class GoingDO extends DurableObject {
   leave(p) { const me = this.resp(p.id); if (me && me.with) { this.unlink(me.with, p.id); me.with = ''; this.put('r:' + p.id, me); } return this.board(p); }
 
   /* ---------- Travel Board: everyone's plan on one public page (names, photos, areas, times – never mobile numbers) */
+  /* arrival time: own mark, an admin mark, or the Registration Desk check-in – whichever exists */
+  rchAt(id) { return (this.get('reach', {}))[id] || (this.get('checkin', {}))[id] || 0; }
   /* "I've reached the venue": the member marks his own arrival (separate from the desk check-in) */
   reached(p, b) {
     const r = this.resp(p.id); if (!r || r.status !== 'in') throw err('Please confirm you are coming on the Auction Pass first.');
@@ -182,9 +184,9 @@ export class GoingDO extends DurableObject {
     this.put('reach', m); return this.view(p);
   }
   tboard() {
-    const ppl = this.people(), rs = this.allResp(), out = [], rm = this.get('reach', {});
+    const ppl = this.people(), rs = this.allResp(), out = [], rm = this.get('reach', {}), ck = this.get('checkin', {});
     for (const q of ppl) { const r = rs[q.id]; if (!r || r.status !== 'in') continue; const t = r.travel || {};
-      out.push({ id: q.id, name: q.name, pic: q.pic || '', team: q.team || '', roles: q.roles || [], mode: t.mode || '', area: t.area || '', date: t.date || '', time: t.time || '', ret: !!t.ret, pick: t.pick && t.pick.lb ? 'near ' + t.pick.lb : t.note || '', km: t.rt ? t.rt.km : 0, min: t.rt ? t.rt.min : 0, loc: !!t.loc, rc: rm[q.id] || 0,
+      out.push({ id: q.id, name: q.name, pic: q.pic || '', team: q.team || '', roles: q.roles || [], mode: t.mode || '', area: t.area || '', date: t.date || '', time: t.time || '', ret: !!t.ret, pick: t.pick && t.pick.lb ? 'near ' + t.pick.lb : t.note || '', km: t.rt ? t.rt.km : 0, min: t.rt ? t.rt.min : 0, loc: !!t.loc, rc: rm[q.id] || ck[q.id] || 0,
         cap: this.cap(r), riders: (t.mode === 'car' || t.mode === 'bike') ? (r.riders || []) : [], with: r.with || '' }); }
     return { now: Date.now(), until: TRAVEL_END, people: out, total: ppl.length };
   }
@@ -237,7 +239,7 @@ export class GoingDO extends DurableObject {
   }
   /* "I'd like to join": my plan becomes "Need a ride" on that driver's trip, and I take his seat */
   join(p, driverId, b) {
-    if ((this.get('reach', {}))[driverId]) throw err('That driver has already reached the venue.');
+    if (this.rchAt(driverId)) throw err('That driver has already reached the venue.');
     b = b || {};
     this.travelOpen();
     const me = this.resp(p.id); if (!me || me.status !== 'in') throw err('Please confirm you are coming on the Auction Pass first.');
@@ -338,6 +340,9 @@ export class GoingDO extends DurableObject {
     if (fn === 'aCheckin') {
       const ck = this.get('checkin', {}); const id = String(b.id); if (b.undo) delete ck[id]; else ck[id] = Date.now(); this.put('checkin', ck); return this.adminView();
     }
+    if (fn === 'aReached') {   // admin marks / unmarks a person as reached the venue
+      const m = this.get('reach', {}), id = String(b.id); if (b.undo) delete m[id]; else if (!m[id]) m[id] = Date.now(); this.put('reach', m); return this.adminView();
+    }
     if (fn === 'aBB') {   // Bid Blazer order list: sizes per person, people left out / added, extra names (no personal data beyond a name)
       const SZ = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'], x = b.bb || {}, ids = new Set(this.people().map((p) => p.id)), out = { sz: {}, off: {}, inc: {}, extra: [] };
       for (const [k, v] of Object.entries(x.sz || {})) if (SZ.includes(v) && (ids.has(k) || /^X\d{1,4}$/.test(k))) out.sz[k] = v;
@@ -388,6 +393,6 @@ export class GoingDO extends DurableObject {
   }
   adminView() {
     const rs = this.allResp(), ck = this.get('checkin', {}), rm = this.get('reach', {});
-    return { people: this.people().map((p) => Object.assign({}, p, { resp: rs[p.id] || null, checkin: ck[p.id] || 0, reached: rm[p.id] || 0 })), settings: this.settings(), bb: this.get('bb', { sz: {}, off: {}, inc: {}, extra: [] }), desk: this.get('desk', { tables: {}, kit: {}, seq: 0 }), now: Date.now() };
+    return { people: this.people().map((p) => Object.assign({}, p, { resp: rs[p.id] || null, checkin: ck[p.id] || 0, reached: rm[p.id] || ck[p.id] || 0, manual: rm[p.id] || 0 })), settings: this.settings(), bb: this.get('bb', { sz: {}, off: {}, inc: {}, extra: [] }), desk: this.get('desk', { tables: {}, kit: {}, seq: 0 }), now: Date.now() };
   }
 }

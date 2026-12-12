@@ -200,9 +200,9 @@ async function loadMe() { if (!TOK) return; try { ME = await api({ fn: 'me', tok
 
 function draw() {
   if (!B) return;
-  const P = B.people, cnt = { drv: 0, seats: 0, need: 0, own: 0 };
+  const ALL = B.people, P = ALL.filter((p) => !p.rc), cnt = { drv: 0, seats: 0, need: 0, own: 0 };   // people who reached the venue leave the ride lists
   P.forEach((p) => { if (isDrv(p)) { cnt.drv++; cnt.seats += free(p); } else if (p.mode === 'need' && !p.with) cnt.need++; else if (p.mode === 'own' || !p.mode) cnt.own++; });
-  const gN = P.filter(isGreen).length, rN = P.filter((p) => p.rc).length;
+  const gN = P.filter(isGreen).length, rN = ALL.length - P.length;
   $('gl').innerHTML = (rN ? `✅ <b style="color:var(--gold)">${rN} reached the venue</b> · ` : '') + (gN ? `🌱 ${gN} Green Traveller${gN > 1 ? 's' : ''} so far · pool a ride to join them` : '🌱 Pool a ride, earn the Green Traveller badge');
   const tiles = [['drv', cnt.drv, 'Cars & bikes', ''], ['seats', cnt.seats, 'Seats free', 'g'], ['need', cnt.need, 'Need a ride', 'y'], ['own', cnt.own, 'Own way', '']];
   $('stats').innerHTML = tiles.map((t) => `<button class="st ${t[3]}${F.kind === t[0] ? ' on' : ''}" data-k="${t[0]}"><b>${t[1]}</b><span>${t[2]}</span></button>`).join('');
@@ -216,6 +216,7 @@ function draw() {
   const show = (p) => (!q || (p.name + ' ' + p.team).toLowerCase().includes(q)) && (!F.date || p.date === F.date || p.mode === 'own') && (!F.area || p.area === F.area)
     && (!F.kind || (F.kind === 'drv' && isDrv(p)) || (F.kind === 'seats' && isDrv(p) && free(p) > 0) || (F.kind === 'need' && p.mode === 'need' && !p.with) || (F.kind === 'own' && (p.mode === 'own' || !p.mode)));
   const groups = {}; const owns = [];
+  const reachedL = ALL.filter((p) => p.rc && (!q || (p.name + ' ' + p.team).toLowerCase().includes(q))).sort((a, b) => b.rc - a.rc);
   P.filter(show).forEach((p) => { if (p.mode === 'own' || !p.mode) owns.push(p); else (groups[p.area || 'Other'] = groups[p.area || 'Other'] || []).push(p); });
   const keys = Object.keys(groups).sort((a, b) => AREAS.indexOf(a) - AREAS.indexOf(b));
   let h = '';
@@ -232,6 +233,7 @@ function draw() {
     h += '</section>';
   });
   if (owns.length) h += `<section class="ar"><h3>👍 Coming on their own <small>${owns.length}</small></h3><div class="help" style="margin:0 0 8px">Sharing a car or bike with someone? Tap your name, mark it, and earn 🌱 Green Traveller.</div><div class="own" style="border:0;margin:0;padding-top:0">${owns.map((p) => `<button data-id="${p.id}" class="${p.id === me ? 'me' : ''}">${av(p, 's')}${esc(p.name)}${p.rc ? ' ✅' : ''}</button>`).join('')}</div></section>`;
+  if (reachedL.length) h = `<section class="ar"><h3>✅ Reached the venue <small>${ALL.length - P.length}</small></h3><div class="own" style="border:0;margin:0;padding-top:0">${reachedL.map((p) => `<button data-id="${p.id}" class="${p.id === me ? 'me' : ''}">${av(p, 's')}${esc(p.name)}</button>`).join('')}</div></section>` + h;
   $('board').innerHTML = h || '<div class="empty">No one matches. Clear the search or filters.</div>';
   $('board').querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => openPerson(b.dataset.id)));
   foot();
