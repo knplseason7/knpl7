@@ -322,9 +322,23 @@ async function confirmJoin(d, over) {
 }
 async function leave() { try { await api({ fn: 'leave', token: TOK }); await loadMe(); await load(); toast('Seat released'); mySheet(); } catch (e) { toast(e.message); } }
 
-async function reach(undo) {
-  try { ME = await api({ fn: 'reached', token: TOK, undo: !!undo }); await load(); foot(); toast(undo ? 'Reached mark removed' : '✅ Marked – you have reached the venue'); if (OPEN === (ME.me && ME.me.id)) mySheet(); }
-  catch (e) { toast(/went wrong/i.test(e.message) ? 'This option is being switched on – please try again in a few minutes.' : e.message); }
+const VDIST = (la, ln) => { const R = 6371000, r = Math.PI / 180, dl = (la - VEN[0]) * r, dn = (ln - VEN[1]) * r, h = Math.sin(dl / 2) ** 2 + Math.cos(la * r) * Math.cos(VEN[0] * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+let WATCH = null, AUTOSENT = false;
+function stopAuto() { if (WATCH != null) { navigator.geolocation.clearWatch(WATCH); WATCH = null; } }
+function startAuto(ask) {
+  const st = (t) => { const e = $('autoSt'); if (e) e.textContent = t; };
+  if (!navigator.geolocation) { if (ask) toast('This phone/browser cannot share location.'); return; }
+  if (WATCH != null || !ME || !ME.resp || ME.resp.status !== 'in' || ME.reached) return;
+  store.set('knplAuto', '1'); st('📡 Watching… keep this page open');
+  WATCH = navigator.geolocation.watchPosition(async (pos) => {
+    const { latitude: la, longitude: ln, accuracy: ac } = pos.coords, d = VDIST(la, ln);
+    st(d > 3000 ? '📡 Watching… you are ' + (d / 1000).toFixed(1) + ' km away' : d > 400 ? '📡 Watching… ' + Math.round(d) + ' m to the venue' : '📡 Almost there…');
+    if (d <= 400 && ac <= 400 && !AUTOSENT && !(ME && ME.reached)) { AUTOSENT = true; stopAuto(); await reach(false, { auto: true, lat: la, lng: ln }, true); }
+  }, (e) => { WATCH = null; store.set('knplAuto', null); st(e.code === 1 ? 'Location permission is off – allow it in the browser, or tap the button below.' : 'Could not get your location.'); if (ask) toast('Location is blocked – use the manual button.'); }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 });
+}
+async function reach(undo, extra, auto) {
+  try { ME = await api(Object.assign({ fn: 'reached', token: TOK, undo: !!undo }, extra || {})); await load(); foot(); toast(undo ? 'Reached mark removed' : auto ? '✅ You have reached the venue – marked automatically' : '✅ Marked – you have reached the venue'); if (OPEN === (ME.me && ME.me.id)) mySheet(); }
+  catch (e) { AUTOSENT = false; if (auto) { if (/not at the venue/i.test(e.message)) startAuto(); return; } toast(/went wrong/i.test(e.message) ? 'This option is being switched on – please try again in a few minutes.' : e.message); }
 }
 function mySheet() {
   const me = ME.me, p = byId(me.id) || Object.assign({ name: me.name, id: me.id, pic: me.pic, roles: me.roles, team: me.team }, {});
@@ -335,7 +349,7 @@ function mySheet() {
   let h = head(p, 'Your plan · ' + [roleOf(p), p.team || 'Committee'].join(' · ')) + planBox(Object.assign({}, p, { mode: t.mode, area: t.area, date: t.date, time: t.time, pick: t.pick && t.pick.lb ? 'near ' + t.pick.lb.split(',')[0] : t.note, ret: t.ret, cap: t.mode === 'bike' ? 1 : t.mode === 'car' ? (t.seats || 0) : 0, riders: ride && ride.role === 'driver' ? ride.riders.map((r) => r.id) : [], km: t.rt ? t.rt.km : 0, min: t.rt ? t.rt.min : 0 })) + rideBox + '<div id="rtb"></div>';
   if (ME.resp && ME.resp.status === 'in') h += ME.reached
     ? `<div class="box green"><span class="e">✅</span><div style="flex:1"><b style="color:var(--green)">Reached the venue at ${esc(hhmm(ME.reached))}</b><div class="help" style="margin:0">Welcome to Chola Farm Resorts. Please report at the desk.</div></div><button class="btn" id="rcU" style="padding:6px 10px;font-size:12px">Undo</button></div>`
-    : `<div class="box nudge"><b>📍 Reached the venue?</b><div class="help" style="margin:2px 0 8px">Tap once you arrive at Chola Farm Resorts. Everyone can see you are here.</div><button class="btn rbtn w" id="rcM">📍 I have reached the venue</button></div>`;
+    : `<div class="box nudge"><b>📍 Reached the venue?</b><div class="help" style="margin:2px 0 8px">Tap once you arrive at Chola Farm Resorts. Everyone can see you are here.</div><button class="btn rbtn w" id="rcM">📍 I have reached the venue</button><button class="btn w" id="rcA" style="margin-top:8px">📡 Mark me automatically when I arrive</button><div class="help" id="autoSt" style="margin:6px 0 0">${WATCH != null ? '📡 Watching… keep this page open' : 'Uses your phone location only to check you are at the venue. It is not saved.'}</div></div>`;
   const gr = (ride && ride.role === 'rider') || (ride && ride.role === 'driver' && ride.riders.length > 0);
   if (gr) h += `<div class="box green"><span class="e">🌱</span><div><b style="color:var(--green)">You're a Green Traveller!</b><div class="help" style="margin:0">Sharing your ride saves fuel, money and parking. Thank you.</div></div></div>`;
   else if (t.mode === 'own') h += `<div class="box nudge"><b>🤝 Coming with a friend?</b><div class="help" style="margin:2px 0 8px">If you are sharing a car or bike with someone, mark it – you earn the 🌱 <b>Green Traveller</b> badge and the count stays correct.</div><div class="btns" style="margin:0"><button class="btn gr w" id="pool">🤝 I'm riding with someone</button><button class="btn w" id="drv">🚗 I'm driving – add my car / bike</button></div></div>`;
@@ -347,6 +361,7 @@ function mySheet() {
   sheet(h);
   if ($('lv')) $('lv').onclick = leave;
   if ($('rcM')) $('rcM').onclick = () => reach();
+  if ($('rcA')) $('rcA').onclick = () => startAuto(true);
   if ($('rcU')) $('rcU').onclick = () => reach(true);
   $('chg').onclick = () => editPlan();
   if ($('pool')) $('pool').onclick = pickPool;
@@ -581,7 +596,7 @@ async function refresh(force) {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(true); });
 window.addEventListener('focus', () => refresh(true));
-(async () => { await Promise.all([load(), loadMe()]); SIG = ''; draw(); setInterval(() => refresh(false), 10000); })();
+(async () => { await Promise.all([load(), loadMe()]); SIG = ''; draw(); if (store.get('knplAuto') === '1') startAuto(); setInterval(() => refresh(false), 10000); })();
 </script>
 </body>
 </html>

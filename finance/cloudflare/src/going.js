@@ -8,6 +8,7 @@ const ADMIN_HASH = 'bc75eaf7eff5606f6043cb1a3c48a9986c7c88e06aa4c97a05ac6109a2a2
 const REG_KEY_HASH = '251c43454d519239830445ea860fc831984babd2b284740961428eded858a6c2';  // sha256('knpl7-reg:' + import key) – loads the registration lookup (Reg ID by mobile)
 const DEADLINE = Date.UTC(2026, 11, 10, 15, 0);      // 10 Dec 2026, 8:30 PM IST: replies close
 const EVENT = Date.UTC(2026, 11, 12, 1, 45);         // 12 Dec 2026, 7:15 AM IST
+const VENUE = [10.23402, 76.39299];   // Chola Farm Resorts, Karukutty
 const TRAVEL_END = Date.UTC(2026, 11, 12, 12, 30);   // 12 Dec 2026, 6:00 PM IST: travel plans can change till the return trip
 const STATUS = { in: 1, maybe: 1, no: 1 };
 const MODES = { car: 1, bike: 1, need: 1, own: 1 };
@@ -171,6 +172,12 @@ export class GoingDO extends DurableObject {
   /* "I've reached the venue": the member marks his own arrival (separate from the desk check-in) */
   reached(p, b) {
     const r = this.resp(p.id); if (!r || r.status !== 'in') throw err('Please confirm you are coming on the Auction Pass first.');
+    if (b.auto && !b.undo) {   // automatic mark: the phone must report a position at the venue (within 600 m)
+      const la = Number(b.lat), ln = Number(b.lng); if (!isFinite(la) || !isFinite(ln)) throw err('Location not available.');
+      const R = 6371000, rad = Math.PI / 180, dl = (la - VENUE[0]) * rad, dn = (ln - VENUE[1]) * rad;
+      const h = Math.sin(dl / 2) ** 2 + Math.cos(la * rad) * Math.cos(VENUE[0] * rad) * Math.sin(dn / 2) ** 2;
+      if (2 * R * Math.asin(Math.sqrt(h)) > 600) throw err('You are not at the venue yet.');
+    }
     const m = this.get('reach', {}); if (b.undo) delete m[p.id]; else if (!m[p.id]) m[p.id] = Date.now();
     this.put('reach', m); return this.view(p);
   }
