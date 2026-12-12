@@ -156,7 +156,8 @@ body.remote #stage{display:none}
    led.html?remote=1   → cue panel for the operator (same laptop, same browser)
    led.html?px=1       → pixel-exact 800x640 at the top-left (when the LED processor maps a window)
    led.html?render=ID  → used only to render the backup MP4 videos */
-var Q = new URLSearchParams(location.search), REMOTE = Q.has('remote'), RENDER = Q.get('render'), PX = Q.has('px');
+if (/[?&]remote\b/.test(location.search)) location.replace('ledop.html');
+var Q = new URLSearchParams(location.search), PREV = Q.has('preview'), REMOTE = Q.has('remote'), RENDER = Q.get('render'), PX = Q.has('px');
 if (REMOTE) document.body.className = 'remote'; if (PX) document.body.classList.add('px'); if (RENDER) document.body.classList.add('render');
 var W = 800, H = 640, $ = function (i) { return document.getElementById(i); };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -429,6 +430,17 @@ scene('thanks', { name: 'Thank you', L: 20,
   draw: function (el, t) { el.querySelector('.an').style.textShadow = '0 0 ' + (24 + 12 * Math.sin(t / 20 * 6.283 * 2)) + 'px rgba(242,193,78,.45)'; } });
 scene('black', { name: 'Black (screen off)', L: 2, bg: { dark: 1 }, build: function (el) { el.innerHTML = '<div style="position:absolute;inset:0;background:#000"></div>'; }, draw: function () {} });
 
+/* ---------------- video clips (ledv/clips) – full-screen; m: loop | once (hold last frame) | back (return to LIVE) */
+var CLIPF = '', CLIPM = '', TCLIPS = ['01_Devils_of_Chithrakoot', '02_Ayodhya_Warriors', '03_Spartans_of_Nalanda', '04_Mighty_Mithilas', '05_Kalinga_United', '06_Kurukshetra_Yodhas', '07_Jaguars_of_Jhansi', '08_Knights_of_Kanchi', '09_Kombans_of_Pataleeputhra', '10_Kaaliyanz_of_Dwaraka', '11_Madhura_Mavericks', '12_Panchaala_Panthers', '13_Gandhara_Giants', '14_Vamos_Vrindavan', '15_Guardians_of_Kamboja', '16_Varahas_of_Vijayanagara'].map(function (x) { return '04_TeamIntro_' + x + '_7s.mp4'; });
+function vidHTML() { return '<div style="position:absolute;inset:0;background:#000"></div><video playsinline muted preload="auto" style="position:absolute;inset:0;width:800px;height:640px;object-fit:cover;background:#000"></video>'; }
+function playIn(el, f, m) {
+  var v = el.querySelector('video'), src = 'ledv/clips/' + f;
+  v.loop = m === 'loop'; v.onended = function () { if (m === 'back' && !PREV) { go('live'); tell(); } };
+  if (v.getAttribute('src') !== src) { v.setAttribute('src', src); } try { v.currentTime = 0; } catch (x) {} var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+}
+scene('clip', { name: 'Video', L: 10, video: true, build: function (el) { el.innerHTML = vidHTML(); }, draw: function () {} });
+scene('tclip', { name: 'Team intro videos', L: 7, video: true, step: true, n: 16, per: 7, build: function (el) { el.innerHTML = vidHTML(); }, show: function (el, i) { CLIPF = TCLIPS[i]; playIn(el, TCLIPS[i], 'once'); }, draw: function () {} });
+
 /* ---------------- LIVE auction on the wall */
 var S = null, CN = null, SHOWN = null, PHK = '', PHAT = 0, AFTER = false, BA = { v: 0, to: 0, t0: 0 }, LEADBY = -2, CF = [], CFON = false;
 function confetti(cols) {
@@ -526,12 +538,14 @@ function liveTick(s) {
 /* ---------------- runtime: one scene on, others off */
 var CUR = null, T0 = 0, IDX = 0, U0 = 0, BUILT = {};
 function el(id) { var e = BUILT[id]; if (!e) { e = document.createElement('div'); e.className = 'sc'; $('scenes').appendChild(e); SC[id].build(e); BUILT[id] = e; } return e; }
-function go(id, idx) {
+function go(id, idx, f, m) {
   if (!SC[id]) return; var e = el(id);
+  if (CUR && CUR !== id && SC[CUR].video) { var pv = CUR, ov2 = BUILT[CUR].querySelector('video'); setTimeout(function () { if (CUR !== pv && ov2) ov2.pause(); }, 700); }
+  if (id === 'clip') { CLIPF = f || CLIPF; CLIPM = m || 'once'; playIn(e, CLIPF, CLIPM); } else if (id !== 'tclip') { CLIPF = ''; CLIPM = ''; }
   if (CUR !== id) { Object.keys(BUILT).forEach(function (k) { BUILT[k].className = 'sc' + (k === id ? ' on' : ''); }); CUR = id; T0 = performance.now(); }
   if (SC[id].step) { IDX = cl(idx == null ? 0 : idx, 0, SC[id].n - 1); U0 = performance.now(); if (SC[id].show) SC[id].show(e, IDX); }
   if (id === 'live' && S) liveRender(S);
-  try { localStorage.setItem('knplLed', JSON.stringify({ id: id, i: IDX })); } catch (x) {}
+  if (!PREV) try { localStorage.setItem('knplLed', JSON.stringify({ id: id, i: IDX, f: CLIPF, m: CLIPM })); } catch (x) {}
 }
 var FR = 0, TINT = [47, 107, 255], TT = [47, 107, 255];
 function hexRgb(h) { h = String(h || '').replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); var n = parseInt(h, 16); return isNaN(n) ? [242, 193, 78] : [n >> 16 & 255, n >> 8 & 255, n & 255]; }
@@ -542,7 +556,7 @@ function frame(now) {
       if (S && S.cur && S.cur.by != null && !AFTER) TT = hexRgb(tcol(S.cur.by)); else if (S && S.phase === 'sold' && S.last && S.last.team != null) TT = hexRgb(tcol(S.last.team)); else TT = [47, 107, 255];
       for (var q = 0; q < 3; q++) TINT[q] += (TT[q] - TINT[q]) * .04;
       if (FR % 2 === 0) drawBg(t, 20, { beam: .4, lite: 1, glow: 'rgba(' + TINT.map(Math.round).join(',') + ',.26)' });
-    } else drawBg(t, 20, sc.bg || {});
+    } else if (sc.video) { if (FR % 30 === 0) { BG.fillStyle = '#000'; BG.fillRect(0, 0, W, H); } } else drawBg(t, 20, sc.bg || {});
     sc.draw(BUILT[CUR], tl, (now - U0) / 1000, IDX); }
   requestAnimationFrame(frame);
 }
@@ -568,22 +582,25 @@ function loadTeams() {
 /* ---------------- control: remote panel <-> wall (BroadcastChannel, same browser) + keyboard */
 var BC = null; try { BC = new BroadcastChannel('knpl-led'); } catch (x) {}
 function send(m) { if (BC) BC.postMessage(m); if (!REMOTE) apply(m); }
+function tell() { if (BC && !PREV) BC.postMessage({ cmd: 'state', id: CUR, i: IDX, f: CLIPF, m: CLIPM }); }
 function apply(m) {
-  if (m.cmd === 'go') go(m.id, m.i);
+  if (m.cmd === 'go') go(m.id, m.i, m.f, m.m);
   else if (m.cmd === 'step' && CUR && SC[CUR].step) go(CUR, IDX + m.d);
-  else if (m.cmd === 'ping' && BC) BC.postMessage({ cmd: 'state', id: CUR, i: IDX });
+  else if (m.cmd === 'ping') tell();
+  else if (m.cmd === 'state' && PREV && (m.id !== CUR || m.i !== IDX || (m.f || '') !== CLIPF)) go(m.id, m.i, m.f, m.m);
 }
+setInterval(function () { if (PREV || !BC || !CUR) return; var v = SC[CUR] && SC[CUR].video ? BUILT[CUR].querySelector('video') : null; BC.postMessage({ cmd: 'prog', id: CUR, t: v ? v.currentTime : (performance.now() - T0) / 1000, d: v && isFinite(v.duration) ? v.duration : 0 }); }, 1000);
 var KEYS = { '0': 'black', '1': 'hold', '2': 'count', '3': 'open', '9': 'go', 'l': 'live', 'L': 'live', 't': 'thanks', 'p': 'photo' };
 if (!REMOTE && !RENDER) {
-  if (BC) BC.onmessage = function (e) { apply(e.data); if (e.data.cmd !== 'ping') BC.postMessage({ cmd: 'state', id: CUR, i: IDX }); };
-  document.addEventListener('keydown', function (e) {
+  if (BC) BC.onmessage = function (e) { var c = e.data.cmd; if (c === 'prog' || c === 'warm') return; if (PREV) { if (c === 'state') apply(e.data); return; } if (c === 'state') return; apply(e.data); if (c !== 'ping') tell(); };
+  if (!PREV) document.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { apply({ cmd: 'step', d: 1 }); e.preventDefault(); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') apply({ cmd: 'step', d: -1 });
     else if (e.key === 'f' || e.key === 'F') { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
     else if (KEYS[e.key]) go(KEYS[e.key]);
-    if (BC) BC.postMessage({ cmd: 'state', id: CUR, i: IDX });
+    tell();
   });
-  document.addEventListener('dblclick', function () { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); });
+  if (!PREV) document.addEventListener('dblclick', function () { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); });
 }
 function fitStage() { if (PX) { $('stage').style.transform = 'none'; return; } var k = Math.min(innerWidth / W, innerHeight / H); $('stage').style.transform = 'scale(' + k + ') translate(-50%,-50%)'; $('stage').style.transformOrigin = '0 0'; $('stage').style.left = '50%'; $('stage').style.top = '50%'; $('stage').style.transform = 'translate(-50%,-50%) scale(' + k + ')'; $('stage').style.transformOrigin = 'center'; }
 addEventListener('resize', fitStage);
@@ -620,9 +637,9 @@ else {
     window.READY = true;
     if (RENDER) return;
     var last = null; try { last = JSON.parse(localStorage.getItem('knplLed') || 'null'); } catch (x) {}
-    if (Q.has('live')) go('live'); else go(last && SC[last.id] ? last.id : 'hold', last ? last.i : 0);
+    if (Q.has('live')) go('live'); else go(last && SC[last.id] ? last.id : 'hold', last ? last.i : 0, last && last.f, last && last.m);
     requestAnimationFrame(frame);
-    if (BC) BC.postMessage({ cmd: 'state', id: CUR, i: IDX });
+    tell(); if (PREV && BC) BC.postMessage({ cmd: 'ping' });
   });
 }
 </script>

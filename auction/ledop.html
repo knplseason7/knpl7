@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KNPL-7 · LED Wall Operator</title>
+<style>
+@font-face{font-family:Anton;src:url(ledv/fonts/Anton.woff) format('woff')}
+@font-face{font-family:IN;font-weight:600;src:url(ledv/fonts/Inter-SemiBold.woff) format('woff')}
+@font-face{font-family:IN;font-weight:700;src:url(ledv/fonts/Inter-Bold.woff) format('woff')}
+@font-face{font-family:IN;font-weight:800;src:url(ledv/fonts/Inter-ExtraBold.woff) format('woff')}
+:root{--bg:#0d1015;--p1:#141920;--p2:#1a2029;--bd:#252d38;--tx:#cfd6df;--dim:#8a94a3;--on:#e5484d;--live:#3fb950;--gold:#e8b04a;--ac:#e8b04a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font:600 14px IN,'Inter',system-ui,sans-serif;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#app{display:grid;grid-template-rows:56px 1fr;height:100vh}
+/* header */
+header{display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--p1);border-bottom:1px solid var(--bd)}
+header .lg{width:38px;height:40px;background:url(ledv/knpl.png) center/contain no-repeat}
+header h1{font:400 21px Anton;letter-spacing:.03em;color:#e9edf2;line-height:1}
+header h1 small{display:block;font:700 10.5px IN;letter-spacing:.16em;color:var(--dim);margin-top:3px}
+header .sp{flex:1}
+#clock{font:400 26px Anton;letter-spacing:.04em;color:#e9edf2}
+#clock small{font:700 11px IN;color:var(--dim);margin-left:6px;letter-spacing:.1em}
+.pill{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:30px;font:800 12px IN;letter-spacing:.06em;border:1px solid var(--bd);background:var(--p2)}
+.pill i{width:9px;height:9px;border-radius:50%;background:var(--dim)}
+#wall.ok i{background:var(--live);box-shadow:0 0 8px var(--live)}#wall.no{color:#ffb3b5;border-color:#5c2a2d}#wall.no i{background:var(--on)}
+.hb{padding:9px 14px;border-radius:10px;background:var(--p2);border:1px solid var(--bd);font:800 12.5px IN}
+.hb:hover{background:#222a35}
+#openw{background:#1f3a5c;border-color:#2c5282;color:#dce9fb}
+/* body */
+main{display:grid;grid-template-columns:200px 1fr 340px;min-height:0}
+nav{background:var(--p1);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:10px;gap:8px;min-height:0}
+nav button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;flex:1;max-height:92px;padding:10px 12px 10px 18px;border-radius:12px;background:var(--p2);border:1px solid var(--bd);text-align:left;overflow:hidden}
+nav button::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+nav button b{font:400 19px Anton;letter-spacing:.03em;color:#e9edf2}
+nav button span{font:700 11.5px IN;color:var(--dim)}
+nav button em{position:absolute;right:10px;top:9px;font:800 11px IN;font-style:normal;color:var(--dim);border:1px solid var(--bd);border-radius:6px;padding:1px 6px}
+nav button.sel{background:color-mix(in srgb,var(--c) 18%,var(--p2));border-color:color-mix(in srgb,var(--c) 60%,var(--bd))}
+nav button.sel b{color:#fff}
+nav button.air::after{content:'ON AIR';position:absolute;right:9px;bottom:9px;font:800 9.5px IN;letter-spacing:.1em;color:#fff;background:var(--on);padding:2px 6px;border-radius:5px}
+section{display:flex;flex-direction:column;min-height:0;padding:12px 14px}
+.sh{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}
+.sh h2{font:400 26px Anton;letter-spacing:.03em;color:#e9edf2}
+.sh p{color:var(--dim);font:700 12.5px IN}
+#grid{flex:1;min-height:0;display:grid;gap:10px}
+.cd{position:relative;display:flex;flex-direction:column;min-height:0;border-radius:12px;background:var(--p2);border:2px solid var(--bd);overflow:hidden;text-align:left;transition:border-color .15s,transform .1s}
+.cd:hover{border-color:#3a4554}
+.cd:active{transform:scale(.98)}
+.cd .im{flex:1;min-height:0;background:#000 center/cover no-repeat;position:relative}
+.cd .im i{position:absolute;left:6px;top:6px;font:800 9.5px IN;font-style:normal;letter-spacing:.08em;padding:3px 6px;border-radius:5px;background:rgba(13,16,21,.82);color:var(--dim)}
+.cd .im i.v{color:#9cc7ff}.cd .im i.d{color:var(--gold)}.cd .im i.l{color:#7ee787}
+.cd .im u{position:absolute;left:6px;bottom:6px;font:800 9.5px IN;text-decoration:none;padding:3px 6px;border-radius:5px;background:rgba(13,16,21,.82);color:#c9d1d9}
+.cd .tx{padding:7px 9px 8px;flex:none}
+.cd .tx b{display:block;font:800 13.5px IN;color:#e9edf2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd .tx span{display:block;font:700 11px IN;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.cd .tm{position:absolute;right:6px;top:6px;font:800 11px IN;color:#fff;background:rgba(13,16,21,.82);padding:3px 7px;border-radius:5px;font-style:normal}
+.cd.air{border-color:var(--on);box-shadow:0 0 0 1px var(--on),0 0 18px rgba(229,72,77,.25)}
+.cd.air .tx::after{content:'● ON AIR';position:absolute;right:8px;bottom:9px;font:800 10.5px IN;color:var(--on);background:var(--p2);padding-left:6px}
+.cd.nx{border-color:color-mix(in srgb,var(--ac) 70%,var(--bd));border-style:dashed}
+.cd.big .tx b{font-size:16px}
+/* right */
+aside{background:var(--p1);border-left:1px solid var(--bd);display:flex;flex-direction:column;gap:10px;padding:12px;min-height:0}
+.lab{font:800 11px IN;letter-spacing:.16em;color:var(--dim);display:flex;justify-content:space-between}
+#pvw{position:relative;width:100%;aspect-ratio:5/4;border-radius:10px;overflow:hidden;background:#000;border:2px solid var(--on);flex:none}
+#pvw iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+#now{font:400 22px Anton;letter-spacing:.02em;color:#fff;line-height:1.1;min-height:24px}
+#bar{height:6px;border-radius:4px;background:var(--p2);overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--on);transition:width .9s linear}
+#left{font:700 12px IN;color:var(--dim);margin-top:-4px}
+#step{display:none;gap:8px;align-items:stretch}
+#step.on{display:flex}
+#step button{flex:1;padding:14px 0;border-radius:10px;background:var(--p2);border:1px solid var(--bd);font:800 16px IN}
+#step button.nx2{flex:1.6;background:#2a2412;border-color:#5a4a1e;color:#f3d48a}
+#step b{display:flex;align-items:center;justify-content:center;min-width:64px;font:400 20px Anton;color:#fff}
+#next{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:var(--p2);border:1px dashed #4a3f22}
+#next .t{flex:1;min-width:0}
+#next .t b{display:block;font:800 13.5px IN;color:#e9edf2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#next .t span{font:700 11px IN;color:var(--dim)}
+#next .th{width:62px;height:50px;border-radius:7px;background:#000 center/cover;flex:none}
+#take{padding:12px 14px;border-radius:10px;background:var(--gold);color:#1a1405;font:800 14px IN}
+.sp2{flex:1}
+.big3{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big3 button{padding:13px 8px;border-radius:12px;font:800 14px IN;border:1px solid var(--bd);background:var(--p2)}
+#bLive{grid-column:1/3;padding:17px 8px;background:#173a22;border-color:#2c6a3c;color:#b6f0c2;font-size:17px;letter-spacing:.04em}
+#bLive.air{background:var(--live);color:#06210f;border-color:var(--live)}
+#bBlack{color:#ffb3b5;border-color:#4b2427}
+.keys{font:700 10.5px IN;color:var(--dim);line-height:1.6;text-align:center}
+.keys kbd{background:var(--p2);border:1px solid var(--bd);border-radius:4px;padding:0 5px;font:800 10px IN;color:var(--tx)}
+#warm{min-width:150px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#2a2f38;border:1px solid var(--bd);padding:10px 16px;border-radius:10px;font:800 13px IN;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="lg"></div><h1>LED WALL OPERATOR<small>KNPL-7 MEGA AUCTION · 800 × 640</small></h1>
+    <div class="sp"></div>
+    <div class="pill" id="wall"><i></i><span>Wall not open</span></div>
+    <button class="hb" id="warm" title="Downloads all videos now so they start instantly">⬇ Prepare videos</button>
+    <button class="hb" id="openw">⧉ Open LED window</button>
+    <div id="clock">--:--<small>IST</small></div>
+  </header>
+  <main>
+    <nav id="tabs"></nav>
+    <section><div class="sh"><h2 id="tt"></h2><p id="ts"></p></div><div id="grid"></div></section>
+    <aside>
+      <div class="lab"><span>ON THE WALL</span><span id="elap"></span></div>
+      <div id="pvw"><iframe id="pv" src="led.html?preview=1" title="Wall preview"></iframe></div>
+      <div id="now">–</div>
+      <div id="bar"><i></i></div><div id="left"></div>
+      <div id="step"><button id="sPrev">◀</button><b id="sIdx">1/16</b><button class="nx2" id="sNext">NEXT ▶</button></div>
+      <div class="lab" style="margin-top:2px"><span>UP NEXT</span><span>Enter ↵</span></div>
+      <div id="next"><div class="th" id="nTh"></div><div class="t"><b id="nT">–</b><span id="nS"></span></div><button id="take">TAKE</button></div>
+      <div class="sp2"></div>
+      <div class="big3"><button id="bLive">● LIVE AUCTION</button><button id="bHold">HOLD LOOP</button><button id="bBlack">BLACK</button></div>
+      <div class="keys"><kbd>1</kbd>–<kbd>6</kbd> tabs · <kbd>Space</kbd>/<kbd>→</kbd> next · <kbd>←</kbd> back · <kbd>Enter</kbd> take · <kbd>L</kbd> live · <kbd>B</kbd> black</div>
+    </aside>
+  </main>
+</div>
+<div id="toast"></div>
+<script>
+var $ = function (i) { return document.getElementById(i); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+/* cue: [scene, title, sub, time, kind, clipFile, mode]  kind: d design · v video · l live · s step */
+function D(id, t, s, tm, k) { return { id: id, t: t, s: s, tm: tm || '', k: k || 'd', th: 'ledv/th/d_' + id + '.jpg' }; }
+function V(f, t, s, tm, m) { return { id: 'clip', f: f + '.mp4', t: t, s: s, tm: tm || '', k: 'v', m: m || 'once', th: 'ledv/th/' + f + '.jpg' }; }
+var TABS = [
+  { k: 'before', n: 'Before Show', tm: '7.00 – 8.00 AM', c: '#4a8fe7', ic: '①', d: 'Guests arriving, registration and breakfast. Leave a loop running.', q: [
+    D('hold', 'Holding loop · Welcome', 'KNPL-7 Mega Auction · taglines', '7.00'),
+    V('01_Preshow_Welcome_Loop_40s', 'Preshow Welcome', '16 franchises · one crown', '7.00', 'loop'),
+    V('05_Code_of_Conduct_Loop_30s', 'Code of Conduct', 'Loop · for teams at the tables', '7.30', 'loop'),
+    V('06_How_The_Auction_Works_Loop_30s', 'How the Auction Works', 'Loop · rules in short', '7.30', 'loop'),
+    D('brk_breakfast', 'Breakfast', 'Opening Meeting at 8.00', '7.45'),
+    V('10_Countdown_We_Begin_In_10min', 'We Begin In · 10 min', 'Start at 7.50 sharp', '7.50'),
+    D('count', 'Countdown to 8.00', 'Live clock to the opening', '7.45')] },
+  { k: 'open', n: 'Opening Meeting', tm: '8.00 – 8.45 AM', c: '#e8b04a', ic: '②', d: 'Follow the agenda. Steps (→) move owner cards, team videos and pledge lines.', q: [
+    D('open', 'Opening Title', 'Design · plays once, holds', '8.00'), V('02_Opening_Title_14s', 'Opening Title', 'Video · 14 s', '8.00'),
+    D('seg_intro', 'Introduction', 'Ajaya Ghosh C I', '8.00'), D('seg_welcome', 'Welcome Speech', 'Unnikrishnan S', '8.03'),
+    D('seg_owners', 'Introducing the Owners', 'Title plate', '8.07'), V('03_Owners_Intro_Title_8s', 'Meet the Owners', 'Video · 8 s', '8.07'),
+    D('owners', 'Owner Cards', '16 owners · → next', '8.07', 's'), V('04_All_16_Teams_Intro_Reel_112s', 'All 16 Teams Reel', 'Video · 1 min 52 s', '8.07'),
+    { id: 'tclip', t: 'Team Intro Videos', s: '16 teams · → next team', tm: '8.07', k: 's', th: 'ledv/th/04_TeamIntro_11_Madhura_Mavericks_7s.jpg' },
+    D('seg_jersey', 'Jersey Unveiling', 'Team Owners', '8.17'), D('jersey', 'Jersey Team Cards', '16 teams · → next', '8.17', 's'),
+    D('seg_guest', 'Chief Guest', 'Shri Ajay Thampy', '8.22'), D('seg_jolly', 'Welcoming Mr. Jolly', 'Takshan Creations', '8.25'), D('seg_felic', 'Felicitation', 'Mr. Jolly', '8.27'),
+    D('seg_troph', 'Trophy · Title', 'Ever-Rolling Trophy', '8.30'), D('trophy', 'TROPHY REVEAL', 'Press as the cloth comes off', '8.30'),
+    D('seg_journ', 'KNPL Journey · Title', 'Presenting the journey', '8.34'), D('journey', 'Journey Numbers', 'Loop while presenting', '8.34'),
+    D('seg_pledg', 'Pledge · Title', 'KNPL family pledge', '8.38'), D('pledge', 'Pledge Lines', '6 lines · → next line', '8.38', 's'),
+    D('seg_words', 'A Few Words', 'Chief Guest · Mr. Jolly', '8.40')] },
+  { k: 'auction', n: 'Auction', tm: '8.45 AM – 5.30 PM', c: '#3fb950', ic: '③', d: 'Start, then LIVE. Round and SOLD clips return to LIVE by themselves.', q: [
+    D('go', 'Auction Begins', 'Design · 10 s · then LIVE', '8.45'), V('13_Auction_Begins_Countdown_12s', 'Auction Begins', 'Video · 12 s → LIVE', '8.45', 'back'),
+    { id: 'live', t: 'LIVE AUCTION', s: 'Follows XBID by itself', tm: '8.45', k: 'l', th: 'ledv/th/d_go.jpg', big: 1 },
+    V('14_Round_1_dominators_6s', 'Round 1 · Dominators', '6 s → back to LIVE', '', 'back'), V('14_Round_1_rising_stars_6s', 'Round 1 · Rising Stars', '6 s → back to LIVE', '', 'back'),
+    V('14_Round_1_conquerors_6s', 'Round 1 · Conquerors', '6 s → back to LIVE', '', 'back'), V('14_Round_2_second_call_6s', 'Round 2 · Second Call', '6 s → back to LIVE', '', 'back'),
+    V('14_Round_3_squad_completion_6s', 'Round 3 · Squad Completion', '6 s → back to LIVE', '', 'back'), V('14_Round_4_closed_cash_bid_6s', 'Round 4 · Closed Cash Bid', '6 s → back to LIVE', '', 'back'),
+    V('17_SOLD_Stinger_4s', 'SOLD! stinger', '4 s → back to LIVE', '', 'back'), V('18_UNSOLD_Stinger_3s', 'UNSOLD stinger', '3 s → back to LIVE', '', 'back'),
+    V('16_Technical_Pause_Loop_15s', 'Technical Pause', 'Please stay with us · loop', '', 'loop'), V('06_How_The_Auction_Works_Loop_30s', 'How the Auction Works', 'Loop', '', 'loop')] },
+  { k: 'breaks', n: 'Breaks', tm: 'Tea · Lunch · Pauses', c: '#2bb3a3', ic: '④', d: 'Break screens. Press LIVE AUCTION when bidding restarts.', q: [
+    D('brk_tea1', 'Tea Break', 'Resumes 11.15 AM', '11.00'), V('07_Break_Tea_Loop_20s', 'Tea Break', 'Video loop', '11.00', 'loop'),
+    D('brk_lunch', 'Lunch Break', 'Resumes 1.45 PM', '1.00'), V('08_Break_Lunch_Loop_20s', 'Lunch Break', 'Video loop', '1.00', 'loop'),
+    D('brk_tea2', 'Tea Break', 'Resumes 3.45 PM', '3.30'), V('09_Break_Short_Loop_20s', 'Short Break', 'Video loop', '', 'loop'),
+    V('12_Countdown_Resuming_15min', 'Resuming In · 15 min', 'Countdown · then hold', ''), V('11_Countdown_Resuming_05min', 'Resuming In · 5 min', 'Countdown · then hold', ''),
+    V('16_Technical_Pause_Loop_15s', 'Technical Pause', 'Loop', '', 'loop')] },
+  { k: 'close', n: 'Closing', tm: '5.30 PM onwards', c: '#9b7ae0', ic: '⑤', d: 'Closing meeting, group photo, thank you.', q: [
+    D('seg_closing', 'Closing Meeting', 'Title plate', '5.30'), D('photo', 'Group Photo', 'Design · calm backdrop', '6.00'), V('19_Group_Photo_Loop_12s', 'Group Photo', 'Video loop', '6.00', 'loop'),
+    D('thanks', 'Thank You', 'Design loop', 'End'), V('20_Closing_Thank_You_24s', 'Thank You', 'Video · 24 s, holds', 'End'),
+    { id: 'black', t: 'Black', s: 'Screen off', tm: '', k: 'd', th: '' }] },
+  { k: 'lib', n: 'Video Library', tm: 'All clips', c: '#7d8590', ic: '⑥', d: 'Every clip, including each team’s intro. Click to play once.', q: [] }
+];
+['01_Preshow_Welcome_Loop_40s|l', '02_Opening_Title_14s', '03_Owners_Intro_Title_8s', '04_All_16_Teams_Intro_Reel_112s', '05_Code_of_Conduct_Loop_30s|l', '06_How_The_Auction_Works_Loop_30s|l', '07_Break_Tea_Loop_20s|l', '08_Break_Lunch_Loop_20s|l', '09_Break_Short_Loop_20s|l', '10_Countdown_We_Begin_In_10min', '11_Countdown_Resuming_05min', '12_Countdown_Resuming_15min', '13_Auction_Begins_Countdown_12s|b', '14_Round_1_conquerors_6s|b', '14_Round_1_dominators_6s|b', '14_Round_1_rising_stars_6s|b', '14_Round_2_second_call_6s|b', '14_Round_3_squad_completion_6s|b', '14_Round_4_closed_cash_bid_6s|b', '15_Live_Frame_Loop_18s|l', '16_Technical_Pause_Loop_15s|l', '17_SOLD_Stinger_4s|b', '18_UNSOLD_Stinger_3s|b', '19_Group_Photo_Loop_12s|l', '20_Closing_Thank_You_24s']
+  .concat(['01_Devils_of_Chithrakoot', '02_Ayodhya_Warriors', '03_Spartans_of_Nalanda', '04_Mighty_Mithilas', '05_Kalinga_United', '06_Kurukshetra_Yodhas', '07_Jaguars_of_Jhansi', '08_Knights_of_Kanchi', '09_Kombans_of_Pataleeputhra', '10_Kaaliyanz_of_Dwaraka', '11_Madhura_Mavericks', '12_Panchaala_Panthers', '13_Gandhara_Giants', '14_Vamos_Vrindavan', '15_Guardians_of_Kamboja', '16_Varahas_of_Vijayanagara'].map(function (x) { return '04_TeamIntro_' + x + '_7s'; }))
+  .forEach(function (x) { var p = x.split('|'), f = p[0], m = p[1] === 'l' ? 'loop' : p[1] === 'b' ? 'back' : 'once', nm = f.replace(/^\d+_/, '').replace(/_\d+(s|min)$/, '').replace(/TeamIntro_\d+_/, '').replace(/_/g, ' ');
+    TABS[5].q.push(V(f, nm, (m === 'loop' ? 'Loop' : m === 'back' ? 'Then back to LIVE' : 'Plays once, holds') + ' · ' + (f.match(/_(\d+(s|min))$/) || ['', ''])[1], '', m)); });
+var LBL = { owners: 'Owner', jersey: 'Team', pledge: 'Line', tclip: 'Team' }, NSTEP = { owners: 16, jersey: 16, pledge: 6, tclip: 16 };
+
+/* state */
+var BC = new BroadcastChannel('knpl-led'), TAB = +(localStorage.getItem('knplOpTab') || 0), ON = { id: null, i: 0, f: '' }, LASTP = 0, ONAT = Date.now();
+function send(m) { BC.postMessage(m); }
+function key(c) { return c.id + '|' + (c.f || ''); }
+function isOn(c) { return c.id === ON.id && (c.f || '') === (ON.f || '') || (c.id === 'tclip' && ON.id === 'tclip'); }
+function take(c) { if (!c) return; send({ cmd: 'go', id: c.id, i: 0, f: c.f, m: c.m }); ON = { id: c.id, i: 0, f: c.f || '' }; ONAT = Date.now(); paint(); toast('On the wall: ' + c.t); }
+function toast(t) { var e = $('toast'); e.textContent = t; e.className = 'on'; clearTimeout(e._t); e._t = setTimeout(function () { e.className = ''; }, 1400); }
+function findOn() { for (var a = 0; a < 5; a++) for (var b = 0; b < TABS[a].q.length; b++) if (isOn(TABS[a].q[b])) return [a, b]; return null; }
+function upNext() {
+  var p = findOn(), t = TAB === 5 ? null : TAB;
+  if (p && (t == null || p[0] === t)) { var q = TABS[p[0]].q; for (var j = p[1] + 1; j < q.length; j++) if (!isOn(q[j])) return q[j]; return TABS[Math.min(4, p[0] + 1)].q[0]; }
+  return TABS[t == null ? 0 : t].q[0];
+}
+
+/* paint */
+function tabs() {
+  var p = findOn();
+  $('tabs').innerHTML = TABS.map(function (t, i) { return '<button style="--c:' + t.c + '" class="' + (i === TAB ? 'sel' : '') + (p && p[0] === i ? ' air' : '') + '" data-t="' + i + '"><em>' + (i + 1) + '</em><b>' + esc(t.n) + '</b><span>' + esc(t.tm) + '</span></button>'; }).join('');
+  $('tabs').querySelectorAll('button').forEach(function (b) { b.onclick = function () { TAB = +b.dataset.t; localStorage.setItem('knplOpTab', TAB); paint(); }; });
+}
+function grid() {
+  var t = TABS[TAB], q = t.q, n = q.length, g = $('grid'), W2 = g.clientWidth, H2 = g.clientHeight, best = 1;
+  for (var c = 1; c <= 9; c++) { var r = Math.ceil(n / c), cw = (W2 - (c - 1) * 10) / c, ch = (H2 - (r - 1) * 10) / r, im = ch - 46; if (im / cw <= .8 + 1e-6 || c === 9) { best = c; if (im > 30) break; } }
+  // prefer card where image is about 5:4 and as large as possible
+  var bc = 1, bs = 0; for (c = 1; c <= 9; c++) { r = Math.ceil(n / c); cw = (W2 - (c - 1) * 10) / c; ch = (H2 - (r - 1) * 10) / r; var iw = Math.min(cw, (ch - 46) * 1.25), sc = iw * iw * n; if (iw > 40 && sc > bs) { bs = sc; bc = c; } }
+  g.style.gridTemplateColumns = 'repeat(' + bc + ',minmax(0,1fr))'; g.style.gridTemplateRows = 'repeat(' + Math.ceil(n / bc) + ',minmax(0,1fr))';
+  $('tt').textContent = t.n; $('ts').textContent = t.d; $('grid').style.setProperty('--ac', t.c); document.documentElement.style.setProperty('--ac', t.c);
+  var nx = upNext();
+  g.innerHTML = q.map(function (c, i) {
+    var badge = c.k === 'v' ? '<i class="v">VIDEO</i>' : c.k === 'l' ? '<i class="l">LIVE</i>' : c.k === 's' ? '<i class="d">STEP →</i>' : '<i class="d">DESIGN</i>';
+    var mode = c.m === 'loop' ? '<u>⟳ LOOP</u>' : c.m === 'back' ? '<u>↩ LIVE</u>' : '';
+    return '<button class="cd' + (isOn(c) ? ' air' : '') + (nx === c && !isOn(c) ? ' nx' : '') + (c.big ? ' big' : '') + '" data-i="' + i + '"><div class="im" style="background-image:url(' + (c.th || '') + ')' + (c.id === 'live' ? ';background-color:#0c2a16' : '') + '">' + badge + mode + (c.tm ? '<em class="tm">' + esc(c.tm) + '</em>' : '') + '</div><div class="tx"><b>' + esc(c.t) + '</b><span>' + esc(c.s) + '</span>' + '' + '</div></button>';
+  }).join('');
+  g.querySelectorAll('.cd').forEach(function (b) { b.onclick = function () { take(q[+b.dataset.i]); }; });
+}
+function side() {
+  var p = findOn(), c = p ? TABS[p[0]].q[p[1]] : null, nm = ON.id === 'clip' && !c ? ON.f.replace(/\.mp4$/, '').replace(/_/g, ' ') : c ? c.t : ON.id ? ON.id : '–';
+  if (ON.id === 'tclip') nm = 'Team Intro Videos';
+  $('now').textContent = nm;
+  var st = NSTEP[ON.id]; $('step').className = st ? 'on' : ''; if (st) $('sIdx').textContent = (LBL[ON.id] || '') + ' ' + ((ON.i || 0) + 1) + '/' + st;
+  $('bLive').className = ON.id === 'live' ? 'air' : '';
+  var nx = upNext(); $('nT').textContent = nx ? nx.t : '–'; $('nS').textContent = nx ? (nx.tm ? nx.tm + ' · ' : '') + nx.s : ''; $('nTh').style.backgroundImage = nx && nx.th ? 'url(' + nx.th + ')' : 'none';
+}
+function paint() { tabs(); grid(); side(); }
+
+/* wall messages */
+BC.onmessage = function (e) {
+  var m = e.data;
+  if (m.cmd === 'state') { var ch = m.id !== ON.id || (m.f || '') !== (ON.f || ''); ON = { id: m.id, i: m.i || 0, f: m.f || '' }; if (ch) ONAT = Date.now(); LASTP = Date.now(); paint(); }
+  else if (m.cmd === 'prog') { LASTP = Date.now(); if (m.d > 0) { $('bar').firstChild.style.width = Math.min(100, m.t / m.d * 100) + '%'; var l = Math.max(0, m.d - m.t); $('left').textContent = (ON.f && /loop/i.test(ON.f) ? 'Loop · ' : '') + Math.floor(l / 60) + ':' + ('0' + Math.floor(l % 60)).slice(-2) + ' left'; } else { $('bar').firstChild.style.width = '0'; $('left').textContent = ON.id === 'live' ? 'Following XBID' : ''; } }
+};
+setInterval(function () {
+  var ok = Date.now() - LASTP < 3500, w = $('wall'); w.className = 'pill ' + (ok ? 'ok' : 'no'); w.querySelector('span').textContent = ok ? 'Wall connected' : 'Wall not open';
+  var d = new Date(), ist = new Date(d.getTime() + (330 + d.getTimezoneOffset()) * 60000), h = ist.getHours(), mi = ist.getMinutes(), s2 = ist.getSeconds();
+  $('clock').innerHTML = ((h % 12) || 12) + ':' + ('0' + mi).slice(-2) + ':' + ('0' + s2).slice(-2) + '<small>' + (h < 12 ? 'AM' : 'PM') + ' IST</small>';
+  var el2 = Math.floor((Date.now() - ONAT) / 1000); $('elap').textContent = ON.id ? 'on for ' + Math.floor(el2 / 60) + ':' + ('0' + el2 % 60).slice(-2) : '';
+  if (!ok) send({ cmd: 'ping' });
+}, 1000);
+
+/* controls */
+$('openw').onclick = function () { window.open('led.html', 'knplled', 'popup,width=800,height=640'); toast('Drag the new window to the LED wall, then double-click it for full screen'); };
+$('sNext').onclick = function () { send({ cmd: 'step', d: 1 }); }; $('sPrev').onclick = function () { send({ cmd: 'step', d: -1 }); };
+$('take').onclick = function () { take(upNext()); };
+$('bLive').onclick = function () { take({ id: 'live', t: 'LIVE AUCTION' }); };
+$('bHold').onclick = function () { take(TABS[0].q[0]); };
+$('bBlack').onclick = function () { take({ id: 'black', t: 'Black' }); };
+document.addEventListener('keydown', function (e) {
+  if (e.altKey || e.ctrlKey || e.metaKey) return; var k = e.key;
+  if (k >= '1' && k <= '6') { TAB = +k - 1; localStorage.setItem('knplOpTab', TAB); paint(); }
+  else if (k === ' ' || k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); if (NSTEP[ON.id]) send({ cmd: 'step', d: 1 }); else toast('Nothing to step – use Enter for the next cue'); }
+  else if (k === 'ArrowLeft' || k === 'PageUp') send({ cmd: 'step', d: -1 });
+  else if (k === 'Enter') { e.preventDefault(); take(upNext()); }
+  else if (k === 'l' || k === 'L') $('bLive').click();
+  else if (k === 'b' || k === 'B') $('bBlack').click();
+  else if (k === 'h' || k === 'H') $('bHold').click();
+});
+$('warm').onclick = function () {
+  var fs = []; TABS[5].q.forEach(function (c) { fs.push('ledv/clips/' + c.f); }); fs.push('ledv/clips/15_Live_Frame_Overlay_transparent.png');
+  var done = 0, b = $('warm'); b.disabled = true;
+  (function nx() { if (done >= fs.length) { b.textContent = '✓ Videos ready'; b.style.color = '#7ee787'; b.disabled = false; return; } b.textContent = '⬇ Preparing ' + Math.round(done / fs.length * 100) + '%'; fetch(fs[done]).then(function (r) { return r.blob(); }).catch(function () {}).then(function () { done++; nx(); }); })();
+};
+addEventListener('resize', grid);
+paint(); send({ cmd: 'ping' });
+</script>
+</body>
+</html>
