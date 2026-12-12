@@ -66,6 +66,7 @@ main{max-width:1280px;margin:0 auto;padding:12px 16px calc(84px + env(safe-area-
 .own button{display:flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:999px;background:var(--card2);font-size:12px;font-weight:600}
 .own button.me{outline:1px solid var(--gold)}
 .live{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--mute)}.live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(18,204,126,.6);animation:pl 2s infinite}@keyframes pl{70%{box-shadow:0 0 0 8px rgba(18,204,126,0)}100%{box-shadow:0 0 0 0 rgba(18,204,126,0)}}
+.rch{background:rgba(247,184,58,.16);color:var(--gold)}.rbtn{background:linear-gradient(135deg,#12cc7e,#0aa564);color:#04210f;border:0;font-weight:800}
 .gb{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(18,204,126,.15);color:var(--green);font-size:10.5px;font-weight:800;vertical-align:2px}
 .green{display:flex;align-items:center;gap:12px;border-color:rgba(18,204,126,.45)!important;background:rgba(18,204,126,.1)!important}.green .e{font-size:30px}
 .nudge{border-color:rgba(18,204,126,.4)!important;background:rgba(18,204,126,.07)!important}
@@ -182,7 +183,9 @@ const byId = (id) => (B ? B.people.find((p) => p.id === id) : null);
 const isDrv = (p) => p.mode === 'car' || p.mode === 'bike';
 const free = (p) => Math.max(0, (p.cap || 0) - (p.riders || []).length);
 const isGreen = (p) => !!p && ((isDrv(p) && (p.riders || []).length > 0) || (p.mode === 'need' && !!p.with));
-const gb = (p) => (isGreen(p) ? '<span class="gb">🌱 Green</span>' : '');
+const rb = (p) => (p && p.rc ? '<span class="gb rch">✅ Reached</span>' : '');
+const gb = (p) => rb(p) + (isGreen(p) ? '<span class="gb">🌱 Green</span>' : '');
+const hhmm = (t) => new Date(t).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 const whenTxt = (p) => [p.date ? p.date.replace(', ', ' ') : '', p.time].filter(Boolean).join(' · ');
 
 let SIG = '';
@@ -199,8 +202,8 @@ function draw() {
   if (!B) return;
   const P = B.people, cnt = { drv: 0, seats: 0, need: 0, own: 0 };
   P.forEach((p) => { if (isDrv(p)) { cnt.drv++; cnt.seats += free(p); } else if (p.mode === 'need' && !p.with) cnt.need++; else if (p.mode === 'own' || !p.mode) cnt.own++; });
-  const gN = P.filter(isGreen).length;
-  $('gl').innerHTML = gN ? `🌱 ${gN} Green Traveller${gN > 1 ? 's' : ''} so far · pool a ride to join them` : '🌱 Pool a ride, earn the Green Traveller badge';
+  const gN = P.filter(isGreen).length, rN = P.filter((p) => p.rc).length;
+  $('gl').innerHTML = (rN ? `✅ <b style="color:var(--gold)">${rN} reached the venue</b> · ` : '') + (gN ? `🌱 ${gN} Green Traveller${gN > 1 ? 's' : ''} so far · pool a ride to join them` : '🌱 Pool a ride, earn the Green Traveller badge');
   const tiles = [['drv', cnt.drv, 'Cars & bikes', ''], ['seats', cnt.seats, 'Seats free', 'g'], ['need', cnt.need, 'Need a ride', 'y'], ['own', cnt.own, 'Own way', '']];
   $('stats').innerHTML = tiles.map((t) => `<button class="st ${t[3]}${F.kind === t[0] ? ' on' : ''}" data-k="${t[0]}"><b>${t[1]}</b><span>${t[2]}</span></button>`).join('');
   $('stats').querySelectorAll('.st').forEach((b) => (b.onclick = () => { F.kind = F.kind === b.dataset.k ? '' : b.dataset.k; draw(); }));
@@ -225,10 +228,10 @@ function draw() {
       h += `<button class="row${d.id === me ? ' me' : ''}" data-id="${d.id}">${av(d)}<div class="i"><div class="n">${d.mode === 'bike' ? '🏍️' : '🚗'} ${esc(d.name)}${gb(d)}</div><div class="d">${esc(whenTxt(d) || 'Time not set')}${d.pick ? ' <i>· ' + esc(d.pick) + '</i>' : ''}${d.ret ? ' <i>· ↩ return</i>' : ''}</div></div>${f ? `<span class="tag car">${f} seat${f > 1 ? 's' : ''} free</span>` : '<span class="tag full">Full</span>'}</button>`;
       if (riders.length) h += `<div class="riders"><span class="stk">${riders.map((r) => av(r, 's')).join('')}</span>with ${riders.map((r) => esc(first(r.name))).join(', ')} <span class="gb">🌱</span></div>`;
     });
-    need.forEach((p) => { h += `<button class="row${p.id === me ? ' me' : ''}" data-id="${p.id}">${av(p)}<div class="i"><div class="n">🙋 ${esc(p.name)}</div><div class="d">${esc(whenTxt(p) || 'Time flexible')}${p.pick ? ' <i>· ' + esc(p.pick) + '</i>' : ''}</div></div><span class="tag need">Needs a ride</span></button>`; });
+    need.forEach((p) => { h += `<button class="row${p.id === me ? ' me' : ''}" data-id="${p.id}">${av(p)}<div class="i"><div class="n">🙋 ${esc(p.name)}${rb(p)}</div><div class="d">${esc(whenTxt(p) || 'Time flexible')}${p.pick ? ' <i>· ' + esc(p.pick) + '</i>' : ''}</div></div><span class="tag need">Needs a ride</span></button>`; });
     h += '</section>';
   });
-  if (owns.length) h += `<section class="ar"><h3>👍 Coming on their own <small>${owns.length}</small></h3><div class="help" style="margin:0 0 8px">Sharing a car or bike with someone? Tap your name, mark it, and earn 🌱 Green Traveller.</div><div class="own" style="border:0;margin:0;padding-top:0">${owns.map((p) => `<button data-id="${p.id}" class="${p.id === me ? 'me' : ''}">${av(p, 's')}${esc(p.name)}</button>`).join('')}</div></section>`;
+  if (owns.length) h += `<section class="ar"><h3>👍 Coming on their own <small>${owns.length}</small></h3><div class="help" style="margin:0 0 8px">Sharing a car or bike with someone? Tap your name, mark it, and earn 🌱 Green Traveller.</div><div class="own" style="border:0;margin:0;padding-top:0">${owns.map((p) => `<button data-id="${p.id}" class="${p.id === me ? 'me' : ''}">${av(p, 's')}${esc(p.name)}${p.rc ? ' ✅' : ''}</button>`).join('')}</div></section>`;
   $('board').innerHTML = h || '<div class="empty">No one matches. Clear the search or filters.</div>';
   $('board').querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => openPerson(b.dataset.id)));
   foot();
@@ -242,8 +245,9 @@ function foot() {
   const ride = ME.ride, plan = !t ? 'No plan yet' : t.mode === 'own' ? '👍 Own way' : t.mode === 'need' ? (ride && ride.role === 'rider' ? '✅ Riding with ' + first(ride.name) : '🙋 Needs a ride') : (t.mode === 'bike' ? '🏍️ Bike' : '🚗 Car') + ' · ' + (ride && ride.role === 'driver' ? ride.riders.length : 0) + ' joined';
   const mp = byId(me.id) || { mode: t && t.mode, riders: ride && ride.role === 'driver' ? ride.riders : [], with: ride && ride.role === 'rider' ? ride.id : '' }, gr = isGreen(mp);
   const tip = gr ? '🌱 <b style="color:var(--green)">Green Traveller</b>' : t && t.mode === 'own' ? '🤝 Pooling with someone? <b>Mark it</b>' : t && t.mode === 'need' ? '🔍 Find a seat to earn 🌱' : t && (t.mode === 'car' || t.mode === 'bike') ? '🌱 Take a rider to earn the badge' : '';
-  $('foot').innerHTML = `${av(me)}<div class="t"><b>${esc(first(me.name))}</b> · ${esc(plan)}<br>${tip ? tip + ' · ' : ''}👕 <b>${esc(ME.size || '–')}</b></div><button class="btn g" id="myBtn">My plan</button>`;
+  $('foot').innerHTML = `${av(me)}<div class="t"><b>${esc(first(me.name))}</b> · ${esc(plan)}<br>${tip ? tip + ' · ' : ''}👕 <b>${esc(ME.size || '–')}</b></div>${r && r.status === 'in' ? (ME.reached ? `<span class="gb rch" style="margin:0">✅ Reached ${esc(hhmm(ME.reached))}</span>` : `<button class="btn rbtn" id="rcBtn">📍 Reached venue</button>`) : ''}<button class="btn g" id="myBtn">My plan</button>`;
   $('myBtn').onclick = () => openPerson(me.id);
+  if ($('rcBtn')) $('rcBtn').onclick = () => reach();
 }
 
 /* ---------- sheet */
@@ -318,6 +322,10 @@ async function confirmJoin(d, over) {
 }
 async function leave() { try { await api({ fn: 'leave', token: TOK }); await loadMe(); await load(); toast('Seat released'); mySheet(); } catch (e) { toast(e.message); } }
 
+async function reach(undo) {
+  try { ME = await api({ fn: 'reached', token: TOK, undo: !!undo }); await load(); foot(); toast(undo ? 'Reached mark removed' : '✅ Marked – you have reached the venue'); if (OPEN === (ME.me && ME.me.id)) mySheet(); }
+  catch (e) { toast(/went wrong/i.test(e.message) ? 'This option is being switched on – please try again in a few minutes.' : e.message); }
+}
 function mySheet() {
   const me = ME.me, p = byId(me.id) || Object.assign({ name: me.name, id: me.id, pic: me.pic, roles: me.roles, team: me.team }, {});
   const t = (ME.resp && ME.resp.travel) || {}, ride = ME.ride;
@@ -325,6 +333,9 @@ function mySheet() {
   if (ride && ride.role === 'rider') rideBox = `<div class="box"><div class="k">YOUR RIDE</div><div class="ride">${av(ride, 's')}<div style="flex:1">With <b>${esc(ride.name)}</b> ${ride.mode === 'bike' ? '🏍️' : '🚗'}</div></div><div class="btns" style="grid-template-columns:1fr 1fr"><a class="btn gr" href="https://wa.me/91${esc(ride.ph)}" target="_blank" rel="noopener">💬 WhatsApp</a><button class="btn" id="lv">Leave ride</button></div></div>`;
   if (ride && ride.role === 'driver' && ride.riders.length) rideBox = `<div class="box"><div class="k">RIDING WITH YOU</div>${ride.riders.map((r) => `<div class="ride" style="margin:6px 0">${av(r, 's')}<div style="flex:1">${esc(r.name)}</div><a class="btn gr" style="padding:7px 10px" href="https://wa.me/91${esc(r.ph)}" target="_blank" rel="noopener">💬</a></div>`).join('')}</div>`;
   let h = head(p, 'Your plan · ' + [roleOf(p), p.team || 'Committee'].join(' · ')) + planBox(Object.assign({}, p, { mode: t.mode, area: t.area, date: t.date, time: t.time, pick: t.pick && t.pick.lb ? 'near ' + t.pick.lb.split(',')[0] : t.note, ret: t.ret, cap: t.mode === 'bike' ? 1 : t.mode === 'car' ? (t.seats || 0) : 0, riders: ride && ride.role === 'driver' ? ride.riders.map((r) => r.id) : [], km: t.rt ? t.rt.km : 0, min: t.rt ? t.rt.min : 0 })) + rideBox + '<div id="rtb"></div>';
+  if (ME.resp && ME.resp.status === 'in') h += ME.reached
+    ? `<div class="box green"><span class="e">✅</span><div style="flex:1"><b style="color:var(--green)">Reached the venue at ${esc(hhmm(ME.reached))}</b><div class="help" style="margin:0">Welcome to Chola Farm Resorts. Please report at the desk.</div></div><button class="btn" id="rcU" style="padding:6px 10px;font-size:12px">Undo</button></div>`
+    : `<div class="box nudge"><b>📍 Reached the venue?</b><div class="help" style="margin:2px 0 8px">Tap once you arrive at Chola Farm Resorts. Everyone can see you are here.</div><button class="btn rbtn w" id="rcM">📍 I have reached the venue</button></div>`;
   const gr = (ride && ride.role === 'rider') || (ride && ride.role === 'driver' && ride.riders.length > 0);
   if (gr) h += `<div class="box green"><span class="e">🌱</span><div><b style="color:var(--green)">You're a Green Traveller!</b><div class="help" style="margin:0">Sharing your ride saves fuel, money and parking. Thank you.</div></div></div>`;
   else if (t.mode === 'own') h += `<div class="box nudge"><b>🤝 Coming with a friend?</b><div class="help" style="margin:2px 0 8px">If you are sharing a car or bike with someone, mark it – you earn the 🌱 <b>Green Traveller</b> badge and the count stays correct.</div><div class="btns" style="margin:0"><button class="btn gr w" id="pool">🤝 I'm riding with someone</button><button class="btn w" id="drv">🚗 I'm driving – add my car / bike</button></div></div>`;
@@ -335,6 +346,8 @@ function mySheet() {
   h += `<div class="btns"><button class="btn w" id="out" style="background:none">Sign out</button></div>`;
   sheet(h);
   if ($('lv')) $('lv').onclick = leave;
+  if ($('rcM')) $('rcM').onclick = () => reach();
+  if ($('rcU')) $('rcU').onclick = () => reach(true);
   $('chg').onclick = () => editPlan();
   if ($('pool')) $('pool').onclick = pickPool;
   if ($('drv')) $('drv').onclick = () => editPlan('car');
