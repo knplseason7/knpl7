@@ -621,15 +621,15 @@ async function renderDesigns() {
   if (DESIGN_IMG) { const a = el('a'), im = el('img'); im.src = DESIGN_IMG; im.alt = 'Final design'; a.href = DESIGN_IMG; a.download = 'KNPL-7 final jersey design.jpg'; a.append(im); box.append(a); }
 }
 const FIX_BASE = 'https://knplseason7.github.io/knpl7-fixture/?v=16';
-const LIVE_URL = 'https://knplseason7.github.io/knpl7/bidcast/';
-function LIVE_MSG(team) { return '🔴 *TENVOX BIDCAST* – KNPL-7 Mega Auction, LIVE! 🏏\n' +
+const LIVE_URL = 'https://knplseason7.github.io/knpl7/auction/live.html';
+function LIVE_MSG(team) { return '🔴 *XBID LIVE* – KNPL-7 Mega Auction, LIVE! 🏏\n' +
   'KNPL-7 മെഗാ ഓക്ഷൻ ഇനി ലൈവ് ആയി കാണാം!\n\n' +
   '📅 12 Dec 2026 · 8:00 AM onwards · Chola Farm Resorts, Karukutty\n' +
   '📅 ഡിസംബർ 12, രാവിലെ 8 മണി മുതൽ · ചോല ഫാം റിസോർട്ട്സ്, കറുകുറ്റി\n\n' +
   'Watch every bid of ' + team + ' live, right on your phone 👇\n' +
   team + '-ന്റെ ഓരോ ബിഡും നിങ്ങളുടെ ഫോണിൽ ലൈവ് ആയി കാണൂ 👇\n' + LIVE_URL + '\n\n' +
-  'Tap ▶ TUNE IN to watch with music.\n' +
-  '▶ TUNE IN അമർത്തി മ്യൂസിക്കോടെ കാണൂ.\n\n' +
+  'Tap *TAP TO WATCH LIVE* to watch with the background score.\n' +
+  '*TAP TO WATCH LIVE* അമർത്തി background score-ഓടെ കാണൂ.\n\n' +
   '*ടീം സമം, കളി കേമം!* 💚\n– ' + team + ' · KNPL-7'; }
 function renderLive() { const f = $('livefr'); if (!f.dataset.src) { f.dataset.src = LIVE_URL; f.src = LIVE_URL; }
   $('lvOpen').href = LIVE_URL; $('lvWa').href = 'https://wa.me/?text=' + encodeURIComponent(LIVE_MSG(title(S.team))); }
