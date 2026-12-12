@@ -237,6 +237,7 @@ export class GoingDO extends DurableObject {
   }
   /* "I'd like to join": my plan becomes "Need a ride" on that driver's trip, and I take his seat */
   join(p, driverId, b) {
+    if ((this.get('reach', {}))[driverId]) throw err('That driver has already reached the venue.');
     b = b || {};
     this.travelOpen();
     const me = this.resp(p.id); if (!me || me.status !== 'in') throw err('Please confirm you are coming on the Auction Pass first.');

@@ -181,7 +181,7 @@ async function api(b) {
 let B = null, ME = null, TOK = store.get('knplPassTok'), F = { q: '', area: '', date: '', kind: '' }, OPEN = null;
 const byId = (id) => (B ? B.people.find((p) => p.id === id) : null);
 const isDrv = (p) => p.mode === 'car' || p.mode === 'bike';
-const free = (p) => Math.max(0, (p.cap || 0) - (p.riders || []).length);
+const free = (p) => (p.rc ? 0 : Math.max(0, (p.cap || 0) - (p.riders || []).length));
 const isGreen = (p) => !!p && ((isDrv(p) && (p.riders || []).length > 0) || (p.mode === 'need' && !!p.with));
 const rb = (p) => (p && p.rc ? '<span class="gb rch">✅ Reached</span>' : '');
 const gb = (p) => rb(p) + (isGreen(p) ? '<span class="gb">🌱 Green</span>' : '');
@@ -225,7 +225,7 @@ function draw() {
     h += `<section class="ar"><h3>📍 ${esc(a)} <small>${drv.length ? drv.length + (drv.length > 1 ? ' rides' : ' ride') + ' · ' + seats + ' free' : 'no ride yet'}${need.length ? ' · ' + need.length + ' need' : ''}</small></h3>`;
     drv.forEach((d) => {
       const f = free(d), riders = (d.riders || []).map(byId).filter(Boolean);
-      h += `<button class="row${d.id === me ? ' me' : ''}" data-id="${d.id}">${av(d)}<div class="i"><div class="n">${d.mode === 'bike' ? '🏍️' : '🚗'} ${esc(d.name)}${gb(d)}</div><div class="d">${esc(whenTxt(d) || 'Time not set')}${d.pick ? ' <i>· ' + esc(d.pick) + '</i>' : ''}${d.ret ? ' <i>· ↩ return</i>' : ''}</div></div>${f ? `<span class="tag car">${f} seat${f > 1 ? 's' : ''} free</span>` : '<span class="tag full">Full</span>'}</button>`;
+      h += `<button class="row${d.id === me ? ' me' : ''}" data-id="${d.id}">${av(d)}<div class="i"><div class="n">${d.mode === 'bike' ? '🏍️' : '🚗'} ${esc(d.name)}${gb(d)}</div><div class="d">${esc(whenTxt(d) || 'Time not set')}${d.pick ? ' <i>· ' + esc(d.pick) + '</i>' : ''}${d.ret ? ' <i>· ↩ return</i>' : ''}</div></div>${f ? `<span class="tag car">${f} seat${f > 1 ? 's' : ''} free</span>` : d.rc ? '<span class="tag full">✅ Reached</span>' : '<span class="tag full">Full</span>'}</button>`;
       if (riders.length) h += `<div class="riders"><span class="stk">${riders.map((r) => av(r, 's')).join('')}</span>with ${riders.map((r) => esc(first(r.name))).join(', ')} <span class="gb">🌱</span></div>`;
     });
     need.forEach((p) => { h += `<button class="row${p.id === me ? ' me' : ''}" data-id="${p.id}">${av(p)}<div class="i"><div class="n">🙋 ${esc(p.name)}${rb(p)}</div><div class="d">${esc(whenTxt(p) || 'Time flexible')}${p.pick ? ' <i>· ' + esc(p.pick) + '</i>' : ''}</div></div><span class="tag need">Needs a ride</span></button>`; });
@@ -259,7 +259,7 @@ const head = (p, sub) => `<div class="sh">${av(p)}<div style="min-width:0"><b>${
 function planBox(p) {
   if (!p.mode || p.mode === 'own') return `<div class="box"><div class="k">TRAVEL PLAN</div>👍 Coming on their own</div>`;
   const riders = (p.riders || []).map(byId).filter(Boolean), w = p.with && byId(p.with);
-  return `<div class="box"><div class="k">TRAVEL PLAN</div><div class="kv"><i>Mode</i><span>${p.mode === 'car' ? '🚗 Car' : p.mode === 'bike' ? '🏍️ Bike' : '🙋 Needs a ride'}${w ? ' · with ' + esc(w.name) : ''}</span><i>From</i><span>${esc(p.area)}</span><i>Leaving</i><span>${esc(whenTxt(p) || 'Time flexible')}</span><i>Pickup</i><span>${esc(p.pick || '–')}</span>${p.km ? `<i>Route</i><span>${p.km} km · ~${fmtT(p.min)} to the venue</span>` : ''}<i>Return</i><span>${p.ret ? 'Yes, after the group photo' : 'No'}</span>${isDrv(p) ? `<i>Seats</i><span>${free(p)} free of ${p.cap}<span class="seats">${Array.from({ length: p.cap }, (_, i) => `<i class="${i < riders.length ? 't' : ''}"></i>`).join('')}</span></span>` : ''}</div>${riders.length ? `<div class="riders" style="margin:8px 0 0"><span class="stk">${riders.map((r) => av(r, 's')).join('')}</span>with ${riders.map((r) => esc(first(r.name))).join(', ')}</div>` : ''}</div>`;
+  return `<div class="box"><div class="k">TRAVEL PLAN</div><div class="kv"><i>Mode</i><span>${p.mode === 'car' ? '🚗 Car' : p.mode === 'bike' ? '🏍️ Bike' : '🙋 Needs a ride'}${w ? ' · with ' + esc(w.name) : ''}</span><i>From</i><span>${esc(p.area)}</span><i>Leaving</i><span>${esc(whenTxt(p) || 'Time flexible')}</span><i>Pickup</i><span>${esc(p.pick || '–')}</span>${p.km ? `<i>Route</i><span>${p.km} km · ~${fmtT(p.min)} to the venue</span>` : ''}<i>Return</i><span>${p.ret ? 'Yes, after the group photo' : 'No'}</span>${isDrv(p) ? `<i>Seats</i><span>${p.rc ? 'Reached the venue' : free(p) + ' free of ' + p.cap}<span class="seats">${Array.from({ length: p.cap }, (_, i) => `<i class="${i < riders.length ? 't' : ''}"></i>`).join('')}</span></span>` : ''}</div>${riders.length ? `<div class="riders" style="margin:8px 0 0"><span class="stk">${riders.map((r) => av(r, 's')).join('')}</span>with ${riders.map((r) => esc(first(r.name))).join(', ')}</div>` : ''}</div>`;
 }
 function openPerson(id) {
   const p = byId(id); if (!p) return; OPEN = id;
@@ -269,7 +269,7 @@ function openPerson(id) {
   let h = head(p) + planBox(p) + '<div class="btns">';
   if (inIt) h += `<div class="box" style="margin:0">✅ You are riding with ${esc(first(p.name))}.</div>${ME.ride && ME.ride.ph ? `<a class="btn gr w" href="https://wa.me/91${esc(ME.ride.ph)}" target="_blank" rel="noopener">💬 WhatsApp ${esc(first(p.name))}</a>` : ''}<button class="btn w" id="lv">Leave this ride</button>`;
   else if (canJoin) h += `<button class="btn g w" id="jn">🙋 I'd like to join this ride</button>`;
-  else if (isDrv(p)) h += `<div class="help" style="text-align:center">This ride is full.</div>`;
+  else if (isDrv(p)) h += `<div class="help" style="text-align:center">${p.rc ? 'This driver has already reached the venue.' : 'This ride is full.'}</div>`;
   if (!me) h += `<button class="btn w" id="isme">This is me – manage my plan</button>`;
   h += '</div>';
   sheet(h);
