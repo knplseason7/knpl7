@@ -48,6 +48,7 @@ html,body{background:radial-gradient(900px 500px at 85% -10%,#1b3570 0,transpare
 .mx{align-self:flex-end;background:rgba(255,255,255,.12);color:#fff;border:0;width:40px;height:40px;border-radius:50%;font-size:22px;cursor:pointer}
 .ld{color:var(--mu);text-align:center;padding:40px 0}
 @media(max-width:600px){.hd img.k{height:40px}.hd img.t{height:26px}.hd img.xb{height:30px}.nums div{min-width:96px;padding:10px}.nums b{font-size:28px}.tg{grid-template-columns:repeat(4,1fr)}.tm img{width:44px;height:44px}.tm span{font-size:10.5px}}
+.sqb{display:block;width:100%;margin:14px 0 6px;border:0;border-radius:14px;padding:14px;font:800 16px Inter;color:#1a1200;background:linear-gradient(135deg,#f0c04c,#f5a623);cursor:pointer;box-shadow:0 8px 24px #f0c04c33}
 </style></head><body>
 <div class="wrap">
   <div class="hd"><img class="k" src="../bidcast/knpl-logo.png" alt="KNPL"><span class="x">×</span><img class="t" src="../bidcast/tenvox-logo-white.png" alt="TENVOX"><span class="sp"></span><img class="xb" src="m/xbid-dark.png" alt="XBID" onerror="this.remove()"></div>
@@ -77,7 +78,7 @@ html,body{background:radial-gradient(900px 500px at 85% -10%,#1b3570 0,transpare
     <div class="find" style="max-width:none;margin:0;border-color:rgba(242,193,78,.5);background:radial-gradient(500px 220px at 0 0,rgba(242,193,78,.18),transparent 70%),linear-gradient(160deg,#16244a,#0e1729)">
       <h2>Ever ready. Always KNPL.</h2>
       <p>Our 24 Impact Reserve players – fit, ready and first in line when a team needs a hero. When the call comes, they make the impossible a reality. Tap a name to get the special Ever-Ready 24 card.</p>
-      <div class="res" id="chir"></div>
+      <button class="sqb" type="button" id="erBtn">🎴 Get The Ever-Ready 24 card</button><div class="res" id="chir"></div>
     </div>
   </div>
 
@@ -100,6 +101,9 @@ html,body{background:radial-gradient(900px 500px at 85% -10%,#1b3570 0,transpare
   const fmt = n => Number(n || 0).toLocaleString('en-IN');
   let D = null, IDX = {}, ALL = [];
   const ROLE = {O: 'Franchise Owner', D: 'Drafted', S: 'Signed at the auction'};
+  const TAG = {DOC: ['The Devil', 'The Devils'], AYW: ['The Warrior', 'The Warriors'], SON: ['The Spartan', 'The Spartans'], MIM: ['The Mithilan', 'The Mithilans'], KLU: ['The Kalingan', 'The Kalingans'], KUY: ['The Yodha', 'The Yodhas'], JOJ: ['The Jaguar', 'The Jaguars'], KOK: ['The Knight', 'The Knights'], KOP: ['The Komban', 'The Kombans'], KOD: ['The Kaaliyan', 'The Kaaliyanz'], MAM: ['The Maverick', 'The Mavericks'], PAP: ['The Panther', 'The Panthers'], GAG: ['The Giant', 'The Giants'], VAV: ['The Vamosian', 'The Vamosians'], GOK: ['The Guardian', 'The Guardians'], VOV: ['The Varaha', 'The Varahas']};
+  const tag1 = t => t ? TAG[t.c][0] : 'The Ever-Ready';
+  const squadName = t => t ? TAG[t.c][1] + ' XIV' : 'The Ever-Ready 24';
   const POOLDAYS = {A: 'Thu 11 · Sat 13 · Sun 14 Feb', B: 'Fri 12 · Sat 13 · Sun 14 Feb'};
 
   fetch('k7squads.json?v=1', {cache: 'no-cache'}).then(r => r.json()).then(j => {
@@ -107,12 +111,12 @@ html,body{background:radial-gradient(900px 500px at 85% -10%,#1b3570 0,transpare
     D.teams.forEach(t => t.pl.forEach(([id, r, pts]) => { IDX[id] = {t, r, pts}; }));
     ALL = Object.keys(D.p).map(id => ({id, n: D.p[id].n, k: (D.p[id].n + ' ' + id + ' ' + id.slice(-4)).toLowerCase()}));
     $('nP').textContent = Object.keys(IDX).length; $('nR').textContent = D.res.length;
-    pools(); D.res.forEach(id => $('chir').append(row(id))); const h = location.hash.match(/KNPL7-\d{4}/); if (h && D.p[h[0]]) open(h[0]);
+    pools(); D.res.forEach(id => $('chir').append(row(id))); $('erBtn').onclick = () => openG('RES'); const h = location.hash; const m1 = h.match(/KNPL7-\d{4}/), m2 = h.match(/#squad-([A-Z]{3})/); if (m1 && D.p[m1[0]]) open(m1[0]); else if (m2 && D.teams.some(t => t.c === m2[1])) openG(m2[1]); else if (h === '#ever-ready-24') openG('RES');
   });
 
   function row(id) {
     const x = IDX[id], p = D.p[id], b = document.createElement('button'); b.className = 'ri'; b.type = 'button';
-    const sub = x ? esc(x.t.n) + ' · ' + ROLE[x.r] : '✨ The Ever-Ready 24 · Impact Reserve';
+    const sub = x ? '<b style="display:inline;font-size:12.5px;color:var(--ac)">' + tag1(x.t) + '</b> · ' + esc(x.t.n) + ' · ' + ROLE[x.r] : '✨ The Ever-Ready 24 · Impact Reserve';
     b.innerHTML = '<img class="p" src="' + photo(id) + '" alt="" loading="lazy"><div class="w"><b>' + esc(p.n) + '</b><small>' + id + ' · ' + sub + '</small></div>' + (x ? '<img class="l" src="' + x.t.logo + '" alt="">' : '') + '<span class="go">CARD ›</span>';
     b.onclick = () => open(id); return b;
   }
@@ -130,7 +134,8 @@ html,body{background:radial-gradient(900px 500px at 85% -10%,#1b3570 0,transpare
     $('pools').querySelectorAll('.tm').forEach(b => b.onclick = () => squad(b.dataset.c));
   }
   function squad(c) {
-    const t = D.teams.find(x => x.c === c), s = $('sq'); s.innerHTML = '<div class="find" style="max-width:none;margin:0"><h2>' + esc(t.n) + '</h2><p>Tap any player to see his Team Card.</p><div class="res"></div></div>';
+    const t = D.teams.find(x => x.c === c), s = $('sq'); s.innerHTML = '<div class="find" style="max-width:none;margin:0"><div style="display:flex;align-items:center;gap:12px"><img src="' + t.logo + '" alt="" style="width:56px;height:56px;border-radius:50%;background:#fff;object-fit:contain"><div><h2 style="margin:0">' + esc(squadName(t)) + '</h2><p style="margin:0">' + esc(t.n) + ' · ' + t.pool[0] + ' pool · ' + t.pl.length + ' players</p></div></div><button class="sqb" type="button">🎴 Get the ' + esc(squadName(t)) + ' squad card</button><p>Tap any player to see his Team Card.</p><div class="res"></div></div>';
+    s.querySelector('.sqb').onclick = () => openG(c);
     const r = s.querySelector('.res'); t.pl.forEach(([id]) => r.append(row(id))); s.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
 
@@ -200,7 +205,7 @@ html,body{background:radial-gradient(900px 500px at 85% -10%,#1b3570 0,transpare
     // name block
     let y = 905; const nm = p.n.toUpperCase();
     const fs = fit(nm, '800 #px CardH', W - 140, 118); g.fillStyle = '#fff'; g.font = '800 ' + fs + 'px CardH'; g.fillText(nm, 70, y);
-    y += 56; g.fillStyle = C.acc; g.font = '800 30px CardI, CardM'; spaced((t ? t.n : '✨ The Ever-Ready 24 · Impact Reserve').toUpperCase(), 72, y, 4);
+    y += 56; g.fillStyle = C.acc; g.font = '800 30px CardI, CardM'; spaced((t ? tag1(t) + '  ·  ' + t.n : '✨ The Ever-Ready  ·  Impact Reserve').toUpperCase(), 72, y, 4);
     y += 46; g.fillStyle = 'rgba(255,255,255,.66)'; g.font = '600 25px CardI, CardM'; g.fillText([p.c, p.r && p.r !== 'Squad player' && p.r !== 'Limited match data' ? p.r : '', p.sty].filter(Boolean).join('  ·  '), 72, y);
     const hl = x ? p.h : 'Ever ready – when the call comes, the impossible becomes reality';
     if (hl) {
@@ -216,20 +221,62 @@ html,body{background:radial-gradient(900px 500px at 85% -10%,#1b3570 0,transpare
     g.fillStyle = 'rgba(255,255,255,.5)'; g.font = '700 20px CardI, CardM'; g.fillText('#KNPL7  ·  ടീം സമം, കളി കേമം', 70, fy + 88);
     g.textAlign = 'right'; g.fillStyle = 'rgba(255,255,255,.5)'; g.font = '800 20px CardI, CardM'; g.fillText('XBID · TENVOX', W - 70, fy + 88); g.textAlign = 'left';
   }
+  function circ(im, cx, cy, r, ring) {
+    g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,.08)'; g.fill(); g.clip();
+    if (im) { const sc = Math.max(2 * r / im.width, 2 * r / (im.height * 0.78)); const w = im.width * sc, h = im.height * sc; g.drawImage(im, cx - w / 2, cy - r - h * 0.06, w, h); }
+    g.restore(); g.beginPath(); g.arc(cx, cy, r + 4, 0, Math.PI * 2); g.lineWidth = 4; g.strokeStyle = ring; g.stroke();
+  }
+  async function drawGroup(code) {
+    const t = code === 'RES' ? null : D.teams.find(x => x.c === code), C = colors(t);
+    const ids = t ? t.pl.slice().sort((a, b) => 'ODS'.indexOf(a[1]) - 'ODS'.indexOf(b[1])).map(x => x[0]) : D.res.slice(), roles = t ? Object.fromEntries(t.pl.map(x => [x[0], x[1]])) : {};
+    await Promise.all(['800 100px CardH', '700 30px CardI', '800 30px CardI', '600 26px CardI', '700 20px CardM'].map(f => document.fonts.load(f).catch(() => {})));
+    const [lg, kn, ...ph] = await Promise.all([img(t ? t.hd : '../team/logos-hd/knpl.png'), img('../bidcast/knpl-logo.png')].concat(ids.map(i => img(photo(i)))));
+    g.fillStyle = C.base; g.fillRect(0, 0, W, H);
+    let gr = g.createRadialGradient(W * 0.85, 100, 40, W * 0.85, 100, 900); gr.addColorStop(0, mix(C.acc, C.base, 0.55)); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = .55; g.fillStyle = gr; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+    let vg = g.createLinearGradient(0, 0, 0, H); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    if (!t) { const au = g.createRadialGradient(W / 2, 700, 60, W / 2, 700, 700); au.addColorStop(0, 'rgba(242,193,78,.18)'); au.addColorStop(1, 'rgba(242,193,78,0)'); g.fillStyle = au; g.fillRect(0, 0, W, H); }
+    if (lg) { g.save(); g.globalAlpha = t ? .05 : .03; const s = 760; g.drawImage(lg, W - s * 0.6, H - s * 0.92, s, s * lg.height / lg.width); g.restore(); }
+    g.textBaseline = 'middle'; if (kn) g.drawImage(kn, 70, 50, 60, 60); g.fillStyle = '#fff'; g.font = '800 32px CardH'; g.fillText('KNPL-7', 142, 82);
+    g.textAlign = 'right'; g.font = '700 22px CardI'; g.fillStyle = 'rgba(255,255,255,.7)'; g.fillText('11 – 14 FEB 2027', W - 70, 82); g.textAlign = 'left';
+    // logo + title
+    g.save(); g.beginPath(); g.arc(150, 215, 74, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); g.clip(); if (lg) { const s = 136, r = lg.height / lg.width; g.drawImage(lg, 150 - s / 2, 215 - s * r / 2, s, s * r); } g.restore();
+    g.beginPath(); g.arc(150, 215, 78, 0, Math.PI * 2); g.lineWidth = 4; g.strokeStyle = C.acc; g.stroke();
+    g.textBaseline = 'alphabetic'; const ttl = squadName(t).toUpperCase(); const fs = fit(ttl, '800 #px CardH', W - 330, 96);
+    if (t) { g.fillStyle = '#fff'; } else { const gg = g.createLinearGradient(260, 0, W - 70, 0); gg.addColorStop(0, '#ffe7a3'); gg.addColorStop(1, '#f2b33d'); g.fillStyle = gg; }
+    g.font = '800 ' + fs + 'px CardH'; g.fillText(ttl, 256, 228);
+    g.fillStyle = C.acc; g.font = '800 24px CardI'; spaced((t ? t.n : 'Impact Reserve Pool').toUpperCase(), 258, 272, 3);
+    g.fillStyle = 'rgba(255,255,255,.65)'; g.font = '600 22px CardI'; g.fillText(t ? t.pool[0] + ' POOL · ' + t.pool[2] : 'Ready when the game calls · First call for every replacement', 258, 310);
+    // grid
+    const cols = t ? 5 : 6, rows = Math.ceil(ids.length / cols), top = 360, bottom = H - 150, ch = (bottom - top) / rows, cw = (W - 120) / cols, r = Math.min(cw * 0.42, ch * 0.33);
+    ids.forEach((id, i) => {
+      const row = Math.floor(i / cols), inRow = Math.min(cols, ids.length - row * cols), col = i % cols;
+      const cx = 60 + (W - 120 - inRow * cw) / 2 + cw * col + cw / 2, cy = top + ch * row + r + 10;
+      circ(ph[i], cx, cy, r, C.acc);
+      const rl = roles[id]; if (rl === 'O' || rl === 'D') { g.font = '22px CardI, "Noto Color Emoji"'; g.textAlign = 'center'; g.fillText(rl === 'O' ? '👑' : '⭐', cx + r * 0.72, cy - r * 0.72); }
+      g.textAlign = 'center'; g.fillStyle = '#fff'; const nm = D.p[id].n; const w = cw - 12; let f = t ? 22 : 19; g.font = '700 ' + f + 'px CardI'; while (g.measureText(nm).width > w && f > 14) { f--; g.font = '700 ' + f + 'px CardI'; }
+      g.fillText(nm, cx, cy + r + 34); g.textAlign = 'left';
+    });
+    const fy = H - 120; g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 2; g.beginPath(); g.moveTo(70, fy); g.lineTo(W - 70, fy); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '800 22px CardI'; spaced(t ? '👑 OWNER  ·  ⭐ DRAFTED  ·  ANGAMALY' : 'WHEN THE CALL COMES, THE IMPOSSIBLE BECOMES REALITY', 70, fy + 52, 1.5);
+    g.fillStyle = 'rgba(255,255,255,.5)'; g.font = '700 20px CardI, CardM'; g.fillText('#KNPL7  ·  ടീം സമം, കളി കേമം', 70, fy + 88);
+    g.textAlign = 'right'; g.font = '800 20px CardI'; g.fillText('XBID · TENVOX', W - 70, fy + 88); g.textAlign = 'left';
+  }
   let CUR = null;
-  const fname = () => 'KNPL7-TeamCard-' + D.p[CUR].n.replace(/[^A-Za-z0-9]+/g, '-') + '.png';
+  const fname = () => CUR.g ? 'KNPL7-' + squadName(CUR.g === 'RES' ? null : D.teams.find(x => x.c === CUR.g)).replace(/[^A-Za-z0-9]+/g, '-') + '.png' : 'KNPL7-TeamCard-' + D.p[CUR].n.replace(/[^A-Za-z0-9]+/g, '-') + '.png';
+  const hashOf = () => CUR.g ? (CUR.g === 'RES' ? '#ever-ready-24' : '#squad-' + CUR.g) : '#' + CUR;
   const blob = () => new Promise(r => cv.toBlob(r, 'image/png'));
-  async function open(id) { CUR = id; $('md').classList.add('on'); g.clearRect(0, 0, W, H); await draw(id); history.replaceState(null, '', '#' + id); }
+  async function open(id) { CUR = id; $('md').classList.add('on'); g.clearRect(0, 0, W, H); await draw(id); history.replaceState(null, '', '#' + id); $('bCopy').textContent = '🔗 Copy link to this card'; }
+  async function openG(code) { CUR = {g: code}; $('md').classList.add('on'); g.clearRect(0, 0, W, H); await drawGroup(code); history.replaceState(null, '', hashOf()); $('bCopy').textContent = '🔗 Copy link to this card'; }
   function close() { $('md').classList.remove('on'); history.replaceState(null, '', location.pathname); }
   $('mx').onclick = close; $('md').onclick = e => { if (e.target === $('md')) close(); }; document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  const shareText = () => { const x = IDX[CUR]; return x ? 'I\'m with ' + x.t.n + ' for KNPL-7! 🏏 11–14 Feb 2027 · #KNPL7 #TeamSamamKaliKemam' : 'I\'m one of KNPL-7\'s Ever-Ready 24 ✨ – Impact Reserve, ready when the call comes! 🏏 11–14 Feb 2027 · #KNPL7 #EverReady24'; };
+  const shareText = () => { if (CUR.g) { const t = CUR.g === 'RES' ? null : D.teams.find(x => x.c === CUR.g); return t ? squadName(t) + ' – the ' + t.n + ' squad for KNPL-7! 🏏 11–14 Feb 2027 · #KNPL7 #TeamSamamKaliKemam' : 'The Ever-Ready 24 – KNPL-7 Impact Reserve, ready when the call comes ✨ #KNPL7 #EverReady24'; } const x = IDX[CUR]; return x ? 'I\'m with ' + x.t.n + ' for KNPL-7! 🏏 11–14 Feb 2027 · #KNPL7 #TeamSamamKaliKemam' : 'I\'m one of KNPL-7\'s Ever-Ready 24 ✨ – Impact Reserve, ready when the call comes! 🏏 11–14 Feb 2027 · #KNPL7 #EverReady24'; };
   $('bDl').onclick = async () => { const b = await blob(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fname(); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); };
   $('bShare').onclick = async () => {
     const b = await blob(), f = new File([b], fname(), {type: 'image/png'});
     if (navigator.canShare && navigator.canShare({files: [f]})) { try { await navigator.share({files: [f], text: shareText()}); return; } catch (e) { return; } }
     $('bDl').onclick(); setTimeout(() => window.open('https://wa.me/?text=' + encodeURIComponent(shareText() + '\n' + location.href), '_blank'), 600);
   };
-  $('bCopy').onclick = async () => { const u = location.origin + location.pathname + '#' + CUR; try { await navigator.clipboard.writeText(u); } catch (e) {} $('bCopy').textContent = '✓ Link copied'; setTimeout(() => $('bCopy').textContent = '🔗 Copy link to my card', 1500); };
+  $('bCopy').onclick = async () => { const u = location.origin + location.pathname + hashOf(); try { await navigator.clipboard.writeText(u); } catch (e) {} $('bCopy').textContent = '✓ Link copied'; setTimeout(() => $('bCopy').textContent = '🔗 Copy link to this card', 1500); };
 })();
 </script>
 </body></html>
