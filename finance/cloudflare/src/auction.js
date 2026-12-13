@@ -9,6 +9,8 @@ import DATA from './auction-data.js';
 import HASH from './auction-hash.js';
 import { sponsorRoute } from './sponsors.js';
 import { contestInit, contestRoute } from './auction-contest.js';
+/* KNPL-7 Mega Auction is complete (12 Dec 2026): team logins and every team action are refused in the live room. Auctioneer access is unchanged. */
+const TEAM_LOCKED = true;
 
 const P = E.idx(DATA);
 const ORIGIN_OK = /^https:\/\/knplseason7\.github\.io$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
@@ -182,6 +184,7 @@ export class AuctionDO extends DurableObject {
       const b = await req.json().catch(() => ({})), h = await sha(b.code);
       let a = null;
       if (b.role === 'admin' && (h === HASH.admin || this.practice)) a = { role: 'admin' };
+      if (b.role === 'team' && TEAM_LOCKED && !this.practice) return new Response(JSON.stringify({ ok: false, error: 'Team bidding is closed – the KNPL-7 Mega Auction is complete.' }), { status: 403, headers: hdr(req) });
       if (b.role === 'team') { const t = this.teamOf(b.code, h); if (t >= 0) a = { role: 'team', team: t }; }
       if (!a) return new Response(JSON.stringify({ ok: false, error: 'Wrong code.' }), { status: 403, headers: hdr(req) });
       if (!b.m) return new Response(JSON.stringify({ ok: true, auth: a, state: this.pub(a.role === 'admin') }), { headers: hdr(req) });
@@ -210,6 +213,7 @@ export class AuctionDO extends DurableObject {
         if (h !== HASH.admin && !this.practice) return say({ t: 'auth', ok: false, error: 'Wrong admin code.' });
         ws.serializeAttachment({ role: 'admin', dz: a.dz }); say({ t: 'auth', ok: true, role: 'admin' }); say({ t: 'netsaved', net: this.net }); say({ t: 'bidlogs', all: this.bidlogs() }); return say(this.pub(true));
       }
+      if (m.role === 'team' && TEAM_LOCKED && !this.practice) return say({ t: 'auth', ok: false, error: 'Team bidding is closed – the KNPL-7 Mega Auction is complete.' });
       if (m.role === 'team') {
         const t = this.teamOf(m.code, h);
         if (t < 0) return say({ t: 'auth', ok: false, error: this.practice ? 'Practice room: type your team short code, e.g. MAM.' : 'Wrong team code.' });
@@ -230,6 +234,7 @@ export class AuctionDO extends DurableObject {
   /* Team / admin actions; returns the messages for the sender. Used by WebSockets and by the HTTP fallback. */
   async act(a, m, now) {
     const out = [], say = (o) => out.push(o);
+    if (a.role === 'team' && TEAM_LOCKED && !this.practice) { say({ t: 'nack', k: m.t, error: 'Team bidding is closed – the KNPL-7 Mega Auction is complete.' }); return out; }
     if (a.role === 'team') {
       let r;
       if (m.t === 'bid' && this.askGuard(now)) { say({ t: 'nack', k: 'bid', error: 'Please wait – the auctioneer is confirming LIVE or mock.' }); return out; }
