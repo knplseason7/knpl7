@@ -49,43 +49,75 @@ html,body{background:radial-gradient(900px 500px at 85% -10%,#1b3570 0,transpare
 .ld{color:var(--mu);text-align:center;padding:40px 0}
 @media(max-width:600px){.hd img.k{height:40px}.hd img.t{height:26px}.hd img.xb{height:30px}.nums div{min-width:96px;padding:10px}.nums b{font-size:28px}.tg{grid-template-columns:repeat(4,1fr)}.tm img{width:44px;height:44px}.tm span{font-size:10.5px}}
 .sqb{display:block;width:100%;margin:14px 0 6px;border:0;border-radius:14px;padding:14px;font:800 16px Inter;color:#1a1200;background:linear-gradient(135deg,#f0c04c,#f5a623);cursor:pointer;box-shadow:0 8px 24px #f0c04c33}
+
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;height:100dvh}
+.ah{flex:none;padding:10px 16px 0;background:rgba(7,13,26,.7);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln)}
+.ahr{display:flex;align-items:center;gap:12px;max-width:1080px;margin:0 auto}
+.ahr img.k{height:46px}.ahr .tt b{display:block;font:800 26px 'Saira Condensed',sans-serif;letter-spacing:.03em;line-height:1}.ahr .done{display:inline-block;margin-top:4px;font:800 11px Inter;letter-spacing:.14em;color:#0a1a0f;background:var(--gr);padding:4px 10px;border-radius:20px}
+.ahr .sp{flex:1}.ahr img.xb{height:34px}
+.mini{display:flex;gap:6px}.mini div{text-align:center;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--ln)}.mini b{display:block;font:800 20px 'Saira Condensed',sans-serif;color:var(--ac);line-height:1.05}.mini span{font:700 9.5px Inter;letter-spacing:.1em;color:var(--mu);text-transform:uppercase}
+.tabs{display:flex;gap:8px;max-width:1080px;margin:10px auto 0;padding-bottom:10px}
+.tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:11px 8px;font:800 15px Inter;color:#fff;cursor:pointer;opacity:.62;transition:.18s;position:relative}
+.tabs button i{font-style:normal;font-size:19px}
+.tabs button.on{opacity:1;transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.4),inset 0 0 0 2px rgba(255,255,255,.5)}
+.t1{background:linear-gradient(135deg,#f5a623,#f0c04c);color:#1a1200!important}.t2{background:linear-gradient(135deg,#2563eb,#06b6d4)}.t3{background:linear-gradient(135deg,#7c3aed,#d946ef)}.t4{background:linear-gradient(135deg,#059669,#22c55e)}
+.pane{flex:1;min-height:0;position:relative}
+.pg{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}.pg.on{display:block}
+.pg .in{max-width:1080px;margin:0 auto;padding:18px 16px 30px}
+#p-card .find{margin:4vh auto 14px}
+.quick{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;max-width:640px;margin:0 auto}.quick button{flex:1 1 170px;border:0;border-radius:14px;padding:13px;font:800 14px Inter;color:#fff;cursor:pointer}
+.q2{background:linear-gradient(135deg,#2563eb,#06b6d4)}.q3{background:linear-gradient(135deg,#7c3aed,#d946ef)}.q4{background:linear-gradient(135deg,#059669,#22c55e)}
+.find.er{max-width:none;margin:0;border-color:rgba(217,70,239,.5);background:radial-gradient(500px 220px at 0 0,rgba(242,193,78,.18),transparent 70%),linear-gradient(160deg,#2a1450,#0e1729)}
+.ic.c1{border-color:#f5a62366;background:linear-gradient(160deg,#f5a62322,transparent)}.ic.c2{border-color:#06b6d466;background:linear-gradient(160deg,#06b6d422,transparent)}.ic.c3{border-color:#d946ef66;background:linear-gradient(160deg,#d946ef22,transparent)}.ic.c4{border-color:#ef444466;background:linear-gradient(160deg,#ef444422,transparent)}.ic.c5{border-color:#3b82f666;background:linear-gradient(160deg,#3b82f622,transparent)}.ic.c6{border-color:#22c55e66;background:linear-gradient(160deg,#22c55e22,transparent)}
+@media(max-width:700px){
+ .ah{padding:8px 12px 8px;backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(7,13,26,.92)}.ahr img.k{height:36px}.ahr .tt b{font-size:19px;white-space:nowrap}.ahr .dt{display:none}.ahr .done{font-size:9.5px;padding:3px 8px}.ahr img.xb{display:none}.mini div{padding:3px 7px}.mini b{font-size:16px}.mini span{font-size:8px}
+ .tabs{position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px;background:rgba(5,9,20,.94);backdrop-filter:blur(10px);border-top:1px solid var(--ln);z-index:20}
+ .tabs button{flex-direction:column;gap:2px;padding:8px 4px;font-size:11.5px;border-radius:12px}.tabs button i{font-size:20px}
+ .pg .in{padding:14px 12px 96px}#p-card .find{margin:10px auto 12px;padding:16px}
+}
+@media(max-width:700px){.mini{display:none}}
 </style></head><body>
-<div class="wrap">
-  <div class="hd"><img class="k" src="../bidcast/knpl-logo.png" alt="KNPL"><span class="x">×</span><img class="t" src="../bidcast/tenvox-logo-white.png" alt="TENVOX"><span class="sp"></span><img class="xb" src="m/xbid-dark.png" alt="XBID" onerror="this.remove()"></div>
-  <div class="hero">
-    <span class="done">✓ AUCTION COMPLETED</span>
-    <h1>KNPL-7 MEGA AUCTION<br><span>16 TEAMS. READY.</span></h1>
-    <p>Saturday, 12 December 2026 · Chola Farm Resorts, Karukutty · on XBID by TENVOX</p>
-    <div class="nums"><div><b>16</b><span>Teams</span></div><div><b id="nP">224</b><span>Players signed</span></div><div><b id="nR">24</b><span>Ever-Ready ✨</span></div></div>
-  </div>
-
-  <div class="find">
-    <h2>🎴 Get your KNPL-7 Team Card</h2>
-    <p>Type your name or Reg ID – tap your name to get your card, then share it.</p>
-    <input id="q" type="search" placeholder="Search your name… e.g. Krishnadas or 0029" autocomplete="off">
-    <div class="res" id="res"></div>
-  </div>
-
-  <div class="sec"><h3>KNPL-7 · SEASON 7</h3>
-    <div class="info">
-      <div class="ic"><i>🗓️</i><b>11 – 14 February 2027</b><span>Thursday to Sunday · 4 days of cricket</span></div>
-      <div class="ic"><i>🏟️</i><b>FISAT &amp; Boundary Grounds</b><span>Angamaly, Ernakulam</span></div>
-      <div class="ic"><i>🏆</i><b>Dynamic Ladder format</b><span>2 pools · 5 ladder rounds · top 4 of each to crossover quarter-finals · Final at FISAT on 14 Feb</span></div>
+<header class="ah">
+  <div class="ahr"><img class="k" src="../bidcast/knpl-logo.png" alt="KNPL"><div class="tt"><b>KNPL-7 MEGA AUCTION</b><span class="done">✓ COMPLETED<span class="dt"> · 12 DEC 2026</span></span></div><span class="sp"></span>
+  <div class="mini"><div><b>16</b><span>Teams</span></div><div><b id="nP">224</b><span>Signed</span></div><div><b id="nR">24</b><span>Ever-Ready</span></div></div><img class="xb" src="m/xbid-dark.png" alt="XBID" onerror="this.remove()"></div>
+  <nav class="tabs" id="tabs">
+    <button data-p="card" class="t1 on"><i>🎴</i><span>My Card</span></button>
+    <button data-p="squads" class="t2"><i>🏏</i><span>Squads</span></button>
+    <button data-p="ever" class="t3"><i>✨</i><span>Ever-Ready 24</span></button>
+    <button data-p="info" class="t4"><i>🗓️</i><span>KNPL-7</span></button>
+  </nav>
+</header>
+<main class="pane">
+  <section id="p-card" class="pg on"><div class="in">
+    <div class="find">
+      <h2>🎴 Get your KNPL-7 Team Card</h2>
+      <p>Type your name or Reg ID – tap your name to get your card, then share it.</p>
+      <input id="q" type="search" placeholder="Search your name… e.g. Krishnadas or 0029" autocomplete="off">
+      <div class="res" id="res"></div>
     </div>
-  </div>
-
-  <div class="sec"><h3>✨ THE EVER-READY 24</h3>
-    <div class="find" style="max-width:none;margin:0;border-color:rgba(242,193,78,.5);background:radial-gradient(500px 220px at 0 0,rgba(242,193,78,.18),transparent 70%),linear-gradient(160deg,#16244a,#0e1729)">
-      <h2>Ever ready. Always KNPL.</h2>
+    <div class="quick"><button data-go="squads" class="q2">🏏 Team squad cards</button><button data-go="ever" class="q3">✨ The Ever-Ready 24</button><button data-go="info" class="q4">🗓️ Dates &amp; grounds</button></div>
+  </div></section>
+  <section id="p-squads" class="pg"><div class="in"><div class="pools" id="pools"></div><div class="sq" id="sq"></div></div></section>
+  <section id="p-ever" class="pg"><div class="in">
+    <div class="find er">
+      <h2>✨ The Ever-Ready 24</h2>
       <p>Our 24 Impact Reserve players – fit, ready and first in line when a team needs a hero. When the call comes, they make the impossible a reality. Tap a name to get the special Ever-Ready 24 card.</p>
       <button class="sqb" type="button" id="erBtn">🎴 Get The Ever-Ready 24 card</button><div class="res" id="chir"></div>
     </div>
-  </div>
-
-  <div class="sec"><h3>POOLS &amp; SQUADS</h3><div class="pools" id="pools"></div><div class="sq" id="sq"></div></div>
-
-  <div class="foot">ടീം സമം, കളി കേമം · Making the Impossible a Reality<br>Powered by <img src="../bidcast/tenvox-logo-white.png" alt="TENVOX"> · XBID</div>
-</div>
+  </div></section>
+  <section id="p-info" class="pg"><div class="in">
+    <div class="info">
+      <div class="ic c1"><i>🗓️</i><b>11 – 14 February 2027</b><span>Thursday to Sunday · 4 days of cricket</span></div>
+      <div class="ic c2"><i>🏟️</i><b>FISAT &amp; Boundary Grounds</b><span>Angamaly, Ernakulam</span></div>
+      <div class="ic c3"><i>🏆</i><b>Dynamic Ladder format</b><span>2 pools · 5 ladder rounds · top 4 of each to crossover quarter-finals · Final at FISAT on 14 Feb</span></div>
+      <div class="ic c4"><i>🏹</i><b>Gandiva pool</b><span>Thu 11 · Sat 13 · Sun 14 Feb · Day 3 at FISAT</span></div>
+      <div class="ic c5"><i>🌀</i><b>Sudarshana pool</b><span>Fri 12 · Sat 13 · Sun 14 Feb · Day 3 at Boundary Grounds</span></div>
+      <div class="ic c6"><i>🔨</i><b>Mega Auction · 12 Dec 2026</b><span>Chola Farm Resorts, Karukutty · live on XBID by TENVOX</span></div>
+    </div>
+    <div class="foot">ടീം സമം, കളി കേമം · Making the Impossible a Reality<br>Powered by <img src="../bidcast/tenvox-logo-white.png" alt="TENVOX"> · XBID</div>
+  </div></section>
+</main>
 
 <div class="md" id="md"><div class="mb">
   <button class="mx" id="mx" aria-label="Close">×</button>
@@ -106,12 +138,17 @@ html,body{background:radial-gradient(900px 500px at 85% -10%,#1b3570 0,transpare
   const squadName = t => t ? TAG[t.c][1] + ' XIV' : 'The Ever-Ready 24';
   const POOLDAYS = {A: 'Thu 11 · Sat 13 · Sun 14 Feb', B: 'Fri 12 · Sat 13 · Sun 14 Feb'};
 
+
+  const TABS = ['card', 'squads', 'ever', 'info'];
+  function go(k) { TABS.forEach(x => { $('p-' + x).classList.toggle('on', x === k); }); document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === k)); $('p-' + k).scrollTop = 0; }
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => go(b.dataset.p));
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   fetch('k7squads.json?v=1', {cache: 'no-cache'}).then(r => r.json()).then(j => {
     D = j;
     D.teams.forEach(t => t.pl.forEach(([id, r, pts]) => { IDX[id] = {t, r, pts}; }));
     ALL = Object.keys(D.p).map(id => ({id, n: D.p[id].n, k: (D.p[id].n + ' ' + id + ' ' + id.slice(-4)).toLowerCase()}));
     $('nP').textContent = Object.keys(IDX).length; $('nR').textContent = D.res.length;
-    pools(); D.res.forEach(id => $('chir').append(row(id))); $('erBtn').onclick = () => openG('RES'); const h = location.hash; const m1 = h.match(/KNPL7-\d{4}/), m2 = h.match(/#squad-([A-Z]{3})/); if (m1 && D.p[m1[0]]) open(m1[0]); else if (m2 && D.teams.some(t => t.c === m2[1])) openG(m2[1]); else if (h === '#ever-ready-24') openG('RES');
+    pools(); D.res.forEach(id => $('chir').append(row(id))); $('erBtn').onclick = () => openG('RES'); const h = location.hash; const m1 = h.match(/KNPL7-\d{4}/), m2 = h.match(/#squad-([A-Z]{3})/); if (m1 && D.p[m1[0]]) open(m1[0]); else if (m2 && D.teams.some(t => t.c === m2[1])) { go('squads'); openG(m2[1]); } else if (h === '#ever-ready-24') { go('ever'); openG('RES'); }
   });
 
   function row(id) {
@@ -134,9 +171,9 @@ html,body{background:radial-gradient(900px 500px at 85% -10%,#1b3570 0,transpare
     $('pools').querySelectorAll('.tm').forEach(b => b.onclick = () => squad(b.dataset.c));
   }
   function squad(c) {
-    const t = D.teams.find(x => x.c === c), s = $('sq'); s.innerHTML = '<div class="find" style="max-width:none;margin:0"><div style="display:flex;align-items:center;gap:12px"><img src="' + t.logo + '" alt="" style="width:56px;height:56px;border-radius:50%;background:#fff;object-fit:contain"><div><h2 style="margin:0">' + esc(squadName(t)) + '</h2><p style="margin:0">' + esc(t.n) + ' · ' + t.pool[0] + ' pool · ' + t.pl.length + ' players</p></div></div><button class="sqb" type="button">🎴 Get the ' + esc(squadName(t)) + ' squad card</button><p>Tap any player to see his Team Card.</p><div class="res"></div></div>';
+    const t = D.teams.find(x => x.c === c), s = $('sq'); s.innerHTML = '<div class="find" style="max-width:none;margin:0"><div style="display:flex;align-items:center;gap:12px"><img src="' + t.logo + '" alt="" style="width:56px;height:56px;border-radius:50%;background:#fff;object-fit:contain"><div><h2 style="margin:0">' + esc(squadName(t)) + '</h2><p style="margin:0">' + esc(t.n) + ' · ' + t.pool[0] + ' pool · ' + t.pl.length + ' players</p></div></div><button class="sqb" type="button">🎴 Get ' + esc(squadName(t)) + ' squad card</button><p>Tap any player to see his Team Card.</p><div class="res"></div></div>';
     s.querySelector('.sqb').onclick = () => openG(c);
-    const r = s.querySelector('.res'); t.pl.forEach(([id]) => r.append(row(id))); s.scrollIntoView({behavior: 'smooth', block: 'start'});
+    const r = s.querySelector('.res'); t.pl.forEach(([id]) => r.append(row(id))); go('squads'); setTimeout(() => s.scrollIntoView({behavior: 'smooth', block: 'start'}), 30);
   }
 
   /* ---------- Team Card ---------- */
