@@ -55,7 +55,7 @@ html,body{background:radial-gradient(900px 500px at 85% -10%,#1b3570 0,transpare
     <span class="done">✓ AUCTION COMPLETED</span>
     <h1>KNPL-7 MEGA AUCTION<br><span>16 TEAMS. READY.</span></h1>
     <p>Saturday, 12 December 2026 · Chola Farm Resorts, Karukutty · on XBID by TENVOX</p>
-    <div class="nums"><div><b>16</b><span>Teams</span></div><div><b id="nP">224</b><span>Players signed</span></div><div><b id="nR">24</b><span>Impact Reserve</span></div></div>
+    <div class="nums"><div><b>16</b><span>Teams</span></div><div><b id="nP">224</b><span>Players signed</span></div><div><b id="nR">24</b><span>Chiranjeevis ✨</span></div></div>
   </div>
 
   <div class="find">
@@ -70,6 +70,14 @@ html,body{background:radial-gradient(900px 500px at 85% -10%,#1b3570 0,transpare
       <div class="ic"><i>🗓️</i><b>11 – 14 February 2027</b><span>Thursday to Sunday · 4 days of cricket</span></div>
       <div class="ic"><i>🏟️</i><b>FISAT &amp; Boundary Grounds</b><span>Angamaly, Ernakulam</span></div>
       <div class="ic"><i>🏆</i><b>Dynamic Ladder format</b><span>2 pools · 5 ladder rounds · top 4 of each to crossover quarter-finals · Final at FISAT on 14 Feb</span></div>
+    </div>
+  </div>
+
+  <div class="sec"><h3>✨ THE CHIRANJEEVI 24</h3>
+    <div class="find" style="max-width:none;margin:0;border-color:rgba(242,193,78,.5);background:radial-gradient(500px 220px at 0 0,rgba(242,193,78,.18),transparent 70%),linear-gradient(160deg,#16244a,#0e1729)">
+      <h2>Ever ready. Always KNPL.</h2>
+      <p>In our legends, the Chiranjeevis are the ever-living ones who return whenever they are needed. Our 24 Impact Reserve players are exactly that – the first to be called when a team needs a hero. Tap a name to get the special Chiranjeevi card.</p>
+      <div class="res" id="chir"></div>
     </div>
   </div>
 
@@ -99,12 +107,12 @@ html,body{background:radial-gradient(900px 500px at 85% -10%,#1b3570 0,transpare
     D.teams.forEach(t => t.pl.forEach(([id, r, pts]) => { IDX[id] = {t, r, pts}; }));
     ALL = Object.keys(D.p).map(id => ({id, n: D.p[id].n, k: (D.p[id].n + ' ' + id + ' ' + id.slice(-4)).toLowerCase()}));
     $('nP').textContent = Object.keys(IDX).length; $('nR').textContent = D.res.length;
-    pools(); const h = location.hash.match(/KNPL7-\d{4}/); if (h && D.p[h[0]]) open(h[0]);
+    pools(); D.res.forEach(id => $('chir').append(row(id))); const h = location.hash.match(/KNPL7-\d{4}/); if (h && D.p[h[0]]) open(h[0]);
   });
 
   function row(id) {
     const x = IDX[id], p = D.p[id], b = document.createElement('button'); b.className = 'ri'; b.type = 'button';
-    const sub = x ? esc(x.t.n) + ' · ' + ROLE[x.r] : 'Impact Reserve Pool';
+    const sub = x ? esc(x.t.n) + ' · ' + ROLE[x.r] : '✨ Chiranjeevi · Impact Reserve';
     b.innerHTML = '<img class="p" src="' + photo(id) + '" alt="" loading="lazy"><div class="w"><b>' + esc(p.n) + '</b><small>' + id + ' · ' + sub + '</small></div>' + (x ? '<img class="l" src="' + x.t.logo + '" alt="">' : '') + '<span class="go">CARD ›</span>';
     b.onclick = () => open(id); return b;
   }
@@ -134,7 +142,7 @@ html,body{background:radial-gradient(900px 500px at 85% -10%,#1b3570 0,transpare
   const sat = h => { const c = hex(h).map(v => v / 255), mx = Math.max(...c), mn = Math.min(...c); return mx ? (mx - mn) / mx : 0; };
   const mix = (h, k, a) => { const A = hex(h), B = hex(k); return '#' + A.map((v, i) => Math.round(v * (1 - a) + B[i] * a).toString(16).padStart(2, '0')).join(''); };
   function colors(t) {
-    if (!t) return {base: '#0b1a38', acc: '#f2b33d'};
+    if (!t) return {base: '#0a0f22', acc: '#f2c14e'};
     const cs = t.col.slice(); const base = cs.slice().sort((a, b) => lum(a) - lum(b))[0];
     let acc = cs.filter(c => c !== base).sort((a, b) => (sat(b) * 0.7 + lum(b) * 0.3) - (sat(a) * 0.7 + lum(a) * 0.3))[0] || '#f0c04c';
     if (lum(acc) < 0.35) acc = mix(acc, '#ffffff', 0.45);
@@ -154,11 +162,17 @@ html,body{background:radial-gradient(900px 500px at 85% -10%,#1b3570 0,transpare
     g.globalAlpha = .55; g.fillStyle = gr; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
     let vg = g.createLinearGradient(0, 0, 0, H); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
     // watermark logo
-    if (lg) { g.save(); g.globalAlpha = .06; const s = 820; g.drawImage(lg, W - s * 0.62, H - s * 0.95, s, s * lg.height / lg.width); g.restore(); }
+    if (lg) { g.save(); g.globalAlpha = x ? .06 : .035; const s = 820; g.drawImage(lg, W - s * 0.62, H - s * 0.95, s, s * lg.height / lg.width); g.restore(); }
     // top bar
     if (kn) g.drawImage(kn, 70, 56, 64, 64);
     g.fillStyle = '#fff'; g.font = '800 34px CardH'; g.textBaseline = 'middle'; g.fillText('KNPL-7', 148, 90);
     g.textAlign = 'right'; g.font = '700 22px CardI, CardM'; g.fillStyle = 'rgba(255,255,255,.7)'; g.fillText('11 – 14 FEB 2027', W - 70, 90); g.textAlign = 'left';
+    if (!x) { // Chiranjeevi: golden aura + eternal rings behind the photo
+      const cx = 320, cy = 460; const au = g.createRadialGradient(cx, cy, 40, cx, cy, 520); au.addColorStop(0, 'rgba(242,193,78,.42)'); au.addColorStop(.55, 'rgba(242,193,78,.10)'); au.addColorStop(1, 'rgba(242,193,78,0)');
+      g.fillStyle = au; g.fillRect(0, 0, W, H);
+      g.save(); g.strokeStyle = 'rgba(242,193,78,.22)'; g.lineWidth = 2; [360, 430, 500].forEach((r, i) => { g.setLineDash(i === 1 ? [4, 10] : []); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); }); g.restore();
+      g.save(); g.fillStyle = 'rgba(255,230,160,.8)'; for (let i = 0; i < 26; i++) { const a = i * 2.399, r = 300 + (i * 37) % 260; g.globalAlpha = .25 + (i % 5) * .12; g.beginPath(); g.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r * .9, 1.5 + (i % 3), 0, Math.PI * 2); g.fill(); } g.restore();
+    }
     // photo arch
     const ax = 70, ay = 160, aw = 500, ah = 610;
     g.save(); arch(ax, ay, aw, ah); g.clip();
@@ -173,7 +187,7 @@ html,body{background:radial-gradient(900px 500px at 85% -10%,#1b3570 0,transpare
     g.beginPath(); g.arc(rx + 80, ry + 80, 84, 0, Math.PI * 2); g.lineWidth = 4; g.strokeStyle = C.acc; g.stroke();
     ry += 210; g.textBaseline = 'alphabetic';
     g.fillStyle = C.acc; g.font = '800 22px CardI, CardM';
-    if (!x) { spaced('IMPACT RESERVE', rx, ry, 3); g.fillStyle = '#fff'; g.font = '800 54px CardH'; g.fillText('READY WHEN CALLED', rx, ry + 62, W - 70 - rx); ry += 100; }
+    if (!x) { spaced('IMPACT RESERVE', rx, ry, 3); const gg = g.createLinearGradient(rx, 0, W - 70, 0); gg.addColorStop(0, '#ffe7a3'); gg.addColorStop(1, '#f2b33d'); g.fillStyle = gg; g.font = '800 66px CardH'; g.fillText('CHIRANJEEVI', rx, ry + 70, W - 70 - rx); g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '700 21px CardI'; g.fillText('One of the 24 · Ever ready', rx, ry + 104); ry += 124; }
     else if (x.r === 'O') { spaced('FRANCHISE', rx, ry, 3); g.fillStyle = '#fff'; g.font = '800 72px CardH'; g.fillText('OWNER 👑', rx, ry + 70); ry += 120; }
     else if (x.r === 'D') { spaced('DRAFTED', rx, ry, 3); g.fillStyle = '#fff'; g.font = '800 72px CardH'; g.fillText(fmt(x.pts), rx, ry + 72); g.font = '700 22px CardI, CardM'; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText('POINTS', rx, ry + 104); ry += 122; }
     else { spaced('SIGNED FOR', rx, ry, 3); g.fillStyle = '#fff'; g.font = '800 72px CardH'; g.fillText(fmt(x.pts), rx, ry + 72); g.font = '700 22px CardI, CardM'; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText('POINTS', rx, ry + 104); ry += 122; }
@@ -186,10 +200,11 @@ html,body{background:radial-gradient(900px 500px at 85% -10%,#1b3570 0,transpare
     // name block
     let y = 905; const nm = p.n.toUpperCase();
     const fs = fit(nm, '800 #px CardH', W - 140, 118); g.fillStyle = '#fff'; g.font = '800 ' + fs + 'px CardH'; g.fillText(nm, 70, y);
-    y += 56; g.fillStyle = C.acc; g.font = '800 30px CardI, CardM'; spaced((t ? t.n : 'Impact Reserve Pool').toUpperCase(), 72, y, 4);
+    y += 56; g.fillStyle = C.acc; g.font = '800 30px CardI, CardM'; spaced((t ? t.n : '✨ Chiranjeevi · Impact Reserve').toUpperCase(), 72, y, 4);
     y += 46; g.fillStyle = 'rgba(255,255,255,.66)'; g.font = '600 25px CardI, CardM'; g.fillText([p.c, p.r && p.r !== 'Squad player' && p.r !== 'Limited match data' ? p.r : '', p.sty].filter(Boolean).join('  ·  '), 72, y);
-    if (p.h) {
-      y += 46; const tx = '🏆  ' + p.h; g.font = '700 24px CardI, CardM'; const tw = Math.min(g.measureText(tx).width, W - 180);
+    const hl = x ? p.h : 'Ever ready – when the call comes, the impossible becomes reality';
+    if (hl) {
+      y += 46; const tx = (x ? '🏆  ' : '✨  ') + hl; g.font = '700 24px CardI, CardM'; const tw = Math.min(g.measureText(tx).width, W - 180);
       g.fillStyle = 'rgba(255,255,255,.08)'; const rr = 28; g.beginPath(); g.roundRect ? g.roundRect(70, y - 6, tw + 44, 56, rr) : g.rect(70, y - 6, tw + 44, 56); g.fill();
       g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(tx, 92, y + 22, W - 180); g.textBaseline = 'alphabetic';
     }
@@ -207,7 +222,7 @@ html,body{background:radial-gradient(900px 500px at 85% -10%,#1b3570 0,transpare
   async function open(id) { CUR = id; $('md').classList.add('on'); g.clearRect(0, 0, W, H); await draw(id); history.replaceState(null, '', '#' + id); }
   function close() { $('md').classList.remove('on'); history.replaceState(null, '', location.pathname); }
   $('mx').onclick = close; $('md').onclick = e => { if (e.target === $('md')) close(); }; document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  const shareText = () => { const x = IDX[CUR]; return x ? 'I\'m with ' + x.t.n + ' for KNPL-7! 🏏 11–14 Feb 2027 · #KNPL7 #TeamSamamKaliKemam' : 'KNPL-7 · Impact Reserve Pool – ready when called! 🏏 #KNPL7'; };
+  const shareText = () => { const x = IDX[CUR]; return x ? 'I\'m with ' + x.t.n + ' for KNPL-7! 🏏 11–14 Feb 2027 · #KNPL7 #TeamSamamKaliKemam' : 'I\'m a KNPL-7 Chiranjeevi ✨ – Impact Reserve, ever ready! 🏏 11–14 Feb 2027 · #KNPL7 #Chiranjeevi'; };
   $('bDl').onclick = async () => { const b = await blob(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fname(); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); };
   $('bShare').onclick = async () => {
     const b = await blob(), f = new File([b], fname(), {type: 'image/png'});
