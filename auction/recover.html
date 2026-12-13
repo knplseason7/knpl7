@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XBID · Recover laptop copy</title>
+<style>body{font:16px system-ui,sans-serif;background:#0d1020;color:#fff;margin:0;padding:24px;max-width:760px}h1{font-size:22px}.c{background:#1a1f38;border-radius:12px;padding:14px 16px;margin:12px 0}b{color:#ffd34d}button{font:700 16px system-ui;padding:12px 18px;border:0;border-radius:10px;background:#2ecc71;color:#08130c;cursor:pointer;margin:6px 6px 0 0}small{opacity:.7}</style></head><body>
+<h1>XBID – recover the auction copy saved in this browser</h1>
+<p><small>Read-only page: it does not connect to XBID and changes nothing. It only shows and downloads what this browser has saved.</small></p>
+<div id="out"></div>
+<script>
+var out = document.getElementById('out'), found = [];
+function info(st) { if (!st) return 'empty'; var sold = Object.keys(st.sold || {}).length, res = (st.results || []).length, last = (st.results || []).slice(-1)[0];
+  return 'version ' + st.v + ' · step ' + st.step + ' · <b>' + sold + ' players in squads</b> · ' + res + ' results' + (last ? ' · last: ' + last.pid + (last.at ? ' at ' + new Date(last.at).toLocaleTimeString() : '') : ''); }
+Object.keys(localStorage).forEach(function (k) {
+  if (!/knplAuc|Backup|standby/i.test(k)) return; var raw = localStorage.getItem(k), j = null; try { j = JSON.parse(raw); } catch (e) {}
+  var st = j && (j.state || (j.teams && j.sold ? j : null)), when = j && j.at ? new Date(j.at).toLocaleString() : '';
+  var d = document.createElement('div'); d.className = 'c';
+  d.innerHTML = '<div><b>' + k + '</b> ' + (when ? '· saved ' + when : '') + '</div><div>' + (st ? info(st) : (raw.length + ' characters')) + '</div>';
+  var b = document.createElement('button'); b.textContent = '⬇ Download this copy'; b.onclick = function () { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([raw], { type: 'application/json' })); a.download = 'XBID-recovered-' + k + '-' + Date.now() + '.json'; a.click(); };
+  d.appendChild(b); out.appendChild(d); found.push(k);
+});
+if (!found.length) out.innerHTML = '<div class="c">Nothing saved in this browser. Try the other browser / profile on this laptop.</div>';
+</script></body></html>
