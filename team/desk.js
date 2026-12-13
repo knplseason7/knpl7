@@ -171,7 +171,7 @@ async function login() {
 function show() {
   $('gate').hidden = true; $('app').hidden = false;
   const im = el('img', 'tlogo'); im.alt = ''; im.src = '../draft/logos/' + slug(title(S.team)) + '.png'; im.onerror = () => im.remove(); $('tlogo').replaceChildren(im);
-  render(); autoReceipts();
+  render(); autoReceipts(); tab('grp');
 }
 function render() {
   if (!S) return;
