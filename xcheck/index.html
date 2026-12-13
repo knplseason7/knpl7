@@ -53,7 +53,9 @@ function check(t) {
   return { need: need, have: rows.length, pts: pts, sr: sr, rs: rs, errs: errs, rowMsg: rowMsg, bad: bad, full: rows.length === need };
 }
 function options(sel, t) { var own = owners(), h = '<option value="">Choose player…</option>';
-  D.pool.forEach(function (p) { var o = (own[p[0]] || []).filter(function (c) { return c !== t.c; }); h += '<option value="' + p[0] + '"' + (p[0] === sel ? ' selected' : '') + '>' + esc(p[1]) + ' · ' + p[2] + ' ' + p[3] + (o.length ? ' (with ' + o.join(',') + ')' : '') + '</option>'; });
+  D.pool.forEach(function (p) { var o = (own[p[0]] || []).filter(function (c) { return c !== t.c; }), mine = S.teams[t.c].rows.some(function (r) { return r.id === p[0]; });
+    if (p[0] !== sel && (o.length || mine)) return;   // only players not yet taken by any team
+    h += '<option value="' + p[0] + '"' + (p[0] === sel ? ' selected' : '') + '>' + esc(p[1]) + ' · ' + p[2] + ' ' + p[3] + (o.length ? ' (also with ' + o.join(',') + ')' : '') + '</option>'; });
   return h; }
 var OPEN = {};
 function render() {
