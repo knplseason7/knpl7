@@ -4,6 +4,10 @@
 (function () {
   Object.assign(window.TX, {
     tabGrp: ['Team Group', 'Team Group'],
+    gpLogoH: ['Logos – HD, ready to use', 'Logos – HD, ഉപയോഗിക്കാൻ തയ്യാർ'],
+    gpLogoP: ['For your group icon, banners, jerseys and sponsor posts. Tap to download.', 'Group icon, banner, jersey, sponsor post എന്നിവയ്ക്ക്. Download ചെയ്യാൻ ടാപ്പ് ചെയ്യുക.'],
+    gpTeamLogo: ['Team logo', 'ടീം logo'], gpKnplLogo: ['KNPL logo', 'KNPL logo'], gpDl: ['Download', 'Download'], gpDlBoth: ['Download both', 'രണ്ടും download ചെയ്യുക'],
+    gpIconTip: ['Tip: set the team logo as your WhatsApp group icon.', 'Tip: ടീം logo WhatsApp group icon ആക്കാം.'],
     gpHi: ['Namaskaram {name}! 🙏', 'നമസ്കാരം {name}! 🙏'],
     gpInsH: ['Your auction in numbers', 'നിങ്ങളുടെ auction – കണക്കുകളിൽ'],
     gpInsP: ['Squad locked. Here is what you built on 12 December – share it with your boys in the new group!', 'Squad തയ്യാർ. ഡിസംബർ 12-ന് നിങ്ങൾ ഒരുക്കിയത് ഇതാ – പുതിയ group-ൽ ടീമുമായി പങ്കിടൂ!'],
@@ -103,7 +107,12 @@
 @keyframes gpf{to{transform:translate(var(--x),105vh) rotate(720deg);opacity:.9}}
 @media(max-width:600px){.gp-hero h2{font-size:20px}.gp-card{padding:15px}.gp-pl{flex-wrap:wrap;row-gap:8px}.gp-acts{width:100%;padding-left:58px;box-sizing:border-box}.gp-acts .gp-inv{flex:1;justify-content:center}}
 `;
-  const css2 = `.gp-hi{position:relative;z-index:1;font:800 13px var(--body);letter-spacing:.08em;text-transform:uppercase;color:#f2b36b;margin-bottom:10px}
+  const css2 = `.gp-lg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.gp-lt{border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.gp-lt .im{width:100%;aspect-ratio:1;border-radius:12px;background:#fff center/contain no-repeat;box-shadow:inset 0 0 0 1px #0000000f}
+.gp-lt b{font-size:14px}.gp-lt small{color:var(--muted);font-size:12px}
+.gp-lt a{width:100%;box-sizing:border-box;margin-top:auto}
+.gp-hi{position:relative;z-index:1;font:800 13px var(--body);letter-spacing:.08em;text-transform:uppercase;color:#f2b36b;margin-bottom:10px}
 .gp-ins{background:linear-gradient(160deg,var(--saffron-soft),var(--surface) 55%);border:1.5px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
 .gp-ins h3{margin:0 0 4px;font-size:17px}.gp-ins>p{margin:0 0 12px;color:var(--muted);font-size:14px}
 .gp-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
@@ -200,6 +209,23 @@
       const txt = '🏏 *' + groupName() + '*\n⚡ Paper Power ' + I.pp + ' · ' + I.best[0] + ' ' + I.best[1] + '\n' + I.picks.map(p => p[0] + ' ' + p[1] + ': ' + p[2] + ' (' + p[3] + ')').join('\n') + '\n🗓️ ' + I.pool[0] + ' · ' + I.pool[1] + ' · ' + I.pool[2] + '\n\nTeam Samam, Kali Kemam! 🔥';
       const b = E('button', 'gp-sm', '📋 ' + t('gpShareIns')); b.type = 'button'; b.style.marginTop = '10px'; b.style.width = '100%'; b.onclick = () => copy(txt, b, '📋 ' + t('gpShareIns')); c.append(b);
     }
+    return c;
+  }
+  function logos() {
+    const sl = x => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const c = E('div', 'gp-card'); const ch = E('div', 'gp-ch'); ch.append(E('span', 'gp-n', '🎨'), E('h3', null, t('gpLogoH'))); c.append(ch, E('p', 'gp-p', t('gpLogoP')));
+    const items = [['logos-hd/' + sl(G.team) + '.png?v=1', 'KNPL7-' + teamName().replace(/\s+/g, '-') + '-Logo-HD.png', t('gpTeamLogo'), teamName()], ['logos-hd/knpl.png?v=1', 'KNPL-Logo-HD.png', t('gpKnplLogo'), 'Kerala Namboodiris Premier League']];
+    const g = E('div', 'gp-lg');
+    const dl = async (u, fn) => { try { const r = await fetch(u); const b = await r.blob(); const a = E('a'); a.href = URL.createObjectURL(b); a.download = fn; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); } catch (e) { window.open(u, '_blank'); } };
+    items.forEach(([u, fn, lab, sub]) => {
+      const tl = E('div', 'gp-lt'), im = E('div', 'im'); im.style.backgroundImage = 'url(' + u + ')';
+      const b = E('a', 'gp-sm', '⬇ ' + t('gpDl')); b.href = u; b.download = fn; b.onclick = e => { e.preventDefault(); dl(u, fn); toast('⬇ ' + fn); };
+      tl.append(im, E('b', null, lab), E('small', null, sub), b); g.append(tl);
+    });
+    c.append(g);
+    const both = E('button', 'gp-big', '⬇ ' + t('gpDlBoth')); both.type = 'button'; both.style.marginTop = '12px';
+    both.onclick = async () => { for (const [u, fn] of items) { await dl(u, fn); await new Promise(r => setTimeout(r, 700)); } toast('✓ ' + t('gpDlBoth')); };
+    c.append(both, E('p', 'gp-p', '💡 ' + t('gpIconTip'))); c.lastChild.style.margin = '10px 0 0';
     return c;
   }
   function stepper() {
@@ -305,7 +331,7 @@
     const box = $('grpbox'); if (!box) return;
     box.replaceChildren();
     if (!G) { const c = E('div', 'gp-card'); c.append(E('h3', null, t('tabGrp')), E('p', 'msg' + (BUSY ? '' : ' err'), BUSY ? '⏳ ' + t('gpLoading') : t('gpNotReady'))); box.append(c); return; }
-    box.append(hero(), insights(), stepper(), step1(), step2(), step3(), squad());
+    box.append(hero(), insights(), logos(), stepper(), step1(), step2(), step3(), squad());
   }
   try { applyStatic(); } catch (e) {}
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.lang button')) setTimeout(() => { const pg = $('pg-grp'); if (pg && !pg.hidden) paint(); }, 0); });
