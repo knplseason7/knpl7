@@ -77,6 +77,60 @@ body{display:flex;flex-direction:column;height:100dvh}
  .pg .in{padding:14px 12px 96px}#p-card .find{margin:10px auto 12px;padding:16px}
 }
 @media(max-width:700px){.mini{display:none}}
+
+/* ---- fit-to-screen panels ---- */
+.pg .in{height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:16px 16px 18px}
+.pg{overflow:hidden}
+.in.ctr{align-items:center;justify-content:center}
+.hero2{position:relative;width:min(640px,100%);max-height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 22px 20px;border-radius:26px;background:linear-gradient(160deg,rgba(30,44,90,.85),rgba(12,18,38,.9));border:1px solid rgba(240,192,76,.35);box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden;min-height:0}
+.hero2 .glow{position:absolute;inset:-40% -20% auto;height:70%;background:radial-gradient(closest-side,rgba(245,166,35,.35),transparent);pointer-events:none}
+.hero2 .kk{position:relative;font:800 12px Inter;letter-spacing:.28em;color:var(--ac)}
+.hero2 h2{position:relative;font:800 clamp(30px,5.5vh,48px) 'Saira Condensed',sans-serif;line-height:.98;margin:10px 0 16px;letter-spacing:.01em}.hero2 h2 span{background:linear-gradient(90deg,#ffd23f,#ff7a95);-webkit-background-clip:text;color:transparent}
+.hero2 input{position:relative;width:100%;box-sizing:border-box;font:600 18px Inter;color:var(--tx);background:#070d1a;border:2px solid rgba(255,255,255,.16);border-radius:16px;padding:15px 18px;outline:none;flex:none}.hero2 input:focus{border-color:var(--ac);box-shadow:0 0 0 4px rgba(240,192,76,.15)}
+.hero2 .res{position:relative;width:100%;flex:1 1 auto;min-height:0;overflow-y:auto;margin-top:10px;text-align:left}
+.hero2 .res:empty{display:none}
+.hero2 .quick{position:relative;margin-top:14px;width:100%;flex:none}
+/* pools */
+.pools{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pools .pl{display:flex;flex-direction:column;min-height:0;padding:14px;border-radius:20px}
+.pools .pl.a{background:linear-gradient(160deg,rgba(239,68,68,.16),rgba(14,23,41,.9));border:1px solid rgba(239,68,68,.35)}.pools .pl.b{background:linear-gradient(160deg,rgba(59,130,246,.18),rgba(14,23,41,.9));border:1px solid rgba(59,130,246,.38)}
+.pools .tg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+.pools .tm{min-height:0;justify-content:center;background:rgba(255,255,255,.05);border-radius:16px;transition:.15s}.pools .tm:hover{transform:translateY(-2px)}
+.pools .tm img{width:auto;height:min(64px,45%);aspect-ratio:1;max-width:80%}
+.pools .tm span{font-size:12px}
+/* squad view */
+.sv{position:absolute;inset:0;padding:16px;box-sizing:border-box;display:none;flex-direction:column;gap:12px;background:linear-gradient(180deg,#0b1430,#070d1a)}.sv.on{display:flex}
+.svh{display:flex;align-items:center;gap:12px;flex:none}.svh img{width:54px;height:54px;border-radius:50%;background:#fff;object-fit:contain;flex:none}
+.svt{flex:1;min-width:0}.svt b{display:block;font:800 28px 'Saira Condensed',sans-serif;line-height:1;color:var(--ac)}.svt span{font-size:12.5px;color:var(--mu)}
+.bk{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:26px;cursor:pointer}
+.sqb.sm{width:auto;margin:0;padding:11px 16px;font-size:14px;flex:none}
+/* player grids */
+.pgrid{flex:1;min-height:0;display:grid;gap:10px}
+.g14{grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+.g24{grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}
+.pc{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px 4px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid var(--ln);cursor:pointer;color:var(--tx);font:inherit;position:relative;transition:.15s}
+.pc:hover{border-color:var(--ac);transform:translateY(-2px)}
+.pc img{height:min(110px,62%);aspect-ratio:1;width:auto;max-width:88%;border-radius:50%;object-fit:cover;object-position:50% 22%;box-shadow:0 0 0 3px var(--ring,#f0c04c)}
+.pc b{font:700 12.5px Inter;line-height:1.15;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pc em{position:absolute;top:6px;right:8px;font-style:normal;font-size:15px}
+.erh{flex:none;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;background:linear-gradient(120deg,rgba(124,58,237,.35),rgba(217,70,239,.2));border:1px solid rgba(217,70,239,.45)}
+.erh div{flex:1}.erh b{display:block;font:800 26px 'Saira Condensed',sans-serif;letter-spacing:.03em;background:linear-gradient(90deg,#ffe7a3,#f2b33d);-webkit-background-clip:text;color:transparent}.erh span{font-size:12.5px;color:#e9d5ff}
+.info2{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
+.info2 .ic{display:flex;flex-direction:column;justify-content:center;padding:18px;border-radius:22px;border:1px solid var(--ln)}.info2 .ic i{font-size:clamp(28px,5vh,44px)}.info2 .ic b{font-size:clamp(22px,3.6vh,32px)}.info2 .ic span{font-size:14px}
+.foot{flex:none;margin:0;font-size:12px}
+@media(max-width:700px){
+ .pg .in{padding:10px 10px 84px;gap:10px}
+ .hero2{padding:20px 14px 14px;border-radius:22px}.hero2 input{font-size:16px;padding:13px 14px}
+ .pools{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}.pools .pl{padding:10px}.pools .pl h4{font-size:18px}.pools .pl .d{font-size:11px;margin:0 0 6px}
+ .pools .tg{gap:6px}.pools .tm{padding:4px 2px;gap:3px}.pools .tm span{font-size:10px}
+ .sv{padding:10px 10px 84px}.svt b{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.svt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.sqb.sm{padding:9px 10px;font-size:12.5px}.svh img{width:44px;height:44px}
+ .g14{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,minmax(0,1fr))}
+ .g24{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(6,minmax(0,1fr));gap:6px}
+ .pc{gap:3px;padding:4px 2px;border-radius:12px}.pc b{font-size:10.5px}.pc em{font-size:12px;top:3px;right:4px}
+ .erh{padding:10px 12px}.erh b{font-size:20px}.erh span{font-size:11px}
+ .info2{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:8px}.info2 .ic{padding:12px;border-radius:16px}.info2 .ic b{font-size:19px}.info2 .ic span{font-size:12px}
+ .foot{font-size:10.5px}
+}
 </style></head><body>
 <header class="ah">
   <div class="ahr"><img class="k" src="../bidcast/knpl-logo.png" alt="KNPL"><div class="tt"><b>KNPL-7 MEGA AUCTION</b><span class="done">✓ COMPLETED<span class="dt"> · 12 DEC 2026</span></span></div><span class="sp"></span>
@@ -89,33 +143,32 @@ body{display:flex;flex-direction:column;height:100dvh}
   </nav>
 </header>
 <main class="pane">
-  <section id="p-card" class="pg on"><div class="in">
-    <div class="find">
-      <h2>🎴 Get your KNPL-7 Team Card</h2>
-      <p>Type your name or Reg ID – tap your name to get your card, then share it.</p>
-      <input id="q" type="search" placeholder="Search your name… e.g. Krishnadas or 0029" autocomplete="off">
+  <section id="p-card" class="pg on"><div class="in ctr">
+    <div class="hero2"><div class="glow"></div>
+      <div class="kk">🎴 YOUR KNPL-7 TEAM CARD</div>
+      <h2>Find your name.<br><span>Flex your card.</span></h2>
+      <input id="q" type="search" placeholder="Search your name or Reg ID… e.g. 0029" autocomplete="off">
       <div class="res" id="res"></div>
+      <div class="quick"><button data-go="squads" class="q2">🏏 Squad cards</button><button data-go="ever" class="q3">✨ Ever-Ready 24</button><button data-go="info" class="q4">🗓️ KNPL-7 dates</button></div>
     </div>
-    <div class="quick"><button data-go="squads" class="q2">🏏 Team squad cards</button><button data-go="ever" class="q3">✨ The Ever-Ready 24</button><button data-go="info" class="q4">🗓️ Dates &amp; grounds</button></div>
   </div></section>
-  <section id="p-squads" class="pg"><div class="in"><div class="pools" id="pools"></div><div class="sq" id="sq"></div></div></section>
+  <section id="p-squads" class="pg"><div class="in"><div class="pools" id="pools"></div>
+    <div class="sv" id="sv"><div class="svh"><button class="bk" id="svBack">‹</button><img id="svLogo" alt=""><div class="svt"><b id="svName"></b><span id="svSub"></span></div><button class="sqb sm" id="svCard">🎴 Squad card</button></div><div class="pgrid g14" id="svGrid"></div></div>
+  </div></section>
   <section id="p-ever" class="pg"><div class="in">
-    <div class="find er">
-      <h2>✨ The Ever-Ready 24</h2>
-      <p>Our 24 Impact Reserve players – fit, ready and first in line when a team needs a hero. When the call comes, they make the impossible a reality. Tap a name to get the special Ever-Ready 24 card.</p>
-      <button class="sqb" type="button" id="erBtn">🎴 Get The Ever-Ready 24 card</button><div class="res" id="chir"></div>
-    </div>
+    <div class="erh"><div><b>✨ THE EVER-READY 24</b><span>Impact Reserve · fit, ready and first in line when a team needs a hero</span></div><button class="sqb sm" id="erBtn">🎴 Group card</button></div>
+    <div class="pgrid g24" id="chir"></div>
   </div></section>
   <section id="p-info" class="pg"><div class="in">
-    <div class="info">
-      <div class="ic c1"><i>🗓️</i><b>11 – 14 February 2027</b><span>Thursday to Sunday · 4 days of cricket</span></div>
-      <div class="ic c2"><i>🏟️</i><b>FISAT &amp; Boundary Grounds</b><span>Angamaly, Ernakulam</span></div>
-      <div class="ic c3"><i>🏆</i><b>Dynamic Ladder format</b><span>2 pools · 5 ladder rounds · top 4 of each to crossover quarter-finals · Final at FISAT on 14 Feb</span></div>
+    <div class="info2">
+      <div class="ic c1"><i>🗓️</i><b>11 – 14 Feb 2027</b><span>Thursday to Sunday · 4 days of cricket</span></div>
+      <div class="ic c2"><i>🏟️</i><b>FISAT &amp; Boundary</b><span>Two grounds · Angamaly, Ernakulam</span></div>
+      <div class="ic c3"><i>🏆</i><b>Dynamic Ladder</b><span>5 ladder rounds · top 4 per pool to crossover QFs · Final at FISAT, 14 Feb</span></div>
       <div class="ic c4"><i>🏹</i><b>Gandiva pool</b><span>Thu 11 · Sat 13 · Sun 14 Feb · Day 3 at FISAT</span></div>
       <div class="ic c5"><i>🌀</i><b>Sudarshana pool</b><span>Fri 12 · Sat 13 · Sun 14 Feb · Day 3 at Boundary Grounds</span></div>
-      <div class="ic c6"><i>🔨</i><b>Mega Auction · 12 Dec 2026</b><span>Chola Farm Resorts, Karukutty · live on XBID by TENVOX</span></div>
+      <div class="ic c6"><i>🔨</i><b>Mega Auction</b><span>12 Dec 2026 · Chola Farm Resorts · live on XBID by TENVOX</span></div>
     </div>
-    <div class="foot">ടീം സമം, കളി കേമം · Making the Impossible a Reality<br>Powered by <img src="../bidcast/tenvox-logo-white.png" alt="TENVOX"> · XBID</div>
+    <div class="foot">ടീം സമം, കളി കേമം · Making the Impossible a Reality · Powered by <img src="../bidcast/tenvox-logo-white.png" alt="TENVOX"> · XBID</div>
   </div></section>
 </main>
 
@@ -148,7 +201,7 @@ body{display:flex;flex-direction:column;height:100dvh}
     D.teams.forEach(t => t.pl.forEach(([id, r, pts]) => { IDX[id] = {t, r, pts}; }));
     ALL = Object.keys(D.p).map(id => ({id, n: D.p[id].n, k: (D.p[id].n + ' ' + id + ' ' + id.slice(-4)).toLowerCase()}));
     $('nP').textContent = Object.keys(IDX).length; $('nR').textContent = D.res.length;
-    pools(); D.res.forEach(id => $('chir').append(row(id))); $('erBtn').onclick = () => openG('RES'); const h = location.hash; const m1 = h.match(/KNPL7-\d{4}/), m2 = h.match(/#squad-([A-Z]{3})/); if (m1 && D.p[m1[0]]) open(m1[0]); else if (m2 && D.teams.some(t => t.c === m2[1])) { go('squads'); openG(m2[1]); } else if (h === '#ever-ready-24') { go('ever'); openG('RES'); }
+    pools(); D.res.forEach(id => $('chir').append(tile(id, '#d946ef'))); $('erBtn').onclick = () => openG('RES'); const h = location.hash; const m1 = h.match(/KNPL7-\d{4}/), m2 = h.match(/#squad-([A-Z]{3})/); if (m1 && D.p[m1[0]]) open(m1[0]); else if (m2 && D.teams.some(t => t.c === m2[1])) { squad(m2[1]); openG(m2[1]); } else if (h === '#ever-ready-24') { go('ever'); openG('RES'); }
   });
 
   function row(id) {
@@ -164,18 +217,27 @@ body{display:flex;flex-direction:column;height:100dvh}
     if (!hits.length) { const n = document.createElement('div'); n.className = 'none'; n.textContent = 'No player found. Try another spelling or your Reg ID (e.g. 0029).'; r.append(n); return; }
     hits.forEach(h => r.append(row(h.id)));
   };
+  function tile(id, ring, badge) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pc'; b.style.setProperty('--ring', ring || '#f0c04c');
+    b.innerHTML = '<img src="' + photo(id) + '" alt="" loading="lazy"><b>' + esc(D.p[id].n) + '</b>' + (badge ? '<em>' + badge + '</em>' : '');
+    b.onclick = () => open(id); return b;
+  }
   function pools() {
     const P = {A: [], B: []}; D.teams.forEach(t => P[t.pool[1]].push(t));
-    $('pools').innerHTML = ['A', 'B'].map(k => '<div class="pl"><h4>' + (k === 'A' ? '🏹 GANDIVA' : '🌀 SUDARSHANA') + ' POOL</h4><div class="d">' + POOLDAYS[k] + ' · Day 3 (13 Feb) at ' + P[k][0].pool[3] + '</div><div class="tg">' +
+    $('pools').innerHTML = ['A', 'B'].map(k => '<div class="pl ' + k.toLowerCase() + '"><h4>' + (k === 'A' ? '🏹 GANDIVA' : '🌀 SUDARSHANA') + ' POOL</h4><div class="d">' + POOLDAYS[k] + ' · Day 3 at ' + P[k][0].pool[3] + '</div><div class="tg">' +
       P[k].map(t => '<button class="tm" data-c="' + t.c + '"><img src="' + t.logo + '" alt=""><span>' + esc(t.n) + '</span></button>').join('') + '</div></div>').join('');
     $('pools').querySelectorAll('.tm').forEach(b => b.onclick = () => squad(b.dataset.c));
+    $('svBack').onclick = () => $('sv').classList.remove('on');
   }
   function squad(c) {
-    const t = D.teams.find(x => x.c === c), s = $('sq'); s.innerHTML = '<div class="find" style="max-width:none;margin:0"><div style="display:flex;align-items:center;gap:12px"><img src="' + t.logo + '" alt="" style="width:56px;height:56px;border-radius:50%;background:#fff;object-fit:contain"><div><h2 style="margin:0">' + esc(squadName(t)) + '</h2><p style="margin:0">' + esc(t.n) + ' · ' + t.pool[0] + ' pool · ' + t.pl.length + ' players</p></div></div><button class="sqb" type="button">🎴 Get ' + esc(squadName(t)) + ' squad card</button><p>Tap any player to see his Team Card.</p><div class="res"></div></div>';
-    s.querySelector('.sqb').onclick = () => openG(c);
-    const r = s.querySelector('.res'); t.pl.forEach(([id]) => r.append(row(id))); go('squads'); setTimeout(() => s.scrollIntoView({behavior: 'smooth', block: 'start'}), 30);
+    const t = D.teams.find(x => x.c === c), C = colors(t);
+    $('svLogo').src = t.logo; $('svName').textContent = squadName(t); $('svSub').textContent = t.n + ' · ' + t.pool[0] + ' pool · ' + t.pool[2];
+    $('svName').style.color = C.acc; $('svCard').onclick = () => openG(c);
+    const g = $('svGrid'); g.replaceChildren();
+    t.pl.slice().sort((a, b) => 'ODS'.indexOf(a[1]) - 'ODS'.indexOf(b[1])).forEach(([id, r]) => g.append(tile(id, C.acc, r === 'O' ? '👑' : r === 'D' ? '⭐' : '')));
+    $('sv').style.background = 'radial-gradient(700px 400px at 100% 0,' + C.acc + '33,transparent 70%),linear-gradient(180deg,' + C.base + ',#070d1a)';
+    go('squads'); $('sv').classList.add('on');
   }
-
   /* ---------- Team Card ---------- */
   const W = 1080, H = 1350, cv = $('cv'), g = cv.getContext('2d');
   const img = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
