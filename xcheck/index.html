@@ -25,6 +25,21 @@ textarea{font:inherit;width:100%;margin-top:8px;padding:8px 10px;border:1px soli
 .bar button{font:700 15px system-ui;padding:12px 22px;border:0;border-radius:11px;background:#1b2a5c;color:#fff;cursor:pointer}.bar button:disabled{opacity:.5}
 .foot{text-align:center;font-size:12px;color:#8b8494;margin-top:18px}
 .lock{padding:40px 16px;text-align:center}
+
+select,input,textarea{font-size:16px}
+.row select{min-width:0;text-overflow:ellipsis}
+.ch{min-height:64px}.row .x{width:30px;height:40px}
+.bar{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+@media (min-width:900px){main{max-width:860px}header .w,.bar .w{max-width:860px}.row{grid-template-columns:1fr 140px 34px}}
+@media (max-width:560px){
+ header{padding:14px 12px}header img{width:44px;height:44px}h1{font-size:18px}header p{font-size:12.5px}
+ main{padding:10px 10px 110px}.intro{padding:12px 13px;font-size:14px}
+ .ch{padding:10px 12px;gap:9px}.ch img{width:36px;height:36px}.ch .t b{font-size:14.5px}.pill{font-size:11px;padding:4px 8px}
+ .body{padding:2px 12px 12px}
+ .row{grid-template-columns:1fr 40px;grid-template-areas:"sel sel" "pts x";gap:6px;padding:10px;border:1px solid #efe9df;border-radius:11px;background:#fcfbf8}
+ .row select{grid-area:sel}.row input{grid-area:pts}.row .x{grid-area:x}.row .msg{grid-column:1/-1}
+ .sum{font-size:12px}.bar button{padding:12px 26px}.bar span{font-size:12px}
+}
 </style></head><body>
 <header><div class="w"><img src="../auction/ledv/knpl.png" alt=""><div><h1>KNPL-7 · Squad Cross-Check</h1><p>A final check of every squad before we publish</p></div></div></header>
 <main id="m"></main>
