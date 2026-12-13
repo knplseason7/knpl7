@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>KNPL-7 · Squad Cross-Check</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f2ee;color:#1d1b26}
+header{background:#1b2a5c;color:#fff;padding:18px 16px 16px}header .w{max-width:760px;margin:0 auto;display:flex;gap:12px;align-items:center}header img{width:52px;height:52px;border-radius:50%;background:#fff}
+h1{margin:0;font-size:21px}header p{margin:3px 0 0;opacity:.85;font-size:13.5px}
+main{max-width:760px;margin:0 auto;padding:14px 12px 120px}
+.intro{background:#fff;border-radius:14px;padding:14px 16px;border:1px solid #e6e1d8}.intro b{color:#1b2a5c}
+.who{display:flex;gap:8px;align-items:center;margin-top:10px}.who input{flex:1}
+.prog{margin:14px 2px 6px;font-weight:700;color:#1b2a5c}
+.card{background:#fff;border-radius:14px;margin:10px 0;border:1px solid #e6e1d8;overflow:hidden}
+.ch{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}.ch img{width:40px;height:40px;border-radius:50%;background:#fff;border:2px solid #eee;flex:none}
+.ch .t{flex:1}.ch .t b{display:block;font-size:15.5px}.ch .t span{font-size:12.5px;color:#6b6577}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap}.ok{background:#e3f6e8;color:#17703a}.todo{background:#fff1d6;color:#8a5a00}.bad{background:#fde3e1;color:#a2261b}
+.body{padding:2px 14px 14px;border-top:1px solid #f0ece4;display:none}.card.open .body{display:block}
+.row{display:grid;grid-template-columns:1fr 104px 30px;gap:8px;margin-top:9px;align-items:center}
+select,input{font:inherit;padding:9px 10px;border:1px solid #cfc8bb;border-radius:9px;background:#fff;width:100%}
+.row .x{border:0;background:none;font-size:18px;color:#999;cursor:pointer}
+.msg{font-size:12.5px;margin-top:3px;grid-column:1/-1}.msg.e{color:#a2261b}
+.sum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:#4d4757;margin-top:10px;background:#faf8f4;border-radius:9px;padding:8px 10px}.sum b{color:#1d1b26}
+.done{display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:600}.done input{width:20px;height:20px}
+textarea{font:inherit;width:100%;margin-top:8px;padding:8px 10px;border:1px solid #cfc8bb;border-radius:9px;min-height:40px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e6e1d8;padding:10px 12px;box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+.bar .w{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center}.bar span{flex:1;font-size:13px;color:#6b6577}
+.bar button{font:700 15px system-ui;padding:12px 22px;border:0;border-radius:11px;background:#1b2a5c;color:#fff;cursor:pointer}.bar button:disabled{opacity:.5}
+.foot{text-align:center;font-size:12px;color:#8b8494;margin-top:18px}
+.lock{padding:40px 16px;text-align:center}
+</style></head><body>
+<header><div class="w"><img src="../auction/ledv/knpl.png" alt=""><div><h1>KNPL-7 · Squad Cross-Check</h1><p>A final check of every squad before we publish</p></div></div></header>
+<main id="m"></main>
+<div class="bar"><div class="w"><span id="st">Not saved yet</span><button id="save">Save</button></div></div>
+<script>
+var D = {"teams":[{"i":0,"n":"Devils of Chithrakoot","c":"DOC","logo":"t01.png","col":["#141414","#C8102E"],"conf":11,"pts":89200,"sr":466,"rs":7,"cd":4,"noted":[]},{"i":1,"n":"Ayodhya Warriors","c":"AYW","logo":"t02.png","col":["#6B1422","#D4A43A"],"conf":12,"pts":95150,"sr":489,"rs":9,"cd":3,"noted":[]},{"i":2,"n":"Spartans of Nalanda","c":"SON","logo":"t03.png","col":["#19C2C9","#1C2B5A"],"conf":9,"pts":85600,"sr":391,"rs":5,"cd":4,"noted":[["KNPL7-0117",2000]]},{"i":3,"n":"Mighty Mithilas","c":"MIM","logo":"t04.png","col":["#FFFFFF","#1C2B5A"],"conf":11,"pts":87900,"sr":497,"rs":6,"cd":5,"noted":[["KNPL7-0061",7000],["KNPL7-0130",2000],["KNPL7-0200",2000]]},{"i":4,"n":"Kalinga United","c":"KLU","logo":"t05.png","col":["#C8281E","#1C2B5A"],"conf":13,"pts":90950,"sr":533,"rs":10,"cd":3,"noted":[]},{"i":5,"n":"Kurukshetra Yodhas","c":"KUY","logo":"t06.png","col":["#8C9298","#9E1B24"],"conf":12,"pts":89450,"sr":457,"rs":10,"cd":2,"noted":[["KNPL7-0237",2000]]},{"i":6,"n":"Jaguars of Jhansi","c":"JOJ","logo":"t07.png","col":["#F26522","#1C2B5A"],"conf":13,"pts":96250,"sr":515,"rs":9,"cd":4,"noted":[]},{"i":7,"n":"Knights of Kanchi","c":"KOK","logo":"t08.png","col":["#C4166C","#D4A43A"],"conf":11,"pts":92300,"sr":434,"rs":8,"cd":3,"noted":[]},{"i":8,"n":"Kombans of Pataleeputhra","c":"KOP","logo":"t09.png","col":["#0F4D2E","#E6D29A"],"conf":13,"pts":96900,"sr":527,"rs":9,"cd":4,"noted":[]},{"i":9,"n":"Kaaliyanz of Dwaraka","c":"KOD","logo":"t10.png","col":["#1E1647","#5B2C83"],"conf":11,"pts":92100,"sr":467,"rs":7,"cd":4,"noted":[]},{"i":10,"n":"Madhura Mavericks","c":"MAM","logo":"t11.png","col":["#1C2B5A","#D8BD8C"],"conf":12,"pts":92300,"sr":473,"rs":10,"cd":2,"noted":[["KNPL7-0224",2000],["KNPL7-0111",2000]]},{"i":11,"n":"Panchaala Panthers","c":"PAP","logo":"t12.png","col":["#141414","#D71920"],"conf":13,"pts":96700,"sr":496,"rs":10,"cd":3,"noted":[["KNPL7-0258",2000]]},{"i":12,"n":"Gandhara Giants","c":"GAG","logo":"t13.png","col":["#1565C0","#1C2B5A"],"conf":12,"pts":92200,"sr":515,"rs":10,"cd":2,"noted":[["KNPL7-0240",5600]]},{"i":13,"n":"Vamos Vrindavan","c":"VAV","logo":"t14.png","col":["#0F5563","#7A1630"],"conf":12,"pts":91900,"sr":498,"rs":9,"cd":3,"noted":[]},{"i":14,"n":"Guardians of Kamboja","c":"GOK","logo":"t15.png","col":["#D6E6F0","#137A8A"],"conf":14,"pts":97500,"sr":554,"rs":10,"cd":4,"noted":[]},{"i":15,"n":"Varahas of Vijayanagara","c":"VOV","logo":"t16.png","col":["#FFD21F","#13A3A0"],"conf":12,"pts":92550,"sr":479,"rs":10,"cd":2,"noted":[["KNPL7-0102",2000],["KNPL7-0229",2000]]}],"pool":[["KNPL7-0061","Abhishek H","RSC",24],["KNPL7-0224","Ajaya Ghosh CI","RSC",18],["KNPL7-0240","Aji Narayanan","RSC",22],["KNPL7-0205","Ajith K M","RSC",21],["KNPL7-0234","Akhil Das MP","RSC",16],["KNPL7-0198","Anoop K S","RSC",19],["KNPL7-0255","Anoop N K","RSC",1],["KNPL7-0229","Aravind KK","RSC",15],["KNPL7-0133","Arun C K","RSC",20],["KNPL7-0227","Balasubramany","RSE",30],["KNPL7-0117","Bharadwaj Peringara","RSC",20],["KNPL7-0257","Bharath Govind Neelamana","RSC",18],["KNPL7-0123","Bineesh KP","RSC",18],["KNPL7-0204","C M P Mani","RSC",20],["KNPL7-0147","C R Suresh","RSC",20],["KNPL7-0152","Deepak H","RSC",19],["KNPL7-0171","Devaprasad Sankar A","RSC",17],["KNPL7-0125","Dhanesh TI","RSE",25],["KNPL7-0130","Gireesh Govindan","RSC",14],["KNPL7-0178","Harikrishnan R","RSE",29],["KNPL7-0087","Jayadevan Meledath","RSE",36],["KNPL7-0206","Jayakrishnan Jayu","RSE",26],["KNPL7-0086","Jayaprakash P V","RSC",21],["KNPL7-0243","Karthik H","RSC",16],["KNPL7-0237","Krishnadas T V","RSC",16],["KNPL7-0222","Manisankar","RSC",23],["KNPL7-0200","Murali Krishna","RSC",20],["KNPL7-0246","Narayanan K V","RSC",16],["KNPL7-0137","Nithin","RSC",21],["KNPL7-0074","Nived Narayanan P S","RSC",18],["KNPL7-0129","Parameswaran N N","RSC",21],["KNPL7-0263","Pramod EP","RSE",29],["KNPL7-0220","Rajesh K V","RSC",16],["KNPL7-0120","Rakesh Janardhanan","RSC",17],["KNPL7-0181","Ranjith Vasudevan","RSC",18],["KNPL7-0183","Rohith E R","RSC",22],["KNPL7-0191","Sanal Kumar PM","RSC",15],["KNPL7-0115","Sanoj Kumar KC","RSC",14],["KNPL7-0128","Sanush V","RSC",16],["KNPL7-0166","Sarath M V","RSC",14],["KNPL7-0102","Shakti Prasad","RSC",22],["KNPL7-0003","Sooraj Mullanezhi","RSC",20],["KNPL7-0265","Sooraj Shankar S","RSC",19],["KNPL7-0196","Sreehari N K","RSC",16],["KNPL7-0179","Sreejith P","RSC",20],["KNPL7-0156","Vasudevan N","RSC",16],["KNPL7-0258","Vedaj KN","RSC",17],["KNPL7-0247","Vedhaj M S","RSC",15],["KNPL7-0182","Vimal A N","RSC",23],["KNPL7-0140","Vineeth V","RSE",29],["KNPL7-0266","Vishnu E","RSC",1],["KNPL7-0203","Vishnu M","RSC",17],["KNPL7-0193","Vishnu Namvar","RSE",27],["KNPL7-0187","Vishnu P M","RSC",24],["KNPL7-0180","Vivek S","RSC",16],["KNPL7-0145","Vivek T S","RSC",17],["KNPL7-0111","Yadu Prakash","RSC",16]]};
+var API = 'https://knpl7-finance-api.sobhapremierleague2020.workers.dev/auction/xc';
+var T = (location.hash.match(/t=([^&]+)/) || [])[1] || '';
+var P = {}; D.pool.forEach(function (p) { P[p[0]] = p; });
+var S = { who: '', teams: {} };
+D.teams.forEach(function (t) { S.teams[t.c] = { rows: t.noted.map(function (n) { return { id: n[0], pts: n[1] }; }), done: false, note: '' }; });
+var m = document.getElementById('m'), st = document.getElementById('st'), sv = document.getElementById('save'), dirty = false;
+function fmt(n) { return Number(n || 0).toLocaleString('en-IN'); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function owners() { var o = {}; D.teams.forEach(function (t) { S.teams[t.c].rows.forEach(function (r) { if (r.id) (o[r.id] = o[r.id] || []).push(t.c); }); }); return o; }
+function check(t) {
+  var s = S.teams[t.c], need = 14 - t.conf, rows = s.rows.filter(function (r) { return r.id; }), own = owners(), errs = [], pts = t.pts, sr = t.sr, rs = t.rs;
+  rows.forEach(function (r) { var p = P[r.id]; pts += Number(r.pts) || 0; sr += p[3]; if (p[2] === 'RSC' || p[2] === 'RSE') rs++; });
+  var rowMsg = s.rows.map(function (r) { if (!r.id) return ''; var a = Number(r.pts); if (!a) return 'Enter the points'; if (a < 2000) return 'Points look low (min 2,000)'; if (a % 100) return 'Points should be in hundreds';
+    var o = own[r.id].filter(function (c) { return c !== t.c; }); return o.length ? 'Also listed under ' + o.join(', ') : ''; });
+  if (pts > 100000) errs.push('Points go over 100,000 by ' + fmt(pts - 100000));
+  if (sr > 560) errs.push('Skill Rating total goes over 560 by ' + (sr - 560));
+  if (rows.length > need) errs.push('More names than open places (' + need + ')');
+  if (rows.length === need && rs < 8) errs.push('Needs at least 8 Rising Stars');
+  var bad = errs.length || rowMsg.some(function (x) { return x; });
+  return { need: need, have: rows.length, pts: pts, sr: sr, rs: rs, errs: errs, rowMsg: rowMsg, bad: bad, full: rows.length === need };
+}
+function options(sel, t) { var own = owners(), h = '<option value="">Choose player…</option>';
+  D.pool.forEach(function (p) { var o = (own[p[0]] || []).filter(function (c) { return c !== t.c; }); h += '<option value="' + p[0] + '"' + (p[0] === sel ? ' selected' : '') + '>' + esc(p[1]) + ' · ' + p[2] + ' ' + p[3] + (o.length ? ' (with ' + o.join(',') + ')' : '') + '</option>'; });
+  return h; }
+var OPEN = {};
+function render() {
+  var h = '<div class="intro">This page is only for <b>cross-checking</b>. Before the squads are published, please confirm each team\'s latest buys – player and points – with the team, tick <b>Checked with team</b>, and press <b>Save</b>. Players already confirmed are counted for you.<div class="who"><input id="who" placeholder="Your name" value="' + esc(S.who) + '"></div></div>';
+  var nd = D.teams.filter(function (t) { return t.conf === 14 || S.teams[t.c].done; }).length;
+  h += '<div class="prog">Teams checked: ' + nd + ' of 16</div>';
+  D.teams.forEach(function (t) {
+    var s = S.teams[t.c], c = check(t), cls, txt;
+    if (t.conf === 14) { cls = 'ok'; txt = '✓ 14 of 14'; }
+    else if (c.bad) { cls = 'bad'; txt = 'Please review'; }
+    else if (s.done && c.full) { cls = 'ok'; txt = '✓ Checked'; }
+    else { cls = 'todo'; txt = c.have + ' of ' + c.need + ' to check'; }
+    h += '<div class="card' + (OPEN[t.c] ? ' open' : '') + '" data-c="' + t.c + '"><div class="ch"><img src="../spa/t/' + t.logo + '" alt=""><div class="t"><b>' + esc(t.n) + '</b><span>' + (t.conf === 14 ? 'All 14 players confirmed' : t.conf + ' confirmed · ' + c.need + ' to cross-check') + '</span></div><span class="pill ' + cls + '">' + txt + '</span></div>';
+    if (t.conf < 14) {
+      h += '<div class="body">';
+      for (var i = 0; i < c.need; i++) { var r = s.rows[i] || { id: '', pts: '' }; var msg = c.rowMsg[i] || '';
+        h += '<div class="row" data-i="' + i + '"><select>' + options(r.id, t) + '</select><input type="number" inputmode="numeric" step="100" min="2000" placeholder="Points" value="' + esc(r.pts) + '"><button class="x" title="Clear">×</button>' + (msg ? '<div class="msg e">' + esc(msg) + '</div>' : '') + '</div>'; }
+      h += '<div class="sum"><span>Points: <b>' + fmt(c.pts) + '</b> / 1,00,000</span><span>Skill Rating: <b>' + c.sr + '</b> / 560</span><span>Rising Stars: <b>' + c.rs + '</b></span></div>';
+      c.errs.forEach(function (e) { h += '<div class="msg e">⚠ ' + esc(e) + '</div>'; });
+      h += '<label class="done"><input type="checkbox"' + (s.done ? ' checked' : '') + '> Checked with team</label><textarea placeholder="Notes (optional)">' + esc(s.note) + '</textarea></div>';
+    }
+    h += '</div>';
+  });
+  h += '<div class="foot">For internal cross-checking only · not published</div>';
+  m.innerHTML = h; bind();
+}
+function team(c) { return D.teams.filter(function (t) { return t.c === c; })[0]; }
+function touch() { dirty = true; st.textContent = 'Changes not saved yet'; }
+function bind() {
+  document.getElementById('who').oninput = function () { S.who = this.value; touch(); };
+  m.querySelectorAll('.card').forEach(function (el) { var c = el.dataset.c, s = S.teams[c];
+    el.querySelector('.ch').onclick = function () { OPEN[c] = !OPEN[c]; el.classList.toggle('open'); };
+    el.querySelectorAll('.row').forEach(function (rw) { var i = +rw.dataset.i; s.rows[i] = s.rows[i] || { id: '', pts: '' };
+      rw.querySelector('select').onchange = function () { s.rows[i].id = this.value; touch(); render(); };
+      rw.querySelector('input').onchange = function () { s.rows[i].pts = this.value; touch(); render(); };
+      rw.querySelector('.x').onclick = function () { s.rows[i] = { id: '', pts: '' }; touch(); render(); }; });
+    var cb = el.querySelector('.done input'); if (cb) cb.onchange = function () { s.done = this.checked; touch(); render(); };
+    var ta = el.querySelector('textarea'); if (ta) ta.oninput = function () { s.note = this.value; touch(); };
+  });
+}
+sv.onclick = function () { sv.disabled = true; st.textContent = 'Saving…';
+  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ t: T, by: S.who, data: S }) }).then(function (r) { return r.json(); })
+    .then(function (j) { if (!j.ok) throw new Error(j.error || 'Not saved'); dirty = false; st.textContent = '✓ Saved ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); })
+    .catch(function (e) { st.textContent = '⚠ ' + e.message + ' – please try again'; }).then(function () { sv.disabled = false; }); };
+window.onbeforeunload = function () { if (dirty) return 'Changes not saved'; };
+if (!T) { m.innerHTML = '<div class="lock">Please open this page with the link you were given.</div>'; sv.disabled = true; }
+else fetch(API + '?t=' + encodeURIComponent(T)).then(function (r) { return r.json(); }).then(function (j) {
+  if (!j.ok) { m.innerHTML = '<div class="lock">' + esc(j.error) + '</div>'; sv.disabled = true; return; }
+  if (j.saved && j.saved.data) { S = j.saved.data; D.teams.forEach(function (t) { S.teams[t.c] = S.teams[t.c] || { rows: [], done: false, note: '' }; }); st.textContent = 'Last saved ' + new Date(j.saved.at).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + (j.saved.by ? ' by ' + j.saved.by : ''); }
+  render();
+}).catch(function () { st.textContent = '⚠ Could not load – check internet'; render(); });
+</script></body></html>

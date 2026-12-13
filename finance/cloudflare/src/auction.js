@@ -131,6 +131,14 @@ export class AuctionDO extends DurableObject {
     }
     if (path.startsWith('/c/')) return contestRoute(this, path, req, (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: hdr(req) }), sha, HASH.desk);
     if (path.startsWith('/sp/')) return sponsorRoute(this, path, req, (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: Object.assign(hdr(req), path === '/sp/get' ? { 'Cache-Control': 'public, max-age=30' } : {}) }), sha, HASH.desk);
+    if (path === '/xc') {                                         // squad cross-check page (one committee member, link token)
+      const tok = req.method === 'POST' ? null : url.searchParams.get('t'); let b = null;
+      if (req.method === 'POST') b = await req.json().catch(() => ({}));
+      if ((await sha(b ? b.t : tok)) !== '4b5b66df1803aa37a140759fc04255473b2de54ec945f7c60b5ee9172824cce7') return new Response(JSON.stringify({ ok: false, error: 'This link is not valid.' }), { status: 403, headers: hdr(req) });
+      if (b && b.data) { const v = JSON.stringify({ at: Date.now(), by: String(b.by || '').slice(0, 60), data: b.data }); if (v.length > 200000) return new Response(JSON.stringify({ ok: false, error: 'Too large.' }), { status: 413, headers: hdr(req) }); this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('xc', ?)", v); return new Response(JSON.stringify({ ok: true, at: Date.now() }), { headers: hdr(req) }); }
+      const row = this.sql.exec("SELECT v FROM kv WHERE k = 'xc'").toArray()[0];
+      return new Response(JSON.stringify({ ok: true, saved: row ? JSON.parse(row.v) : null }), { headers: hdr(req) });
+    }
     if (path === '/ping') return new Response(JSON.stringify({ ok: true, now: Date.now() }), { headers: hdr(req) });
     if (path === '/launch' || path === '/launch/set') {          // KNPL launch control: tournament link + TENVOX relay + live/demo switch per app
       const DEF = { tournament: { url: '', id: '', slug: '' }, relay: { feed: 'https://raw.githubusercontent.com/sobhapremierleague2020-prog/tenvox-live/data/data/', page: 'https://sobhapremierleague2020-prog.github.io/tenvox-live/' }, apps: { fixture: { live: false, at: 0 }, dreamxi: { live: false, at: 0 }, flexcard: { live: false, at: 0 } }, asst: { open: 0, close: 0 }, v: 0, updated: 0 };
