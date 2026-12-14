@@ -2,7 +2,7 @@
  * Uses the Finance Desk session (ftoken) with the Worker's /spend route. */
 (function () {
   'use strict';
-  var STAT = { REGISTERED: 'Registered', QUERY: 'Query sent', READY: 'Ready for token', TOKEN_RAISED: 'Token raised', CLOSED: 'Closed', VOID: 'Cancelled' };
+  var STAT = { REGISTERED: 'Registered', QUERY: 'Query sent', READY: 'Ready for token', TOKEN_RAISED: 'Token raised', CLOSED: 'Closed', VOID: 'Deleted / cancelled' };
   var PILL = { REGISTERED: 'blue', QUERY: 'amber', READY: 'ok', TOKEN_RAISED: 'ok', CLOSED: '', VOID: '' };
   function h(tag, a) {
     var e = document.createElement(tag), kids = [].slice.call(arguments, 2);
@@ -19,7 +19,7 @@
   function dmy(d) { var p = String(d || '').slice(0, 10).split('-'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : d || ''; }
   function mount(root, o) {
     var url = ((window.FIN_CONFIG || {}).API_URL || '').replace(/\/$/, '') + '/spend';
-    var S = { data: null, f: { status: o.compact ? '_open' : '', person: '', head: '', q: '' }, sel: {}, open: null, msg: null, busy: false };
+    var S = { data: null, f: { status: '_open', person: '', head: '', q: '' }, sel: {}, open: null, msg: null, busy: false };
     function call(fn, extra) {
       return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ fn: fn, ftoken: o.token() }, extra || {})) })
         .catch(function () { throw new Error('Could not reach the server.'); }).then(function (r) { return r.json(); })
@@ -47,14 +47,22 @@
       var s = rows.map(function (r) { return r.map(function (c) { return '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
       var a = h('a', { href: URL.createObjectURL(new Blob(['﻿' + s], { type: 'text/csv' })), download: 'knpl7-spending-ledger.csv' }); document.body.appendChild(a); a.click(); a.remove();
     }
+    function askMore(e) {
+      var m = prompt('What more does ' + e.by.name + ' need to provide for ' + e.id + '? (shown on their page)', e.query || ''); if (m == null) return;
+      save(e.id, { query: m, status: 'QUERY' });
+    }
+    function del(e) {
+      var m = prompt('Delete ' + e.id + ' (' + inr(e.amount) + ' by ' + e.by.name + ')? Give the reason. It is hidden from the lists but kept in the audit trail.'); if (m == null) return;
+      call('aDelete', { id: e.id, reason: m }).then(function (r) { S.data.entries = S.data.entries.map(function (x) { return x.id === e.id ? r.entry : x; }); S.msg = { t: e.id + ' deleted.' }; draw(); }).catch(function (er) { S.msg = { bad: 1, t: er.message }; draw(); });
+    }
     function detail(e) {
       var edit = o.canEdit, head = h('select', { disabled: !edit }, h('option', { value: 'UNKNOWN', selected: e.head === 'UNKNOWN' }, 'UNKNOWN'), o.heads.map(function (x) { return h('option', { value: x.code, selected: e.head === x.code }, x.name); }));
       var q = h('textarea', { rows: 2, placeholder: 'Question to the person (shown on their page)' }, e.query || ''), an = h('textarea', { rows: 2, placeholder: 'Internal note – the person cannot see this' }, e.adminNote || '');
       var tok = h('input', { type: 'text', value: e.tokenRef || '', placeholder: 'Expense token no. (next step)' });
       var bill = h('input', { type: 'number', step: '0.01', value: e.billAmount || '', placeholder: 'Bill amount' });
       var files = (e.files || []).map(function (f) { return h('div', null, h('a', { href: f.u, target: '_blank', rel: 'noopener' }, ({ receipt: 'Receipt', bill: 'Bill / quote', other: 'Other' })[f.k] + ' – ' + f.n), h('span', { class: 'muted small' }, ' ' + String(f.at || '').slice(0, 10))); });
-      function st(s) { return h('button', { class: 'btn sm ' + (s === 'READY' ? 'ok' : s === 'QUERY' ? 'sf' : 'ghost'), disabled: !edit || e.status === 'VOID', onclick: function () { save(e.id, { head: head.value, billAmount: bill.value, adminNote: an.value, query: q.value, tokenRef: tok.value, status: s }); } }, s === 'READY' ? 'Mark ready for expense token' : s === 'QUERY' ? 'Send query' : 'Set: ' + STAT[s]); }
-      return h('tr', null, h('td', { colspan: 8, style: 'background:var(--surface2)' }, h('div', { class: 'grid g2' },
+      function st(s) { return h('button', { class: 'btn sm ' + (s === 'READY' ? 'ok' : s === 'QUERY' ? 'sf' : 'ghost'), disabled: !edit || e.status === 'VOID', onclick: function () { save(e.id, { head: head.value, billAmount: bill.value, adminNote: an.value, query: q.value, tokenRef: tok.value, status: s }); } }, s === 'READY' ? 'Mark ready for expense token' : s === 'QUERY' ? 'Ask for more details' : 'Set: ' + STAT[s]); }
+      return h('tr', null, h('td', { colspan: 9, style: 'background:var(--surface2)' }, h('div', { class: 'grid g2' },
         h('div', null, h('div', null, h('b', null, e.by.name), ' · ', e.by.mobile), h('div', { class: 'small muted' }, e.mode + ' · paid to ' + (e.paidTo || '–')),
           e.informedBy ? h('div', { class: 'small' }, 'Asked by: ' + e.informedBy) : null, e.purpose ? h('div', { class: 'small' }, 'Purpose: ' + e.purpose) : null, e.note ? h('div', { class: 'small' }, 'Note: ' + e.note) : null,
           h('h4', null, 'Proofs'), files.length ? files : h('div', { class: 'muted small' }, 'No files uploaded.'),
@@ -89,11 +97,14 @@
           h('td', null, h('input', { type: 'checkbox', checked: !!S.sel[e.id], disabled: e.status === 'VOID' || e.status === 'CLOSED' || e.status === 'TOKEN_RAISED', style: 'width:auto', onchange: function () { S.sel[e.id] = this.checked; draw(); } })),
           h('td', { class: 'mono nowrap' }, e.id), h('td', { class: 'nowrap' }, dmy(e.date)), h('td', null, h('div', null, e.by.name), h('div', { class: 'muted small' }, e.by.mobile)),
           h('td', null, e.headName, e.head === 'UNKNOWN' && e.purpose ? h('div', { class: 'muted small' }, e.purpose) : null), h('td', { class: 'num' }, inr(e.amount), e.billAmount && e.billAmount !== e.amount ? h('div', { class: 'muted small' }, 'bill ' + inr(e.billAmount)) : null),
-          h('td', null, e.mode + (e.files && e.files.length ? ' · 📎' + e.files.length : ' · no files')), h('td', null, h('span', { class: 'pill ' + (PILL[e.status] || '') }, STAT[e.status] || e.status))));
+          h('td', null, e.mode + (e.files && e.files.length ? ' · 📎' + e.files.length : ' · no files')), h('td', null, h('span', { class: 'pill ' + (PILL[e.status] || '') }, STAT[e.status] || e.status)),
+          h('td', { class: 'nowrap' }, e.status === 'VOID' || e.status === 'CLOSED' || e.status === 'TOKEN_RAISED' ? (e.tokenRef ? h('span', { class: 'mono small' }, e.tokenRef) : '') : [
+            o.onToken ? h('button', { class: 'btn sf sm', onclick: function (ev) { ev.stopPropagation(); o.onToken([e], function () { S.sel = {}; load(); }); } }, 'Create token') : null, ' ',
+            o.canEdit ? [h('button', { class: 'btn ghost sm', onclick: function (ev) { ev.stopPropagation(); askMore(e); } }, 'Ask details'), ' ', h('button', { class: 'btn ghost sm', style: 'color:var(--red)', onclick: function (ev) { ev.stopPropagation(); del(e); } }, 'Delete')] : null])));
         if (S.open === e.id) rows.push(detail(e));
       });
-      root.appendChild(h('div', { class: 'card', style: 'overflow-x:auto' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['', 'ID', 'Date', 'Person', 'Head', 'Amount', 'Mode / files', 'Status'].map(function (x) { return h('th', null, x); }))),
-        h('tbody', null, rows.length ? rows : h('tr', null, h('td', { colspan: 8, class: 'muted' }, 'No entries match.')))), h('div', { class: 'muted small', style: 'margin-top:6px' }, list.length + ' of ' + all.length + ' entries · tap a row to open')));
+      root.appendChild(h('div', { class: 'card', style: 'overflow-x:auto' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['', 'ID', 'Date', 'Person', 'Head', 'Amount', 'Mode / files', 'Status', 'Action'].map(function (x) { return h('th', null, x); }))),
+        h('tbody', null, rows.length ? rows : h('tr', null, h('td', { colspan: 9, class: 'muted' }, 'No entries match.')))), h('div', { class: 'muted small', style: 'margin-top:6px' }, list.length + ' of ' + all.length + ' entries · tap a row to open')));
       if (!o.compact) root.appendChild(h('div', { class: 'card' }, h('h3', null, 'People'), h('table', { class: 't' }, h('thead', null, h('tr', null, ['Name', 'Mobile', 'Entries', 'Total', 'Not yet tokenised'].map(function (x) { return h('th', null, x); }))),
         h('tbody', null, S.data.people.map(function (p) { return h('tr', { style: 'cursor:pointer', onclick: function () { f.person = p.mobile; draw(); } }, h('td', null, p.name), h('td', { class: 'mono' }, p.mobile), h('td', null, p.n), h('td', { class: 'num' }, inr(p.total)), h('td', { class: 'num' }, inr(p.openTotal))); })))));
     }

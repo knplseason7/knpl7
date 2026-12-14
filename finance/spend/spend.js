@@ -210,7 +210,7 @@
     var live = e.status === 'REGISTERED' || e.status === 'QUERY' || e.status === 'READY', msg = h('div');
     var kv = [['Amount', inr(e.amount)], ['Date', dmy(e.date)], ['Paid by', MODES.filter(function (m) { return m[0] === e.mode; }).map(function (m) { return m[1]; })[0] || e.mode], ['Head', e.headName],
       e.paidTo ? ['Paid to', e.paidTo] : null, e.informedBy ? ['Asked by', e.informedBy] : null, e.purpose ? ['Purpose', e.purpose] : null, e.note ? ['Note', e.note] : null,
-      e.billAmount ? ['Bill amount', inr(e.billAmount)] : null, e.tokenRef ? ['Expense token', e.tokenRef] : null].filter(Boolean);
+      e.billAmount ? ['Bill amount', inr(e.billAmount)] : null, e.tokenRef ? ['Expense token', e.tokenRef] : null, e.status === 'VOID' && e.voidReason ? ['Cancelled because', e.voidReason + (e.voidBy ? ' (by the committee)' : '')] : null].filter(Boolean);
     var files = (e.files || []).map(function (f) { return h('a', { href: f.u, target: '_blank', rel: 'noopener', style: 'display:block;margin:3px 0' }, ({ receipt: '🧾 Receipt', bill: '📄 Bill/quote', other: '💬 Other' })[f.k] + ' – ' + f.n); });
     var reply = null;
     if (e.status === 'QUERY') reply = note('warn', 'Committee asks: ' + (e.query || '') + ' — Please add the details or the file below.');

@@ -57,6 +57,7 @@ export class SpendDO extends DurableObject {
       if (!who.spendEdit) throw err('Your profile can view the Spending Ledger but cannot change it.');
       if (fn === 'aUpdate') return this.aUpdate(b, who, heads);
       if (fn === 'aLink') return this.aLink(b, who, heads);
+      if (fn === 'aDelete') return this.aDelete(b, who);
       throw err('Bad request.');
     }
     const me = this.who(b.token);
@@ -245,6 +246,15 @@ export class SpendDO extends DurableObject {
       this.hist(e, who.name, 'TOKEN_RAISED', note.join(' · ')); this.put('e:' + e.id, e);
     });
     return { linked: es.length };
+  }
+  /* committee "delete": the entry disappears from the working lists but is kept (VOID) with the reason, as the audit trail */
+  aDelete(b, who) {
+    const e = this.entry(String(b.id || '')); if (!e) throw err('Entry not found.');
+    if (e.status === 'TOKEN_RAISED' || e.status === 'CLOSED') throw err('An expense token is already raised for ' + e.id + '.');
+    if (e.status === 'VOID') throw err(e.id + ' is already deleted.');
+    const reason = clean(b.reason, 200); if (reason.length < 3) throw err('Give a short reason (for example "duplicate" or "not a KNPL expense").');
+    e.status = 'VOID'; e.voidReason = reason; e.voidBy = who.name; this.hist(e, who.name, 'DELETED', reason); this.put('e:' + e.id, e);
+    return { entry: e };
   }
   aUpdate(b, who, heads) {
     const e = this.entry(String(b.id || '')); if (!e) throw err('Entry not found.');
