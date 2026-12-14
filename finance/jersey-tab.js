@@ -15,13 +15,13 @@
   }
   function when(s) { var d = new Date(String(s).replace(' ', 'T')); return isNaN(d) ? String(s || '') : d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
 
-  function mount(root, call) {
+  function mount(root, call, o) {
     function loadFin() { return call('jerseyFinals').then(function (r) { S.fin = r; S.finErr = ''; }).catch(function (e) { S.finErr = e.message; }); }
     function loadCh() { return call('jerseyList').then(function (r) { S.ch = r; S.chErr = ''; }).catch(function (e) { S.chErr = e.message; }); }
     function reload() { return Promise.all([loadFin(), loadCh()]).then(draw); }
 
     function draw() {
-      root.replaceChildren(); var box = document.createElement('div'); root.appendChild(box);
+      root.replaceChildren(); var box = document.createElement('div'); root.appendChild(box); if (S.sp) root.appendChild(S.sp);
       var h = '<div class="card"><div class="row sp-b"><div><h3 style="margin:0">Jersey designs</h3><div class="small muted">Admin only. Every upload is recorded in the audit trail with your name.</div></div><button class="btn ghost sm" id="jRef">Refresh</button></div></div>';
       // 1. manufacturer finals
       h += '<div class="card"><h3 style="margin-top:0">Final design from the manufacturer</h3>';
@@ -109,7 +109,27 @@
         };
       }
     }
+    /* 3. Confirmed jersey sponsors (saved by each team from its Team Desk Jersey tab) */
+    function sponsors(into) {
+      var url = ((window.FIN_CONFIG || {}).API_URL || '').replace(/\/$/, '') + '/jerseyprop';
+      into.innerHTML = '<div class="card"><h3 style="margin-top:0">Jersey sponsors found by the teams</h3><p class="muted small">Loading…</p></div>';
+      fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'aList', ftoken: o && o.token ? o.token() : '' }) })
+        .then(function (r) { return r.json(); }).then(function (j) {
+          if (!j.ok) throw new Error(j.error || 'Failed.');
+          var L = j.result.list, ok = L.filter(function (x) { return x.confirmed; });
+          var h = '<div class="card"><h3 style="margin-top:0">Jersey sponsors found by the teams</h3><p class="small muted"><b>' + ok.length + '</b> confirmed · ' + (L.length - ok.length) + ' proposal(s) shared but not yet confirmed · logos use about ' + Math.round(j.result.bytes * 0.75 / 1024) + ' KB in all (stored compressed).</p>';
+          if (!L.length) h += '<p class="muted small">No team has saved a sponsor yet.</p>';
+          else h += '<div style="overflow:auto"><table class="small"><thead><tr><th>Team</th><th>Sponsor</th><th>Contact</th><th>Amount</th><th>Logo</th><th>Status</th></tr></thead><tbody>' + L.map(function (x) {
+            return '<tr><td>' + esc(title(x.team)) + '</td><td><b>' + esc(x.sponsor || '—') + '</b>' + (x.addr ? '<div class="muted">' + esc(x.addr) + '</div>' : '') + (x.web ? '<div class="muted">' + esc(x.web) + '</div>' : '') + '</td><td>' + esc(x.phone || '') + (x.email ? '<div class="muted">' + esc(x.email) + '</div>' : '') + '</td><td class="nowrap">₹' + Number(x.amount || 0).toLocaleString('en-IN') + '</td><td>' +
+              (x.logo ? '<a href="' + esc(x.logo) + '" download="' + esc(slug(x.team) + '-sponsor-logo.' + (x.logo.indexOf('image/webp') > 0 ? 'webp' : x.logo.indexOf('image/png') > 0 ? 'png' : 'jpg')) + '"><img src="' + esc(x.logo) + '" alt="" style="max-height:34px;max-width:80px;background:#fff;border:1px solid #d9dfec;border-radius:4px;padding:2px"></a>' : '<span class="muted">—</span>') +
+              '</td><td>' + (x.confirmed ? '<b style="color:#0a7a3d">✓ Confirmed</b><div class="muted">' + esc(x.confirmedAt || '') + '</div>' : '<span class="muted">Proposal only</span>') + '</td></tr>';
+          }).join('') + '</tbody></table></div>';
+          into.innerHTML = h + '</div>';
+        }).catch(function (e) { into.innerHTML = '<div class="card"><h3 style="margin-top:0">Jersey sponsors found by the teams</h3><p class="small" style="color:var(--red)">' + esc(e.message) + '</p></div>'; });
+    }
+    var sp = document.createElement('div'); root.appendChild(sp); S.sp = sp;
     if (S.loaded) draw(); else { S.loaded = true; draw(); reload(); }
+    sponsors(sp);
   }
   window.FinJersey = { mount: mount, reset: function () { S = { fin: null, finErr: '', ch: null, chErr: '', file: null, team: '', note: '', msg: '', bad: false, busy: false, chFiles: {}, chTeam: '', chNo: '', chNote: '', chMsg: '', chBad: false, loaded: false }; } };
 })();

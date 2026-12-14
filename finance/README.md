@@ -136,3 +136,5 @@ The same Worker also serves the Food Arrangement backend at `/food`. `cloudflare
 
 ## Jersey sponsorship proposal (Team Desk > Jersey tab)
 `team/jerseyprop.js` draws a 2-page A4 proposal on canvas (English/Malayalam, so Malayalam is shaped by the phone fonts) and packs it into a PDF without any library. Logo-position boxes are dragged on the manufacturer design and saved per team in localStorage (`knpl7_jsp_<team>`).
+
+Confirmed jersey sponsors are saved centrally by the Worker (`/jerseyprop`, `JerseyPropDO`, wrangler migration v6): the team code is checked against the Team Desk, the logo is stored as a compressed WebP (<=800 px, ~110 KB max), and the committee lists them in Finance Desk > Jersey.

@@ -229,7 +229,7 @@
     window.FinJersey.mount(v, function (fn) {
       var a = Array.prototype.slice.call(arguments, 1);
       return api.apply(null, [fn, TOKEN].concat(a)).then(function (r) { return r && r.result !== undefined && r.data ? r.result : r; }).catch(function (e) { if (e.code === 'SESSION') signOut(e.message); throw e; });
-    });
+    }, { token: function () { return TOKEN; } });
   }
   /* Spending Ledger entries → one expense order (token) for the person who paid */
   function spendToToken(list, done) {

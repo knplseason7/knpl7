@@ -8,7 +8,37 @@
   const NAVY = '#0b1a38', SAFF = '#e07a1f', INK = '#13213f', MUTED = '#5b6784', LINE = '#d9dfec', SOFT = '#f3f5fa', RED = '#d6322a';
   const L = (en, ml) => (typeof LANG !== 'undefined' && LANG === 'ml') ? ml : en;
   const DEF_MARK = [{ x: 0.74, y: 0.27, w: 0.2, h: 0.075, n: 1 }, { x: 0.1, y: 0.3, w: 0.11, h: 0.07, n: 2 }, { x: 0.9, y: 0.3, w: 0.11, h: 0.07, n: 3 }];
-  let ST = null, host = null;
+  const SRV = 'https://knpl7-finance-api.sobhapremierleague2020.workers.dev/jerseyprop';
+  let ST = null, host = null, srvTeam = '', srvState = '', srvMsg = null;
+  const srv = (fn, extra) => fetch(SRV, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ fn, code: CODE }, extra || {})) })
+    .catch(() => { throw new Error(L('Could not reach the server.', 'Server-ലേക്ക് ബന്ധപ്പെടാനായില്ല.')); }).then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error || 'Failed.'); return j.result; });
+  const webpOk = (() => { try { return document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp') === 0; } catch (e) { return false; } })();
+  function packLogo(im) {            // smallest picture that still prints well: WebP (keeps transparency), ≤ 800 px, ≤ ~110 KB
+    let k = Math.min(1, 800 / Math.max(im.width, im.height)), q = 0.82, out = '';
+    for (let i = 0; i < 8; i++) {
+      const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(im.width * k)); cv.height = Math.max(1, Math.round(im.height * k)); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      out = webpOk ? cv.toDataURL('image/webp', q) : cv.toDataURL('image/png');
+      if (out.length <= 110000) break; k *= 0.8; q = Math.max(0.6, q - 0.05);
+    }
+    return out;
+  }
+  function recOf(withLogo) { const r = { confirmed: ST.confirmed, sponsor: ST.sponsor, phone: cleanPhone(ST.phone), amount: Number(ST.amount) || STD_AMOUNT, email: ST.semail, addr: ST.saddr, web: ST.web, lang: ST.lang, rep: ST.rep, repPhone: cleanPhone(ST.repPhone), marks: ST.marks, scale: ST.scale }; if (withLogo) r.logo = ST.logo || ''; return r; }
+  async function sync(withLogo) {
+    srvMsg = { t: L('Saving…', 'Save ചെയ്യുന്നു…') }; paintMsg();
+    try { const r = await srv('save', { rec: recOf(withLogo) }); ST.logoDirty = false; ST.dirty = false; srvState = r.rec.at; srvMsg = { t: L('Saved to KNPL ✓', 'KNPL-ൽ Save ചെയ്തു ✓') }; save(); }
+    catch (e) { srvMsg = { bad: 1, t: e.message }; }
+    paintMsg();
+  }
+  function paintMsg() { const m = host && host.querySelector('.jsrv'); if (m) { m.className = 'small jsrv' + (srvMsg && srvMsg.bad ? ' err' : ''); m.textContent = srvMsg ? srvMsg.t : ''; } }
+  async function pull() {            // the saved copy on the KNPL server is the master (so a new phone sees it too)
+    if (srvTeam === S.team) return; srvTeam = S.team;
+    try {
+      const r = await srv('get'); const x = r.rec; if (!x) { if (ST.confirmed || ST.sponsor) ST.dirty = true; return; }
+      if (ST.dirty) return;
+      Object.assign(ST, { confirmed: x.confirmed, sponsor: x.sponsor, phone: x.phone, amount: x.amount || STD_AMOUNT, semail: x.email, saddr: x.addr, web: x.web, lang: ST.lang, rep: x.rep || ST.rep, repPhone: x.repPhone, logo: x.logo || '', marks: x.marks && x.marks.length === 3 ? x.marks : ST.marks, scale: x.scale || 1 });
+      srvState = x.at; srvMsg = { t: L('Saved copy loaded (', 'Save ചെയ്ത വിവരം എടുത്തു (') + x.at + ')' }; save(); build();
+    } catch (e) { srvTeam = ''; }
+  }
 
   /* ------------------------------------------------------------------ document text */
   const DOC = {
@@ -224,7 +254,7 @@
     const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
     const push = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
     const obj = (n, body) => { offs[n] = len; push(n + ' 0 obj\n'); body.forEach(push); push('\nendobj\n'); };
-    const n = canvases.length, imgs = canvases.map(c => ({ w: c.width, h: c.height, d: b64u8(c.toDataURL('image/jpeg', 0.88)) }));
+    const n = canvases.length, imgs = canvases.map(c => ({ w: c.width, h: c.height, d: b64u8(c.toDataURL('image/jpeg', 0.8)) }));
     push('%PDF-1.4\n'); obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
     obj(2, ['<< /Type /Pages /Count ' + n + ' /Kids [' + imgs.map((_, i) => (3 + i * 3) + ' 0 R').join(' ') + '] >>']);
     imgs.forEach((im, i) => {
@@ -248,7 +278,7 @@
     return '';
   }
   function field(label, input, hint) { const w = el('div', 'jf'); w.append(el('label', 'fl', label), input); if (hint) w.append(el('div', 'small muted', hint)); return w; }
-  function inp(type, val, ph, on, extra) { const i = el('input'); i.type = type; i.value = val; i.placeholder = ph || ''; if (extra) Object.assign(i, extra); i.oninput = () => { on(i.value); save(); }; return i; }
+  function inp(type, val, ph, on, extra) { const i = el('input'); i.type = type; i.value = val; i.placeholder = ph || ''; if (extra) Object.assign(i, extra); i.oninput = () => { on(i.value); ST.dirty = true; save(); }; return i; }
 
   function markerEditor() {
     const ds = designSrc(), wrapEl = el('div', 'jmk');
@@ -260,10 +290,10 @@
       const b = el('div', 'jbox'); b.append(el('span', 'jn', String(m.n)), el('span', 'jl', 'LOGO')); stage.append(b); boxes.push(b);
       b.onpointerdown = ev => { ev.preventDefault(); b.setPointerCapture(ev.pointerId); b.classList.add('on'); const r = stage.getBoundingClientRect();
         b.onpointermove = e => { m.x = Math.min(0.98, Math.max(0.02, (e.clientX - r.left) / r.width)); m.y = Math.min(0.98, Math.max(0.02, (e.clientY - r.top) / r.height)); place(); };
-        b.onpointerup = b.onpointercancel = () => { b.onpointermove = null; b.classList.remove('on'); save(); }; };
+        b.onpointerup = b.onpointercancel = () => { b.onpointermove = null; b.classList.remove('on'); ST.dirty = true; save(); }; };
     });
     place();
-    const sz = el('input'); sz.type = 'range'; sz.min = 0.6; sz.max = 1.8; sz.step = 0.05; sz.value = ST.scale; sz.oninput = () => { ST.scale = Number(sz.value); place(); save(); };
+    const sz = el('input'); sz.type = 'range'; sz.min = 0.6; sz.max = 1.8; sz.step = 0.05; sz.value = ST.scale; sz.oninput = () => { ST.scale = Number(sz.value); ST.dirty = true; place(); save(); };
     const rs = el('button', 'btn sm ghost', L('Reset positions', 'സ്ഥാനങ്ങൾ Reset ചെയ്യുക')); rs.type = 'button'; rs.onclick = () => { ST.marks = JSON.parse(JSON.stringify(DEF_MARK)); ST.scale = 1; save(); build(); };
     const row = el('div', 'jsz'); row.append(el('span', 'small', L('Box size', 'ബോക്സ് വലിപ്പം')), sz, rs);
     wrapEl.append(el('p', 'small', L('Drag the 3 red boxes to the exact places where the sponsor logo will be printed: 1 = back top (above the number), 2 and 3 = sleeves.', '3 ചുവന്ന ബോക്സുകൾ Sponsor ലോഗോ പ്രിന്റ് ചെയ്യുന്ന കൃത്യമായ സ്ഥലത്തേക്ക് വലിച്ചു വയ്ക്കുക: 1 = പിൻഭാഗം മുകളിൽ (നമ്പറിന് മുകളിൽ), 2, 3 = സ്ലീവുകൾ.')), stage, row);
@@ -293,17 +323,19 @@
       field(L('Your mobile (shown in the document)', 'നിങ്ങളുടെ മൊബൈൽ (Document-ൽ കാണിക്കും)'), inp('tel', ST.repPhone, L('10-digit number', '10 അക്ക നമ്പർ'), v => ST.repPhone = v, { maxLength: 14, inputMode: 'numeric' })));
     c.append(grid);
     // after the sponsor says yes: sponsor logo and details
-    const cf = el('label', 'jcf'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!ST.confirmed; cb.onchange = () => { ST.confirmed = cb.checked; save(); build(); };
+    const cf = el('label', 'jcf'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!ST.confirmed; cb.onchange = () => { ST.confirmed = cb.checked; ST.dirty = true; save(); build(); if (ST.confirmed) sync(false); };
     cf.append(cb, el('span', null, L(' Sponsorship confirmed by the sponsor', ' Sponsor സ്പോൺസർഷിപ്പ് ഉറപ്പിച്ചു')));
     c.append(cf);
     if (ST.confirmed) {
       const bx = el('div', 'jconf'); bx.append(el('p', 'small', L('Add the sponsor\'s logo and details. The logo will appear inside the marked boxes on the jersey design in the PDF, ready to send to the manufacturer.', 'Sponsor-ന്റെ ലോഗോയും വിവരങ്ങളും ചേർക്കുക. PDF-ലെ ജേഴ്സി ഡിസൈനിൽ അടയാളപ്പെടുത്തിയ ബോക്സുകളിൽ ലോഗോ കാണാം; നിർമ്മാതാവിന് അയക്കാം.')));
       const fi = el('input'); fi.type = 'file'; fi.accept = 'image/*';
       const pv = el('img', 'jlogo'); if (ST.logo) pv.src = ST.logo; else pv.hidden = true;
-      fi.onchange = async () => { const f = fi.files[0]; if (!f) return; const u = URL.createObjectURL(f), im = await loadImg(u); URL.revokeObjectURL(u); if (!im) return; const k = Math.min(1, 500 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); ST.logo = cv.toDataURL('image/png'); save(); build(); };
+      fi.onchange = async () => { const f = fi.files[0]; if (!f) return; const u = URL.createObjectURL(f), im = await loadImg(u); URL.revokeObjectURL(u); if (!im) return; ST.logo = packLogo(im); ST.logoDirty = ST.dirty = true; save(); build(); sync(true); };
       const g2 = el('div', 'jgrid'); g2.append(field(L('Sponsor logo', 'Sponsor ലോഗോ'), fi), field(L('Sponsor email', 'Sponsor ഇമെയിൽ'), inp('email', ST.semail, '', v => ST.semail = v)),
         field(L('Address', 'വിലാസം'), inp('text', ST.saddr, '', v => ST.saddr = v)), field(L('Website', 'വെബ്സൈറ്റ്'), inp('text', ST.web, '', v => ST.web = v)));
-      bx.append(g2, pv); c.append(bx);
+      const sb = el('button', 'btn ok', L('💾 Save sponsor details to KNPL', '💾 Sponsor വിവരങ്ങൾ KNPL-ൽ Save ചെയ്യുക')); sb.type = 'button'; sb.onclick = () => sync(true);
+      const kb = ST.logo ? Math.round(ST.logo.length * 0.75 / 1024) : 0;
+      bx.append(g2, pv, el('div', 'small muted', ST.logo ? L('Logo saved compressed (' + kb + ' KB).', 'ലോഗോ compress ചെയ്ത് Save ചെയ്യും (' + kb + ' KB).') : ''), sb, el('div', 'small jsrv')); c.append(bx);
     }
     c.append(el('h3', null, L('Logo positions on your jersey', 'നിങ്ങളുടെ ജേഴ്സിയിലെ ലോഗോ സ്ഥാനങ്ങൾ')), markerEditor());
     const msg = el('div', 'msg'), bar = el('div', 'jbtns');
@@ -314,6 +346,7 @@
   }
 
   async function deliver(share) {
+    if (ST.confirmed && ST.dirty) sync(ST.logoDirty);
     const pages = await renderPages(), blob = makePdf(pages), name = fileName();
     if (share && navigator.canShare) {
       const f = new File([blob], name, { type: 'application/pdf' });
@@ -343,12 +376,13 @@
   #jspCard .jcf{display:flex;gap:8px;align-items:center;margin:12px 0;font-weight:700}#jspCard .jlogo{max-height:70px;max-width:100%;border:1.5px solid #d9dfec;border-radius:8px;padding:4px;background:#fff}
   #jspCard .jsz{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}#jspCard .jbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}#jspCard .jbtns .btn{flex:1;min-width:140px}
   @media (max-width:560px){#jspCard .jgrid{grid-template-columns:1fr}}
-  .jov{position:fixed;inset:0;z-index:9999;background:#e9edf5;display:flex;flex-direction:column}.jtop{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;background:#fff;border-bottom:1.5px solid #d9dfec}
+  .jsrv.err{color:#d6322a}.jov{position:fixed;inset:0;z-index:9999;background:#e9edf5;display:flex;flex-direction:column}.jtop{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;background:#fff;border-bottom:1.5px solid #d9dfec}
   .jpages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:14px}.jpages img{width:100%;max-width:794px;height:auto;box-shadow:0 4px 18px rgba(11,26,56,.25);background:#fff}`;
 
   window.jsp = { refresh() {
     if (!S) return;
     if (!host) { const st = document.createElement('style'); st.textContent = css; document.head.append(st); const first = document.querySelector('#pg-jer .card'); host = el('div', 'card'); host.id = 'jspCard'; if (first) first.after(host); else document.getElementById('pg-jer').append(host); }
+    if (ST) pull(); else { ST = loadState(); pull(); }
     const sig = S.team + '|' + (typeof LANG !== 'undefined' ? LANG : 'en') + '|' + designSrc().src.length;
     if (host.dataset.sig !== sig || !host.childElementCount) { if (host.dataset.team !== S.team) ST = null; host.dataset.team = S.team; host.dataset.sig = sig; build(); }
   }, renderPages, makePdf };

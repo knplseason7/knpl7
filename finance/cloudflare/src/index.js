@@ -10,8 +10,10 @@ export { FoodDO } from './food.js';
 export { AuctionDO } from './auction.js';
 export { GoingDO } from './going.js';
 export { SpendDO } from './spend.js';
+export { JerseyPropDO } from './jerseyprop.js';
 import { petti } from './petti.js';
 
+const TEAMDESK_URL = 'https://script.google.com/macros/s/AKfycbxX7MQ9VkfZo7USkdxQzldaOVKIkE8hFiwe-xZsJl_ynAKcGBu8wRX6OmwMBTb22ARg/exec';   // same Team Desk web app the Team Desk page uses
 const SYNC_GAP_MS = 120000;
 const BRIDGE_FNS = { saveFile: 1, fetchSources: 1, teamDeskDecide: 1, sponsorDecide: 1, regList: 1, teamDesk: 1, jersey: 1 };
 
@@ -58,6 +60,21 @@ export default {
         who = w.result;
       }
       return reply(env, req, await env.SPEND.get(env.SPEND.idFromName('knpl7'), { locationHint: 'apac' }).run(body, who, heads));
+    }
+    if (new URL(req.url).pathname.replace(/\/+$/, '') === '/jerseyprop') {              // Jersey sponsorship proposal: team saves its sponsor + logo; committee lists them
+      try {
+        const jp = env.JERSEYPROP.get(env.JERSEYPROP.idFromName('knpl7'), { locationHint: 'apac' });
+        if (/^a[A-Z]/.test(String(body.fn || ''))) {
+          const w = await env.FIN.get(env.FIN.idFromName('main'), { locationHint: 'apac' }).whoami(String(body.ftoken || ''));
+          if (!w.ok) return reply(env, req, { ok: false, error: w.error, code: w.code || '' });
+          return reply(env, req, await jp.run(body, '', w.result));
+        }
+        const code = String(body.code || '').trim();                                      // the team proves who it is with its Team Desk code (checked by the Team Desk itself)
+        if (!code || code.length > 40) return reply(env, req, { ok: false, error: 'Please sign in to the Team Desk again.' });
+        let td; try { const r = await fetch(TEAMDESK_URL, { method: 'POST', body: JSON.stringify({ fn: 'teamDeskLogin', args: [code] }), redirect: 'follow' }); td = await r.json(); } catch (e) { td = null; }
+        if (!td || !td.ok || !td.result || !td.result.team) return reply(env, req, { ok: false, error: td && td.error ? String(td.error).split('\n')[0] : 'Could not check your team code. Please try again.' });
+        return reply(env, req, await jp.run(body, String(td.result.team), null));
+      } catch (e) { return reply(env, req, { ok: false, error: 'Server busy – please try again.' }); }
     }
     if (new URL(req.url).pathname.replace(/\/+$/, '') === '/going') {                     // KNPL-7 Auction Pass (own Durable Object)
       try { return reply(env, req, await env.GOING.get(env.GOING.idFromName('knpl7'), { locationHint: 'apac' }).run(body)); }

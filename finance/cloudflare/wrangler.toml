@@ -27,6 +27,10 @@ class_name = "GoingDO"
 name = "SPEND"
 class_name = "SpendDO"
 
+[[durable_objects.bindings]]
+name = "JERSEYPROP"
+class_name = "JerseyPropDO"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["FinanceDO"]
@@ -46,6 +50,10 @@ new_sqlite_classes = ["GoingDO"]
 [[migrations]]
 tag = "v5"
 new_sqlite_classes = ["SpendDO"]
+
+[[migrations]]
+tag = "v6"
+new_sqlite_classes = ["JerseyPropDO"]
 
 # Food meal timer (7:30 / 12:00 / 3:00 allotment): runs every minute
 [triggers]
