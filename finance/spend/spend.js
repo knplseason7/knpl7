@@ -67,9 +67,10 @@
     var web = canWebp(), mime = web ? 'image/webp' : 'image/jpeg', ext = web ? '.webp' : '.jpg', GOAL = 140 * 1024;
     return decode(file).then(function (img) {
       var w = img.width, hgt = img.height, sc = Math.min(1, 1400 / Math.max(w, hgt));
-      if (file.type === 'image/jpeg' && file.size <= 110 * 1024 && sc === 1) return { name: base + '.jpg', mime: 'image/jpeg', blob: file, url: URL.createObjectURL(file), size: file.size };   // already tiny
+      if (file.type === 'image/jpeg' && file.size <= 110 * 1024 && sc === 1) return { name: base + '.jpg', mime: 'image/jpeg', blob: file, ocr: file, url: URL.createObjectURL(file), size: file.size };   // already tiny
       var c = document.createElement('canvas'); c.width = Math.round(w * sc); c.height = Math.round(hgt * sc);
       var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); if (img.close) img.close();
+      var ocrP = toBlobP(c, 0.85);   // a clear copy only for reading the amount (never uploaded); the stored copy is squeezed much harder
       var qs = [0.62, 0.5, 0.4], k = 0;
       function enc(q) { return new Promise(function (res) { c.toBlob(res, mime, q); }); }
       function tryQ() {
@@ -83,7 +84,7 @@
       return tryQ().then(function (b) {
         if (b.type && b.type !== mime) { mime = b.type; ext = b.type === 'image/png' ? '.png' : '.jpg'; }
         if (b.size >= file.size && /^image\/(jpeg|webp)$/.test(file.type)) b = file, mime = file.type;   // never make a small original bigger
-        return { name: base + ext, mime: mime, blob: b, url: URL.createObjectURL(b), size: b.size };
+        return ocrP.then(function (o) { return { name: base + ext, mime: mime, blob: b, ocr: o, url: URL.createObjectURL(b), size: b.size }; });
       });
     });
   }
@@ -198,12 +199,16 @@
   }
   var queue = Promise.resolve();
   function readDoc(d, manual) {
-    if (d.mime === 'application/pdf' || !window.KNPLOCR || (!manual && slowNet())) { d.st = 'none'; d.skipped = true; return; }
-    d.st = 'reading'; d.skipped = false;
+    if (!window.KNPLOCR || (!manual && slowNet())) { d.st = 'none'; d.skipped = !!window.KNPLOCR; d.why = window.KNPLOCR ? '' : 'The reader did not load.'; return; }
+    d.st = 'reading'; d.skipped = false; d.why = '';
     queue = queue.then(function () {
-      return Promise.race([Promise.resolve().then(function () { return window.KNPLOCR.read(new File([d.blob], d.name, { type: d.mime })); }), new Promise(function (_, rj) { setTimeout(function () { rj(new Error('slow')); }, 30000); })])
-        .then(function (r) { if (r && r.ok) { d.amount = r.amount ? String(r.amount) : ''; d.utr = r.utr || ''; d.date = r.date || ''; d.kind = kindOf(d); d.st = r.amount ? 'ok' : 'none'; } else d.st = 'none'; })
-        .catch(function () { d.st = 'none'; }).then(function () { autoCalc(); if (W && !d.gone) soft(); });
+      var src = d.ocr || d.blob, f = new File([src], d.name, { type: src.type || d.mime });
+      return Promise.resolve().then(function () { return window.KNPLOCR.read(f); })
+        .then(function (r) {
+          if (r && r.ok) { d.amount = r.amount ? String(r.amount) : ''; d.utr = r.utr || ''; d.date = r.date || ''; d.kind = kindOf(d); d.st = r.amount ? 'ok' : 'none'; if (!r.amount) d.why = 'The amount could not be found in this picture.'; }
+          else { d.st = 'none'; d.why = 'The reader could not start (it needs internet the first time).'; }
+        })
+        .catch(function () { d.st = 'none'; d.why = 'The reader could not start.'; }).then(function () { autoCalc(); if (W && !d.gone) soft(); });
     });
   }
   function soft() { if (S.tab === 'add' && W && !S.done && !S.upd) render(true); }
@@ -212,7 +217,7 @@
     files.reduce(function (p, f) {
       return p.then(function () {
         if (W.docs.length >= 14) { W.err = 'You can add up to 14 files.'; return; }
-        return toFile(f).then(function (r) { var d = { id: ++W.seq, name: r.name, mime: r.mime, blob: r.blob, url: r.url, size: r.size, kind: 'bill', amount: '', utr: '', date: '', st: 'reading' }; W.docs.push(d); render(true); readDoc(d); });
+        return toFile(f).then(function (r) { var d = { id: ++W.seq, name: r.name, mime: r.mime, blob: r.blob, ocr: r.ocr, url: r.url, size: r.size, kind: 'bill', amount: '', utr: '', date: '', st: 'reading' }; W.docs.push(d); render(true); readDoc(d); });
       }).catch(function (e) { W.err = e.message; render(true); });
     }, Promise.resolve());
   }
@@ -239,14 +244,14 @@
     var list = W.docs.map(function (d) {
       var inner = d.url ? h('img', { src: d.url, alt: '' }) : h('span', null, 'PDF');
       return h('div', { class: 'doc' }, h('div', { class: 'th' }, inner), h('div', { class: 'grow' }, h('div', { class: 'small', style: 'font-weight:700;word-break:break-all' }, d.name),
-        d.st === 'reading' ? h('div', { class: 'small muted' }, '⏳ ' + t('Reading the amount…')) : d.amount ? h('div', { class: 'small', style: 'color:var(--ok);font-weight:700' }, '✓ ' + inr(d.amount) + (d.utr ? ' · UPI ref ' + d.utr : '')) : h('div', { class: 'small muted' }, d.skipped ? 'Slow internet – amount not read. You can type it next.' : 'Amount not read – you can type it next'), d.st === 'none' && d.mime !== 'application/pdf' ? h('button', { type: 'button', class: 'lnk3', onclick: function () { readDoc(d, true); render(true); } }, '🔎 Read amount from this file') : null),
+        d.st === 'reading' ? h('div', { class: 'small muted' }, '⏳ ' + t('Reading the amount…') + ' (first time may take up to a minute)') : d.amount ? h('div', { class: 'small', style: 'color:var(--ok);font-weight:700' }, '✓ ' + inr(d.amount) + (d.utr ? ' · UPI ref ' + d.utr : '')) : h('div', { class: 'small muted' }, d.skipped ? 'Slow internet – amount not read. You can type it next.' : (d.why || 'Amount not read') + ' You can type it next.'), d.st === 'none' && d.mime !== 'application/pdf' ? h('button', { type: 'button', class: 'lnk3', onclick: function () { readDoc(d, true); render(true); } }, '🔎 Read amount from this file') : null),
         h('button', { type: 'button', class: 'x', 'aria-label': 'Remove', onclick: function () { d.gone = true; if (d.url) URL.revokeObjectURL(d.url); W.docs = W.docs.filter(function (x) { return x !== d; }); W.totalAuto = true; W.total = ''; autoCalc(); render(true); } }, '×'));
     });
     return h('div', null, stepHead(1, 'Upload receipts & bills', 'Take a photo or pick from your gallery. You can add many.'),
       h('div', { class: 'card' },
         h('div', { class: 'two' }, picker('📷 Take a photo', true, false, 'big'), picker('🖼️ Choose from gallery / PDF', false, true, 'big ghost')),
         list.length ? h('div', { style: 'margin-top:14px' }, list) : h('p', { class: 'muted small', style: 'margin:14px 0 0' }, 'Payment screenshots (GPay / PhonePe), shop bills, quotes, handwritten bills, WhatsApp messages – anything that shows the expense.')),
-      reading ? note('info', '⏳ ' + t('Reading the amount…')) : null,
+      reading ? note('info', '⏳ ' + t('Reading the amount…') + ' (first time may take up to a minute)') : null,
       !W.docs.length ? h('button', { type: 'button', class: 'lnk2', onclick: function () { go(2); } }, t('I have no receipt')) : null,
       navBar(W.docs.length ? function () { go(2); } : null, 'Next'));
   }

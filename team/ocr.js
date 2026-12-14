@@ -22,7 +22,7 @@
     const url = URL.createObjectURL(file);
     try {
       const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-      const k = Math.max(1, Math.min(2, 1400 / Math.max(img.naturalWidth, img.naturalHeight)));
+      const k = Math.min(2, 1600 / Math.max(img.naturalWidth, img.naturalHeight));   // small screenshots are enlarged, big photos shrunk (a 12 MP photo is far too slow to read)
       const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
       const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
       return c;
@@ -66,6 +66,7 @@
     // 2. amount
     const am = text.match(/(?:₹|rs\.?|inr|amount(?:\s*paid)?\s*:?)\s*([0-9]{1,3}(?:,[0-9]{2,3})+|[0-9]{3,7})(?:\.(\d{1,2}))?/i);
     if (am) out.amount = Number(am[1].replace(/,/g, '') + (am[2] ? '.' + am[2] : ''));
+    if (out.amount == null) { const m2 = text.match(/(?:total|paid|amount|sent|debited|payment)[^\d\n]{0,14}([0-9]{1,3}(?:,[0-9]{2,3})+|[0-9]{2,7})(?:\.(\d{1,2}))?/i) || text.match(/[₹%?€¥]\s?([0-9]{1,3}(?:,[0-9]{2,3})+|[0-9]{2,7})(?:\.(\d{1,2}))?/); if (m2) out.amount = Number(m2[1].replace(/,/g, '') + (m2[2] ? '.' + m2[2] : '')); }   // the rupee sign is often misread, so also accept a number after a word like Total / Paid
     if (out.amount == null) { const l = lines.find(x => /^\W{0,3}\d{1,3}(?:,\d{2,3})+(?:\.\d{2})?$/.test(x)); if (l) out.amount = Number(l.replace(/[^\d.]/g, '')); }
     // 3. date
     let d = text.match(/\b(\d{1,2})[\s\-\/.]*(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*[\s,\-\/.]*(\d{2,4})\b/i);
