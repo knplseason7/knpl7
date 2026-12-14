@@ -316,7 +316,19 @@
       h('div', { class: 'card' }, h('dl', { class: 'kv' }, rows.map(function (r) { return [h('dt', null, t(r[0])), h('dd', null, r[1])]; })), h('label', { class: 'f' }, 'Note'), noteIn),
       msg, h('div', { class: 'sticky navb' }, h('div', { class: 'row2' }, h('button', { type: 'button', class: 'btn ghost back', onclick: function () { go(5); } }, t('Back')), btn)));
   }
+  function normU(u) { return String(u || '').replace(/\W/g, '').toUpperCase(); }
+  function localDup() {   // the same payment already on this phone or in My entries
+    var utrs = W.docs.map(function (d) { return normU(d.utr); }).filter(function (u) { return u.length >= 8; }), tot = Number(W.total);
+    var pool = S.entries.filter(function (e) { return e.status !== 'VOID'; }).map(function (e) { return { id: e.id, amount: e.amount, date: e.date, remarks: e.remarks, paidBy: e.paidBy, docInfo: e.docInfo }; })
+      .concat(OB.jobs.filter(function (j) { return j.type === 'add' && !j.fatal; }).map(function (j) { return { id: j.id || 'waiting to send', amount: Number(j.entry.amount), date: j.entry.date, remarks: j.entry.remarks, paidBy: j.entry.paidBy, docInfo: j.entry.docInfo }; }));
+    for (var i = 0; i < pool.length; i++) { var e = pool[i];
+      if (utrs.length && (e.docInfo || []).some(function (d) { return utrs.indexOf(normU(d.utr)) >= 0; })) return { e: e, why: 'UTR' };
+      if (e.amount === tot && e.date === W.date && (e.remarks || '') === (W.remarks || '') && (e.paidBy || '') === (W.paidBy || '')) return { e: e, why: 'SAME' }; }
+    return null;
+  }
+  function dupText(d) { return (d.why === 'UTR' ? 'This payment (same transaction ID) is already registered' : 'You already registered this same expense') + ' – ' + inr(d.amount || d.e.amount) + ' on ' + dmy(d.date || d.e.date) + ' (' + (d.id || d.e.id) + '). It cannot be added twice.'; }
   function submit(btn, msg) {
+    var dp = localDup(); if (dp) { msg.replaceChildren(note('err', dupText(dp) + ' If something is missing, open “My entries” and add details there.')); return; }
     msg.replaceChildren(); busy(btn, true, 'Saving…');
     var entry = { flow: 2, date: W.date, amount: W.total, category: W.cat, remarks: W.remarks, paidBy: W.paidBy, note: W.note,
       docInfo: W.docs.map(function (d) { return { n: d.name, amount: d.amount, utr: d.utr, date: d.date }; }) };
@@ -334,7 +346,7 @@
   }
   function jobState(j) {
     var n = j.files.length, ok = j.files.filter(function (f) { return f.done; }).length, bad = j.files.filter(function (f) { return f.fail; });
-    if (j.dup) return { c: 'warn', t: 'You already saved ' + inr(j.dup.amount) + ' on ' + dmy(j.dup.date) + ' (' + j.dup.id + '). Is this a different expense?' , dup: true };
+    if (j.dup) return { c: 'err', t: '⛔ Not saved. ' + dupText(j.dup), dup: true };
     if (j.fatal) return { c: 'err', t: j.fatal, retry: true };
     if (j.finished) return bad.length ? { c: 'warn', t: 'Saved, but ' + bad.length + ' file(s) were not accepted: ' + bad.map(function (f) { return f.fail; }).join(' ') } : { c: 'ok', t: '✅ Sent to the committee' };
     if (j.offline) return { c: 'warn', t: '📵 No internet right now. Your expense is saved on this phone and will be sent by itself when the internet is back. You can close this page.' };
@@ -346,7 +358,7 @@
     return h('div', { style: 'max-width:600px;margin:0 auto' }, h('div', { class: 'card' }, h('div', { class: 'okbig' }, sent ? '✅' : '📤'), h('h2', { style: 'text-align:center' }, sent ? t('Saved') + ' – ' + id : t('Saved on your phone')),
       h('p', { style: 'text-align:center;margin:0 0 8px' }, h('b', null, inr(e.amount)), ' · ' + (e.remarks || '')),
       note(st.c === 'ok' ? 'info' : st.c, st.t),
-      st.dup ? h('div', { class: 'row', style: 'margin:8px 0' }, h('button', { class: 'btn sm', type: 'button', onclick: function () { j.force = true; j.dup = null; syncAll(true); render(true); } }, 'Yes, save it too'), h('button', { class: 'btn sm ghost', type: 'button', onclick: function () { OB.jobs = OB.jobs.filter(function (x) { return x !== j; }); jobDel(j); S.done = null; S.tab = 'add'; render(); } }, 'No, cancel it')) : null,
+      st.dup ? h('button', { class: 'btn sm ghost', type: 'button', onclick: function () { OB.jobs = OB.jobs.filter(function (x) { return x !== j; }); jobDel(j); S.done = null; S.tab = 'list'; S.entry = j.dup.id; render(); } }, 'OK, open the earlier entry') : null,
       st.retry ? h('button', { class: 'btn sm', type: 'button', onclick: function () { j.fatal = null; syncAll(true); render(true); } }, 'Try again') : null,
       sent ? note('info', e.paidBy === 'PENDING' ? 'The committee will arrange the payment to the supplier.' : 'The committee will check it and pay you back. If anything is needed you will see it under “My entries”.') : null),
       e.paidBy === 'PENDING' ? waBlock(e.amount, e.category, e.remarks, e.supplier && e.supplier.phone) : null,

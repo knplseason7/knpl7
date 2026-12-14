@@ -230,10 +230,8 @@ export class SpendDO extends DurableObject {
       if (f.paidBy === 'PENDING' && !nFiles && !f.supplier.name) throw err('Please upload the supplier quote / bill, or tell us who the supplier is.');
     } else if (f.mode !== 'CASH' && !files.receipt.length) throw err('Please attach the payment receipt (screenshot of the UPI / bank payment). If you paid in cash, choose Cash.');
     else if (f.mode === 'CASH' && !files.receipt.length && !files.bill.length && !files.other.length && !f.note && !f.purpose) throw err('For a cash payment please attach the bill, or write a short note about the payment.');
-    if (!b.force) {                                                            // the same payment typed twice
-      const dup = this.mine(me.mobile).filter((e) => e.status !== 'VOID' && e.amount === f.amount && e.date === f.date && e.mode === f.mode)[0];
-      if (dup) return { duplicate: { id: dup.id, amount: dup.amount, date: dup.date, headName: dup.headName } };
-    }
+    const dup = this.findDup(Object.assign({ by_mobile: me.mobile }, f));                                              // blocked, not just warned: the same payment must not be claimed twice
+    if (dup) return { duplicate: dup };
     const no = this.get('seq', 0) + 1; this.put('seq', no); this.put(dayKey, used + 1);
     const e = Object.assign({ id: 'SP-' + pad(no, 4), no, createdAt: istNow(), by: { name: me.name, mobile: me.mobile }, status: 'REGISTERED', files: [], history: [] }, cid ? { cid } : {}, f);
     this.hist(e, me.name, 'REGISTERED', '');
@@ -242,6 +240,18 @@ export class SpendDO extends DurableObject {
     if (failed.length) this.hist(e, me.name, 'FILE_FAILED', failed.join(', '));
     this.put('e:' + e.id, e);
     return { entry: this.pub(e), failedFiles: failed };
+  }
+
+  findDup(f, selfId) {
+    const utrs = ((f.docInfo || []).map((d) => String(d.utr || '').replace(/\W/g, '').toUpperCase()).filter((u) => u.length >= 8));
+    for (const e of this.allEntries()) {
+      if (e.status === 'VOID' || e.id === selfId) continue;
+      if (utrs.length && (e.docInfo || []).some((d) => utrs.indexOf(String(d.utr || '').replace(/\W/g, '').toUpperCase()) >= 0))
+        return { id: e.id, amount: e.amount, date: e.date, why: 'UTR' };                    // same bank reference, whoever entered it
+      if (e.by.mobile === f.by_mobile && e.amount === f.amount && e.date === f.date && (e.remarks || '') === (f.remarks || '') && (e.paidBy || '') === (f.paidBy || ''))
+        return { id: e.id, amount: e.amount, date: e.date, why: 'SAME' };
+    }
+    return null;
   }
 
   async update(me, b, heads) {
