@@ -67,10 +67,10 @@
   const PAY = { name: 'ONE (Organization For Namboodiris Evolution)', no: '120040460298', ifsc: 'CNRB0007457', bank: 'Canara Bank, Pattikkad' };   // same account as the registration page
   const DOC = {
     en: {
-      kicker: 'KERALAM NAMBOODIRIS PREMIER LEAGUE', season: 'Season 7 · 11–14 February 2027 · Angamaly',
+      kicker: 'KERALA NAMBOODIRIS PREMIER LEAGUE', season: 'Season 7 · 11–14 February 2027 · Angamaly',
       title: 'JERSEY SPONSORSHIP PROPOSAL', sub: 'Team Jersey Sponsor · 3 seasons – KNPL-7, KNPL-8 and KNPL-9',
       date: 'Date', to: 'To', from: 'From', mob: 'Mobile', owner: 'Team Owner', dear: 'Dear {n},',
-      intro: 'Greetings from {team}! We are one of the franchise teams playing KNPL-7 – the Keralam Namboodiris Premier League, Season 7 – from 11 to 14 February 2027 at Angamaly. We warmly invite you to be the Jersey Sponsor of our team for the next three seasons – KNPL-7, KNPL-8 and KNPL-9. The details of the sponsorship are given below.',
+      intro: 'Greetings from {team}! We are one of the franchise teams playing KNPL-7 – the Kerala Namboodiris Premier League, Season 7 – from 11 to 14 February 2027 at Angamaly. We warmly invite you to be the Jersey Sponsor of our team for the next three seasons – KNPL-7, KNPL-8 and KNPL-9. The details of the sponsorship are given below.',
       rows: [
         ['Sponsorship', 'Team Jersey Sponsor – for 3 seasons (KNPL-7, KNPL-8 and KNPL-9)'],
         ['Where your logo will be printed', 'On the team jersey: (1) on the back, at the top, above the player number, and (2) on both sleeves. The jersey design is shown on the next page.'],
@@ -87,10 +87,10 @@
       p2: 'Where your logo will be printed', capFinal: 'Final jersey design from the manufacturer', capDesign: 'Jersey design',
       lgt: 'Logo positions', sp: 'Sponsor', legend: ['Back – top, above the player number', 'Left sleeve', 'Right sleeve'],
       note: 'The marked boxes show where your logo will be printed. Positions are indicative.', back: 'Back view of the jersey', name: 'PLAYER NAME',
-      foot: 'KNPL-7 · Keralam Namboodiris Premier League'
+      foot: 'KNPL-7 · Kerala Namboodiris Premier League'
     },
     ml: {
-      kicker: 'KERALAM NAMBOODIRIS PREMIER LEAGUE', season: 'സീസൺ 7 · 2027 ഫെബ്രുവരി 11–14 · അങ്കമാലി',
+      kicker: 'KERALA NAMBOODIRIS PREMIER LEAGUE', season: 'സീസൺ 7 · 2027 ഫെബ്രുവരി 11–14 · അങ്കമാലി',
       title: 'ജേഴ്സി സ്പോൺസർഷിപ്പ് പ്രൊപ്പോസൽ', sub: 'ടീം ജേഴ്സി സ്പോൺസർ · 3 സീസൺ – KNPL-7, KNPL-8, KNPL-9',
       date: 'തീയതി', to: 'സ്വീകർത്താവ്', from: 'അയക്കുന്നത്', mob: 'മൊബൈൽ', owner: 'ടീം ഓണർ', dear: 'പ്രിയപ്പെട്ട {n},',
       intro: '{team}-ന്റെ നമസ്കാരം! 2027 ഫെബ്രുവരി 11 മുതൽ 14 വരെ അങ്കമാലിയിൽ നടക്കുന്ന KNPL-7 – കേരളം നമ്പൂതിരീസ് പ്രീമിയർ ലീഗ് സീസൺ 7-ൽ കളിക്കുന്ന ഫ്രാഞ്ചൈസി ടീമുകളിൽ ഒന്നാണ് ഞങ്ങൾ. അടുത്ത മൂന്ന് സീസണുകളിൽ – KNPL-7, KNPL-8, KNPL-9 – ഞങ്ങളുടെ ടീമിന്റെ ജേഴ്സി സ്പോൺസർ ആകാൻ താങ്കളെ സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു. സ്പോൺസർഷിപ്പിന്റെ വിശദാംശങ്ങൾ താഴെ കൊടുത്തിരിക്കുന്നു.',
@@ -110,7 +110,7 @@
       p2: 'താങ്കളുടെ ലോഗോ പ്രിന്റ് ചെയ്യുന്ന സ്ഥലങ്ങൾ', capFinal: 'നിർമ്മാതാവ് തയ്യാറാക്കിയ ഫൈനൽ ജേഴ്സി ഡിസൈൻ', capDesign: 'ജേഴ്സി ഡിസൈൻ',
       lgt: 'ലോഗോ സ്ഥാനങ്ങൾ', sp: 'സ്പോൺസർ', legend: ['പിൻഭാഗം – മുകളിൽ, കളിക്കാരന്റെ നമ്പറിന് മുകളിൽ', 'ഇടത് സ്ലീവ്', 'വലത് സ്ലീവ്'],
       note: 'അടയാളപ്പെടുത്തിയ ബോക്സുകളിലാണ് താങ്കളുടെ ലോഗോ പ്രിന്റ് ചെയ്യുന്നത്. സ്ഥാനം ഏകദേശമാണ്.', back: 'ജേഴ്സിയുടെ പിൻഭാഗം', name: 'PLAYER NAME',
-      foot: 'KNPL-7 · Keralam Namboodiris Premier League'
+      foot: 'KNPL-7 · Kerala Namboodiris Premier League'
     }
   };
   const fmtN = n => Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
