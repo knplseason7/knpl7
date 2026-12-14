@@ -231,10 +231,23 @@
       return api.apply(null, [fn, TOKEN].concat(a)).then(function (r) { return r && r.result !== undefined && r.data ? r.result : r; }).catch(function (e) { if (e.code === 'SESSION') signOut(e.message); throw e; });
     });
   }
+  /* Spending Ledger entries → one expense order (token) for the person who paid */
+  function spendToToken(list, done) {
+    var who = {}; list.forEach(function (e) { who[e.by.mobile] = e.by; });
+    if (Object.keys(who).length > 1) { alert('Please select the entries of one person at a time – the expense token reimburses one person.'); return; }
+    var p = list[0].by, heads = {}; list.forEach(function (e) { if (e.head !== 'UNKNOWN') heads[e.head] = 1; });
+    var hk = Object.keys(heads), total = list.reduce(function (s, e) { return s + e.amount; }, 0), ids = list.map(function (e) { return e.id; });
+    var desc = list.map(function (e) { return e.id + ' · ' + dmy(e.date) + ' · ' + money(e.amount) + (e.paidTo ? ' · paid to ' + e.paidTo : '') + (e.purpose || e.note ? ' · ' + (e.purpose || e.note) : '') + (e.informedBy ? ' · asked by ' + e.informedBy : ''); }).join('\n');
+    expenseForm(null, { head: hk.length === 1 ? hk[0] : '', title: 'Reimbursement to ' + p.name + ' – ' + ids.join(', '), description: 'Paid by ' + p.name + ' on behalf of KNPL:\n' + desc, payee: p.name, amount: total, payMethod: 'UPI', phone: p.mobile,
+      spend: { ids: ids, list: list, done: done } });
+  }
+  function spendOpts(compact) {
+    return { compact: !!compact, token: function () { return TOKEN; }, canEdit: can('spendEdit'), onSession: function (m) { signOut(m); }, onToken: can('createExpense') && can('spendEdit') ? spendToToken : null,
+      heads: (D.heads || []).filter(function (x) { return x.active && x.kind === 'EXPENSE'; }).map(function (x) { return { code: x.code, name: x.name }; }) };
+  }
   function vSpend(v) {
     if (!window.FinSpend) { v.appendChild(h('div', { class: 'card muted' }, 'The Spending module did not load. Refresh the page.')); return; }
-    window.FinSpend.mount(v, { token: function () { return TOKEN; }, canEdit: can('spendEdit'), onSession: function (m) { signOut(m); },
-      heads: (D.heads || []).filter(function (x) { return x.active && x.kind === 'EXPENSE'; }).map(function (x) { return { code: x.code, name: x.name }; }) });
+    window.FinSpend.mount(v, spendOpts(false));
   }
   function vFood(v) {
     if (!window.FinFood) { v.appendChild(h('div', { class: 'card muted' }, 'The Food module did not load. Refresh the page.')); return; }
@@ -477,6 +490,7 @@
     if (f === 'CLOSED') return ['REJECTED', 'CANCELLED', 'REVERSED'].indexOf(x.status) >= 0; return x.status === f;
   }
   function vExpenses(v) {
+    if (can('spendView') && window.FinSpend) { var sb = h('div'); v.appendChild(sb); window.FinSpend.mount(sb, spendOpts(true)); }
     var c = h('div', { class: 'card' });
     c.appendChild(h('div', { class: 'row sp-b' }, h('h2', { style: 'margin:0' }, 'Expense orders'), can('createExpense') ? h('button', { class: 'btn sf', onclick: function () { expenseForm(); } }, '+ New expense order') : null));
     c.appendChild(h('p', { class: 'small muted' }, 'A committee member raises the order with the bill (Expense creation code) → Finance verifies it against the budget and reviews the explanation if it is over budget or not budgeted → Admin gives a second approval for large or outbound orders → Finance pays and records the transaction.'));
@@ -606,7 +620,9 @@
         paint();
       });
     };
-    var body = h('div', { class: 'steps' }, dl,
+    var spNote = prefill && prefill.spend ? h('section', null, h('h3', null, 'From the Spending Ledger'), h('div', { class: 'note info' }, 'Raising one token for ' + prefill.spend.list.length + ' spending entr' + (prefill.spend.list.length > 1 ? 'ies' : 'y') + ' paid by ' + prefill.spend.list[0].by.name + '. Upload the supplier bill below (or the payment receipt if there is no bill) and check the payee details – the mobile number shown is the one used on the ledger.'),
+      prefill.spend.list.map(function (x) { return h('div', { class: 'small' }, x.id + ' · ' + money(x.amount) + ' · ', (x.files || []).map(function (f) { return [h('a', { href: f.u, target: '_blank', rel: 'noopener' }, ({ receipt: 'receipt', bill: 'bill', other: 'other' })[f.k]), ' ']; })); })) : null;
+    var body = h('div', { class: 'steps' }, dl, spNote,
       e.status === 'QUERY' ? h('div', { class: 'note warn' }, h('b', null, 'Query from ' + (e.history || []).slice(-1).map(function (x) { return x.by; })[0] + ': '), e.remarks) : null,
       h('section', null, h('h3', null, 'Basic details'), h('div', { class: 'grid g2' }, field('Your name', f.raisedBy, true), field('Budget head', f.head, true), field('Title', f.title, true), field('Payee', f.payee, true), field('Amount (₹)', f.amount, true), field('Invoice / bill no.', f.invoiceNo, true), field('Invoice / bill date', f.invoiceDate, true)), field('Description', f.description)),
       h('section', null, h('h3', null, 'Invoice / bill'), field(existing ? 'Replace the bill (optional)' : 'Upload the bill', f.file, !existing, 'Photo or PDF. Bank account / IFSC / UPI on the bill are read automatically.'), readBox, existing && e.invoiceFile ? h('div', { class: 'small' }, 'Current bill: ', link(e.invoiceFile, 'open ↗')) : null),
@@ -624,7 +640,11 @@
           if (method === 'BANK' && source === 'MANUAL') d.accNo2 = f.accNo2.value;
           var r = liveCheck(d.head, Number(d.amount) || 0, e.id);
           if (r && r.expKind) { var ck = FinCore.checkExplanation(d.explanation, d.title + ' ' + d.description); if (!ck.ok) throw new Error('Please mention a clear and valid reason for the ' + (r.expKind === 'OVER' ? 'over-spending' : 'outbound expense') + ': ' + ck.issues.join(' ')); }
-          return existing ? act('expenseUpdate', e.id, d) : act('expenseCreate', d);
+          if (existing) return act('expenseUpdate', e.id, d);
+          return act('expenseCreate', d).then(function (r) {
+            var sp = prefill && prefill.spend; if (!sp || !window.FinSpend) return r;
+            return window.FinSpend.link(TOKEN, sp.ids, r.id, d.head).then(function () { render(); return r; }, function (er) { alert('Expense order ' + r.id + ' was created, but the spending entries could not be marked: ' + er.message + '\nOpen the Spending tab and set the token reference by hand.'); return r; });
+          });
         });
       }, function (r) { return r.id + (existing ? ' resubmitted' : ' submitted for approval'); }).then(function (r) { close(); expenseView(r.id); }));
     }

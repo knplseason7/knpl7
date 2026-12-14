@@ -19,7 +19,7 @@
   function dmy(d) { var p = String(d || '').slice(0, 10).split('-'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : d || ''; }
   function mount(root, o) {
     var url = ((window.FIN_CONFIG || {}).API_URL || '').replace(/\/$/, '') + '/spend';
-    var S = { data: null, f: { status: '', person: '', head: '', q: '' }, sel: {}, open: null, msg: null, busy: false };
+    var S = { data: null, f: { status: o.compact ? '_open' : '', person: '', head: '', q: '' }, sel: {}, open: null, msg: null, busy: false };
     function call(fn, extra) {
       return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ fn: fn, ftoken: o.token() }, extra || {})) })
         .catch(function () { throw new Error('Could not reach the server.'); }).then(function (r) { return r.json(); })
@@ -34,7 +34,7 @@
     function shown() {
       var f = S.f, q = f.q.toLowerCase();
       return S.data.entries.filter(function (e) {
-        if (f.status === '_open' ? (e.status === 'VOID' || e.status === 'CLOSED') : f.status && e.status !== f.status) return false;
+        if (f.status === '_open' ? (e.status === 'VOID' || e.status === 'CLOSED' || e.status === 'TOKEN_RAISED') : f.status && e.status !== f.status) return false;
         if (f.person && e.by.mobile !== f.person) return false;
         if (f.head === 'UNKNOWN' ? e.head !== 'UNKNOWN' : f.head && e.head !== f.head) return false;
         if (q && (e.id + ' ' + e.by.name + ' ' + e.paidTo + ' ' + e.note + ' ' + e.purpose + ' ' + e.headName).toLowerCase().indexOf(q) < 0) return false;
@@ -64,14 +64,14 @@
     }
     function draw() {
       root.replaceChildren();
-      root.appendChild(h('div', { class: 'card' }, h('div', { class: 'row sp-b' }, h('div', null, h('h2', null, 'Spending Ledger'), h('div', { class: 'muted small' }, 'Payments made by individuals for KNPL – registered by them on the public page, to be regularised with an expense token.')),
+      root.appendChild(h('div', { class: 'card' }, h('div', { class: 'row sp-b' }, h('div', null, h(o.compact ? 'h3' : 'h2', null, o.compact ? 'Spending by individuals – raise an expense token' : 'Spending Ledger'), h('div', { class: 'muted small' }, o.compact ? 'Select the entries of one person and create a single expense token to reimburse them.' : 'Payments made by individuals for KNPL – registered by them on the public page, to be regularised with an expense token.')),
         h('div', { class: 'row' }, h('a', { class: 'btn ghost sm', href: 'spend/', target: '_blank', rel: 'noopener' }, 'Open public page ↗'), h('button', { class: 'btn ghost sm', onclick: load }, 'Refresh')))));
       if (S.msg) root.appendChild(h('div', { class: 'card tight', style: 'color:var(' + (S.msg.bad ? '--red' : '--ok') + ')' }, S.msg.t));
       if (!S.data) { root.appendChild(h('div', { class: 'card muted' }, S.busy ? 'Loading…' : 'No data.')); return; }
       var all = S.data.entries, live = all.filter(function (e) { return e.status !== 'VOID'; }), unk = live.filter(function (e) { return e.head === 'UNKNOWN'; });
       var pend = live.filter(function (e) { return e.status !== 'TOKEN_RAISED' && e.status !== 'CLOSED'; });
       var kp = function (l, v, s) { return h('div', { class: 'kpi' }, h('div', { class: 'l' }, l), h('div', { class: 'v' }, v), s ? h('div', { class: 's' }, s) : null); };
-      root.appendChild(h('div', { class: 'grid g4', style: 'margin-bottom:14px' }, kp('Awaiting regularisation', inr(pend.reduce(function (s, e) { return s + e.amount; }, 0)), pend.length + ' entries'),
+      if (!o.compact) root.appendChild(h('div', { class: 'grid g4', style: 'margin-bottom:14px' }, kp('Awaiting regularisation', inr(pend.reduce(function (s, e) { return s + e.amount; }, 0)), pend.length + ' entries'),
         kp('Head UNKNOWN', String(unk.length), inr(unk.reduce(function (s, e) { return s + e.amount; }, 0))), kp('Queries open', String(live.filter(function (e) { return e.status === 'QUERY'; }).length)), kp('People', String(S.data.people.length), 'have registered spending')));
       var list = shown(), f = S.f;
       var sel = h('select', { onchange: function () { f.status = this.value; draw(); } }, [['', 'All statuses'], ['_open', 'Not yet tokenised']].concat(Object.keys(STAT).map(function (k) { return [k, STAT[k]]; })).map(function (x) { return h('option', { value: x[0], selected: f.status === x[0] }, x[1]); }));
@@ -82,7 +82,7 @@
       var picked = list.filter(function (e) { return S.sel[e.id]; }), ptot = picked.reduce(function (s, e) { return s + e.amount; }, 0);
       root.appendChild(h('div', { class: 'card tight row sp-b' }, h('div', null, h('b', null, picked.length + ' selected'), ' · ' + inr(ptot), picked.length && new Set(picked.map(function (e) { return e.by.mobile; })).size > 1 ? h('span', { class: 'muted small' }, '  (more than one person)') : null),
         h('div', { class: 'row' }, h('button', { class: 'btn ghost sm', onclick: function () { csv(list); } }, 'Export CSV'),
-          h('button', { class: 'btn sf sm', disabled: !picked.length, title: 'Next step', onclick: function () { S.msg = { t: 'Expense token generation from the selected entries is the next step and is not switched on yet.' }; draw(); } }, 'Generate expense token (next step)'))));
+          o.onToken ? h('button', { class: 'btn sf sm', disabled: !picked.length, onclick: function () { o.onToken(picked, function () { S.sel = {}; load(); }); } }, 'Create expense token' + (picked.length ? ' (' + picked.length + ')' : '')) : h('span', { class: 'muted small' }, 'Your profile cannot raise expense tokens'))));
       var rows = [];
       list.forEach(function (e) {
         rows.push(h('tr', { style: 'cursor:pointer', onclick: function (ev) { if (ev.target.tagName === 'INPUT' || ev.target.tagName === 'A') return; S.open = S.open === e.id ? null : e.id; draw(); } },
@@ -94,10 +94,15 @@
       });
       root.appendChild(h('div', { class: 'card', style: 'overflow-x:auto' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['', 'ID', 'Date', 'Person', 'Head', 'Amount', 'Mode / files', 'Status'].map(function (x) { return h('th', null, x); }))),
         h('tbody', null, rows.length ? rows : h('tr', null, h('td', { colspan: 8, class: 'muted' }, 'No entries match.')))), h('div', { class: 'muted small', style: 'margin-top:6px' }, list.length + ' of ' + all.length + ' entries · tap a row to open')));
-      root.appendChild(h('div', { class: 'card' }, h('h3', null, 'People'), h('table', { class: 't' }, h('thead', null, h('tr', null, ['Name', 'Mobile', 'Entries', 'Total', 'Not yet tokenised'].map(function (x) { return h('th', null, x); }))),
+      if (!o.compact) root.appendChild(h('div', { class: 'card' }, h('h3', null, 'People'), h('table', { class: 't' }, h('thead', null, h('tr', null, ['Name', 'Mobile', 'Entries', 'Total', 'Not yet tokenised'].map(function (x) { return h('th', null, x); }))),
         h('tbody', null, S.data.people.map(function (p) { return h('tr', { style: 'cursor:pointer', onclick: function () { f.person = p.mobile; draw(); } }, h('td', null, p.name), h('td', { class: 'mono' }, p.mobile), h('td', null, p.n), h('td', { class: 'num' }, inr(p.total)), h('td', { class: 'num' }, inr(p.openTotal))); })))));
     }
     load();
   }
-  window.FinSpend = { mount: mount };
+  function link(token, ids, ref, head) {
+    var url = ((window.FIN_CONFIG || {}).API_URL || '').replace(/\/$/, '') + '/spend';
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'aLink', ftoken: token, ids: ids, tokenRef: ref, head: head }) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error || 'Could not link the spending entries.'); return j.result; });
+  }
+  window.FinSpend = { mount: mount, link: link };
 })();

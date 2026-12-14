@@ -56,6 +56,7 @@ export class SpendDO extends DurableObject {
       if (fn === 'aList') return this.aList();
       if (!who.spendEdit) throw err('Your profile can view the Spending Ledger but cannot change it.');
       if (fn === 'aUpdate') return this.aUpdate(b, who, heads);
+      if (fn === 'aLink') return this.aLink(b, who, heads);
       throw err('Bad request.');
     }
     const me = this.who(b.token);
@@ -225,6 +226,25 @@ export class SpendDO extends DurableObject {
     const people = {};
     entries.filter((e) => e.status !== 'VOID').forEach((e) => { const p = people[e.by.mobile] || (people[e.by.mobile] = { name: e.by.name, mobile: e.by.mobile, n: 0, total: 0, open: 0, openTotal: 0 }); p.n++; p.total = r2(p.total + e.amount); if (e.status !== 'TOKEN_RAISED' && e.status !== 'CLOSED') { p.open++; p.openTotal = r2(p.openTotal + e.amount); } });
     return { entries, people: Object.keys(people).map((k) => people[k]).sort((a, b) => b.openTotal - a.openTotal), statuses: STATUS };
+  }
+  /* an expense token was raised for these entries: link them (and give an UNKNOWN head its real head) */
+  aLink(b, who, heads) {
+    const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).slice(0, 60), ref = clean(b.tokenRef, 40);
+    if (!ids.length || !ref) throw err('Nothing to link.');
+    const h = b.head ? this.headOf(b.head, heads) : null, es = [];
+    ids.forEach((id) => {
+      const e = this.entry(id); if (!e) throw err('Entry ' + id + ' not found.');
+      if (e.status === 'VOID') throw err(id + ' was cancelled by the person.');
+      if (e.status === 'TOKEN_RAISED' || e.status === 'CLOSED') throw err(id + ' already has an expense token (' + (e.tokenRef || '') + ').');
+      es.push(e);
+    });
+    es.forEach((e) => {
+      const note = [];
+      if (h && h.code !== 'UNKNOWN' && e.head === 'UNKNOWN') { e.head = h.code; e.headName = h.name; note.push('head → ' + h.name); }
+      e.tokenRef = ref; e.status = 'TOKEN_RAISED'; note.push('token ' + ref);
+      this.hist(e, who.name, 'TOKEN_RAISED', note.join(' · ')); this.put('e:' + e.id, e);
+    });
+    return { linked: es.length };
   }
   aUpdate(b, who, heads) {
     const e = this.entry(String(b.id || '')); if (!e) throw err('Entry not found.');
