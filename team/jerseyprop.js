@@ -5,7 +5,30 @@
 (function () {
   'use strict';
   const STD_AMOUNT = 7500, PW = 794, PH = 1123, SC = 2;
-  const NAVY = '#0b1a38', SAFF = '#e07a1f', INK = '#13213f', MUTED = '#5b6784', LINE = '#d9dfec', SOFT = '#f3f5fa', RED = '#d6322a';
+  let NAVY = '#0b1a38', SAFF = '#e07a1f', INK = '#13213f', MUTED = '#5b6784', LINE = '#d9dfec', SOFT = '#f3f5fa';
+  const RED = '#d6322a';
+  let ACC = '#e07a1f', ACCB = '#ffb366', SUBB = '#d9e1f5', AMTBG = '#fff3e6', ALT = '#fafbfe', LBL = '#e9edf7', STRIPE = ['#e07a1f'];
+  /* Team colour theme: the document takes its colours from the team's jersey palette (auction/data.json 'col'). */
+  const TEAM_COL = {"devils-of-chithrakoot": ["#141414", "#C8102E", "#D4A43A"], "ayodhya-warriors": ["#6B1422", "#D4A43A"], "spartans-of-nalanda": ["#19C2C9", "#1C2B5A"], "mighty-mithilas": ["#FFFFFF", "#1C2B5A", "#F5C211"], "kalinga-united": ["#C8281E", "#1C2B5A", "#D4A43A"], "kurukshetra-yodhas": ["#8C9298", "#9E1B24", "#1E1E1E"], "jaguars-of-jhansi": ["#F26522", "#1C2B5A"], "knights-of-kanchi": ["#C4166C", "#D4A43A"], "kombans-of-pataleeputhra": ["#0F4D2E", "#E6D29A"], "kaaliyanz-of-dwaraka": ["#1E1647", "#5B2C83", "#D4A43A"], "madhura-mavericks": ["#1C2B5A", "#D8BD8C"], "panchaala-panthers": ["#141414", "#D71920"], "gandhara-giants": ["#1565C0", "#1C2B5A", "#E86A17"], "vamos-vrindavan": ["#0F5563", "#7A1630", "#D4A43A"], "guardians-of-kamboja": ["#D6E6F0", "#137A8A", "#12305A"], "varahas-of-vijayanagara": ["#FFD21F", "#13A3A0", "#1C2B5A"], "mighty-midhilas": ["#FFFFFF", "#1C2B5A", "#F5C211"]};
+  const hx = h => { h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); };
+  const xh = c => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  const mixc = (a, b, t) => { const x = hx(a), y = hx(b); return xh(x.map((v, i) => v + (y[i] - v) * t)); };
+  const lumc = h => { const c = hx(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+  const contr = (a, b) => { const l1 = lumc(a), l2 = lumc(b); return (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05); };
+  const satc = h => { const c = hx(h), mx = Math.max.apply(null, c), mn = Math.min.apply(null, c); return mx ? (mx - mn) / mx : 0; };
+  function applyTheme(teamName) {
+    const cols = TEAM_COL[slug(teamName)]; if (!cols || !cols.length) return;
+    let band = cols.slice().sort((a, b) => lumc(a) - lumc(b))[0]; if (lumc(band) > .2) band = mixc(band, '#000000', .55);
+    const rest = cols.filter(c => c.toLowerCase() !== band.toLowerCase() && lumc(c) < .8);
+    let acc = rest.slice().sort((a, b) => satc(b) - satc(a))[0] || mixc(band, '#ffffff', .55);
+    const lite = (c, bg, min) => { let k = 0; while (contr(c, bg) < min && k++ < 20) c = mixc(c, '#ffffff', .12); return c; };
+    const dark = (c, bg, min) => { let k = 0; while (contr(c, bg) < min && k++ < 20) c = mixc(c, '#000000', .1); return c; };
+    NAVY = band; ACC = acc; SAFF = dark(acc, '#ffffff', 3.6);
+    INK = mixc(band, '#000000', .45); MUTED = dark(mixc(band, '#ffffff', .4), '#ffffff', 4.6);
+    ACCB = lite(acc, band, 4.5); SUBB = mixc(band, '#ffffff', .86);
+    const t = k => mixc('#ffffff', band, k); SOFT = t(.07); LINE = t(.2); LBL = t(.11); ALT = t(.035); AMTBG = mixc('#ffffff', acc, .13);
+    STRIPE = cols.filter(c => lumc(c) < .8).sort((a, b) => (a === acc ? -1 : 0) - (b === acc ? -1 : 0));
+  }
   const L = (en, ml) => (typeof LANG !== 'undefined' && LANG === 'ml') ? ml : en;
   const DEF_MARK = [{ x: 0.74, y: 0.27, w: 0.2, h: 0.075, n: 1 }, { x: 0.1, y: 0.3, w: 0.11, h: 0.07, n: 2 }, { x: 0.9, y: 0.3, w: 0.11, h: 0.07, n: 3 }];
   const SRV = 'https://knpl7-finance-api.sobhapremierleague2020.workers.dev/jerseyprop';
@@ -137,19 +160,19 @@
   }
   function band(g, lang, title, sub, knpl, tlogo, tall) {
     const H = tall ? 118 : 78;
-    g.fillStyle = NAVY; g.fillRect(0, 0, PW, H); g.fillStyle = SAFF; g.fillRect(0, H, PW, 4);
+    g.fillStyle = NAVY; g.fillRect(0, H > 0 ? 0 : 0, PW, H); { const n = STRIPE.length || 1, w = PW / n; for (let i = 0; i < n; i++) { g.fillStyle = STRIPE[i] || ACC; g.fillRect(Math.round(i * w), H, Math.ceil(w), 5); } }
     const r = tall ? 38 : 27; circleImg(g, knpl, 40 + r, H / 2, r);
     const tx = 40 + 2 * r + 18; g.textBaseline = 'alphabetic';
     if (tall) {
-      g.font = '700 11px ' + fam('en'); g.fillStyle = '#ffb366'; g.fillText(DOC[lang].kicker, tx, 38);
+      g.font = '700 11px ' + fam('en'); g.fillStyle = ACCB; g.fillText(DOC[lang].kicker, tx, 38);
       g.font = '800 34px ' + disp('en'); g.fillStyle = '#fff'; g.fillText('KNPL-7', tx, 72);
-      g.font = '600 13px ' + fam(lang); g.fillStyle = '#d9e1f5'; g.fillText(sub, tx, 96);
+      g.font = '600 13px ' + fam(lang); g.fillStyle = SUBB; g.fillText(sub, tx, 96);
     } else {
       g.font = '800 22px ' + disp(lang); g.fillStyle = '#fff'; g.fillText(title, tx, 36);
-      g.font = '600 12px ' + fam(lang); g.fillStyle = '#ffb366'; g.fillText(sub, tx, 57);
+      g.font = '600 12px ' + fam(lang); g.fillStyle = ACCB; g.fillText(sub, tx, 57);
     }
     if (tlogo) circleImg(g, tlogo, PW - 40 - r, H / 2, r);
-    return H + 4;
+    return H + 5;
   }
   function footer(g, lang, n, link) {
     g.fillStyle = LINE; g.fillRect(40, PH - 52, PW - 80, 1);
@@ -166,9 +189,9 @@
   }
   function jerseyBack(g, x, y, k, lang, logo) {     // schematic back view with the three logo boxes
     g.save(); g.translate(x, y); g.scale(k, k);
-    const p = new Path2D(JERSEY_PATH); g.fillStyle = '#eef1f8'; g.fill(p); g.lineWidth = 2; g.strokeStyle = '#8d99b8'; g.stroke(p);
-    g.fillStyle = '#8d99b8'; g.font = '700 9px ' + fam('en'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(DOC[lang].name, 150, 108);
-    g.fillStyle = '#5b6784'; g.font = '800 56px ' + disp('en'); g.fillText('10', 150, 158);
+    const p = new Path2D(JERSEY_PATH); g.fillStyle = LBL; g.fill(p); g.lineWidth = 2; g.strokeStyle = MUTED; g.stroke(p);
+    g.fillStyle = MUTED; g.font = '700 9px ' + fam('en'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(DOC[lang].name, 150, 108);
+    g.fillStyle = MUTED; g.font = '800 56px ' + disp('en'); g.fillText('10', 150, 158);
     g.restore();
     const m = (ax, ay, aw, ah, n, lab) => markBox(g, x + ax * k, y + ay * k, aw * k, ah * k, n, lab, logo);
     m(108, 62, 84, 30, 1, 'LOGO'); m(26, 84, 36, 22, 2, '', logo); m(238, 84, 36, 22, 3, '', logo);
@@ -176,7 +199,7 @@
 
   /* ------------------------------------------------------------------ the two pages */
   async function renderPages() {
-    const lang = ST.lang, T = DOC[lang];
+    const lang = ST.lang, T = DOC[lang]; applyTheme(S.team);
     try { await Promise.all([document.fonts.load('700 16px "Noto Sans Malayalam"', 'അ'), document.fonts.load('600 16px "Public Sans"', 'A'), document.fonts.load('800 20px "Saira Condensed"', 'K')]); } catch (e) {}
     const ds = designSrc();
     const [knpl, tlogo, design, sl] = await Promise.all([loadImg('a/knpl.png'), loadImg('../draft/logos/' + slug(title(S.team)) + '.png'), loadImg(ds.src), ST.confirmed && ST.logo ? loadImg(ST.logo) : null]);
@@ -208,21 +231,22 @@
         const last = i === T.rows.length - 1; g.font = '500 ' + F(13) + 'px ' + fam(lang);
         const val = last ? [('₹' + fmtN(amount) + '/-'), words ? '(' + words + ')' : '', T.amtNote] : null;
         const vlines = last ? 3 : wrap(g, r[1], W - lw - 28).length, rh = last ? F(78) : Math.max(F(40), vlines * F(20) + F(18));
-        g.fillStyle = last ? '#fff3e6' : (i % 2 ? '#fafbfe' : '#fff'); g.fillRect(X, y, W, rh); g.strokeStyle = LINE; g.lineWidth = 1; g.strokeRect(X + .5, y + .5, W - 1, rh - 1);
-        g.fillStyle = '#e9edf7'; g.fillRect(X, y, lw, rh); g.strokeRect(X + .5, y + .5, lw, rh - 1);
+        g.fillStyle = last ? AMTBG : (i % 2 ? ALT : '#fff'); g.fillRect(X, y, W, rh); g.strokeStyle = LINE; g.lineWidth = 1; g.strokeRect(X + .5, y + .5, W - 1, rh - 1);
+        g.fillStyle = LBL; g.fillRect(X, y, lw, rh); g.strokeRect(X + .5, y + .5, lw, rh - 1);
         textBlock(g, r[0], X + 12, y + F(9), lw - 22, '800 ' + F(12.5) + 'px ' + fam(lang), NAVY, F(19));
         if (last) {
           g.font = '800 ' + F(30) + 'px ' + disp(lang === 'ml' ? 'en' : lang); g.fillStyle = SAFF; g.fillText(val[0], X + lw + 14, y + F(34));
           textBlock(g, val[1], X + lw + 14, y + F(38), W - lw - 28, '600 ' + F(11.5) + 'px ' + fam(lang), INK, F(16)); textBlock(g, val[2], X + lw + 14, y + F(54), W - lw - 28, '700 ' + F(11.5) + 'px ' + fam(lang), MUTED, F(16));
         } else textBlock(g, r[1], X + lw + 14, y + F(9), W - lw - 28, (i === 1 || i === 2 ? '600 ' : '500 ') + F(13) + 'px ' + fam(lang), INK, F(20));
+        if (last) { g.fillStyle = ACC; g.fillRect(X, y, 5, rh); }
         y += rh;
       });
       y += 14; g.font = '800 ' + F(12) + 'px ' + fam(lang); g.fillStyle = NAVY; g.fillText(T.terms.toUpperCase(), X, y + F(12)); y += F(18);
       T.termList.forEach(tx => { g.fillStyle = SAFF; g.beginPath(); g.arc(X + 4, y + F(11), 2.6, 0, 7); g.fill(); y = textBlock(g, tx, X + 16, y, W - 16, '500 ' + F(12) + 'px ' + fam(lang), INK, F(18.5)) + 2; });
       y += 8; y = textBlock(g, T.confirm, X, y, W, '600 ' + F(12.5) + 'px ' + fam(lang), INK, F(19));
-      if (link) y = textBlock(g, link, X, y, W, '600 ' + F(11) + 'px ' + fam('en'), '#1b5fc7', F(17));
+      if (link) y = textBlock(g, link, X, y, W, '600 ' + F(11) + 'px ' + fam('en'), SAFF, F(17));
       { const rows = [[T.payL[0], PAY.name, 0, 0], [T.payL[1], PAY.no, 0, 1], [T.payL[2], PAY.ifsc, 1, 1], [T.payL[3], PAY.bank, 0, 2]], rh = F(34), bh2 = F(30) + rh * 3 + F(4);
-        y += 8; g.fillStyle = SOFT; rr(g, X, y, W, bh2, 10); g.fill();
+        y += 8; g.fillStyle = SOFT; rr(g, X, y, W, bh2, 10); g.fill(); g.fillStyle = ACC; g.fillRect(X, y + 10, 4, bh2 - 20);
         g.font = '800 ' + F(10.5) + 'px ' + fam(lang); g.fillStyle = SAFF; g.fillText(T.pay.toUpperCase(), X + 14, y + F(19));
         rows.forEach(r => { const cx = X + 14 + r[2] * (W / 2), cy = y + F(26) + r[3] * rh;
           g.font = '600 ' + F(10.5) + 'px ' + fam(lang); g.fillStyle = MUTED; g.fillText(r[0], cx, cy + F(10));
@@ -241,7 +265,7 @@
     g2.font = '700 13px ' + fam(lang); g2.fillStyle = MUTED; g2.fillText(design ? (ds.final ? T.capFinal : T.capDesign) : T.back, 40, y2 + 12); y2 += 24;
     const box = { x: 40, y: y2, w: PW - 80, h: design ? 610 : 0 };
     if (design) {
-      g2.fillStyle = '#fafbfe'; rr(g2, box.x, box.y, box.w, box.h, 12); g2.fill(); g2.strokeStyle = LINE; g2.lineWidth = 1.5; g2.stroke();
+      g2.fillStyle = ALT; rr(g2, box.x, box.y, box.w, box.h, 12); g2.fill(); g2.strokeStyle = LINE; g2.lineWidth = 1.5; g2.stroke();
       const k = Math.min((box.w - 16) / design.width, (box.h - 16) / design.height), dw = design.width * k, dh = design.height * k, dx = box.x + (box.w - dw) / 2, dy = box.y + (box.h - dh) / 2;
       g2.drawImage(design, dx, dy, dw, dh);
       ST.marks.forEach(m => { const w = m.w * dw * ST.scale, h = m.h * dh * ST.scale; markBox(g2, dx + m.x * dw - w / 2, dy + m.y * dh - h / 2, w, h, m.n, 'LOGO', sl); });
