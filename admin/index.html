@@ -178,21 +178,30 @@ select,input[type=datetime-local]{background:#0b1220;color:var(--tx);border:1px 
     if (window.__done) h += '<div class="note" style="margin-top:8px">🏁 The auction is marked completed: ' + window.__done.squad + ' players in teams, ' + window.__done.unsold + ' unsold.</div>';
     return h + '<div id="fmsg" class="mu" style="margin-top:6px">' + esc(FIN_MSG) + '</div></div>';
   }
+  var ROOMCODE = '';
+  function roomCode(force) {
+    if (ROOMCODE && !force) return ROOMCODE;
+    var c = prompt('Enter the AUCTIONEER CONSOLE admin code (the code you use to open the Auctioneer Console). It is different from the Admin Desk code.');
+    ROOMCODE = c ? c.trim() : ''; return ROOMCODE;
+  }
+  function roomFail(msg) { if (/Wrong code/i.test(msg || '')) ROOMCODE = ''; }
   function finalComplete() {
     if (!confirm('Mark the real auction as COMPLETED? Every player not in a team becomes unsold, nobody stays on the block, and the auctioneer console closes.')) return;
+    var rc = roomCode(); if (!rc) return;
     $('fmsg').textContent = 'Completing…';
-    fetch(API + '/act', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'admin', code: CODE, m: { t: 'complete' } }) })
+    fetch(API + '/act', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'admin', code: rc, m: { t: 'complete' } }) })
       .then(function (r) { return r.json(); }).then(function (r) { var nk = (r.out || []).filter(function (o) { return o && o.t === 'nack'; })[0]; if (!r.ok || nk) throw new Error((nk && nk.error) || r.error || 'refused'); var s = r.state && (r.state.state || r.state); window.__done = (s && s.done) || { squad: 224, unsold: 24 }; FIN_MSG = 'Auction marked completed.'; return loadMeta(); })
-      .then(function () { if (VIEW === 'auction') draw(); }).catch(function (e) { $('fmsg').textContent = 'Could not complete: ' + (e.message || e); });
+      .then(function () { if (VIEW === 'auction') draw(); }).catch(function (e) { $('fmsg').textContent = 'Could not complete: ' + (e.message || e); roomFail(e.message); });
   }
   function finalApply(m) {
     var p = finalPlan(); if (!p.add.length || p.diff.length) return;
     if (!confirm('Add ' + p.add.length + ' players to their teams in the REAL auction room, at the points in the Excel? Players already in the room are not touched.')) return;
+    if (!roomCode(true)) return;
     var i = 0, bad = [], f = $('fapply'); f.disabled = true;
     (function next() {
-      if (i >= p.add.length) { FIN_MSG = 'Done. ' + (p.add.length - bad.length) + ' added' + (bad.length ? ', ' + bad.length + ' failed: ' + bad.join('; ') : '.'); return loadMeta().then(function () { if (VIEW === 'auction') draw(); }); }
+      if (i >= p.add.length || (bad.length && /Wrong code/.test(bad[0]))) { if (bad.length && /Wrong code/.test(bad[0])) { ROOMCODE = ''; FIN_MSG = 'Wrong auctioneer code. Nothing more was added. Press the button again and enter the code you use in the Auctioneer Console.'; f.disabled = false; return loadMeta().then(function () { if (VIEW === 'auction') draw(); }); } FIN_MSG = 'Done. ' + (p.add.length - bad.length) + ' added' + (bad.length ? ', ' + bad.length + ' failed: ' + bad.join('; ') : '.'); return loadMeta().then(function () { if (VIEW === 'auction') draw(); }); }
       var a = p.add[i++]; $('fmsg').textContent = 'Adding ' + i + ' of ' + p.add.length + ': ' + a.name + '…';
-      fetch(API + '/act', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'admin', code: CODE, m: { t: 'manual', pid: a.id, team: a.team, amt: a.amt, force: true } }) })
+      fetch(API + '/act', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'admin', code: ROOMCODE, m: { t: 'manual', pid: a.id, team: a.team, amt: a.amt, force: true } }) })
         .then(function (r) { return r.json(); }).then(function (r) { var nk = (r.out || []).filter(function (o) { return o && o.t === 'nack'; })[0]; if (!r.ok || nk) bad.push(a.name + ' (' + ((nk && nk.error) || r.error || 'refused') + ')'); }).catch(function () { bad.push(a.name + ' (network)'); }).then(next);
     })();
   }
