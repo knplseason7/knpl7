@@ -499,6 +499,18 @@ var KEngine = (function () {
   function setMsg(st, m) { st.msg = String(m || '').slice(0, 140); st.v++; return { ok: true }; }
 
   /* Auto-advance to the next step whose pool has players */
+  /* Close the auction (final allotment done): everybody not in a squad becomes unsold, every pool is emptied, nobody is on the block. */
+  function complete(st, now) {
+    var bad = st.teams.map(function (t, i) { return t.squad.length === SQUAD ? null : i; }).filter(function (x) { return x != null; });
+    if (bad.length) return { ok: false, err: bad.length + ' team(s) do not have ' + SQUAD + ' players yet. Add the final allotment first.' };
+    var uns = 0;
+    Object.keys(st.status).forEach(function (id) { if (st.status[id] !== 'sold' && st.status[id] !== 'squad') { st.status[id] = 'unsold'; uns++; } });
+    Object.keys(st.pools).forEach(function (k) { st.pools[k] = []; });
+    st.cur = null; st.phase = 'idle'; st.last = null; st.ties = []; st.cash = null; st.r2done = true;
+    st.done = { at: now, squad: st.teams.length * SQUAD, unsold: uns }; st.v++;
+    return { ok: true };
+  }
+
   function autoStep(st) {
     fix4(st);
     if (curPool(st).length) return false;
@@ -515,7 +527,7 @@ var KEngine = (function () {
     srReserve: srReserve, ptsReserve: ptsReserve, openingBid: openingBid, pickNext: pickNext, present: present, openBidding: openBidding, bid: bid,
     cashOpen: cashOpen, cashOffer: cashOffer, cashAuto: cashAuto, cashSpin: cashSpin, cashSpinDone: cashSpinDone, cashExtend: cashExtend, cashConfirm: cashConfirm, cashWithdraw: cashWithdraw, cashReopen: cashReopen, cashCancel: cashCancel, cashPublic: cashPublic, CASH_MS: CASH_MS,
     claimTie: claimTie, timeUp: timeUp, pause: pause, resume: resume, reopen: reopen, sell: sell, unsold: unsold, manual: manual,
-    frozenOk: frozenOk, setPoster: setPoster, POSTERS: POSTERS, coc: coc, cocDel: cocDel, cocCount: cocCount, undo: undo, unbid: unbid, recall: recall, setStep: setStep, setMode: setMode, setBonus: setBonus, setMsg: setMsg, autoStep: autoStep, curPool: curPool, limitsApply: limitsApply
+    frozenOk: frozenOk, setPoster: setPoster, POSTERS: POSTERS, coc: coc, cocDel: cocDel, cocCount: cocCount, undo: undo, unbid: unbid, recall: recall, setStep: setStep, setMode: setMode, setBonus: setBonus, setMsg: setMsg, autoStep: autoStep, complete: complete, curPool: curPool, limitsApply: limitsApply
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = KEngine;

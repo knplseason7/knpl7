@@ -51,7 +51,7 @@ export class AuctionDO extends DurableObject {
   pub(admin) {
     const s = this.st;
     const nocash = (o) => { if (!o || o.cash == null) return o; const c = Object.assign({}, o); delete c.cash; c.viaCash = true; return c; };   // sealed cash amounts stay in the export only
-    return { t: 'state', cash: s.cash ? E.cashPublic(s.cash) : null, practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: Object.fromEntries(Object.entries(s.sold).map(([k, o]) => [k, nocash(o)])), teams: s.teams, ties: s.ties, rel: Object.fromEntries(Object.entries(s.rel || {}).map(([k, o]) => [k, { from: o.from, why: o.why, amt: o.amt, at: o.at }])), r2done: !!s.r2done, coc: s.coc || {}, cocAck: s.cocAck || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, breq: s.breq || {}, sv: this.spons ? this.spons.v : 0,
+    return { t: 'state', done: s.done || null, cash: s.cash ? E.cashPublic(s.cash) : null, practice: this.practice, now: Date.now(), v: s.v, phase: s.phase, step: s.step, mode: s.mode, cur: s.cur, status: s.status, sold: Object.fromEntries(Object.entries(s.sold).map(([k, o]) => [k, nocash(o)])), teams: s.teams, ties: s.ties, rel: Object.fromEntries(Object.entries(s.rel || {}).map(([k, o]) => [k, { from: o.from, why: o.why, amt: o.amt, at: o.at }])), r2done: !!s.r2done, coc: s.coc || {}, cocAck: s.cocAck || {}, poster: s.poster || null, real: !!s.real, realAt: s.realAt || null, ask: !!s.ask, mockOk: !!s.mockOk, breq: s.breq || {}, sv: this.spons ? this.spons.v : 0,
       last: nocash(s.last) || null, msg: s.msg || '', pools: Object.fromEntries(Object.entries(s.pools).map(([k, a]) => [k, a.length])), next: E.curPool(s).slice(0, 8), moved: s.moved || {},
       results: s.results.slice(-12).map(nocash), online: this.onlineMap(), viewers: this.viewers(), views: this.views || 0, bs: this.bseq || 0 };
   }
@@ -283,6 +283,7 @@ export class AuctionDO extends DurableObject {
         case 'sell': r = E.sell(s, P, now); if (r.ok) fx = { sold: s.last }; break;
         case 'unsold': r = E.unsold(s, P, now); if (r.ok) { fx = { unsold: s.last }; E.autoStep(s); } break;
         case 'manual': r = E.manual(s, P, m.pid, Number(m.team), Number(m.amt), { force: !!m.force, extra: !!m.extra, cash: !!m.cash }, now); if (r.ok) fx = { sold: { pid: m.pid, team: Number(m.team), amt: Number(m.amt) } }; break;
+        case 'complete': r = E.complete(s, now); if (r.ok) this.log('admin', { complete: s.done }); break;   // final allotment done: mark the auction completed
         case 'undo': r = E.undo(s, P); break;
         case 'unbid': r = E.unbid(s, now); break;
         case 'recall': r = E.recall(s); break;

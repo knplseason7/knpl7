@@ -806,7 +806,8 @@ function renderPlayer(s, pl) {
   $('pn').textContent = pl.n; var st = pl.st || {}; $('pm').innerHTML = KA.esc([pl.sty, st.m ? st.m + ' matches' : '', st.runs ? KA.fmt(st.runs) + ' runs' : '', st.wk ? st.wk + ' wkts' : ''].filter(Boolean).join(' · '));
   $('parts').innerHTML = KA.parts(pl); $('form').innerHTML = KA.form(pl); $('keys').innerHTML = KA.keys(pl, 5);
 }
-function render(s) { try { fixNext(s); } catch (e) {} try { if (blIsOpen() && document.activeElement !== $("blQ")) blRender(); } catch (e) {}
+function render(s) { render0(s); if (s && s.done) { $('phase').textContent = 'AUCTION COMPLETE'; $('phase').className = 'phase sold'; $('act').innerHTML = '<div class="spot">🏁 Mega Auction complete · ' + s.done.squad + ' players in teams · ' + s.done.unsold + ' unsold</div>'; $('bNext').disabled = true; [].forEach.call(document.querySelectorAll('#bOpen,#bSell,#bUnsold,#bPause,#bReopen'), function (b) { b.disabled = true; }); } }
+function render0(s) { try { fixNext(s); } catch (e) {} try { if (blIsOpen() && document.activeElement !== $("blQ")) blRender(); } catch (e) {}
   var P = KA.P, cur = s.cur, pl = cur && s.phase !== 'idle' ? P[cur.pid] : null, ph = s.phase;
   $('vw').textContent = '👁 ' + (s.viewers || '–');
   $('steps').innerHTML = E.STEPS.map(function (x) { var n = s.pools[x.k] || 0; return '<button class="' + (x.k === s.step ? 'on' : '') + (n ? '' : ' empty') + '" data-k="' + x.k + '" title="' + x.name + '">' + SHORT[x.k] + '<b>' + n + '</b></button>'; }).join('');
