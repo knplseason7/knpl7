@@ -47,6 +47,7 @@ select,input[type=datetime-local]{background:#0b1220;color:var(--tx);border:1px 
 </style></head><body>
 <div id="root"></div>
 <script src="../strategist/results-poster.js"></script>
+<script src="final-squads.js?v=1"></script>
 <script>
 (function () {
   var PRACT = /[?&]room=practice\b/.test(location.search), API = 'https://knpl7-finance-api.sobhapremierleague2020.workers.dev/auction' + (PRACT ? '-practice' : '');
@@ -79,7 +80,7 @@ select,input[type=datetime-local]{background:#0b1220;color:var(--tx);border:1px 
     var m = $('mn'); ({ home: home, contests: contests, launch: launchView, sponsors: sponsorsView, strategist: strategistView, assistants: assistantsView, pass: passView, dna: dnaDesk, jersey: jerseyView, finance: financeView, auction: auction, links: links })[VIEW](m);
   }
   /* open a tab at once (with the last data we have), then refresh its data in the background – no waiting on a blank screen */
-  var LOADERS = { contests: function () { return refresh().then(loadMeta); }, launch: function () { return loadLaunch(); }, sponsors: function () { return loadSp(); }, strategist: function () { return loadSt(); }, assistants: function () { return Promise.all([loadAs(), LC ? null : loadLaunch()]); }, dna: function () { return dnaLoad(); } };
+  var LOADERS = { auction: function () { return loadMeta(); }, contests: function () { return refresh().then(loadMeta); }, launch: function () { return loadLaunch(); }, sponsors: function () { return loadSp(); }, strategist: function () { return loadSt(); }, assistants: function () { return Promise.all([loadAs(), LC ? null : loadLaunch()]); }, dna: function () { return dnaLoad(); } };
   var BUSY = {};
   function go(v) {
     VIEW = v; SEL = null; draw(); window.scrollTo(0, 0);
@@ -151,13 +152,49 @@ select,input[type=datetime-local]{background:#0b1220;color:var(--tx);border:1px 
     [].forEach.call(m.querySelectorAll('[data-shw]'), function (b) { b.onclick = function () { window.open('https://wa.me/?text=' + encodeURIComponent(shMsg(+b.getAttribute('data-shw'))), '_blank'); }; });
     [].forEach.call(m.querySelectorAll('[data-shs]'), function (b) { b.onclick = function () { var i = +b.getAttribute('data-shs'); navigator.share({ title: SHARE[i][1], text: shMsg(i) }).catch(function () {}); }; });
   }
+
+  /* ---------- final allotment (Excel of 14 Dec): complete the real auction room with the players who were allotted after the live rounds */
+  var FIN_MSG = '';
+  function finalPlan() {
+    var F = window.KNPL_FINAL || [], names = DATA && DATA.teams ? DATA.teams.map(function (t) { return t.n; }) : [], so = SOLD || {}, add = [], diff = [], ok = 0;
+    F.forEach(function (r) {
+      var ti = names.indexOf(r[1]), cur = so[r[0]];
+      if (ti < 0) { diff.push(r[0] + ' ' + r[3] + ': team "' + r[1] + '" not found'); return; }
+      if (cur) { if (cur.team === ti) ok++; else diff.push(r[3] + ' (' + r[0] + '): room has ' + names[cur.team] + ', Excel says ' + r[1]); }
+      else add.push({ id: r[0], team: ti, tn: r[1], amt: r[2], name: r[3] });
+    });
+    return { total: F.length, ok: ok, add: add, diff: diff };
+  }
+  function finalCard() {
+    if (PRACT) return '';
+    var p = finalPlan(), h = '<h2>Final allotment (Excel, 14 Dec)</h2><div class="card"><div class="mu">The Excel has <b>' + p.total + '</b> players (14 per team). The auction room shows <b>' + p.ok + '</b> of them in the same team. ';
+    if (!p.total) return h + 'The list did not load.</div>';
+    h += p.add.length ? '<b>' + p.add.length + '</b> are missing in the room (allotted after the live rounds).' : 'Nothing is missing: the room already matches the Excel.';
+    h += '</div>';
+    if (p.diff.length) h += '<div class="note" style="border-color:#6b2c2c;margin-top:8px"><b>Check these first (not applied):</b><br>' + p.diff.map(esc).join('<br>') + '</div>';
+    if (p.add.length) h += '<div class="tw" style="max-height:260px;margin-top:8px"><table><tr><th>Player</th><th>Team</th><th>Points</th></tr>' + p.add.map(function (a) { return '<tr><td>' + esc(a.name) + ' <span class="mu">' + a.id + '</span></td><td>' + esc(a.tn) + '</td><td>' + a.amt.toLocaleString('en-IN') + '</td></tr>'; }).join('') + '</table></div>' +
+      '<div style="margin-top:8px"><button class="btn pri" id="fapply"' + (p.diff.length ? ' disabled' : '') + '>Add these ' + p.add.length + ' players to their teams in the auction room</button></div>';
+    return h + '<div id="fmsg" class="mu" style="margin-top:6px">' + esc(FIN_MSG) + '</div></div>';
+  }
+  function finalApply(m) {
+    var p = finalPlan(); if (!p.add.length || p.diff.length) return;
+    if (!confirm('Add ' + p.add.length + ' players to their teams in the REAL auction room, at the points in the Excel? Players already in the room are not touched.')) return;
+    var i = 0, bad = [], f = $('fapply'); f.disabled = true;
+    (function next() {
+      if (i >= p.add.length) { FIN_MSG = 'Done. ' + (p.add.length - bad.length) + ' added' + (bad.length ? ', ' + bad.length + ' failed: ' + bad.join('; ') : '.'); return loadMeta().then(function () { if (VIEW === 'auction') draw(); }); }
+      var a = p.add[i++]; $('fmsg').textContent = 'Adding ' + i + ' of ' + p.add.length + ': ' + a.name + '…';
+      fetch(API + '/act', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'admin', code: CODE, m: { t: 'manual', pid: a.id, team: a.team, amt: a.amt, force: true } }) })
+        .then(function (r) { return r.json(); }).then(function (r) { var nk = (r.out || []).filter(function (o) { return o && o.t === 'nack'; })[0]; if (!r.ok || nk) bad.push(a.name + ' (' + ((nk && nk.error) || r.error || 'refused') + ')'); }).catch(function () { bad.push(a.name + ' (network)'); }).then(next);
+    })();
+  }
   function auction(m) {
     m.innerHTML = '<h2>Mega Auction</h2><div class="grid">' +
       tile('🔨', 'Auctioneer console', 'Present players, open bidding, sell / unsold, cash bid, tie, undo, RESET FOR LIVE.', '../auction/admin.html' + pr, [['auctioneer code']]) +
       tile('📺', 'Public live view', 'What fans see.', '../auction/live.html' + pr) + tile('🖥', 'Venue big screen', 'Full-screen view for the hall projector.', '../auction/live.html?big=1' + (PRACT ? '&room=practice' : '')) +
       tile('🎛', 'LED Wall operator', 'Stage LED wall: agenda cues, videos and XBID LIVE.', '../auction/ledop.html') + tile('🟥', 'LED Wall live view', 'XBID live auction sized for the 800 × 640 wall.', '../auction/led.html?live=1') + tile('👥', 'Team bidding page', 'Closed – the auction is complete.', '../auction/team.html') +
       tile('🧪', 'Practice room', 'Separate room. Nothing here touches the real auction.', '../auction/admin.html?room=practice', [['PRACTICE', 'y']]) + tile('📡', 'Network check', 'Check venue connection.', '../auction/net.html' + pr) + tile('🎲', 'XBID simulator', 'Simulate a full auction offline.', '../auction/sim.html') + '</div>' +
-      '<div class="note">Before the auction: press <b>RESET FOR LIVE</b> in the auctioneer console. Bid Prophet, Pavilion Pick and Legion 14 results count only after that. Mock auctions in the real room never score.</div>';
+      finalCard() + '<div class="note">Before the auction: press <b>RESET FOR LIVE</b> in the auctioneer console. Bid Prophet, Pavilion Pick and Legion 14 results count only after that. Mock auctions in the real room never score.</div>';
+    if ($('fapply')) $('fapply').onclick = function () { finalApply(m); };
   }
   function links(m) {
     var L = [['Player Registration', '../'], ['Final Auction Pool', '../pool/'], ['Skill Rating', '../skill-rating/'], ['Team Draft', '../draft/'], ['Team Desk (owners)', '../team/'], ['Team Mock Auction', '../team/mock-auction.html'], ['Phase 2 live', '../p2live/'], ['FlexCard', '../awards/'], ['Strategist Challenge', '../strategist/'], ['KNPL Dream XI', '../paw-picks/'], ['Strategist Challenge', '../strategist/'], ['Thuppan assistant', '../thuppan/'], ['Playbook Review Desk', '../playbook/'], ['Finance Desk', '../finance/'], ['Meeting Desk', 'https://knplseason7.github.io/knpl-meeting-desk/'], ['Jersey approval', '../jersey/'], ['Legion 14', '../auction/legion.html'], ['Bid Prophet & Pavilion Pick demo', '../auction/predict-demo.html'], ['Live view', '../auction/live.html'], ['LED Wall operator', '../auction/ledop.html'], ['Spending Ledger', '../finance/spend/'], ['Registration Desk', '../going/desk.html'], ['Auction Pass', '../going/'], ['Samshayappetti', '../petti/'], ['TENVOX BIDCAST', '../bidcast/'], ['Team Desk admin (Auction squads)', '../team/admin/']];
