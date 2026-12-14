@@ -133,3 +133,6 @@ The same Worker also serves the Food Arrangement backend at `/food`. `cloudflare
 - On 2G/3G/Data-saver the receipt amount is not auto-read (button "Read amount from this file" instead).
 - **Direct-to-Drive upload:** the backend issues a 30-minute signed ticket per file (`ticket`), the phone posts the compressed file straight to the Apps Script web app (`fn:'upload'`, verified with `BRIDGE_SECRET`), then `attach` records the Drive link after checking the script's signature. If the script has not been redeployed with `upload_` (finance/apps-script/Code.gs) or the call fails, the page falls back to sending through the backend and stops trying direct for an hour.
 - Photos are saved as WebP where the phone can encode it (JPEG otherwise), max 1400 px, aiming for ≤ ~140 KB.
+
+## Jersey sponsorship proposal (Team Desk > Jersey tab)
+`team/jerseyprop.js` draws a 2-page A4 proposal on canvas (English/Malayalam, so Malayalam is shaped by the phone fonts) and packs it into a PDF without any library. Logo-position boxes are dragged on the manufacturer design and saved per team in localStorage (`knpl7_jsp_<team>`).

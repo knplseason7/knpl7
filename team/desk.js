@@ -608,7 +608,8 @@ function paintSizeChart() {
 }
 /* ---------- jersey designs ---------- */
 let TEAMS_INFO = null, DESIGN_IMG = undefined;
-async function renderDesigns() {
+async function renderDesigns() { await renderDesigns0(); if (window.jsp) window.jsp.refresh(); }
+async function renderDesigns0() {
   if (!S) return;
   if (!TEAMS_INFO) { try { TEAMS_INFO = await (await fetch('a/teams.json?v=1')).json(); } catch (e) { TEAMS_INFO = {}; } }
   const n = x => String(x).toUpperCase().replace(/[^A-Z]/g, '').replace(/H/g, '').replace(/D/g, 'T');
