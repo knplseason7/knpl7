@@ -65,6 +65,8 @@
 
   /* ------------------------------------------------------------------ document text */
   const PAY = { name: 'ONE (Organization For Namboodiris Evolution)', no: '120040460298', ifsc: 'CNRB0007457', bank: 'Canara Bank, Pattikkad' };   // same account as the registration page
+  // UPI QR of the same ONE account (no fixed amount). Square matrix, row by row; 1 = dark module.
+  const UPI_QR = { n: 49, s: '1111111001010000011010000000001100001100101111111100000100010111100010110110101100110011110100000110111010111011011010101110110010011100011010111011011101010111011111100101000010100001101001011101101110101001001001000111111000110101110000101110110000010110111000011001000101100101001100010000011111111010101010101010101010101010101010101111111000000001010111010100110001101000010111010000000010111110001011110010111111100101001110111011111001101010010100110001100111101111010011100001011001101110111000111101001000100011110100000011000111101011001011101001110110000001101111101101100010000110001001001111000000101101000001001101110100110000110010011011000011010110001100101010001111101010010011100010010110111100011110011010111101101111101010111000111100110101011010001100110010000011110000101010011111100101111010011001101101010111100111001010011001111010101011100100101000110010101111001110000000101001110000101110101110011001011111101001110111100000101011011100111000101001000011011010111010011111011110110011000010001010011010010010001111000101100000111101101010101011110010000111111110101011010111111011011010101011111000101001000100000000100111000110010001010111000110111011101011001111000111101010000101111101101011111010110001100111010000010001100100100110010001100101001111101000011010111111110000011111011111110110000010011011110101111010000101110010000111110010010111111000011111010010100100000110111100111101000110001011001111110011100011010000100010010000101110001000001011000100000101000001101111011100011111100011101010011100101001000110101000001110000111110111011111111111110011110110010111110010001110010010100100010111001111100001101000101101101110001010100100011111101100110101100100101101101001111100101101100010100011010011111111100011001010110001011000101011110000101110000001001101101110111001000001100100001110101101100110100100010000000001000110010000101100101001000101001001111110100010111000000111000010000101100111110011010101001010111000111011000001001111111101100001101111111010100000000100111110101011000111010110111001000100011111111000101010000000101011010000101001101010011100000101100100101000110001011111101011110001001110111010110001110000001111110000001011011111100101011101010001010101110000001011000011000111011101101110101010111010101001110101000011011001100000010000010011111010001100100010100001101101110110011111111011111011000111001100100111111111011011111' };
   const DOC = {
     en: {
       kicker: 'KERALA NAMBOODIRIS PREMIER LEAGUE', season: 'Season 7 · 11–14 February 2027 · Angamaly',
@@ -75,9 +77,10 @@
         ['Sponsorship', 'Team Jersey Sponsor – for 3 seasons (KNPL-7, KNPL-8 and KNPL-9)'],
         ['Where your logo will be printed', 'On the team jersey: (1) on the back, at the top, above the player number, and (2) on both sleeves. The jersey design is shown on the next page.'],
         ['Number of jerseys', '30 jerseys in 3 years:\nKNPL-7 – 14 jerseys\nKNPL-8 – up to 8 jerseys\nKNPL-9 – up to 8 jerseys'],
+        ['Last date for Jersey Sponsorship', '30 December 2026'],
         ['Amount to be paid', null]],
       amtNote: 'Total for all 3 seasons', terms: 'Terms',
-      pay: 'Payment details', payL: ['Account name', 'Account number', 'IFSC', 'Bank / branch'], payNote: 'Please share the payment screenshot with the team after paying.',
+      pay: 'Payment details', payL: ['Account name', 'Account number', 'IFSC', 'Bank / branch'], qr: 'Scan to pay (UPI)', payNote: 'Please share the payment screenshot with the team after paying.',
       termList: ['The amount above is the total for all three seasons. No further payment is needed for KNPL-8 and KNPL-9.',
         'Your logo will be printed on the team jerseys in the positions shown on the next page, for the number of jerseys given above.',
         'Please share your logo in high resolution (PNG / PDF / AI) with the team.',
@@ -98,9 +101,10 @@
         ['സ്പോൺസർഷിപ്പ്', 'ടീം ജേഴ്സി സ്പോൺസർ – 3 സീസണിലേക്ക് (KNPL-7, KNPL-8, KNPL-9)'],
         ['ലോഗോ പ്രിന്റ് ചെയ്യുന്ന സ്ഥലം', 'ടീം ജേഴ്സിയിൽ: (1) പിൻഭാഗത്ത് മുകളിൽ, കളിക്കാരന്റെ നമ്പറിന് മുകളിൽ, (2) രണ്ട് സ്ലീവുകളിലും. ജേഴ്സി ഡിസൈൻ അടുത്ത പേജിൽ കാണാം.'],
         ['ജേഴ്സികളുടെ എണ്ണം', '3 വർഷത്തിൽ ആകെ 30 ജേഴ്സി:\nKNPL-7 – 14 ജേഴ്സി\nKNPL-8 – പരമാവധി 8 ജേഴ്സി\nKNPL-9 – പരമാവധി 8 ജേഴ്സി'],
+        ['ജേഴ്സി സ്പോൺസർഷിപ്പിനുള്ള അവസാന തീയതി', '2026 ഡിസംബർ 30'],
         ['അടയ്ക്കേണ്ട തുക', null]],
       amtNote: 'ആകെ 3 സീസണിലേക്കും കൂടി', terms: 'വ്യവസ്ഥകൾ',
-      pay: 'പേയ്മെന്റ് വിവരങ്ങൾ', payL: ['അക്കൗണ്ട് പേര്', 'അക്കൗണ്ട് നമ്പർ', 'IFSC', 'ബാങ്ക് / ബ്രാഞ്ച്'], payNote: 'പണം അടച്ച ശേഷം പേയ്മെന്റ് സ്ക്രീൻഷോട്ട് ടീമിന് അയച്ചുതരിക.',
+      pay: 'പേയ്മെന്റ് വിവരങ്ങൾ', payL: ['അക്കൗണ്ട് പേര്', 'അക്കൗണ്ട് നമ്പർ', 'IFSC', 'ബാങ്ക് / ബ്രാഞ്ച്'], qr: 'UPI ആപ്പിൽ സ്കാൻ ചെയ്യൂ', payNote: 'പണം അടച്ച ശേഷം പേയ്മെന്റ് സ്ക്രീൻഷോട്ട് ടീമിന് അയച്ചുതരിക.',
       termList: ['മുകളിലെ തുക മൂന്ന് സീസണുകൾക്കും കൂടിയുള്ളതാണ്. KNPL-8, KNPL-9 സീസണുകളിൽ വീണ്ടും തുക അടയ്ക്കേണ്ടതില്ല.',
         'മുകളിൽ പറഞ്ഞ എണ്ണം ജേഴ്സികളിൽ, അടുത്ത പേജിൽ കാണിച്ചിരിക്കുന്ന സ്ഥലങ്ങളിൽ താങ്കളുടെ ലോഗോ പ്രിന്റ് ചെയ്യും.',
         'താങ്കളുടെ ലോഗോ ഉയർന്ന റെസല്യൂഷനിൽ (PNG / PDF / AI) ടീമിന് അയച്ചു തരിക.',
@@ -230,14 +234,14 @@
       T.rows.forEach((r, i) => {
         const last = i === T.rows.length - 1; g.font = '500 ' + F(13) + 'px ' + fam(lang);
         const val = last ? [('₹' + fmtN(amount) + '/-'), words ? '(' + words + ')' : '', T.amtNote] : null;
-        const vlines = last ? 3 : wrap(g, r[1], W - lw - 28).length, rh = last ? F(78) : Math.max(F(40), vlines * F(20) + F(18));
+        const vlines = last ? 3 : wrap(g, r[1], W - lw - 28).length; g.font = '800 ' + F(12.5) + 'px ' + fam(lang); const llines = wrap(g, r[0], lw - 22).length, rh = last ? F(78) : Math.max(F(40), vlines * F(20) + F(18), llines * F(19) + F(18)); g.font = '500 ' + F(13) + 'px ' + fam(lang);
         g.fillStyle = last ? AMTBG : (i % 2 ? ALT : '#fff'); g.fillRect(X, y, W, rh); g.strokeStyle = LINE; g.lineWidth = 1; g.strokeRect(X + .5, y + .5, W - 1, rh - 1);
         g.fillStyle = LBL; g.fillRect(X, y, lw, rh); g.strokeRect(X + .5, y + .5, lw, rh - 1);
         textBlock(g, r[0], X + 12, y + F(9), lw - 22, '800 ' + F(12.5) + 'px ' + fam(lang), NAVY, F(19));
         if (last) {
           g.font = '800 ' + F(30) + 'px ' + disp(lang === 'ml' ? 'en' : lang); g.fillStyle = SAFF; g.fillText(val[0], X + lw + 14, y + F(34));
           textBlock(g, val[1], X + lw + 14, y + F(38), W - lw - 28, '600 ' + F(11.5) + 'px ' + fam(lang), INK, F(16)); textBlock(g, val[2], X + lw + 14, y + F(54), W - lw - 28, '700 ' + F(11.5) + 'px ' + fam(lang), MUTED, F(16));
-        } else textBlock(g, r[1], X + lw + 14, y + F(9), W - lw - 28, (i === 1 || i === 2 ? '600 ' : '500 ') + F(13) + 'px ' + fam(lang), INK, F(20));
+        } else textBlock(g, r[1], X + lw + 14, y + F(9), W - lw - 28, (i === 3 ? '800 ' + F(15) : (i === 1 || i === 2 ? '600 ' : '500 ') + F(13)) + 'px ' + fam(lang), i === 3 ? '#b42318' : INK, F(20));
         if (last) { g.fillStyle = ACC; g.fillRect(X, y, 5, rh); }
         y += rh;
       });
@@ -245,12 +249,17 @@
       T.termList.forEach(tx => { g.fillStyle = SAFF; g.beginPath(); g.arc(X + 4, y + F(11), 2.6, 0, 7); g.fill(); y = textBlock(g, tx, X + 16, y, W - 16, '500 ' + F(12) + 'px ' + fam(lang), INK, F(18.5)) + 2; });
       y += 8; y = textBlock(g, T.confirm, X, y, W, '600 ' + F(12.5) + 'px ' + fam(lang), INK, F(19));
       if (link) y = textBlock(g, link, X, y, W, '600 ' + F(11) + 'px ' + fam('en'), SAFF, F(17));
-      { const rows = [[T.payL[0], PAY.name, 0, 0], [T.payL[1], PAY.no, 0, 1], [T.payL[2], PAY.ifsc, 1, 1], [T.payL[3], PAY.bank, 0, 2]], rh = F(34), bh2 = F(30) + rh * 3 + F(4);
+      { const QM = 2.5, QN = UPI_QR.n, QS = QM * QN, DW = W - QS - 52;
+        const rows = [[T.payL[0], PAY.name, 0, 0], [T.payL[1], PAY.no, 0, 1], [T.payL[2], PAY.ifsc, 1, 1], [T.payL[3], PAY.bank, 0, 2]], rh = F(34), bh2 = Math.max(F(30) + rh * 3 + F(4), F(22) + QS + F(30));
         y += 8; g.fillStyle = SOFT; rr(g, X, y, W, bh2, 10); g.fill(); g.fillStyle = ACC; g.fillRect(X, y + 10, 4, bh2 - 20);
         g.font = '800 ' + F(10.5) + 'px ' + fam(lang); g.fillStyle = SAFF; g.fillText(T.pay.toUpperCase(), X + 14, y + F(19));
-        rows.forEach(r => { const cx = X + 14 + r[2] * (W / 2), cy = y + F(26) + r[3] * rh;
+        rows.forEach(r => { const cx = X + 14 + r[2] * (DW / 2), cy = y + F(26) + r[3] * rh;
           g.font = '600 ' + F(10.5) + 'px ' + fam(lang); g.fillStyle = MUTED; g.fillText(r[0], cx, cy + F(10));
           g.font = '800 ' + F(12.5) + 'px ' + fam('en'); g.fillStyle = INK; g.fillText(r[1], cx, cy + F(10) + F(15)); });
+        // UPI QR (fixed size so it always scans)
+        const qx = X + W - 14 - QS, qy = y + F(22); g.fillStyle = '#fff'; rr(g, qx - 6, qy - 6, QS + 12, QS + 12, 6); g.fill(); g.strokeStyle = LINE; g.lineWidth = 1; g.stroke();
+        g.fillStyle = '#000'; for (let i = 0; i < QN; i++) for (let j = 0; j < QN; j++) if (UPI_QR.s.charCodeAt(i * QN + j) === 49) g.fillRect(qx + j * QM, qy + i * QM, QM, QM);
+        g.font = '700 ' + F(10) + 'px ' + fam(lang); g.fillStyle = NAVY; g.textAlign = 'center'; g.fillText(T.qr, qx + QS / 2, qy + QS + F(22)); g.textAlign = 'left';
         y += bh2; y = textBlock(g, T.payNote, X, y + 2, W, '500 ' + F(11) + 'px ' + fam(lang), MUTED, F(16)); }
       y += 10; y = textBlock(g, T.regards, X, y, W, '600 ' + F(13) + 'px ' + fam(lang), INK, F(20));
       y = textBlock(g, (ST.rep || T.owner) + (ST.repPhone ? ' · ' + cleanPhone(ST.repPhone) : ''), X, y + 2, W, '800 ' + F(14) + 'px ' + fam(lang), NAVY, F(21));
