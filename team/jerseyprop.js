@@ -58,7 +58,7 @@
     try {
       const r = await srv('get'); const x = r.rec; if (!x) { if (ST.confirmed || ST.sponsor) ST.dirty = true; return; }
       if (ST.dirty) return;
-      Object.assign(ST, { confirmed: x.confirmed, sponsor: x.sponsor, phone: x.phone, amount: x.amount || STD_AMOUNT, semail: x.email, saddr: x.addr, web: x.web, lang: ST.lang, rep: x.rep || ST.rep, repPhone: x.repPhone, logo: x.logo || '', marks: x.marks && x.marks.length === 3 ? x.marks : ST.marks, scale: x.scale || 1 });
+      Object.assign(ST, { confirmed: x.confirmed, sponsor: x.sponsor, phone: x.phone, amount: x.amount || STD_AMOUNT, semail: x.email, saddr: x.addr, web: x.web, lang: ST.lang, rep: x.rep || ST.rep, repPhone: x.repPhone, logo: x.logo || '', marks: JSON.parse(JSON.stringify(DEF_MARK)), scale: 1 });
       srvState = x.at; srvMsg = { t: L('Saved copy loaded (', 'Save ചെയ്ത വിവരം എടുത്തു (') + x.at + ')' }; save(); build();
     } catch (e) { srvTeam = ''; }
   }
@@ -122,7 +122,7 @@
   function loadState() {
     const d = { sponsor: '', phone: '', amount: STD_AMOUNT, lang: (typeof LANG !== 'undefined' && LANG === 'ml') ? 'ml' : 'en', rep: (S.owner && S.owner.name) || '', repPhone: '', marks: JSON.parse(JSON.stringify(DEF_MARK)), scale: 1, confirmed: false, logo: '', semail: '', saddr: '', web: '' };
     try { Object.assign(d, JSON.parse(localStorage.getItem(key()) || '{}')); } catch (e) {}
-    if (!Array.isArray(d.marks) || d.marks.length !== 3) d.marks = JSON.parse(JSON.stringify(DEF_MARK));
+    d.marks = JSON.parse(JSON.stringify(DEF_MARK)); d.scale = 1;   // logo positions are fixed by KNPL, teams cannot move them
     return d;
   }
   const save = () => { try { localStorage.setItem(key(), JSON.stringify(ST)); } catch (e) {} };
@@ -320,17 +320,10 @@
     const stage = el('div', 'jstage'), im = el('img'); im.src = ds.src; im.alt = ''; im.draggable = false; stage.append(im);
     const boxes = [];
     const place = () => ST.marks.forEach((m, i) => { const b = boxes[i]; b.style.left = m.x * 100 + '%'; b.style.top = m.y * 100 + '%'; b.style.width = m.w * ST.scale * 100 + '%'; b.style.height = m.h * ST.scale * 100 + '%'; });
-    ST.marks.forEach((m, i) => {
-      const b = el('div', 'jbox'); b.append(el('span', 'jn', String(m.n)), el('span', 'jl', 'LOGO')); stage.append(b); boxes.push(b);
-      b.onpointerdown = ev => { ev.preventDefault(); b.setPointerCapture(ev.pointerId); b.classList.add('on'); const r = stage.getBoundingClientRect();
-        b.onpointermove = e => { m.x = Math.min(0.98, Math.max(0.02, (e.clientX - r.left) / r.width)); m.y = Math.min(0.98, Math.max(0.02, (e.clientY - r.top) / r.height)); place(); };
-        b.onpointerup = b.onpointercancel = () => { b.onpointermove = null; b.classList.remove('on'); ST.dirty = true; save(); }; };
-    });
+    ST.marks.forEach((m, i) => { const b = el('div', 'jbox'); b.append(el('span', 'jn', String(m.n)), el('span', 'jl', 'LOGO')); stage.append(b); boxes.push(b); });
     place();
-    const sz = el('input'); sz.type = 'range'; sz.min = 0.6; sz.max = 1.8; sz.step = 0.05; sz.value = ST.scale; sz.oninput = () => { ST.scale = Number(sz.value); ST.dirty = true; place(); save(); };
-    const rs = el('button', 'btn sm ghost', L('Reset positions', 'സ്ഥാനങ്ങൾ Reset ചെയ്യുക')); rs.type = 'button'; rs.onclick = () => { ST.marks = JSON.parse(JSON.stringify(DEF_MARK)); ST.scale = 1; save(); build(); };
-    const row = el('div', 'jsz'); row.append(el('span', 'small', L('Box size', 'ബോക്സ് വലിപ്പം')), sz, rs);
-    wrapEl.append(el('p', 'small', L('Drag the 3 red boxes to the exact places where the sponsor logo will be printed: 1 = back top (above the number), 2 and 3 = sleeves.', '3 ചുവന്ന ബോക്സുകൾ Sponsor ലോഗോ പ്രിന്റ് ചെയ്യുന്ന കൃത്യമായ സ്ഥലത്തേക്ക് വലിച്ചു വയ്ക്കുക: 1 = പിൻഭാഗം മുകളിൽ (നമ്പറിന് മുകളിൽ), 2, 3 = സ്ലീവുകൾ.')), stage, row);
+    wrapEl.append(el('p', 'small', L('The logo positions are fixed by KNPL and cannot be changed: 1 = back top (above the player number), 2 = left sleeve, 3 = right sleeve.', 'ലോഗോ വരുന്ന സ്ഥാനങ്ങൾ KNPL നിശ്ചയിച്ചതാണ്, മാറ്റാൻ കഴിയില്ല: 1 = പിൻഭാഗത്ത് മുകളിൽ (പ്ലെയർ നമ്പറിന് മുകളിൽ), 2 = ഇടത് സ്ലീവ്, 3 = വലത് സ്ലീവ്.')));
+    wrapEl.insertBefore(stage, wrapEl.firstChild);
     return wrapEl;
   }
 
@@ -404,7 +397,7 @@
   #jspCard .chipb{border:1.5px solid #d9dfec;background:#fff;border-radius:20px;padding:7px 16px;font:700 14px inherit;cursor:pointer}#jspCard .chipb.on{background:#0b1a38;color:#fff;border-color:#0b1a38}
   #jspCard .jstage{position:relative;display:inline-block;max-width:100%;border:1.5px solid #d9dfec;border-radius:12px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#fafbfe}
   #jspCard .jstage img{display:block;max-width:100%;max-height:420px;pointer-events:none}
-  #jspCard .jbox{position:absolute;transform:translate(-50%,-50%);border:2px dashed #d6322a;background:rgba(214,50,42,.16);border-radius:4px;cursor:grab;touch-action:none;display:flex;align-items:center;justify-content:center;min-width:26px;min-height:18px}
+  #jspCard .jbox{position:absolute;transform:translate(-50%,-50%);border:2px dashed #d6322a;background:rgba(214,50,42,.16);border-radius:4px;cursor:default;pointer-events:none;display:flex;align-items:center;justify-content:center;min-width:26px;min-height:18px}
   #jspCard .jbox.on{cursor:grabbing;background:rgba(214,50,42,.3)}#jspCard .jl{font:800 10px sans-serif;color:#d6322a;pointer-events:none}
   #jspCard .jn{position:absolute;left:-9px;top:-9px;width:20px;height:20px;border-radius:50%;background:#d6322a;color:#fff;font:800 12px/20px sans-serif;text-align:center;pointer-events:none}
   #jspCard .jcf{display:flex;gap:8px;align-items:center;margin:12px 0;font-weight:700}#jspCard .jlogo{max-height:70px;max-width:100%;border:1.5px solid #d9dfec;border-radius:8px;padding:4px;background:#fff}
