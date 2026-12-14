@@ -421,7 +421,8 @@ var FinCore = (function () {
   var CAN = {
     viewAll: ['ADMIN', 'FEES', 'FIN_OPS', 'INCOME', 'EXP_APPROVE', 'PAY', 'VIEWER'], createExpense: ['ADMIN', 'EXP_CREATE'], createIncome: ['ADMIN', 'FEES', 'FIN_OPS', 'INCOME', 'EXP_CREATE'],
     decideIncome: ['ADMIN', 'FEES', 'FIN_OPS', 'INCOME'], decideExpense: ['ADMIN', 'FIN_OPS', 'EXP_APPROVE'], pay: ['ADMIN', 'FIN_OPS', 'PAY'], bank: ['ADMIN', 'FIN_OPS', 'PAY'], admin: ['ADMIN'], sync: ['ADMIN', 'FEES', 'FIN_OPS', 'INCOME'],
-    teamView: ['ADMIN', 'FEES', 'FIN_OPS', 'INCOME'], teamFees: ['ADMIN', 'FEES'], teamCredit: ['ADMIN'], food: ['ADMIN', 'FOOD'], jersey: ['ADMIN']
+    teamView: ['ADMIN', 'FEES', 'FIN_OPS', 'INCOME'], teamFees: ['ADMIN', 'FEES'], teamCredit: ['ADMIN'], food: ['ADMIN', 'FOOD'], jersey: ['ADMIN'],
+    spendView: ['ADMIN', 'FIN_OPS', 'EXP_APPROVE', 'EXP_CREATE', 'PAY', 'VIEWER'], spendEdit: ['ADMIN', 'FIN_OPS', 'EXP_APPROVE', 'EXP_CREATE']
   };
   function need(user, what) { if (CAN[what].indexOf(user.role) < 0) throw E('The "' + ROLES[user.role] + '" profile cannot do this. Sign in with the right access code.'); }
   function canMap(role) { var m = {}; Object.keys(CAN).forEach(function (k) { m[k] = CAN[k].indexOf(role) >= 0; }); return m; }
@@ -1294,6 +1295,9 @@ var FinCore = (function () {
     issueCode: function (store, ctx, match, fixed) { var st = new State(store); st.now = stamp(ctx.now || new Date()); var u = st.t('Users').filter(function (x) { return x.id === match || x.name === match; })[0] || st.t('Users').filter(function (x) { return x.role === match && x.active; })[0]; if (!u) throw new Error('No user ' + match); var c = giveCode(st, ctx, u, fixed); st.log(null, 'USER_NEW_CODE', u.id, u.name + ' – code issued from the script editor'); st.flush(); return c; },
     addUser: function (store, ctx, d) { var st = new State(store); st.now = stamp(ctx.now || new Date()); if (st.t('Users').some(function (x) { return x.name.toLowerCase() === String(d.name).toLowerCase(); })) return null; var u = makeUser(st, { mobile: mobile10(d.mobile), name: d.name, role: d.role }); st.t('Users').push(u); var c = giveCode(st, ctx, u, d.code); st.log(null, 'USER_SAVE', u.id, u.name + ' · ' + u.role + ' · added from the script editor'); st.flush(); return c; },
     normCode: normCode, sponsorCat: sponsorCat,
+    /* Spending Ledger (public page + Finance Desk tab): who is this session, and which expense heads may people choose. */
+    whoami: function (store, ctx, token) { var st = new State(store); st.now = stamp(ctx.now || new Date()); var u = session(st, ctx, token); return { role: u.role, name: u.name, person: u.person, spendView: CAN.spendView.indexOf(u.role) >= 0, spendEdit: CAN.spendEdit.indexOf(u.role) >= 0 }; },
+    publicHeads: function (store) { return new State(store).t('Heads').filter(function (h) { return h.active !== false && h.kind === 'EXPENSE'; }).map(function (h) { return { code: h.code, name: h.name }; }); },
     applySponsorTarget: function (store, ctx, label) { var st = new State(store); st.now = stamp(ctx.now || new Date()); st.ctx = ctx; var r = applySponsorTarget(st, label); st.flush(); return r; },
     applyIncomeHeads: function (store, ctx, label, codes) { var st = new State(store); st.now = stamp(ctx.now || new Date()); st.ctx = ctx; var r = applyIncomeHeads(st, label, codes); st.flush(); return r; },
     applyBudget: function (store, ctx, label, only) { var st = new State(store); st.now = stamp(ctx.now || new Date()); st.ctx = ctx; var r = applyBudget(st, label, only); st.flush(); return r; },

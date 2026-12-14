@@ -209,6 +209,7 @@
     if (can('teamView')) t.push(['teams', 'Team accounts']);
     if (can('viewAll')) t.push(['bank', 'Bank & Reconcile'], ['reports', 'Ledger & Statements'], ['audit', 'Audit trail']);
     if (can('admin')) t.push(['settings', 'Settings']);
+    if (can('spendView')) t.push(['spend', 'Spending']);
     if (can('jersey')) t.push(['jersey', 'Jersey']);
     if (can('food')) t.push(['food', 'Food']);
     return t;
@@ -220,7 +221,7 @@
     list.forEach(function (x) { nav.appendChild(h('button', { role: 'tab', 'aria-selected': TAB === x[0] ? 'true' : 'false', onclick: function () { TAB = x[0]; render(); window.scrollTo({ top: 0 }); } }, x[1], c[x[0]] ? h('span', { class: 'cnt' }, c[x[0]]) : null)); });
     if (CFG.TEAM_DESK_ADMIN && is('ADMIN', 'FEES')) nav.appendChild(h('a', { class: 'btn ghost sm', style: 'margin:auto 0 6px auto', href: CFG.TEAM_DESK_ADMIN, target: '_blank', rel: 'noopener' }, 'Team Desk ↗'));
     var v = $('view'), keep = window.scrollY; v.replaceChildren();
-    ({ overview: vOverview, income: vIncome, expenses: vExpenses, budget: vBudget, consol: vConsol, sponsors: vSponsors, regs: vRegs, teams: vTeams, bank: vBank, reports: vReports, audit: vAudit, settings: vSettings, jersey: vJersey, food: vFood })[TAB](v);
+    ({ overview: vOverview, income: vIncome, expenses: vExpenses, budget: vBudget, consol: vConsol, sponsors: vSponsors, regs: vRegs, teams: vTeams, bank: vBank, reports: vReports, audit: vAudit, settings: vSettings, spend: vSpend, jersey: vJersey, food: vFood })[TAB](v);
     window.scrollTo({ top: keep });
   }
   function vJersey(v) {
@@ -229,6 +230,11 @@
       var a = Array.prototype.slice.call(arguments, 1);
       return api.apply(null, [fn, TOKEN].concat(a)).then(function (r) { return r && r.result !== undefined && r.data ? r.result : r; }).catch(function (e) { if (e.code === 'SESSION') signOut(e.message); throw e; });
     });
+  }
+  function vSpend(v) {
+    if (!window.FinSpend) { v.appendChild(h('div', { class: 'card muted' }, 'The Spending module did not load. Refresh the page.')); return; }
+    window.FinSpend.mount(v, { token: function () { return TOKEN; }, canEdit: can('spendEdit'), onSession: function (m) { signOut(m); },
+      heads: (D.heads || []).filter(function (x) { return x.active && x.kind === 'EXPENSE'; }).map(function (x) { return { code: x.code, name: x.name }; }) });
   }
   function vFood(v) {
     if (!window.FinFood) { v.appendChild(h('div', { class: 'card muted' }, 'The Food module did not load. Refresh the page.')); return; }

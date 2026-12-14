@@ -117,3 +117,11 @@ Deploys: pushing to GitHub builds `finance/cloudflare` automatically (root direc
 The same Worker also serves the Food Arrangement backend at `/food`. `cloudflare/src/food-src.gs` is the Food Apps Script (unchanged rules); run
 `npm run build-food` after editing it to regenerate `src/food-core.js`. Its sheets, cache and settings live in the `FoodDO` Durable Object, and the
 7:30 / 12:00 / 3:00 allotment timer is the Worker's cron trigger (every minute). The Food page URLs are `FOOD_API_URL` in `finance/config.js` and `team/food/config.js`.
+
+## Spending Ledger (individual payments)
+
+- **Public page (no login):** `finance/spend/` – a volunteer enters name + mobile, then registers a payment (amount, date, UPI/Bank/Card/Cash, head or UNKNOWN with "who asked / purpose"), uploads the payment receipt, supplier quote/bill (amount read by in-browser OCR), WhatsApp screenshots or handwritten bills. Bills can be added later from "My entries". Entries are never deleted – only cancelled (VOID).
+- **Committee tab:** Finance Desk → **Spending** (view: Admin, Fin-Ops, Exp-Approve, Exp-Create, Pay, Viewer; edit: Admin, Fin-Ops, Exp-Approve, Exp-Create). Assign the head, ask a query, mark READY, filter, export CSV. "Generate expense token" is the next step.
+- **Backend:** `cloudflare/src/spend.js` (`SpendDO`, route `/spend`, binding `SPEND`, migration `v5`). Files go to Drive through the existing Apps Script bridge (`BRIDGE_URL` / `BRIDGE_SECRET`).
+- **Deploy:** push to GitHub; Cloudflare rebuilds the Worker and applies migration v5. After changing `fin-core.js` run `npm run sync-core` in `cloudflare/`.
+- Access is by name + number only (by design): anyone who knows both can see that person's entries.

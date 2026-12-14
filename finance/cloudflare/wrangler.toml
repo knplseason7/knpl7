@@ -22,6 +22,11 @@ class_name = "AuctionDO"
 name = "GOING"
 class_name = "GoingDO"
 
+# Spending Ledger (individuals register spending paid for KNPL; becomes expense tokens later)
+[[durable_objects.bindings]]
+name = "SPEND"
+class_name = "SpendDO"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["FinanceDO"]
@@ -37,6 +42,10 @@ new_sqlite_classes = ["AuctionDO"]
 [[migrations]]
 tag = "v4"
 new_sqlite_classes = ["GoingDO"]
+
+[[migrations]]
+tag = "v5"
+new_sqlite_classes = ["SpendDO"]
 
 # Food meal timer (7:30 / 12:00 / 3:00 allotment): runs every minute
 [triggers]

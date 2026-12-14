@@ -9,6 +9,7 @@ import FinCore from './core.js';
 export { FoodDO } from './food.js';
 export { AuctionDO } from './auction.js';
 export { GoingDO } from './going.js';
+export { SpendDO } from './spend.js';
 import { petti } from './petti.js';
 
 const SYNC_GAP_MS = 120000;
@@ -46,6 +47,17 @@ export default {
     if (new URL(req.url).pathname.replace(/\/+$/, '') === '/petti') {                     // Samshayappetti – rules Q&A (Thuppan & Shankaran)
       try { return reply(env, req, { ok: true, result: await petti(body, env, req, ctx) }); }
       catch (e) { return reply(env, req, { ok: false, error: e.user ? e.message : 'Thuppan is busy. Please try again.' }); }
+    }
+    if (new URL(req.url).pathname.replace(/\/+$/, '') === '/spend') {                    // Spending Ledger: public name+mobile page and the Finance Desk tab (own Durable Object)
+      const fin = env.FIN.get(env.FIN.idFromName('main'), { locationHint: 'apac' });
+      const heads = (await fin.publicHeads()).heads || [];
+      let who = null;
+      if (/^a[A-Z]/.test(String(body.fn || ''))) {                                     // committee calls must carry a live Finance Desk session
+        const w = await fin.whoami(String(body.ftoken || ''));
+        if (!w.ok) return reply(env, req, { ok: false, error: w.error, code: w.code || '' });
+        who = w.result;
+      }
+      return reply(env, req, await env.SPEND.get(env.SPEND.idFromName('knpl7'), { locationHint: 'apac' }).run(body, who, heads));
     }
     if (new URL(req.url).pathname.replace(/\/+$/, '') === '/going') {                     // KNPL-7 Auction Pass (own Durable Object)
       try { return reply(env, req, await env.GOING.get(env.GOING.idFromName('knpl7'), { locationHint: 'apac' }).run(body)); }
@@ -106,6 +118,15 @@ export class FinanceDO extends DurableObject {
       regList: ext('regList'), teamDesk: ext('teamDesk'), jersey: ext('jersey'),
       teamDeskAdminPin: this.env.TEAMDESK_ADMIN_PIN_SET === '1'
     };
+  }
+
+  /* ------------------------------------------------------------ used by the Spending Ledger Durable Object (RPC) */
+  async whoami(token) {
+    try { return { ok: true, result: this.ctx.storage.transactionSync(() => FinCore.whoami(this.makeStore(), this.makeCtx([]), String(token || ''))) }; }
+    catch (e) { return { ok: false, error: e && e.user ? e.message : 'Please sign in to the Finance Desk again.', code: e && e.code ? e.code : 'SESSION' }; }
+  }
+  async publicHeads() {
+    try { return { ok: true, heads: FinCore.publicHeads(this.makeStore()) }; } catch (e) { return { ok: true, heads: [] }; }
   }
 
   /* ------------------------------------------------------------ the bridge to the existing Apps Script */
