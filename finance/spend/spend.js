@@ -205,10 +205,10 @@
       var src = d.ocr || d.blob, f = new File([src], d.name, { type: src.type || d.mime });
       return Promise.resolve().then(function () { return window.KNPLOCR.read(f); })
         .then(function (r) {
-          if (r && r.ok) { d.amount = r.amount ? String(r.amount) : ''; d.utr = r.utr || ''; d.date = r.date || ''; d.kind = kindOf(d); d.st = r.amount ? 'ok' : 'none'; if (!r.amount) d.why = 'The amount could not be found in this picture.'; }
-          else { d.st = 'none'; d.why = 'The reader could not start (it needs internet the first time).'; }
+          if (r && r.ok) { d.amount = r.amount ? String(r.amount) : ''; d.utr = r.utr || ''; d.date = r.date || ''; d.kind = kindOf(d); d.st = r.amount ? 'ok' : 'none'; if (!r.amount) d.why = 'Amount not found in this picture.'; }
+          else { d.st = 'none'; d.why = 'Reader needs internet (first time).'; }
         })
-        .catch(function () { d.st = 'none'; d.why = 'The reader could not start.'; }).then(function () { autoCalc(); if (W && !d.gone) soft(); });
+        .catch(function () { d.st = 'none'; d.why = 'Reader could not start.'; }).then(function () { autoCalc(); if (W && !d.gone) soft(); });
     });
   }
   function soft() { if (S.tab === 'add' && W && !S.done && !S.upd) render(true); }
@@ -228,8 +228,8 @@
   }
   function stepHead(n, title, sub) {
     return h('div', { style: 'margin-bottom:12px' },
-      h('div', { class: 'prog' }, h('span', { class: 'muted small' }, t('Step') + ' ' + n + ' ' + t('of') + ' ' + TOTAL_STEPS), h('div', { class: 'bar2' }, h('i', { style: 'width:' + Math.round(n / TOTAL_STEPS * 100) + '%' }))),
-      h('h2', { class: 'big' }, t(title)), sub ? h('p', { class: 'muted', style: 'margin:0' }, t(sub)) : null);
+      h('div', { class: 'prog' }, h('span', { class: 'small stpn' }, t('Step') + ' ' + n + ' ' + t('of') + ' ' + TOTAL_STEPS), h('div', { class: 'bar2' }, h('i', { style: 'width:' + Math.round(n / TOTAL_STEPS * 100) + '%' })), h('span', { class: 'cheer' }, n >= TOTAL_STEPS - 1 ? '🎉' : '')),
+      h('h2', { class: 'big' }, ['📸 ', '🔍 ', '🏷️ ', '💰 ', '📝 ', '🎉 '][n - 1] + t(title)), sub ? h('p', { class: 'muted sub', style: 'margin:0' }, t(sub)) : null);
   }
   function navBar(next, nextLabel, backFn) {
     return h('div', { class: 'sticky navb' }, W.err ? note('err', W.err) : null, h('div', { class: 'row2' },
@@ -244,7 +244,7 @@
     var list = W.docs.map(function (d) {
       var inner = d.url ? h('img', { src: d.url, alt: '' }) : h('span', null, 'PDF');
       return h('div', { class: 'doc' }, h('div', { class: 'th' }, inner), h('div', { class: 'grow' }, h('div', { class: 'small', style: 'font-weight:700;word-break:break-all' }, d.name),
-        d.st === 'reading' ? h('div', { class: 'small muted' }, '⏳ ' + t('Reading the amount…') + ' (first time may take up to a minute)') : d.amount ? h('div', { class: 'small', style: 'color:var(--ok);font-weight:700' }, '✓ ' + inr(d.amount) + (d.utr ? ' · UPI ref ' + d.utr : '')) : h('div', { class: 'small muted' }, d.skipped ? 'Slow internet – amount not read. You can type it next.' : (d.why || 'Amount not read') + ' You can type it next.'), d.st === 'none' && d.mime !== 'application/pdf' ? h('button', { type: 'button', class: 'lnk3', onclick: function () { readDoc(d, true); render(true); } }, '🔎 Read amount from this file') : null),
+        d.st === 'reading' ? h('div', { class: 'small muted' }, '⏳ ' + t('Reading the amount…') + ' (first time may take up to a minute)') : d.amount ? h('div', { class: 'small', style: 'color:var(--ok);font-weight:700' }, '✓ ' + inr(d.amount) + (d.utr ? ' · UPI ref ' + d.utr : '')) : h('div', { class: 'small muted' }, d.skipped ? 'Slow internet – amount not read. You can type it next.' : (d.why || 'Amount not read') + ' Type it next.'), d.st === 'none' && d.mime !== 'application/pdf' ? h('button', { type: 'button', class: 'lnk3', onclick: function () { readDoc(d, true); render(true); } }, '🔎 Read again') : null),
         h('button', { type: 'button', class: 'x', 'aria-label': 'Remove', onclick: function () { d.gone = true; if (d.url) URL.revokeObjectURL(d.url); W.docs = W.docs.filter(function (x) { return x !== d; }); W.totalAuto = true; W.total = ''; autoCalc(); render(true); } }, '×'));
     });
     return h('div', null, stepHead(1, 'Upload receipts & bills', 'Take a photo or pick from your gallery. You can add many.'),
@@ -266,8 +266,9 @@
           d.kind !== 'other' ? h('div', { style: 'margin-top:8px' }, h('input', { type: 'number', inputmode: 'decimal', step: '0.01', placeholder: 'Amount on this file (₹)', value: d.amount, oninput: function () { d.amount = this.value; W.totalAuto = true; autoCalc(); totalIn.value = W.total; } })) : null)));
     });
     return h('div', null, stepHead(2, 'Check the details', W.docs.length ? 'We read your files. Please check the amount and date.' : 'Type the amount and date.'),
+      h('div', { class: 'card amtcard' }, h('div', { class: 'amtrow' }, h('div', null, h('label', { class: 'f' }, t('Total amount (₹)')), totalIn), h('div', null, h('label', { class: 'f' }, t('Date')), dateIn)),
+        W.docs.length ? h('div', { class: 'small muted', style: 'margin-top:6px' }, 'Added up from your files. Change it if it is wrong.') : null),
       docs,
-      h('div', { class: 'card' }, h('label', { class: 'f' }, t('Total amount (₹)')), totalIn, h('div', { class: 'small muted', style: 'margin-top:4px' }, W.docs.length ? 'Added up from your files. Change it if it is wrong.' : ''), h('label', { class: 'f' }, t('Date')), dateIn),
       navBar(function () {
         if (!(Number(W.total) > 0)) { W.err = 'Please type the total amount.'; return render(); }
         if (!/^\d{4}-\d{2}-\d{2}$/.test(W.date) || W.date > (S.today || '9999')) { W.err = 'Please check the date.'; return render(); }
@@ -308,9 +309,9 @@
   function waLink(text, phone) { var p = String(phone || '').replace(/\D/g, '').slice(-10); return 'https://wa.me/' + (p.length === 10 ? '91' + p : '') + '?text=' + encodeURIComponent(text); }
   function waBlock(amount, cat, remarks, phone) {
     var text = waText(amount, cat, remarks);
-    return h('div', { class: 'card wa' }, h('h3', null, '💬 ' + t('Ask the supplier on WhatsApp')), h('p', { class: 'small muted', style: 'margin:0 0 10px' }, 'Don\'t know their account details, or need a proper bill in the name of ONE? Send this message – it is ready.'),
-      h('pre', { class: 'msg' }, text), h('div', { class: 'two' }, h('a', { class: 'btn green', href: waLink(text, phone), target: '_blank', rel: 'noopener' }, t('📲 Send on WhatsApp')),
-        h('button', { type: 'button', class: 'btn ghost', onclick: function () { var b = this; (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { b.textContent = '✓ Copied'; }, function () { b.textContent = 'Press and hold the message to copy'; }); } }, '📋 Copy')));
+    return h('div', { class: 'card wa' }, h('h3', null, '💬 ' + t('Ask the supplier on WhatsApp')), h('p', { class: 'small muted', style: 'margin:0 0 8px' }, 'Need their account details or a proper bill in the name of ONE? The message is ready.'),
+      h('details', { class: 'msgd' }, h('summary', null, 'See the message'), h('pre', { class: 'msg' }, text)), h('div', { class: 'two' }, h('a', { class: 'btn green', href: waLink(text, phone), target: '_blank', rel: 'noopener' }, '📲 ' + t('Send') + ' WhatsApp'),
+        h('button', { type: 'button', class: 'btn ghost', onclick: function () { var b = this; (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { b.textContent = '✓ Copied'; }, function () { b.textContent = 'Press and hold the message to copy'; }); } }, '📋')));
   }
   /* 5 – details */
   function st5() {
@@ -337,10 +338,10 @@
         }));
     }
     var nm = h('input', { type: 'text', value: W.sName, placeholder: 'Shop / supplier name', oninput: function () { W.sName = this.value; } });
-    var ph = h('input', { type: 'tel', inputmode: 'numeric', maxlength: 10, value: W.sPhone, placeholder: '10-digit number (if you know)', oninput: function () { W.sPhone = this.value; var a = document.getElementById('waBtnHost'); } });
-    var up = h('input', { type: 'text', value: W.sUpi, placeholder: 'name@bank (if you know)', oninput: function () { W.sUpi = this.value; } });
+    var ph = h('input', { type: 'tel', inputmode: 'numeric', maxlength: 10, value: W.sPhone, placeholder: '10-digit number', oninput: function () { W.sPhone = this.value; var a = document.getElementById('waBtnHost'); } });
+    var up = h('input', { type: 'text', value: W.sUpi, placeholder: 'name@bank', oninput: function () { W.sUpi = this.value; } });
     return h('div', null, stepHead(5, 'Supplier details', 'Fill what you know. You can skip the rest.'),
-      h('div', { class: 'card' }, h('label', { class: 'f' }, t('Supplier name')), nm, h('label', { class: 'f' }, t("Supplier's phone / GPay")), ph, h('label', { class: 'f' }, t('UPI ID') + ' (optional)'), up),
+      h('div', { class: 'card' }, h('label', { class: 'f' }, t('Supplier name')), nm, h('div', { class: 'amtrow', style: 'margin-top:4px' }, h('div', null, h('label', { class: 'f' }, t("Supplier's phone / GPay")), ph), h('div', null, h('label', { class: 'f' }, t('UPI ID') + ' (optional)'), up))),
       waBlock(W.total, W.cat, W.remarks, W.sPhone),
       navBar(function () {
         var p = W.sPhone.replace(/\D/g, ''); if (p && !/^[6-9]\d{9}$/.test(p.slice(-10))) { W.err = 'Please check the supplier phone number.'; return render(); }
@@ -399,21 +400,30 @@
   function doneView() {
     var d = S.done, e = d.entry, j = d.job, st = jobState(j), id = j.id || (j.entryObj && j.entryObj.id);
     var sent = !!j.finished;
-    return h('div', { style: 'max-width:600px;margin:0 auto' }, h('div', { class: 'card' }, h('div', { class: 'okbig' }, sent ? '✅' : '📤'), h('h2', { style: 'text-align:center' }, sent ? t('Saved') + ' – ' + id : t('Saved on your phone')),
-      h('p', { style: 'text-align:center;margin:0 0 8px' }, h('b', null, inr(e.amount)), ' · ' + (e.remarks || '')),
-      note(st.c === 'ok' ? 'info' : st.c, st.t),
-      st.dup ? h('button', { class: 'btn sm ghost', type: 'button', onclick: function () { OB.jobs = OB.jobs.filter(function (x) { return x !== j; }); jobDel(j); S.done = null; S.tab = 'list'; S.entry = j.dup.id; render(); } }, 'OK, open the earlier entry') : null,
-      st.retry ? h('div', { class: 'row', style: 'margin:8px 0' }, h('button', { class: 'btn sm', type: 'button', onclick: function () { j.fatal = null; syncAll(true); render(true); } }, 'Try again'), h('button', { class: 'btn sm ghost', type: 'button', onclick: function () { OB.jobs = OB.jobs.filter(function (x) { return x !== j; }); jobDel(j); S.done = null; S.tab = 'add'; render(); } }, 'Discard and re-enter')) : null,
-      sent ? note('info', e.paidBy === 'PENDING' ? 'The committee will arrange the payment to the supplier.' : 'The committee will check it and pay you back. If anything is needed you will see it under “My entries”.') : null),
-      e.paidBy === 'PENDING' ? waBlock(e.amount, e.category, e.remarks, e.supplier && e.supplier.phone) : null,
-      h('button', { class: 'btn', type: 'button', onclick: function () { S.done = null; render(); barDraw(); } }, '＋ ' + t('Add spending')), h('div', { style: 'height:8px' }),
-      h('button', { class: 'btn ghost', type: 'button', onclick: function () { S.done = null; S.tab = 'list'; S.entry = id || null; render(); barDraw(); } }, t('My entries')));
+    var again = h('button', { class: 'btn', type: 'button', onclick: function () { S.done = null; render(); barDraw(); } }, '＋ ' + t('Add spending'));
+    var mine = h('button', { class: 'btn ghost back', type: 'button', onclick: function () { S.done = null; S.tab = 'list'; S.entry = id || null; render(); barDraw(); } }, t('My entries'));
+    return h('div', { class: 'wiz' }, h('div', { class: 'step done' }, h('div', { class: 'wbody' },
+      h('div', { class: 'card' }, h('div', { class: 'okbig' }, sent ? '✅' : '📤'), h('h2', { style: 'text-align:center' }, sent ? t('Saved') + ' – ' + id : t('Saved on your phone')),
+        h('p', { style: 'text-align:center;margin:0 0 6px' }, h('b', null, inr(e.amount)), ' · ' + (e.remarks || '')),
+        h('p', { class: 'thanks' }, 'Thank you for helping KNPL! 🙏'),
+        note(st.c === 'ok' ? 'info' : st.c, st.t),
+        st.dup ? h('button', { class: 'btn sm ghost', type: 'button', onclick: function () { OB.jobs = OB.jobs.filter(function (x) { return x !== j; }); jobDel(j); S.done = null; S.tab = 'list'; S.entry = j.dup.id; render(); } }, 'OK, open the earlier entry') : null,
+        st.retry ? h('div', { class: 'row', style: 'margin:8px 0' }, h('button', { class: 'btn sm', type: 'button', onclick: function () { j.fatal = null; syncAll(true); render(true); } }, 'Try again'), h('button', { class: 'btn sm ghost', type: 'button', onclick: function () { OB.jobs = OB.jobs.filter(function (x) { return x !== j; }); jobDel(j); S.done = null; S.tab = 'add'; render(); } }, 'Discard and re-enter')) : null,
+        sent ? note('info', e.paidBy === 'PENDING' ? 'The committee will arrange the payment to the supplier.' : 'The committee will check it and pay you back. If anything is needed you will see it under “My entries”.') : null),
+      e.paidBy === 'PENDING' ? waBlock(e.amount, e.category, e.remarks, e.supplier && e.supplier.phone) : null),
+      h('div', { class: 'sticky navb' }, h('div', { class: 'row2' }, mine, again))));
   }
   function wizard() {
     if (S.done) return doneView();
     if (S.upd) return h('div', { class: 'wiz' }, updateView());
     if (!W) W = newW(); autoCalc();
-    return h('div', { class: 'wiz' }, [st1, st2, st3, st4, st5, st6][W.step - 1]());
+    return h('div', { class: 'wiz' }, fit([st1, st2, st3, st4, st5, st6][W.step - 1]()));
+  }
+  /* one screen: heading on top, buttons at the bottom, the middle part takes the rest (and scrolls inside itself only if a lot of files are added) */
+  function fit(root) {
+    var kids = [].slice.call(root.children), head = kids[0], nav = kids.filter(function (c) { return c.classList && c.classList.contains('navb'); })[0], body = h('div', { class: 'wbody' });
+    kids.forEach(function (c) { if (c !== head && c !== nav) body.appendChild(c); });
+    head.classList.add('shead'); root.className = 'step'; root.removeAttribute('style'); root.replaceChildren.apply(root, [head, body].concat(nav ? [nav] : [])); return root;
   }
 
   /* add more to an existing entry (bill later, reply to a question, supplier details) */
