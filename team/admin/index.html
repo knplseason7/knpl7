@@ -30,7 +30,7 @@ textarea.big{min-height:220px;font:500 13px ui-monospace,monospace}
   <div id="p4" hidden><div class="card"><h2>Mega Auction squads</h2>
     <p class="small muted">After the auction on 12 Dec, paste the result from the auction platform export (Excel → copy the rows). Each line must contain the player's Reg ID (e.g. 0123 or KNPL7-0123) and his team name. Owners and drafted players are added automatically, so including them is fine. "Check" first, then "Save" – saving replaces the whole list. Teams and players see these players from 12 Dec.</p>
     <textarea class="big" id="sq" placeholder="KNPL7-0123	Player Name	Madhura Mavericks	6,200"></textarea>
-    <div class="row"><button class="btn" id="sqc">Check</button><button class="btn ok" id="sqs">Save squads</button></div><div class="msg" id="sqm"></div><div id="sqr" class="small"></div></div></div>
+    <div class="row"><button class="btn" id="sqa">Load from auction results</button><button class="btn" id="sqc">Check</button><button class="btn ok" id="sqs">Save squads</button></div><div class="msg" id="sqm"></div><div id="sqr" class="small"></div></div></div>
   <div id="p5" hidden><div class="card"><div class="row" style="margin:0"><h2 style="margin:0">Jersey details</h2><button class="btn" id="csv">Download CSV for the printer</button></div><div style="overflow-x:auto;margin-top:10px"><table class="g" id="jt"></table></div></div></div>
   <div id="p7" hidden><div class="card"><h2>Sponsorship credit between teams</h2>
     <p class="small muted">Use this when a sponsorship raised jointly is shared later – e.g. move ₹50,000 of the Ever-Rolling Trophy credit from Madhura Mavericks to another team. The sponsorship stays as it is in the Cover Drive portal; only the team credit shown on the Team Desk (target, deposit, ranking) changes. Admin PIN only.</p>
@@ -123,6 +123,15 @@ function renderFees(){
     const td=x=>{const c=el('td');c.append(x);return c};tr.append(el('td',null,title(tm.team)),td(a),td(n),td(b),el('td','small muted',f.amount?'set':''));t.append(tr);
   });
 }
+const AUC_TEAMS=["Devils of Chithrakoot","Ayodhya Warriors","Spartans of Nalanda","Mighty Mithilas","Kalinga United","Kurukshetra Yodhas","Jaguars of Jhansi","Knights of Kanchi","Kombans of Pataleeputhra","Kaaliyanz of Dwaraka","Madhura Mavericks","Panchaala Panthers","Gandhara Giants","Vamos Vrindavan","Guardians of Kamboja","Varahas of Vijayanagara"];
+async function loadAuction(){
+  const m=$('sqm');m.className='msg';m.textContent='Loading the auction results…';$('sqr').replaceChildren();
+  try{const r=await fetch('https://knpl7-finance-api.sobhapremierleague2020.workers.dev/auction/state',{cache:'no-store'});const st=await r.json();
+    const lines=[];Object.keys(st.sold||{}).forEach(id=>{const o=st.sold[id],tn=AUC_TEAMS[o.team];if(tn&&/^KNPL7-\d{1,4}$/i.test(id))lines.push(id+'\t\t'+tn+'\t'+(o.amt||''))});
+    if(!lines.length)throw new Error('No sold players were found in the auction results.');
+    lines.sort();$('sq').value=lines.join('\n');m.className='msg ok';m.textContent=lines.length+' player(s) loaded from the auction ('+AUC_TEAMS.length+' teams). Now press Check, then Save squads.'}
+  catch(e){m.className='msg err';m.textContent='Could not load the auction results: '+(e.message||e)}
+}
 async function squads(save){
   $('sqm').textContent='';$('sqr').replaceChildren();
   if(save&&!confirm('Save these squads? This replaces the whole auction squad list.'))return;
@@ -164,6 +173,6 @@ function tab(n){[1,2,3,4,5,6,7,8].forEach(i=>{$('t'+i).setAttribute('aria-select
 $('waclose').onclick=()=>$('wapanel').hidden=true;$('wacopy').onclick=async()=>{try{await navigator.clipboard.writeText($('watext').value)}catch(e){$('watext').select();document.execCommand('copy')}$('wacopy').textContent='Copied'};
 $('spGo').onclick=async()=>{$('spM').textContent='';if(!confirm('Move '+inr($('spA').value)+' credit from '+title($('spF').value)+' to '+title($('spT').value)+'?'))return;try{D=await api('teamDeskAdminSplit',PIN,{sponsor:$('spS').value,from:$('spF').value,to:$('spT').value,amount:$('spA').value,note:$('spN').value});render();$('spM').className='msg ok';$('spM').textContent='Saved.'}catch(e){$('spM').className='msg err';$('spM').textContent=msgOf(e)}};
 $('go').onclick=open;$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')open()});$('flt').onchange=renderPay;
-[1,2,3,4,5,6,7,8].forEach(i=>$('t'+i).onclick=()=>tab(i));$('csv').onclick=csv;$('sqc').onclick=()=>squads(false);$('sqs').onclick=()=>squads(true);
+[1,2,3,4,5,6,7,8].forEach(i=>$('t'+i).onclick=()=>tab(i));$('csv').onclick=csv;$('sqa').onclick=loadAuction;$('sqc').onclick=()=>squads(false);$('sqs').onclick=()=>squads(true);
 $('reload').onclick=async()=>{try{D=await api('teamDeskAdmin',PIN);render()}catch(e){alert(msgOf(e))}};
 </script></body></html>
