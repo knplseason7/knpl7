@@ -83,7 +83,7 @@
   /* ---------- outbox: everything is saved on the phone first, then sent in small pieces, retried until it arrives ---------- */
   var OB = { jobs: [], busy: false, tm: null, wait: 8000, dbp: null };
   function idb() {
-    if (!OB.dbp) OB.dbp = new Promise(function (res) { try { var r = indexedDB.open('knpl7spend', 1); r.onupgradeneeded = function () { r.result.createObjectStore('jobs', { keyPath: 'jid' }); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { res(null); }; } catch (e) { res(null); } });
+    if (!OB.dbp) OB.dbp = new Promise(function (res) { try { var r = indexedDB.open('knpl7spend', 1); r.onupgradeneeded = function () { r.result.createObjectStore('jobs', { keyPath: 'jid' }); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { res(null); }; } catch (e) { res(null); } }).then(function (db) { if (!db) OB.nodb = true; return db; });
     return OB.dbp;
   }
   function dbRun(mode, fn) { return idb().then(function (db) { if (!db) return null; return new Promise(function (res) { var tx = db.transaction('jobs', mode), rq = fn(tx.objectStore('jobs')); tx.oncomplete = function () { res(rq ? rq.result : null); }; tx.onerror = tx.onabort = function () { res(null); }; }); }); }
@@ -118,10 +118,10 @@
     if (OB.busy || !S.tok || !S.me) return; clearTimeout(OB.tm);
     var todo = OB.jobs.filter(function (j) { return !j.finished && !j.fatal && !j.dup && j.mobile === S.me.mobile; });
     if (!todo.length) { barDraw(); return; }
-    OB.busy = true; var net = false;
+    OB.busy = true; var net = false, changed = false;
     todo.reduce(function (q, j) {
       return q.then(function () {
-        return runJob(j).then(function (r) { if (r === 'stop') return; j.offline = false; j.finished = true; jobDel(j); OB.jobs = OB.jobs.filter(function (x) { return x !== j; }); }, function (e) {
+        return runJob(j).then(function (r) { if (r === 'stop') return; j.offline = false; j.finished = true; changed = true; jobDel(j); OB.jobs = OB.jobs.filter(function (x) { return x !== j; }); }, function (e) {
           if (e.net) { j.offline = true; net = true; throw e; }
           if (e.code === 'SESSION') { throw e; }
           j.fatal = e.message; persist(j);
@@ -130,8 +130,9 @@
     }, Promise.resolve()).then(function () { OB.wait = 8000; }, function (e) {
       if (e.code === 'SESSION') { S.loginNote = 'Please sign in again. Your expense is saved on this phone and will be sent after you sign in.'; S.tok = null; try { localStorage.removeItem(ST); } catch (x) {} }
       else { OB.tm = setTimeout(function () { syncAll(); }, OB.wait); OB.wait = Math.min(OB.wait * 2, 60000); }
-    }).then(function () { OB.busy = false; refresh().catch(function () {}).then(function () { tick(); if (!S.tok) render(); else if (S.tab === 'list') render(true); }); });
+    }).then(function () { OB.busy = false; (changed ? refresh().catch(function () {}) : Promise.resolve()).then(function () { tick(); if (!S.tok) render(); else if (S.tab === 'list') render(true); }); });
   }
+  window.addEventListener('beforeunload', function (e) { if (OB.nodb && OB.jobs.some(function (j) { return !j.finished && !j.fatal && !j.dup; })) { e.preventDefault(); e.returnValue = ''; } });
   window.addEventListener('online', function () { OB.wait = 8000; syncAll(true); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) syncAll(); });
 
@@ -359,7 +360,7 @@
       h('p', { style: 'text-align:center;margin:0 0 8px' }, h('b', null, inr(e.amount)), ' · ' + (e.remarks || '')),
       note(st.c === 'ok' ? 'info' : st.c, st.t),
       st.dup ? h('button', { class: 'btn sm ghost', type: 'button', onclick: function () { OB.jobs = OB.jobs.filter(function (x) { return x !== j; }); jobDel(j); S.done = null; S.tab = 'list'; S.entry = j.dup.id; render(); } }, 'OK, open the earlier entry') : null,
-      st.retry ? h('button', { class: 'btn sm', type: 'button', onclick: function () { j.fatal = null; syncAll(true); render(true); } }, 'Try again') : null,
+      st.retry ? h('div', { class: 'row', style: 'margin:8px 0' }, h('button', { class: 'btn sm', type: 'button', onclick: function () { j.fatal = null; syncAll(true); render(true); } }, 'Try again'), h('button', { class: 'btn sm ghost', type: 'button', onclick: function () { OB.jobs = OB.jobs.filter(function (x) { return x !== j; }); jobDel(j); S.done = null; S.tab = 'add'; render(); } }, 'Discard and re-enter')) : null,
       sent ? note('info', e.paidBy === 'PENDING' ? 'The committee will arrange the payment to the supplier.' : 'The committee will check it and pay you back. If anything is needed you will see it under “My entries”.') : null),
       e.paidBy === 'PENDING' ? waBlock(e.amount, e.category, e.remarks, e.supplier && e.supplier.phone) : null,
       h('button', { class: 'btn', type: 'button', onclick: function () { S.done = null; render(); barDraw(); } }, '＋ ' + t('Add spending')), h('div', { style: 'height:8px' }),

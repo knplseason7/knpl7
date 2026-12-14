@@ -34,10 +34,10 @@ export class SpendDO extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS g (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
   }
   get(k, d) { const r = this.sql.exec('SELECT v FROM g WHERE k = ?', k).toArray()[0]; return r ? JSON.parse(r.v) : d; }
-  put(k, v) { this.sql.exec('INSERT OR REPLACE INTO g (k, v) VALUES (?, ?)', k, JSON.stringify(v)); }
+  put(k, v) { this.cache = null; this.sql.exec('INSERT OR REPLACE INTO g (k, v) VALUES (?, ?)', k, JSON.stringify(v)); }
   del(k) { this.sql.exec('DELETE FROM g WHERE k = ?', k); }
   entry(id) { return this.get('e:' + id, null); }
-  allEntries() { return this.sql.exec("SELECT v FROM g WHERE k LIKE 'e:%'").toArray().map((r) => JSON.parse(r.v)).sort((a, b) => b.no - a.no); }
+  allEntries() { if (!this.cache) this.cache = this.sql.exec("SELECT v FROM g WHERE k LIKE 'e:%'").toArray().map((r) => JSON.parse(r.v)).sort((a, b) => b.no - a.no); return this.cache; }   // parsed once, dropped on every write (callers must not mutate)
   mine(m) { return this.allEntries().filter((e) => e.by.mobile === m); }
 
   /* ------------------------------------------------------------ entry point.  who = the verified Finance Desk session (admin calls only) */
