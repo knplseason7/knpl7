@@ -33,36 +33,108 @@
   }
   function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
   function dmy(d) { var p = String(d || '').slice(0, 10).split('-'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : d || ''; }
-  function post(body) {
-    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+  function post(body, ms) {
+    var ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, ms || 45000) : null;
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ac ? ac.signal : undefined })
       .then(function (r) { return r.json(); })
-      .catch(function () { throw new Error('No internet connection. Your details are still on this screen – please try again.'); })
+      .then(function (j) { clearTimeout(tm); return j; }, function () { clearTimeout(tm); var e = new Error('The internet is slow or not available.'); e.net = true; throw e; })
       .then(function (j) { if (!j.ok) { var e = new Error(j.error || 'Something went wrong.'); e.code = j.code; throw e; } return j.result; });
   }
-  function call(fn, extra) { return post(Object.assign({ fn: fn, token: S.tok }, extra || {})); }
+  function call(fn, extra, ms) { return post(Object.assign({ fn: fn, token: S.tok }, extra || {}), ms); }
   function note(kind, msg) { return h('div', { class: 'note ' + kind, role: kind === 'err' ? 'alert' : 'status' }, msg); }
   function busy(btn, on, label) { btn.disabled = !!on; if (label) btn.textContent = label; }
 
-  /* ---------- images: shrink photos before upload ---------- */
-  function toFile(file, maxSide) {
-    return new Promise(function (res, rej) {
-      if (file.type === 'application/pdf') {
-        if (file.size > 4.2 * 1024 * 1024) return rej(new Error('"' + file.name + '" is too large. Please use a PDF under 4 MB or a photo.'));
-        var fr = new FileReader(); fr.onload = function () { res({ name: file.name, mime: file.type, data: String(fr.result).split(',')[1], blob: file }); }; fr.onerror = function () { rej(new Error('Could not read the file.')); }; return fr.readAsDataURL(file);
+  /* ---------- images: shrink hard before anything is sent (about 100–250 KB each) ---------- */
+  function slowNet() { var c = navigator.connection; return !!(c && (c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || ''))); }
+  function istToday() { return new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10); }
+  function toBlobP(canvas, q) { return new Promise(function (res) { canvas.toBlob(res, 'image/jpeg', q); }); }
+  function decode(file) {
+    if (window.createImageBitmap) return createImageBitmap(file).catch(function () { return viaImg(file); });
+    return viaImg(file);
+  }
+  function viaImg(file) {
+    return new Promise(function (res, rej) { var u = URL.createObjectURL(file), i = new Image(); i.onload = function () { URL.revokeObjectURL(u); res(i); }; i.onerror = function () { URL.revokeObjectURL(u); rej(new Error('That picture could not be opened. Please try a screenshot or JPG.')); }; i.src = u; });
+  }
+  function toFile(file) {
+    var base = (file.name || 'photo').replace(/\.\w+$/, '');
+    if (file.type === 'application/pdf') {
+      if (file.size > 3.5 * 1024 * 1024) return Promise.reject(new Error('"' + file.name + '" is too big. Please take a photo of it instead, or use a PDF under 3 MB.'));
+      return Promise.resolve({ name: file.name, mime: file.type, blob: file, url: null, size: file.size });
+    }
+    if (!/^image\//.test(file.type)) return Promise.reject(new Error('Please attach a photo/screenshot or a PDF.'));
+    return decode(file).then(function (img) {
+      var w = img.width, hgt = img.height, sc = Math.min(1, 1600 / Math.max(w, hgt));
+      if (file.type === 'image/jpeg' && file.size <= 200 * 1024 && sc === 1) return { name: base + '.jpg', mime: 'image/jpeg', blob: file, url: URL.createObjectURL(file), size: file.size };   // already small
+      var c = document.createElement('canvas'); c.width = Math.round(w * sc); c.height = Math.round(hgt * sc);
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); if (img.close) img.close();
+      var qs = [0.7, 0.58, 0.48], k = 0;
+      function tryQ() {
+        return toBlobP(c, qs[k]).then(function (b) {
+          if (b.size > 230 * 1024 && k < qs.length - 1) { k++; return tryQ(); }
+          if (b.size > 230 * 1024 && c.width > 900) { var c2 = document.createElement('canvas'); c2.width = Math.round(c.width * 0.75); c2.height = Math.round(c.height * 0.75); c2.getContext('2d').drawImage(c, 0, 0, c2.width, c2.height); c = c2; return toBlobP(c, 0.55); }
+          return b;
+        });
       }
-      if (!/^image\//.test(file.type)) return rej(new Error('Please attach a photo/screenshot or a PDF.'));
-      var url = URL.createObjectURL(file), img = new Image();
-      img.onload = function () {
-        var sc = Math.min(1, maxSide / Math.max(img.width, img.height)), c = document.createElement('canvas');
-        c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
-        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
-        var d = c.toDataURL('image/jpeg', 0.82); URL.revokeObjectURL(url);
-        res({ name: (file.name || 'photo').replace(/\.\w+$/, '') + '.jpg', mime: 'image/jpeg', data: d.split(',')[1], blob: file });
-      };
-      img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('That picture could not be opened. Please try a screenshot or JPG.')); };
-      img.src = url;
+      return tryQ().then(function (b) { return { name: base + '.jpg', mime: 'image/jpeg', blob: b, url: URL.createObjectURL(b), size: b.size }; });
     });
   }
+  function blobB64(b) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1]); }; r.onerror = function () { rej(new Error('Could not read the file.')); }; r.readAsDataURL(b); }); }
+
+  /* ---------- outbox: everything is saved on the phone first, then sent in small pieces, retried until it arrives ---------- */
+  var OB = { jobs: [], busy: false, tm: null, wait: 8000, dbp: null };
+  function idb() {
+    if (!OB.dbp) OB.dbp = new Promise(function (res) { try { var r = indexedDB.open('knpl7spend', 1); r.onupgradeneeded = function () { r.result.createObjectStore('jobs', { keyPath: 'jid' }); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { res(null); }; } catch (e) { res(null); } });
+    return OB.dbp;
+  }
+  function dbRun(mode, fn) { return idb().then(function (db) { if (!db) return null; return new Promise(function (res) { var tx = db.transaction('jobs', mode), rq = fn(tx.objectStore('jobs')); tx.oncomplete = function () { res(rq ? rq.result : null); }; tx.onerror = tx.onabort = function () { res(null); }; }); }); }
+  function jobSave(j) { return dbRun('readwrite', function (st) { return st.put(Object.assign({}, j, { files: j.files.map(function (f) { return Object.assign({}, f); }) })); }); }
+  function jobDel(j) { return dbRun('readwrite', function (st) { return st.delete(j.jid); }); }
+  function jobsLoad() { return dbRun('readonly', function (st) { return st.getAll(); }).then(function (all) { var have = {}; OB.jobs.forEach(function (j) { have[j.jid] = 1; }); (all || []).forEach(function (j) { if (!have[j.jid] && S.me && j.mobile === S.me.mobile) OB.jobs.push(j); }); }); }
+  function barDraw() {
+    var bar = document.getElementById('obBar'), q = OB.jobs.filter(function (j) { return !j.finished && !(S.done && S.done.job === j); });
+    if (!q.length || !S.tok) { bar.hidden = true; return; }
+    var off = q.some(function (j) { return j.offline; }), fatal = q.filter(function (j) { return j.fatal || j.dup; });
+    bar.hidden = false; bar.className = 'obbar' + (off ? ' off' : '');
+    bar.replaceChildren(h('span', null, (off ? '📵 ' : '📤 ') + q.length + (q.length === 1 ? ' expense' : ' expenses') + (off ? ' saved on your phone – will send by itself when the internet is back' : ' sending…')),
+      h('button', { type: 'button', class: 'lnk3', onclick: function () { OB.wait = 8000; syncAll(true); } }, 'Send now'));
+  }
+  function persist(j) { jobSave(j); }
+  function runJob(j) {
+    var p = Promise.resolve();
+    if (j.type === 'add' && !j.id) p = call('add', { entry: j.entry, files: {}, cid: j.jid, expect: j.files.length, force: !!j.force }).then(function (r) { if (r.duplicate) { j.dup = r.duplicate; return 'stop'; } j.id = r.entry.id; j.entryObj = r.entry; persist(j); });
+    else if (j.type === 'update' && !j.entryDone) p = call('update', { id: j.id, entry: j.entry }).then(function () { j.entryDone = true; persist(j); });
+    return p.then(function (r) {
+      if (r === 'stop') return 'stop';
+      return j.files.filter(function (f) { return !f.done && !f.fail; }).reduce(function (q, f) {
+        return q.then(function () {
+          return blobB64(f.blob).then(function (b64) { var fl = {}; fl[f.kind] = [{ name: f.name, mime: f.mime, data: b64, key: f.key }]; return call('update', { id: j.id, files: fl }, 90000); })
+            .then(function () { f.done = true; persist(j); tick(); }, function (e) { if (e.net || e.code === 'SESSION') throw e; f.fail = e.message; persist(j); });
+        });
+      }, Promise.resolve());
+    });
+  }
+  function tick() { barDraw(); if (S.done) render(true); }
+  function syncAll(force) {
+    if (OB.busy || !S.tok || !S.me) return; clearTimeout(OB.tm);
+    var todo = OB.jobs.filter(function (j) { return !j.finished && !j.fatal && !j.dup && j.mobile === S.me.mobile; });
+    if (!todo.length) { barDraw(); return; }
+    OB.busy = true; var net = false;
+    todo.reduce(function (q, j) {
+      return q.then(function () {
+        return runJob(j).then(function (r) { if (r === 'stop') return; j.offline = false; j.finished = true; jobDel(j); OB.jobs = OB.jobs.filter(function (x) { return x !== j; }); }, function (e) {
+          if (e.net) { j.offline = true; net = true; throw e; }
+          if (e.code === 'SESSION') { throw e; }
+          j.fatal = e.message; persist(j);
+        });
+      });
+    }, Promise.resolve()).then(function () { OB.wait = 8000; }, function (e) {
+      if (e.code === 'SESSION') { S.loginNote = 'Please sign in again. Your expense is saved on this phone and will be sent after you sign in.'; S.tok = null; try { localStorage.removeItem(ST); } catch (x) {} }
+      else { OB.tm = setTimeout(function () { syncAll(); }, OB.wait); OB.wait = Math.min(OB.wait * 2, 60000); }
+    }).then(function () { OB.busy = false; refresh().catch(function () {}).then(function () { tick(); if (!S.tok) render(); else if (S.tab === 'list') render(true); }); });
+  }
+  window.addEventListener('online', function () { OB.wait = 8000; syncAll(true); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) syncAll(); });
+
   /* ====================== the step-by-step wizard ====================== */
   var BILL = (function () { var b = (window.FIN_CONFIG || {}).BILL_TO || {}; return { name: b.name || 'ONE (Organization For Namboodiris Evolution)', lines: b.lines || [] }; })();
   var CHIPS = {
@@ -86,10 +158,11 @@
     if (W.modeAuto && W.docs.length) W.mode = W.docs.some(function (d) { return d.utr; }) ? 'UPI' : (W.mode || '');
   }
   var queue = Promise.resolve();
-  function readDoc(d) {
-    if (d.mime === 'application/pdf' || !window.KNPLOCR) { d.st = 'none'; return; }
+  function readDoc(d, manual) {
+    if (d.mime === 'application/pdf' || !window.KNPLOCR || (!manual && slowNet())) { d.st = 'none'; d.skipped = true; return; }
+    d.st = 'reading'; d.skipped = false;
     queue = queue.then(function () {
-      return fetch('data:' + d.mime + ';base64,' + d.data).then(function (r) { return r.blob(); }).then(function (b) { return window.KNPLOCR.read(new File([b], d.name, { type: d.mime })); })
+      return Promise.race([Promise.resolve().then(function () { return window.KNPLOCR.read(new File([d.blob], d.name, { type: d.mime })); }), new Promise(function (_, rj) { setTimeout(function () { rj(new Error('slow')); }, 30000); })])
         .then(function (r) { if (r && r.ok) { d.amount = r.amount ? String(r.amount) : ''; d.utr = r.utr || ''; d.date = r.date || ''; d.kind = kindOf(d); d.st = r.amount ? 'ok' : 'none'; } else d.st = 'none'; })
         .catch(function () { d.st = 'none'; }).then(function () { autoCalc(); if (W && !d.gone) soft(); });
     });
@@ -100,7 +173,7 @@
     files.reduce(function (p, f) {
       return p.then(function () {
         if (W.docs.length >= 14) { W.err = 'You can add up to 14 files.'; return; }
-        return toFile(f, 1600).then(function (r) { var d = { id: ++W.seq, name: r.name, mime: r.mime, data: r.data, kind: 'bill', amount: '', utr: '', date: '', st: 'reading' }; W.docs.push(d); render(true); readDoc(d); });
+        return toFile(f).then(function (r) { var d = { id: ++W.seq, name: r.name, mime: r.mime, blob: r.blob, url: r.url, size: r.size, kind: 'bill', amount: '', utr: '', date: '', st: 'reading' }; W.docs.push(d); render(true); readDoc(d); });
       }).catch(function (e) { W.err = e.message; render(true); });
     }, Promise.resolve());
   }
@@ -125,10 +198,10 @@
   function st1() {
     var reading = W.docs.some(function (d) { return d.st === 'reading'; });
     var list = W.docs.map(function (d) {
-      var inner = d.mime === 'application/pdf' ? h('span', null, 'PDF') : h('img', { src: 'data:' + d.mime + ';base64,' + d.data, alt: '' });
+      var inner = d.url ? h('img', { src: d.url, alt: '' }) : h('span', null, 'PDF');
       return h('div', { class: 'doc' }, h('div', { class: 'th' }, inner), h('div', { class: 'grow' }, h('div', { class: 'small', style: 'font-weight:700;word-break:break-all' }, d.name),
-        d.st === 'reading' ? h('div', { class: 'small muted' }, '⏳ ' + t('Reading the amount…')) : d.amount ? h('div', { class: 'small', style: 'color:var(--ok);font-weight:700' }, '✓ ' + inr(d.amount) + (d.utr ? ' · UPI ref ' + d.utr : '')) : h('div', { class: 'small muted' }, 'Amount not read – you can type it next')),
-        h('button', { type: 'button', class: 'x', 'aria-label': 'Remove', onclick: function () { d.gone = true; W.docs = W.docs.filter(function (x) { return x !== d; }); W.totalAuto = true; W.total = ''; autoCalc(); render(true); } }, '×'));
+        d.st === 'reading' ? h('div', { class: 'small muted' }, '⏳ ' + t('Reading the amount…')) : d.amount ? h('div', { class: 'small', style: 'color:var(--ok);font-weight:700' }, '✓ ' + inr(d.amount) + (d.utr ? ' · UPI ref ' + d.utr : '')) : h('div', { class: 'small muted' }, d.skipped ? 'Slow internet – amount not read. You can type it next.' : 'Amount not read – you can type it next'), d.st === 'none' && d.mime !== 'application/pdf' ? h('button', { type: 'button', class: 'lnk3', onclick: function () { readDoc(d, true); render(true); } }, '🔎 Read amount from this file') : null),
+        h('button', { type: 'button', class: 'x', 'aria-label': 'Remove', onclick: function () { d.gone = true; if (d.url) URL.revokeObjectURL(d.url); W.docs = W.docs.filter(function (x) { return x !== d; }); W.totalAuto = true; W.total = ''; autoCalc(); render(true); } }, '×'));
     });
     return h('div', null, stepHead(1, 'Upload receipts & bills', 'Take a photo or pick from your gallery. You can add many.'),
       h('div', { class: 'card' },
@@ -144,7 +217,7 @@
     var totalIn = h('input', { type: 'number', inputmode: 'decimal', step: '0.01', class: 'amt', value: W.total, placeholder: '0', oninput: function () { W.total = this.value; W.totalAuto = false; } });
     var dateIn = h('input', { type: 'date', value: W.date, max: S.today || '', onchange: function () { W.date = this.value; W.dateAuto = false; } });
     var docs = W.docs.map(function (d) {
-      return h('div', { class: 'card tight' }, h('div', { class: 'doc' }, h('div', { class: 'th' }, d.mime === 'application/pdf' ? h('span', null, 'PDF') : h('img', { src: 'data:' + d.mime + ';base64,' + d.data, alt: '' })),
+      return h('div', { class: 'card tight' }, h('div', { class: 'doc' }, h('div', { class: 'th' }, d.url ? h('img', { src: d.url, alt: '' }) : h('span', null, 'PDF')),
         h('div', { class: 'grow' }, h('div', { class: 'chips' }, kinds.map(function (k) { return h('button', { type: 'button', class: 'chip sm' + (d.kind === k[0] ? ' on' : ''), onclick: function () { d.kind = k[0]; W.totalAuto = true; autoCalc(); render(true); } }, k[2] + ' ' + t(k[1])); })),
           d.kind !== 'other' ? h('div', { style: 'margin-top:8px' }, h('input', { type: 'number', inputmode: 'decimal', step: '0.01', placeholder: 'Amount on this file (₹)', value: d.amount, oninput: function () { d.amount = this.value; W.totalAuto = true; autoCalc(); totalIn.value = W.total; } })) : null)));
     });
@@ -243,36 +316,42 @@
       h('div', { class: 'card' }, h('dl', { class: 'kv' }, rows.map(function (r) { return [h('dt', null, t(r[0])), h('dd', null, r[1])]; })), h('label', { class: 'f' }, 'Note'), noteIn),
       msg, h('div', { class: 'sticky navb' }, h('div', { class: 'row2' }, h('button', { type: 'button', class: 'btn ghost back', onclick: function () { go(5); } }, t('Back')), btn)));
   }
-  function submit(btn, msg, force) {
+  function submit(btn, msg) {
     msg.replaceChildren(); busy(btn, true, 'Saving…');
-    var strip = function (k) { return W.docs.filter(function (d) { return d.kind === k; }).map(function (d) { return { name: d.name, mime: d.mime, data: d.data }; }); };
     var entry = { flow: 2, date: W.date, amount: W.total, category: W.cat, remarks: W.remarks, paidBy: W.paidBy, note: W.note,
       docInfo: W.docs.map(function (d) { return { n: d.name, amount: d.amount, utr: d.utr, date: d.date }; }) };
-    if (W.paidBy === 'ME') { entry.mode = W.mode; entry.payout = { kind: W.pk, value: W.pv, ifsc: W.pifsc, name: W.pname }; }
+    if (W.paidBy === 'ME') { entry.mode = W.mode; entry.payout = { kind: W.pk, value: W.pv, ifsc: W.pifsc, name: W.pname }; try { localStorage.setItem('knpl7_spend_pay', JSON.stringify({ kind: W.pk, value: W.pv, ifsc: W.pifsc, name: W.pname })); } catch (e) {} }
     else entry.supplier = { name: W.sName, phone: W.sPhone, upi: W.sUpi };
-    call('add', { entry: entry, files: { receipt: strip('receipt'), bill: strip('bill'), other: strip('other') }, force: !!force }).then(function (r) {
-      if (r.duplicate) {
-        busy(btn, false, t('✅ Save & Submit'));
-        msg.appendChild(note('warn', 'You already saved ' + inr(r.duplicate.amount) + ' on ' + dmy(r.duplicate.date) + ' (' + r.duplicate.id + '). Is this a different expense?'));
-        msg.appendChild(h('div', { class: 'row', style: 'margin:8px 0' }, h('button', { class: 'btn sm', type: 'button', onclick: function () { submit(btn, msg, true); } }, 'Yes, save it too'), h('button', { class: 'btn ghost sm', type: 'button', onclick: function () { W = null; S.tab = 'list'; render(); } }, 'No, cancel')));
-        return;
-      }
-      if (W.paidBy === 'ME') { try { localStorage.setItem('knpl7_spend_pay', JSON.stringify({ kind: W.pk, value: W.pv, ifsc: W.pifsc, name: W.pname })); } catch (e) {} }
-      S.done = { entry: r.entry, failed: r.failedFiles || [], phone: W.sPhone }; W = null; return refresh().then(function () { render(); });
-    }).catch(function (e) {
-      if (e.code === 'SESSION') { logout(); return; }
-      busy(btn, false, t('✅ Save & Submit')); msg.appendChild(note('err', e.message));
-    });
+    var jid = 'j' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    var job = { jid: jid, type: 'add', mobile: S.me.mobile, entry: entry, id: null, force: false,
+      files: W.docs.map(function (d, i) { return { key: jid + '-' + i, name: d.name, mime: d.mime, kind: d.kind, blob: d.blob, done: false }; }) };
+    OB.jobs.push(job);
+    var local = { id: null, amount: W.total, remarks: W.remarks, category: W.cat, paidBy: W.paidBy, supplier: entry.supplier };
+    var phone = W.sPhone;
+    W.docs.forEach(function (d) { if (d.url) URL.revokeObjectURL(d.url); });
+    S.done = { job: job, entry: local, phone: phone }; W = null;
+    jobSave(job).then(function () { render(); syncAll(true); });
+  }
+  function jobState(j) {
+    var n = j.files.length, ok = j.files.filter(function (f) { return f.done; }).length, bad = j.files.filter(function (f) { return f.fail; });
+    if (j.dup) return { c: 'warn', t: 'You already saved ' + inr(j.dup.amount) + ' on ' + dmy(j.dup.date) + ' (' + j.dup.id + '). Is this a different expense?' , dup: true };
+    if (j.fatal) return { c: 'err', t: j.fatal, retry: true };
+    if (j.finished) return bad.length ? { c: 'warn', t: 'Saved, but ' + bad.length + ' file(s) were not accepted: ' + bad.map(function (f) { return f.fail; }).join(' ') } : { c: 'ok', t: '✅ Sent to the committee' };
+    if (j.offline) return { c: 'warn', t: '📵 No internet right now. Your expense is saved on this phone and will be sent by itself when the internet is back. You can close this page.' };
+    return { c: 'info', t: '📤 Sending… ' + (n ? ok + ' of ' + n + ' files' : '') };
   }
   function doneView() {
-    var d = S.done, e = d.entry;
-    return h('div', { style: 'max-width:600px;margin:0 auto' }, h('div', { class: 'card' }, h('div', { class: 'okbig' }, '✅'), h('h2', { style: 'text-align:center' }, t('Saved') + ' – ' + e.id),
-      h('p', { style: 'text-align:center;margin:0 0 8px' }, h('b', null, inr(e.amount)), ' · ' + (e.remarks || e.purpose || '')),
-      d.failed.length ? note('warn', 'Saved, but these files did not upload: ' + d.failed.join(', ') + '. Open the entry in “My entries” and add them again.') : null,
-      note('info', e.paidBy === 'PENDING' ? 'The committee will arrange the payment to the supplier.' : 'The committee will check it and pay you back. If anything is needed you will see it under “My entries”.')),
+    var d = S.done, e = d.entry, j = d.job, st = jobState(j), id = j.id || (j.entryObj && j.entryObj.id);
+    var sent = !!j.finished;
+    return h('div', { style: 'max-width:600px;margin:0 auto' }, h('div', { class: 'card' }, h('div', { class: 'okbig' }, sent ? '✅' : '📤'), h('h2', { style: 'text-align:center' }, sent ? t('Saved') + ' – ' + id : t('Saved on your phone')),
+      h('p', { style: 'text-align:center;margin:0 0 8px' }, h('b', null, inr(e.amount)), ' · ' + (e.remarks || '')),
+      note(st.c === 'ok' ? 'info' : st.c, st.t),
+      st.dup ? h('div', { class: 'row', style: 'margin:8px 0' }, h('button', { class: 'btn sm', type: 'button', onclick: function () { j.force = true; j.dup = null; syncAll(true); render(true); } }, 'Yes, save it too'), h('button', { class: 'btn sm ghost', type: 'button', onclick: function () { OB.jobs = OB.jobs.filter(function (x) { return x !== j; }); jobDel(j); S.done = null; S.tab = 'add'; render(); } }, 'No, cancel it')) : null,
+      st.retry ? h('button', { class: 'btn sm', type: 'button', onclick: function () { j.fatal = null; syncAll(true); render(true); } }, 'Try again') : null,
+      sent ? note('info', e.paidBy === 'PENDING' ? 'The committee will arrange the payment to the supplier.' : 'The committee will check it and pay you back. If anything is needed you will see it under “My entries”.') : null),
       e.paidBy === 'PENDING' ? waBlock(e.amount, e.category, e.remarks, e.supplier && e.supplier.phone) : null,
-      h('button', { class: 'btn', type: 'button', onclick: function () { S.done = null; render(); } }, '＋ ' + t('Add spending')), h('div', { style: 'height:8px' }),
-      h('button', { class: 'btn ghost', type: 'button', onclick: function () { S.done = null; S.tab = 'list'; S.entry = e.id; render(); } }, t('My entries')));
+      h('button', { class: 'btn', type: 'button', onclick: function () { S.done = null; render(); barDraw(); } }, '＋ ' + t('Add spending')), h('div', { style: 'height:8px' }),
+      h('button', { class: 'btn ghost', type: 'button', onclick: function () { S.done = null; S.tab = 'list'; S.entry = id || null; render(); barDraw(); } }, t('My entries')));
   }
   function wizard() {
     if (S.done) return doneView();
@@ -286,8 +365,8 @@
     var e = S.entries.filter(function (x) { return x.id === S.upd; })[0]; if (!e) { S.upd = null; return wizard(); }
     var add = [], thumbs = h('div', { class: 'thumbs' }), msg = h('div');
     var inp = h('input', { type: 'file', accept: 'image/*,application/pdf', multiple: true, hidden: true });
-    function draw() { thumbs.replaceChildren.apply(thumbs, add.map(function (f, i) { return h('div', { class: 'th' }, f.mime === 'application/pdf' ? h('span', null, 'PDF') : h('img', { src: 'data:' + f.mime + ';base64,' + f.data, alt: '' }), h('button', { type: 'button', onclick: function () { add.splice(i, 1); draw(); } }, '×')); })); }
-    inp.addEventListener('change', function () { [].slice.call(inp.files).reduce(function (p, f) { return p.then(function () { return toFile(f, 1600).then(function (r) { add.push(r); draw(); }); }).catch(function (x) { msg.replaceChildren(note('err', x.message)); }); }, Promise.resolve()); inp.value = ''; });
+    function draw() { thumbs.replaceChildren.apply(thumbs, add.map(function (f, i) { return h('div', { class: 'th' }, f.url ? h('img', { src: f.url, alt: '' }) : h('span', null, 'PDF'), h('button', { type: 'button', onclick: function () { add.splice(i, 1); draw(); } }, '×')); })); }
+    inp.addEventListener('change', function () { [].slice.call(inp.files).reduce(function (p, f) { return p.then(function () { return toFile(f).then(function (r) { add.push(r); draw(); }); }).catch(function (x) { msg.replaceChildren(note('err', x.message)); }); }, Promise.resolve()); inp.value = ''; });
     var pend = e.paidBy === 'PENDING', sp = e.supplier || {};
     var sn = h('input', { type: 'text', value: sp.name || '', placeholder: 'Supplier name' }), sph = h('input', { type: 'tel', inputmode: 'numeric', maxlength: 10, value: sp.phone || '', placeholder: 'Supplier phone / GPay' }), su = h('input', { type: 'text', value: sp.upi || '', placeholder: 'Supplier UPI ID' });
     var amt = h('input', { type: 'number', inputmode: 'decimal', step: '0.01', value: e.amount, class: 'amt' }), nt = h('textarea', { placeholder: 'Message to the committee (optional)' }, e.note || '');
@@ -295,12 +374,14 @@
     go2.onclick = function () {
       busy(go2, true, 'Saving…'); var kind = (e.status === 'QUERY' || !pend) ? 'bill' : 'bill';
       var entry = { amount: amt.value, note: nt.value }; if (pend) entry.supplier = { name: sn.value, phone: sph.value, upi: su.value, bank: sp.bank || '' };
-      call('update', { id: e.id, entry: entry, files: { bill: add.map(function (f) { return { name: f.name, mime: f.mime, data: f.data }; }) } }).then(function (r) { S.upd = null; S.entry = e.id; S.tab = 'list'; return refresh().then(function () { render(); }); })
-        .catch(function (x) { busy(go2, false, 'Save'); msg.replaceChildren(note('err', x.message)); });
+      var jid = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      var job = { jid: jid, type: 'update', mobile: S.me.mobile, entry: entry, id: e.id, files: add.map(function (f, i) { return { key: jid + '-' + i, name: f.name, mime: f.mime, kind: 'bill', blob: f.blob, done: false }; }) };
+      OB.jobs.push(job); S.upd = null; S.entry = e.id; S.tab = 'list';
+      jobSave(job).then(function () { render(); syncAll(true); });
     };
     return h('div', { style: 'max-width:620px;margin:0 auto' }, h('h2', { class: 'big' }, e.id + ' – add details'),
       e.status === 'QUERY' ? note('warn', 'Committee asks: ' + (e.query || '')) : null,
-      h('div', { class: 'card' }, h('div', { class: 'two' }, (function () { var i2 = h('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true }); i2.addEventListener('change', function () { [].slice.call(i2.files).forEach(function (f) { toFile(f, 1600).then(function (r) { add.push(r); draw(); }); }); i2.value = ''; }); return h('span', null, i2, h('button', { type: 'button', class: 'btn big', onclick: function () { i2.click(); } }, t('📷 Take a photo'))); })(),
+      h('div', { class: 'card' }, h('div', { class: 'two' }, (function () { var i2 = h('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true }); i2.addEventListener('change', function () { [].slice.call(i2.files).forEach(function (f) { toFile(f).then(function (r) { add.push(r); draw(); }); }); i2.value = ''; }); return h('span', null, i2, h('button', { type: 'button', class: 'btn big', onclick: function () { i2.click(); } }, t('📷 Take a photo'))); })(),
         h('span', null, inp, h('button', { type: 'button', class: 'btn big ghost', onclick: function () { inp.click(); } }, t('🖼️ Choose from gallery / PDF')))), thumbs,
         pend ? [h('label', { class: 'f' }, t('Supplier name')), sn, h('label', { class: 'f' }, t("Supplier's phone / GPay")), sph, h('label', { class: 'f' }, t('UPI ID') + ' (optional)'), su] : null,
         h('label', { class: 'f' }, t('Total amount (₹)')), amt, h('label', { class: 'f' }, 'Note'), nt, msg),
@@ -312,7 +393,7 @@
   function shell() {
     var on = !!S.tok;
     document.getElementById('who').hidden = !on; document.getElementById('tabs').hidden = !on; document.body.classList.toggle('nonav', !on);
-    document.getElementById('switch').textContent = t('Not me');
+    document.getElementById('switch').textContent = t('Not me'); barDraw();
     if (!on) return;
     document.getElementById('whoName').textContent = S.me.name;
     var q = S.entries.filter(function (e) { return e.status === 'QUERY'; }).length, nav = document.getElementById('tabs');
@@ -336,8 +417,8 @@
     function submit() {
       msg.replaceChildren(); busy(go1, true, 'Please wait…');
       post({ fn: 'login', name: name.value, mobile: mob.value }).then(function (r) {
-        S.tok = r.token; S.me = { name: r.name, mobile: r.mobile }; S.heads = r.heads; S.entries = r.entries; S.today = r.today; W = null;
-        try { localStorage.setItem(LS, JSON.stringify(S.me)); sessionStorage.setItem(ST, r.token); } catch (e) {}
+        S.tok = r.token; S.me = { name: r.name, mobile: r.mobile }; S.heads = r.heads; S.entries = r.entries; S.today = istToday(); W = null; jobsLoad().then(function () { syncAll(); });
+        try { localStorage.setItem(LS, JSON.stringify(S.me)); localStorage.setItem(ST, r.token); } catch (e) {}
         S.tab = r.entries.some(function (e) { return e.status === 'QUERY'; }) ? 'list' : 'add'; render();
       }).catch(function (e) { msg.appendChild(note('err', e.message)); busy(go1, false, t('Continue') + ' →'); });
     }
@@ -347,8 +428,8 @@
         h('label', { class: 'f' }, t('Your name')), name, h('label', { class: 'f' }, t('Mobile number')), mob, msg, h('div', { style: 'margin-top:16px' }, go1)),
       howBlock());
   }
-  function logout() { S.tok = null; S.me = null; S.entries = []; W = null; S.done = null; S.upd = null; try { sessionStorage.removeItem(ST); } catch (e) {} S.tab = 'add'; render(); }
-  function refresh() { return call('me').then(function (r) { S.entries = r.entries; S.heads = r.heads; S.today = r.today; }); }
+  function logout() { S.tok = null; S.me = null; S.entries = []; W = null; S.done = null; S.upd = null; try { localStorage.removeItem(ST); } catch (e) {} S.tab = 'add'; render(); }
+  function refresh() { return call('me').then(function (r) { S.entries = r.entries; S.heads = r.heads; }); }
 
   function titleOf(e) { return e.flow === 2 ? ((e.category || '') ? ({ AUCTION: 'Auction', TOURNAMENT: 'Tournament', OTHER: 'Other' })[e.category] + ' – ' : '') + (e.remarks || '') : (e.headName || ''); }
   function flowOf(e) {
@@ -360,6 +441,7 @@
     if (!S.entry && wide && es.length) S.entry = (es.filter(function (e) { return e.status === 'QUERY'; })[0] || es[0]).id;
     var open = es.filter(function (e) { return e.status !== 'VOID'; }), total = open.reduce(function (s, e) { return s + e.amount; }, 0);
     var groups = { all: es, reply: es.filter(function (e) { return e.status === 'QUERY'; }), wait: es.filter(function (e) { return e.status === 'REGISTERED' || e.status === 'READY'; }), done: es.filter(function (e) { return e.status === 'TOKEN_RAISED' || e.status === 'CLOSED'; }) };
+    var queued = OB.jobs.filter(function (j) { return !j.finished && j.type === 'add' && !j.id; }).map(function (j) { var st = jobState(j); return note(st.c, inr(j.entry.amount) + ' · ' + (j.entry.remarks || '') + ' — ' + st.t); });
     var chips = h('div', { class: 'chips', style: 'margin-bottom:12px' }, [['all', 'All'], ['reply', 'Reply needed'], ['wait', 'With committee'], ['done', 'Claim raised']].map(function (c) {
       return h('button', { type: 'button', class: 'chip sm' + (f === c[0] ? ' on' : ''), onclick: function () { S.flt = c[0]; render(); } }, c[1] + ' (' + groups[c[0]].length + ')'); }));
     var rows = groups[f].map(function (e) {
@@ -367,7 +449,7 @@
         h('div', { class: 'row sb' }, h('span', { class: 't' }, inr(e.amount)), h('span', { class: 'pill s-' + e.status }, STAT[e.status] || e.status)),
         h('div', { class: 'small' }, e.id + ' · ' + dmy(e.date) + ' · ' + titleOf(e)), e.paidBy ? h('div', { class: 'muted small' }, e.paidBy === 'PENDING' ? '⏳ Payment pending' + (e.paidTo ? ' · ' + e.paidTo : '') : '✅ I paid') : (e.paidTo ? h('div', { class: 'muted small' }, 'To: ' + e.paidTo) : null),
         e.status === 'QUERY' && e.query ? h('div', { class: 'small', style: 'color:var(--amber);margin-top:4px' }, '❓ ' + e.query) : null); });
-    var listCol = h('div', null, h('div', { class: 'tot' }, h('div', { class: 'muted small' }, t('You paid') + ' (' + open.length + ' ' + (open.length === 1 ? 'entry' : 'entries') + ')'), h('b', null, inr(total))), chips,
+    var listCol = h('div', null, h('div', { class: 'tot' }, h('div', { class: 'muted small' }, t('You paid') + ' (' + open.length + ' ' + (open.length === 1 ? 'entry' : 'entries') + ')'), h('b', null, inr(total))), queued, chips,
       rows.length ? rows : h('div', { class: 'card muted' }, es.length ? 'Nothing in this group.' : 'No entries yet. Tap “Add spending”.'));
     var sel = es.filter(function (e) { return e.id === S.entry; })[0];
     if (!wide && sel) return detailView(sel, true);
@@ -411,10 +493,14 @@
   window.addEventListener('resize', (function (tm) { return function () { clearTimeout(tm); tm = setTimeout(function () { if (S.tok && S.tab === 'list') render(); }, 250); }; })());
 
   function start() {
-    langBtn(); var tok = null; try { tok = sessionStorage.getItem(ST); } catch (e) {}
-    post({ fn: 'info' }).then(function (r) { S.heads = r.heads; S.today = r.today; }).catch(function () {}).then(function () {
-      if (tok) { S.tok = tok; return call('me').then(function (r) { S.me = { name: r.name, mobile: r.mobile }; S.entries = r.entries; S.heads = r.heads; S.today = r.today; S.tab = r.entries.some(function (e) { return e.status === 'QUERY'; }) ? 'list' : 'add'; }).catch(function () { S.tok = null; }); }
-    }).then(function () { render(); });
+    langBtn(); S.today = istToday(); var tok = null, me = null; try { tok = localStorage.getItem(ST); me = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
+    if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {} }
+    if (!tok || !me) { render(); return; }
+    S.tok = tok; S.me = { name: me.name, mobile: me.mobile }; S.tab = 'add';
+    render();                                         // show the form at once, check the session in the background
+    jobsLoad().then(function () { syncAll(); });
+    call('me').then(function (r) { S.me = { name: r.name, mobile: r.mobile }; S.entries = r.entries; if (r.entries.some(function (e) { return e.status === 'QUERY'; }) && !W) S.tab = 'list'; render(true); })
+      .catch(function (e) { if (e.code === 'SESSION') { S.tok = null; try { localStorage.removeItem(ST); } catch (x) {} render(); } });
   }
   if (!API || API === '/spend') app.replaceChildren(note('err', 'This page is not connected yet.')); else start();
 })();

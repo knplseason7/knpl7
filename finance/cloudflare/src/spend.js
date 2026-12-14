@@ -181,7 +181,7 @@ export class SpendDO extends DurableObject {
     if (!f || typeof f !== 'object' || !f.data) throw err('A file was empty. Please attach it again.');
     if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.mime || '')) throw err('Files must be photos (JPG, PNG, WEBP) or PDF.');
     if (String(f.data).length > MAX_B64) throw err('A file is larger than 6 MB. Please attach a smaller photo.');
-    return { name: clean(f.name || 'upload', 80), mime: f.mime, data: String(f.data) };
+    return { name: clean(f.name || 'upload', 80), mime: f.mime, data: String(f.data), key: clean(f.key, 40).replace(/[^\w-]/g, '') };
   }
   async saveFiles(e, files, by) {
     const failed = [];
@@ -189,9 +189,10 @@ export class SpendDO extends DurableObject {
       const list = Array.isArray(files && files[kind]) ? files[kind] : [];
       for (const f of list) {
         const at = istNow();
+        if (f.key && e.files.some((x) => x.key === f.key)) continue;          // a retried upload of a file that already arrived
         try {
-          const url = await this.bridge('saveFile', [f, 'Spend ' + e.id + ' ' + kind]);
-          e.files.push({ k: kind, u: url, n: f.name, at });
+          const url = await this.bridge('saveFile', [{ name: f.name, mime: f.mime, data: f.data }, 'Spend ' + e.id + ' ' + kind]);
+          e.files.push({ k: kind, u: url, n: f.name, at, key: f.key || undefined });
         } catch (x) { failed.push(f.name); }
       }
     }
@@ -219,9 +220,11 @@ export class SpendDO extends DurableObject {
   async add(me, b, heads) {
     const dayKey = 'dl:' + me.mobile + ':' + todayIST(), used = this.get(dayKey, 0);
     if (used >= DAY_LIMIT) throw err('That is a lot of entries for one day. Please try again tomorrow.');
+    const cid = clean(b.cid, 40).replace(/[^\w-]/g, '');
+    if (cid) { const same = this.mine(me.mobile).filter((x) => x.cid === cid)[0]; if (same) return { entry: this.pub(same), failedFiles: [] }; }   // the page re-sent the same submission (slow network)
     const f = this.readFields(b.entry || {}, heads);
     const files = this.prepFiles(b.files, 0);
-    const nFiles = files.receipt.length + files.bill.length + files.other.length;
+    const nFiles = files.receipt.length + files.bill.length + files.other.length + Math.min(14, Math.max(0, Math.floor(Number(b.expect) || 0)));   // 'expect' = files the page will upload right after
     if (f.flow === 2) {
       if (f.paidBy === 'ME' && f.mode !== 'CASH' && !nFiles) throw err('Please upload the payment receipt (a screenshot of the payment). If you paid in cash, choose Cash.');
       if (f.paidBy === 'PENDING' && !nFiles && !f.supplier.name) throw err('Please upload the supplier quote / bill, or tell us who the supplier is.');
@@ -232,7 +235,7 @@ export class SpendDO extends DurableObject {
       if (dup) return { duplicate: { id: dup.id, amount: dup.amount, date: dup.date, headName: dup.headName } };
     }
     const no = this.get('seq', 0) + 1; this.put('seq', no); this.put(dayKey, used + 1);
-    const e = Object.assign({ id: 'SP-' + pad(no, 4), no, createdAt: istNow(), by: { name: me.name, mobile: me.mobile }, status: 'REGISTERED', files: [], history: [] }, f);
+    const e = Object.assign({ id: 'SP-' + pad(no, 4), no, createdAt: istNow(), by: { name: me.name, mobile: me.mobile }, status: 'REGISTERED', files: [], history: [] }, cid ? { cid } : {}, f);
     this.hist(e, me.name, 'REGISTERED', '');
     this.put('e:' + e.id, e);                                                  // registered first: the entry is never lost even if a file fails to save
     const failed = await this.saveFiles(e, files, me.name);

@@ -125,3 +125,9 @@ The same Worker also serves the Food Arrangement backend at `/food`. `cloudflare
 - **Backend:** `cloudflare/src/spend.js` (`SpendDO`, route `/spend`, binding `SPEND`, migration `v5`). Files go to Drive through the existing Apps Script bridge (`BRIDGE_URL` / `BRIDGE_SECRET`).
 - **Deploy:** push to GitHub; Cloudflare rebuilds the Worker and applies migration v5. After changing `fin-core.js` run `npm run sync-core` in `cloudflare/`.
 - Access is by name + number only (by design): anyone who knows both can see that person's entries.
+
+### Spending Ledger – fast and works on weak internet
+- Photos are shrunk on the phone before anything is sent (max 1600 px, JPEG, about 100–250 KB each; PDFs up to 3 MB are sent as they are).
+- "Save & Submit" stores the expense on the phone first (IndexedDB outbox), then sends the entry and each file separately. Failed sends retry by themselves (back-off, when the internet returns, when the page is reopened). The entry id is `cid`-deduplicated and each file has a `key`, so retries never create doubles.
+- A service worker (`spend/sw.js`) keeps the page and helper scripts on the phone; the sign-in is remembered, so the form opens at once and works offline.
+- On 2G/3G/Data-saver the receipt amount is not auto-read (button "Read amount from this file" instead).
