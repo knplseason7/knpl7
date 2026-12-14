@@ -66,6 +66,8 @@ export class SpendDO extends DurableObject {
     if (fn === 'add') return await this.add(me, b, heads);
     if (fn === 'update') return await this.update(me, b, heads);
     if (fn === 'void') return this.voidIt(me, b);
+    if (fn === 'ticket') return await this.ticket(me, b);
+    if (fn === 'attach') return await this.attach(me, b);
     throw err('Bad request.');
   }
 
@@ -252,6 +254,36 @@ export class SpendDO extends DurableObject {
         return { id: e.id, amount: e.amount, date: e.date, why: 'SAME' };
     }
     return null;
+  }
+
+  /* ---- direct upload: the phone sends the file straight to Google Drive with a short-lived signed ticket, then tells us where it landed */
+  async hmac(text) {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(this.env.BRIDGE_SECRET || '')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    return [...new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(text)))].map((x) => x.toString(16).padStart(2, '0')).join('');
+  }
+  async ticket(me, b) {
+    const e = this.entry(String(b.id || ''));
+    if (!e || e.by.mobile !== me.mobile) throw err('That entry was not found under your number.');
+    if (e.status === 'VOID' || e.status === 'TOKEN_RAISED' || e.status === 'CLOSED') throw err('This entry can no longer take files.');
+    if (!this.env.BRIDGE_URL || !this.env.BRIDGE_SECRET) return { upload: '', tickets: {} };
+    const keys = (Array.isArray(b.keys) ? b.keys : []).map((k) => clean(k, 40).replace(/[^\w-]/g, '')).filter(Boolean).slice(0, 14), out = {}, exp = Date.now() + 30 * 60 * 1000;
+    for (const k of keys) { const t = [e.id, me.mobile, k, exp].join('|'); out[k] = { t, s: await this.hmac(t) }; }
+    return { upload: this.env.BRIDGE_URL, tickets: out };
+  }
+  async attach(me, b) {
+    const e = this.entry(String(b.id || ''));
+    if (!e || e.by.mobile !== me.mobile) throw err('That entry was not found under your number.');
+    if (e.status === 'VOID' || e.status === 'TOKEN_RAISED' || e.status === 'CLOSED') throw err('This entry can no longer take files.');
+    const t = String(b.ticket || ''), url = String(b.url || ''), p = t.split('|'), kind = KINDS[b.kind] ? b.kind : 'bill';
+    if (p.length !== 4 || p[0] !== e.id || p[1] !== me.mobile || !/^https:\/\/drive\.google\.com\//.test(url) || (await this.hmac('R|' + t + '|' + url)) !== String(b.rsig || '')) throw err('That upload could not be verified.');
+    if (e.files.some((x) => x.key === p[2])) return { entry: this.pub(e) };
+    if (e.files.length >= MAX_FILES) throw err('Too many files on one entry.');
+    e.files.push({ k: kind, u: url, n: clean(b.name, 80) || 'upload', at: istNow(), key: p[2] });
+    if (e.status === 'QUERY') { e.status = 'REGISTERED'; e.query = ''; }
+    if (e.status === 'READY') e.status = 'REGISTERED';
+    this.hist(e, me.name, 'UPDATED', 'file +1');
+    this.put('e:' + e.id, e);
+    return { entry: this.pub(e) };
   }
 
   async update(me, b, heads) {

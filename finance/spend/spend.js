@@ -55,6 +55,8 @@
   function viaImg(file) {
     return new Promise(function (res, rej) { var u = URL.createObjectURL(file), i = new Image(); i.onload = function () { URL.revokeObjectURL(u); res(i); }; i.onerror = function () { URL.revokeObjectURL(u); rej(new Error('That picture could not be opened. Please try a screenshot or JPG.')); }; i.src = u; });
   }
+  var WEBP = null;   // does this browser really encode WebP? (iPhone Safari silently gives PNG)
+  function canWebp() { if (WEBP === null) { try { WEBP = document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp') === 0; } catch (e) { WEBP = false; } } return WEBP; }
   function toFile(file) {
     var base = (file.name || 'photo').replace(/\.\w+$/, '');
     if (file.type === 'application/pdf') {
@@ -62,20 +64,27 @@
       return Promise.resolve({ name: file.name, mime: file.type, blob: file, url: null, size: file.size });
     }
     if (!/^image\//.test(file.type)) return Promise.reject(new Error('Please attach a photo/screenshot or a PDF.'));
+    var web = canWebp(), mime = web ? 'image/webp' : 'image/jpeg', ext = web ? '.webp' : '.jpg', GOAL = 140 * 1024;
     return decode(file).then(function (img) {
-      var w = img.width, hgt = img.height, sc = Math.min(1, 1600 / Math.max(w, hgt));
-      if (file.type === 'image/jpeg' && file.size <= 200 * 1024 && sc === 1) return { name: base + '.jpg', mime: 'image/jpeg', blob: file, url: URL.createObjectURL(file), size: file.size };   // already small
+      var w = img.width, hgt = img.height, sc = Math.min(1, 1400 / Math.max(w, hgt));
+      if (file.type === 'image/jpeg' && file.size <= 110 * 1024 && sc === 1) return { name: base + '.jpg', mime: 'image/jpeg', blob: file, url: URL.createObjectURL(file), size: file.size };   // already tiny
       var c = document.createElement('canvas'); c.width = Math.round(w * sc); c.height = Math.round(hgt * sc);
       var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); if (img.close) img.close();
-      var qs = [0.7, 0.58, 0.48], k = 0;
+      var qs = [0.62, 0.5, 0.4], k = 0;
+      function enc(q) { return new Promise(function (res) { c.toBlob(res, mime, q); }); }
       function tryQ() {
-        return toBlobP(c, qs[k]).then(function (b) {
-          if (b.size > 230 * 1024 && k < qs.length - 1) { k++; return tryQ(); }
-          if (b.size > 230 * 1024 && c.width > 900) { var c2 = document.createElement('canvas'); c2.width = Math.round(c.width * 0.75); c2.height = Math.round(c.height * 0.75); c2.getContext('2d').drawImage(c, 0, 0, c2.width, c2.height); c = c2; return toBlobP(c, 0.55); }
+        return enc(qs[k]).then(function (b) {
+          if (b.size > GOAL && k < qs.length - 1) { k++; return tryQ(); }
+          if (b.size > GOAL && c.width > 760) { var c2 = document.createElement('canvas'); c2.width = Math.round(c.width * 0.8); c2.height = Math.round(c.height * 0.8); var x2 = c2.getContext('2d'); x2.drawImage(c, 0, 0, c2.width, c2.height); c = c2; return enc(0.5).then(function (b2) { return b2.size > GOAL && c.width > 760 ? (k = 2, tryQ2()) : b2; }); }
           return b;
         });
       }
-      return tryQ().then(function (b) { return { name: base + '.jpg', mime: 'image/jpeg', blob: b, url: URL.createObjectURL(b), size: b.size }; });
+      function tryQ2() { return enc(0.45).then(function (b) { if (b.size > GOAL && c.width > 760) { var c3 = document.createElement('canvas'); c3.width = Math.round(c.width * 0.8); c3.height = Math.round(c.height * 0.8); c3.getContext('2d').drawImage(c, 0, 0, c3.width, c3.height); c = c3; return tryQ2(); } return b; }); }
+      return tryQ().then(function (b) {
+        if (b.type && b.type !== mime) { mime = b.type; ext = b.type === 'image/png' ? '.png' : '.jpg'; }
+        if (b.size >= file.size && /^image\/(jpeg|webp)$/.test(file.type)) b = file, mime = file.type;   // never make a small original bigger
+        return { name: base + ext, mime: mime, blob: b, url: URL.createObjectURL(b), size: b.size };
+      });
     });
   }
   function blobB64(b) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1]); }; r.onerror = function () { rej(new Error('Could not read the file.')); }; r.readAsDataURL(b); }); }
@@ -105,13 +114,42 @@
     else if (j.type === 'update' && !j.entryDone) p = call('update', { id: j.id, entry: j.entry }).then(function () { j.entryDone = true; persist(j); });
     return p.then(function (r) {
       if (r === 'stop') return 'stop';
-      return j.files.filter(function (f) { return !f.done && !f.fail; }).reduce(function (q, f) {
+      var todo = j.files.filter(function (f) { return !f.done && !f.fail; });
+      return ticketsFor(j, todo).then(function () { return todo; });
+    }).then(function (todo) {
+      if (todo === 'stop') return 'stop';
+      return todo.reduce(function (q, f) {
         return q.then(function () {
-          return blobB64(f.blob).then(function (b64) { var fl = {}; fl[f.kind] = [{ name: f.name, mime: f.mime, data: b64, key: f.key }]; return call('update', { id: j.id, files: fl }, 90000); })
+          return sendFile(j, f)
             .then(function () { f.done = true; persist(j); tick(); }, function (e) { if (e.net || e.code === 'SESSION') throw e; f.fail = e.message; persist(j); });
         });
       }, Promise.resolve());
     });
+  }
+  /* Direct to Drive: one call gets signed tickets, then each file goes phone -> Drive, and the backend only records where it landed.
+     If the direct road does not work (script not updated, blocked network) the file goes the old way, through the backend. */
+  function ticketsFor(j, files) {
+    j.tk = null; if (!files.length || directOff()) return Promise.resolve();
+    return call('ticket', { id: j.id, keys: files.map(function (f) { return f.key; }) }, 20000).then(function (r) { j.tk = r && r.upload ? r : null; }, function (e) { if (e.code === 'SESSION') throw e; j.tk = null; });
+  }
+  function directOff() { try { return Date.now() < Number(localStorage.getItem('knpl7_spend_nodirect') || 0); } catch (e) { return false; } }
+  function directBad() { try { localStorage.setItem('knpl7_spend_nodirect', String(Date.now() + 3600e3)); } catch (e) {} }
+  function sendFile(j, f) {
+    var tk = j.tk && j.tk.tickets[f.key];
+    var viaBackend = function () { return blobB64(f.blob).then(function (b64) { var fl = {}; fl[f.kind] = [{ name: f.name, mime: f.mime, data: b64, key: f.key }]; return call('update', { id: j.id, files: fl }, 90000); }); };
+    if (!tk) return viaBackend();
+    var up = f.up ? Promise.resolve(f.up) : blobB64(f.blob).then(function (b64) {
+      var ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, 60000) : null;
+      return fetch(j.tk.upload, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ac ? ac.signal : undefined, body: JSON.stringify({ fn: 'upload', ticket: tk.t, sig: tk.s, kind: f.kind, file: { name: f.name, mime: f.mime, data: b64 } }) })
+        .then(function (r) { return r.json(); }).then(function (r) { clearTimeout(tm); if (!r || !r.ok || !r.result) throw new Error('direct'); f.up = { t: tk.t, url: r.result.url, rsig: r.result.rsig }; persist(j); return f.up; });
+    });
+    return up.then(function (u) { return call('attach', { id: j.id, ticket: u.t, url: u.url, rsig: u.rsig, kind: f.kind, name: f.name }, 30000); })
+      .catch(function (e) {
+        if (e && e.code === 'SESSION') throw e;
+        if (e && e.net) throw e;                          // the backend itself is not reachable: wait for the internet
+        if (f.up) { f.up = null; }                        // it was saved but not accepted: do it the safe way
+        directBad(); return viaBackend();
+      });
   }
   function tick() { barDraw(); if (S.done) render(true); }
   function syncAll(force) {

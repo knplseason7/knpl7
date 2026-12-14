@@ -30,6 +30,7 @@ function doPost(e) {
   try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
   catch (err) { return json_({ ok: false, error: 'Bad request.' }); }
   var fn = String(body.fn || ''), args = Array.isArray(body.args) ? body.args : [];
+  if (fn === 'upload') return json_(upload_(body));   // a volunteer's phone sends a receipt straight to Drive (signed ticket from the Cloudflare backend)
   if (fn === 'bridge') return json_(bridge_(args));   // used by the Cloudflare backend for the few things that stay on Google
   if (fn === 'ping') return json_({ ok: true, result: FinCore.handle(null, ctx_(), 'ping', []) });
   var store = new SheetStore_(), ctx = ctx_();
@@ -102,6 +103,24 @@ function bridge_(args) {
   if (!f) return { ok: false, error: 'Unknown call.' };
   try { return { ok: true, result: f(args[2] || []) }; }
   catch (e) { return { ok: false, error: e && e.user ? e.message : 'Server error: ' + (e && e.message ? e.message : e) }; }
+}
+
+/** Direct upload from the Spending Ledger page. The ticket is signed by the Cloudflare backend with BRIDGE_SECRET
+ *  (ticket = 'SP-0001|mobile|fileKey|expiryMs'); the answer carries a signature the backend checks before it records the file. */
+function hmacHex_(text, key) {
+  return Utilities.computeHmacSha256Signature(text, key).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+}
+function upload_(body) {
+  var secret = PropertiesService.getScriptProperties().getProperty('BRIDGE_SECRET');
+  var t = String(body.ticket || ''), f = body.file || {}, parts = t.split('|');
+  if (!secret || parts.length !== 4 || hmacHex_(t, secret) !== String(body.sig || '')) return { ok: false, error: 'Not allowed.' };
+  if (Number(parts[3]) < Date.now()) return { ok: false, error: 'This upload link expired. Please try again.' };
+  if (!f.data || !/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.mime || '')) return { ok: false, error: 'Only photos and PDFs can be uploaded.' };
+  if (f.data.length > 8 * 1024 * 1024) return { ok: false, error: 'That file is too large.' };
+  try {
+    var url = saveFile_(f, 'Spend ' + parts[0] + ' ' + String(body.kind || 'file').replace(/[^a-z]/gi, '').slice(0, 10));
+    return { ok: true, result: { url: url, rsig: hmacHex_('R|' + t + '|' + url, secret) } };
+  } catch (e) { return { ok: false, error: 'Drive could not save the file.' }; }
 }
 
 function json_(o, compact) { return ContentService.createTextOutput(JSON.stringify(compact ? { ok: o.ok, result: compact_(o.result) } : o)).setMimeType(ContentService.MimeType.JSON); }
