@@ -30,7 +30,7 @@
       confirm: 'To confirm the sponsorship, please contact us, or pay online through our team sponsorship link:',
       regards: 'With thanks and regards,', ownerLine: 'Team Owner, {team}',
       p2: 'Where your logo will be printed', capFinal: 'Final jersey design from the manufacturer', capDesign: 'Jersey design',
-      lgt: 'Logo positions', legend: ['Back – top, above the player number', 'Left sleeve', 'Right sleeve'],
+      lgt: 'Logo positions', sp: 'Sponsor', legend: ['Back – top, above the player number', 'Left sleeve', 'Right sleeve'],
       note: 'The marked boxes show where your logo will be printed. Positions are indicative.', back: 'Back view of the jersey', name: 'PLAYER NAME',
       foot: 'KNPL-7 · Keralam Namboodiris Premier League'
     },
@@ -52,7 +52,7 @@
       confirm: 'സ്പോൺസർഷിപ്പ് ഉറപ്പിക്കാൻ ഞങ്ങളെ ബന്ധപ്പെടുക, അല്ലെങ്കിൽ ഞങ്ങളുടെ ടീം സ്പോൺസർഷിപ്പ് ലിങ്ക് വഴി ഓൺലൈനായി അടയ്ക്കാം:',
       regards: 'നന്ദിയോടെ,', ownerLine: 'ടീം ഓണർ, {team}',
       p2: 'താങ്കളുടെ ലോഗോ പ്രിന്റ് ചെയ്യുന്ന സ്ഥലങ്ങൾ', capFinal: 'നിർമ്മാതാവ് തയ്യാറാക്കിയ ഫൈനൽ ജേഴ്സി ഡിസൈൻ', capDesign: 'ജേഴ്സി ഡിസൈൻ',
-      lgt: 'ലോഗോ സ്ഥാനങ്ങൾ', legend: ['പിൻഭാഗം – മുകളിൽ, കളിക്കാരന്റെ നമ്പറിന് മുകളിൽ', 'ഇടത് സ്ലീവ്', 'വലത് സ്ലീവ്'],
+      lgt: 'ലോഗോ സ്ഥാനങ്ങൾ', sp: 'സ്പോൺസർ', legend: ['പിൻഭാഗം – മുകളിൽ, കളിക്കാരന്റെ നമ്പറിന് മുകളിൽ', 'ഇടത് സ്ലീവ്', 'വലത് സ്ലീവ്'],
       note: 'അടയാളപ്പെടുത്തിയ ബോക്സുകളിലാണ് താങ്കളുടെ ലോഗോ പ്രിന്റ് ചെയ്യുന്നത്. സ്ഥാനം ഏകദേശമാണ്.', back: 'ജേഴ്സിയുടെ പിൻഭാഗം', name: 'PLAYER NAME',
       foot: 'KNPL-7 · Keralam Namboodiris Premier League'
     }
@@ -64,7 +64,7 @@
   /* ------------------------------------------------------------------ state */
   const key = () => 'knpl7_jsp_' + slug(S.team);
   function loadState() {
-    const d = { sponsor: '', phone: '', amount: STD_AMOUNT, lang: (typeof LANG !== 'undefined' && LANG === 'ml') ? 'ml' : 'en', rep: (S.owner && S.owner.name) || '', repPhone: '', marks: JSON.parse(JSON.stringify(DEF_MARK)), scale: 1 };
+    const d = { sponsor: '', phone: '', amount: STD_AMOUNT, lang: (typeof LANG !== 'undefined' && LANG === 'ml') ? 'ml' : 'en', rep: (S.owner && S.owner.name) || '', repPhone: '', marks: JSON.parse(JSON.stringify(DEF_MARK)), scale: 1, confirmed: false, logo: '', semail: '', saddr: '', web: '' };
     try { Object.assign(d, JSON.parse(localStorage.getItem(key()) || '{}')); } catch (e) {}
     if (!Array.isArray(d.marks) || d.marks.length !== 3) d.marks = JSON.parse(JSON.stringify(DEF_MARK));
     return d;
@@ -125,19 +125,20 @@
   }
   const JERSEY_PATH = 'M105 38 L72 52 L30 96 L52 124 L78 106 L78 232 Q150 244 222 232 L222 106 L248 124 L270 96 L228 52 L195 38 Q150 66 105 38Z';
   function badge(g, x, y, n, r) { g.save(); g.fillStyle = RED; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '800 ' + Math.round(r * 1.2) + 'px ' + fam('en'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), x, y + 1); g.restore(); }
-  function markBox(g, x, y, w, h, n, label) {
-    g.save(); g.fillStyle = 'rgba(214,50,42,.16)'; rr(g, x, y, w, h, 4); g.fill(); g.setLineDash([6, 4]); g.lineWidth = 2.2; g.strokeStyle = RED; g.stroke(); g.setLineDash([]);
-    if (label) { g.fillStyle = RED; g.font = '800 ' + Math.max(8, Math.min(12, h * 0.4)) + 'px ' + fam('en'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, x + w / 2, y + h / 2 + 1); }
+  function markBox(g, x, y, w, h, n, label, logo) {
+    g.save(); g.fillStyle = logo ? 'rgba(255,255,255,.92)' : 'rgba(214,50,42,.16)'; rr(g, x, y, w, h, 4); g.fill(); g.setLineDash([6, 4]); g.lineWidth = 2.2; g.strokeStyle = RED; g.stroke(); g.setLineDash([]);
+    if (logo) { const k = Math.min((w - 6) / logo.width, (h - 6) / logo.height), lw = logo.width * k, lh = logo.height * k; g.drawImage(logo, x + (w - lw) / 2, y + (h - lh) / 2, lw, lh); }
+    else if (label) { g.fillStyle = RED; g.font = '800 ' + Math.max(8, Math.min(12, h * 0.4)) + 'px ' + fam('en'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, x + w / 2, y + h / 2 + 1); }
     g.restore(); badge(g, x, y, n, 10);
   }
-  function jerseyBack(g, x, y, k, lang) {     // schematic back view with the three logo boxes
+  function jerseyBack(g, x, y, k, lang, logo) {     // schematic back view with the three logo boxes
     g.save(); g.translate(x, y); g.scale(k, k);
     const p = new Path2D(JERSEY_PATH); g.fillStyle = '#eef1f8'; g.fill(p); g.lineWidth = 2; g.strokeStyle = '#8d99b8'; g.stroke(p);
     g.fillStyle = '#8d99b8'; g.font = '700 9px ' + fam('en'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(DOC[lang].name, 150, 108);
     g.fillStyle = '#5b6784'; g.font = '800 56px ' + disp('en'); g.fillText('10', 150, 158);
     g.restore();
-    const m = (ax, ay, aw, ah, n, lab) => markBox(g, x + ax * k, y + ay * k, aw * k, ah * k, n, lab);
-    m(108, 62, 84, 30, 1, 'LOGO'); m(26, 84, 36, 22, 2, ''); m(238, 84, 36, 22, 3, '');
+    const m = (ax, ay, aw, ah, n, lab) => markBox(g, x + ax * k, y + ay * k, aw * k, ah * k, n, lab, logo);
+    m(108, 62, 84, 30, 1, 'LOGO'); m(26, 84, 36, 22, 2, '', logo); m(238, 84, 36, 22, 3, '', logo);
   }
 
   /* ------------------------------------------------------------------ the two pages */
@@ -145,7 +146,7 @@
     const lang = ST.lang, T = DOC[lang];
     try { await Promise.all([document.fonts.load('700 16px "Noto Sans Malayalam"', 'അ'), document.fonts.load('600 16px "Public Sans"', 'A'), document.fonts.load('800 20px "Saira Condensed"', 'K')]); } catch (e) {}
     const ds = designSrc();
-    const [knpl, tlogo, design] = await Promise.all([loadImg('a/knpl.png'), loadImg('../draft/logos/' + slug(title(S.team)) + '.png'), loadImg(ds.src)]);
+    const [knpl, tlogo, design, sl] = await Promise.all([loadImg('a/knpl.png'), loadImg('../draft/logos/' + slug(title(S.team)) + '.png'), loadImg(ds.src), ST.confirmed && ST.logo ? loadImg(ST.logo) : null]);
     const team = title(S.team), link = (typeof spoLink === 'function') ? spoLink() : '';
     const amount = Number(ST.amount) || STD_AMOUNT, words = (window.KNPLReceipt && KNPLReceipt.words) ? KNPLReceipt.words(amount) : '';
     const mk = () => { const c = document.createElement('canvas'); c.width = PW * SC; c.height = PH * SC; const g = c.getContext('2d'); g.scale(SC, SC); g.fillStyle = '#fff'; g.fillRect(0, 0, PW, PH); return { c, g }; };
@@ -159,7 +160,7 @@
       y += F(32); y = textBlock(g, T.sub, X, y, W, '700 ' + F(13) + 'px ' + fam(lang), SAFF, F(20)) + 12;
       // to / from
       const bw = (W - 16) / 2, bh = F(84);
-      [[T.to, ST.sponsor || '—', T.mob + ': ' + (cleanPhone(ST.phone) || '—'), X], [T.from, team, (ST.rep ? T.owner + ': ' + ST.rep : '') + (ST.repPhone ? ' · ' + cleanPhone(ST.repPhone) : ''), X + bw + 16]].forEach(b => {
+      [[T.to, ST.sponsor || '—', T.mob + ': ' + (cleanPhone(ST.phone) || '—') + (ST.confirmed && ST.semail ? ' · ' + ST.semail : ''), X], [T.from, team, (ST.rep ? T.owner + ': ' + ST.rep : '') + (ST.repPhone ? ' · ' + cleanPhone(ST.repPhone) : ''), X + bw + 16]].forEach(b => {
         g.fillStyle = SOFT; rr(g, b[3], y, bw, bh, 10); g.fill();
         g.font = '800 ' + F(10.5) + 'px ' + fam(lang); g.fillStyle = SAFF; g.fillText(b[0].toUpperCase(), b[3] + 14, y + F(20));
         textBlock(g, b[1], b[3] + 14, y + F(24), bw - 28, '800 ' + F(15) + 'px ' + fam(lang), INK, F(20));
@@ -203,14 +204,15 @@
       g2.fillStyle = '#fafbfe'; rr(g2, box.x, box.y, box.w, box.h, 12); g2.fill(); g2.strokeStyle = LINE; g2.lineWidth = 1.5; g2.stroke();
       const k = Math.min((box.w - 16) / design.width, (box.h - 16) / design.height), dw = design.width * k, dh = design.height * k, dx = box.x + (box.w - dw) / 2, dy = box.y + (box.h - dh) / 2;
       g2.drawImage(design, dx, dy, dw, dh);
-      ST.marks.forEach(m => { const w = m.w * dw * ST.scale, h = m.h * dh * ST.scale; markBox(g2, dx + m.x * dw - w / 2, dy + m.y * dh - h / 2, w, h, m.n, 'LOGO'); });
+      ST.marks.forEach(m => { const w = m.w * dw * ST.scale, h = m.h * dh * ST.scale; markBox(g2, dx + m.x * dw - w / 2, dy + m.y * dh - h / 2, w, h, m.n, 'LOGO', sl); });
       y2 = box.y + box.h + 20;
     }
     const ly = y2 + 4; g2.font = '800 13px ' + fam(lang); g2.fillStyle = NAVY; g2.textAlign = 'left'; g2.fillText(T.lgt, 40, ly + 10);
     let yy = ly + 26; T.legend.forEach((t, i) => { badge(g2, 52, yy + 10, i + 1, 11); yy = textBlock(g2, t, 74, yy, 380, '600 13px ' + fam(lang), INK, 21) + 8; });
     yy = textBlock(g2, T.note, 40, yy + 6, 420, '500 12px ' + fam(lang), MUTED, 19);
+    if (ST.confirmed && (ST.saddr || ST.web)) { g2.font = '700 12px ' + fam(lang); g2.fillStyle = NAVY; g2.fillText(T.sp + ': ' + (ST.sponsor || ''), 40, yy + 22); yy = textBlock(g2, [ST.saddr, ST.web].filter(Boolean).join(' · '), 40, yy + 26, 420, '500 12px ' + fam(lang), MUTED, 19); }
     const k2 = design ? 0.78 : 1.1; const jy = design ? Math.min(y2 + 6, PH - 52 - 240 * k2 - 8) : y2 + 10;
-    jerseyBack(g2, 500 + (design ? 0 : 20), jy, k2, lang);
+    jerseyBack(g2, 500 + (design ? 0 : 20), jy, k2, lang, sl);
     g2.font = '600 11px ' + fam(lang); g2.fillStyle = MUTED; g2.textAlign = 'center'; g2.fillText(T.back, 500 + 150 * k2 + (design ? 0 : 20), jy + 250 * k2 + 6); g2.textAlign = 'left';
     footer(g2, lang, 2, link);
     return [p1.c, p2.c];
@@ -289,7 +291,21 @@
       field(L('Amount for 3 years (₹)', '3 വർഷത്തേക്കുള്ള തുക (₹)'), inp('number', ST.amount, '7500', v => ST.amount = v, { min: 1, inputMode: 'numeric' }), L('Standard ₹7,500. Change only if the sponsor has agreed another amount.', 'സാധാരണ ₹7,500. Sponsor വേറെ തുക സമ്മതിച്ചാൽ മാത്രം മാറ്റുക.')),
       field(L('Your name (team representative)', 'നിങ്ങളുടെ പേര് (ടീം പ്രതിനിധി)'), inp('text', ST.rep, '', v => ST.rep = v)),
       field(L('Your mobile (shown in the document)', 'നിങ്ങളുടെ മൊബൈൽ (Document-ൽ കാണിക്കും)'), inp('tel', ST.repPhone, L('10-digit number', '10 അക്ക നമ്പർ'), v => ST.repPhone = v, { maxLength: 14, inputMode: 'numeric' })));
-    c.append(grid, el('h3', null, L('Logo positions on your jersey', 'നിങ്ങളുടെ ജേഴ്സിയിലെ ലോഗോ സ്ഥാനങ്ങൾ')), markerEditor());
+    c.append(grid);
+    // after the sponsor says yes: sponsor logo and details
+    const cf = el('label', 'jcf'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!ST.confirmed; cb.onchange = () => { ST.confirmed = cb.checked; save(); build(); };
+    cf.append(cb, el('span', null, L(' Sponsorship confirmed by the sponsor', ' Sponsor സ്പോൺസർഷിപ്പ് ഉറപ്പിച്ചു')));
+    c.append(cf);
+    if (ST.confirmed) {
+      const bx = el('div', 'jconf'); bx.append(el('p', 'small', L('Add the sponsor\'s logo and details. The logo will appear inside the marked boxes on the jersey design in the PDF, ready to send to the manufacturer.', 'Sponsor-ന്റെ ലോഗോയും വിവരങ്ങളും ചേർക്കുക. PDF-ലെ ജേഴ്സി ഡിസൈനിൽ അടയാളപ്പെടുത്തിയ ബോക്സുകളിൽ ലോഗോ കാണാം; നിർമ്മാതാവിന് അയക്കാം.')));
+      const fi = el('input'); fi.type = 'file'; fi.accept = 'image/*';
+      const pv = el('img', 'jlogo'); if (ST.logo) pv.src = ST.logo; else pv.hidden = true;
+      fi.onchange = async () => { const f = fi.files[0]; if (!f) return; const u = URL.createObjectURL(f), im = await loadImg(u); URL.revokeObjectURL(u); if (!im) return; const k = Math.min(1, 500 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); ST.logo = cv.toDataURL('image/png'); save(); build(); };
+      const g2 = el('div', 'jgrid'); g2.append(field(L('Sponsor logo', 'Sponsor ലോഗോ'), fi), field(L('Sponsor email', 'Sponsor ഇമെയിൽ'), inp('email', ST.semail, '', v => ST.semail = v)),
+        field(L('Address', 'വിലാസം'), inp('text', ST.saddr, '', v => ST.saddr = v)), field(L('Website', 'വെബ്സൈറ്റ്'), inp('text', ST.web, '', v => ST.web = v)));
+      bx.append(g2, pv); c.append(bx);
+    }
+    c.append(el('h3', null, L('Logo positions on your jersey', 'നിങ്ങളുടെ ജേഴ്സിയിലെ ലോഗോ സ്ഥാനങ്ങൾ')), markerEditor());
     const msg = el('div', 'msg'), bar = el('div', 'jbtns');
     const mkBtn = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'button'; b.onclick = async () => { const e = valid(); if (e) { msg.className = 'msg err'; msg.textContent = e; return; } msg.className = 'msg'; msg.textContent = ''; b.disabled = true; try { await fn(); } catch (x) { msg.className = 'msg err'; msg.textContent = L('Could not make the document: ', 'Document ഉണ്ടാക്കാൻ കഴിഞ്ഞില്ല: ') + (x && x.message || x); } b.disabled = false; }; return b; };
     bar.append(mkBtn('btn', L('👁 Preview', '👁 Preview'), preview), mkBtn('btn ok', L('⬇ Download PDF', '⬇ PDF ഡൗൺലോഡ്'), () => deliver(false)));
@@ -324,6 +340,7 @@
   #jspCard .jbox{position:absolute;transform:translate(-50%,-50%);border:2px dashed #d6322a;background:rgba(214,50,42,.16);border-radius:4px;cursor:grab;touch-action:none;display:flex;align-items:center;justify-content:center;min-width:26px;min-height:18px}
   #jspCard .jbox.on{cursor:grabbing;background:rgba(214,50,42,.3)}#jspCard .jl{font:800 10px sans-serif;color:#d6322a;pointer-events:none}
   #jspCard .jn{position:absolute;left:-9px;top:-9px;width:20px;height:20px;border-radius:50%;background:#d6322a;color:#fff;font:800 12px/20px sans-serif;text-align:center;pointer-events:none}
+  #jspCard .jcf{display:flex;gap:8px;align-items:center;margin:12px 0;font-weight:700}#jspCard .jlogo{max-height:70px;max-width:100%;border:1.5px solid #d9dfec;border-radius:8px;padding:4px;background:#fff}
   #jspCard .jsz{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}#jspCard .jbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}#jspCard .jbtns .btn{flex:1;min-width:140px}
   @media (max-width:560px){#jspCard .jgrid{grid-template-columns:1fr}}
   .jov{position:fixed;inset:0;z-index:9999;background:#e9edf5;display:flex;flex-direction:column}.jtop{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;background:#fff;border-bottom:1.5px solid #d9dfec}
