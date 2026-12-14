@@ -234,12 +234,25 @@
   /* Spending Ledger entries → one expense order (token) for the person who paid */
   function spendToToken(list, done) {
     var who = {}; list.forEach(function (e) { who[e.by.mobile] = e.by; });
-    if (Object.keys(who).length > 1) { alert('Please select the entries of one person at a time – the expense token reimburses one person.'); return; }
+    var kinds = {}; list.forEach(function (e) { kinds[e.paidBy === 'PENDING' ? 'P' : 'M'] = 1; });
+    if (Object.keys(kinds).length > 1) { alert('Please do not mix "I paid" entries with "Payment pending" entries in one token – raise them separately.'); return; }
+    var pending = !!kinds.P, sup = {}; if (pending) list.forEach(function (e) { sup[((e.supplier && e.supplier.name) || e.paidTo || '').toLowerCase()] = 1; });
+    if (!pending && Object.keys(who).length > 1) { alert('Please select the entries of one person at a time – the expense token reimburses one person.'); return; }
+    if (pending && Object.keys(sup).length > 1) { alert('Please select the entries of one supplier at a time.'); return; }
     var p = list[0].by, heads = {}; list.forEach(function (e) { if (e.head !== 'UNKNOWN') heads[e.head] = 1; });
     var hk = Object.keys(heads), total = list.reduce(function (s, e) { return s + e.amount; }, 0), ids = list.map(function (e) { return e.id; });
-    var desc = list.map(function (e) { return e.id + ' · ' + dmy(e.date) + ' · ' + money(e.amount) + (e.paidTo ? ' · paid to ' + e.paidTo : '') + (e.purpose || e.note ? ' · ' + (e.purpose || e.note) : '') + (e.informedBy ? ' · asked by ' + e.informedBy : ''); }).join('\n');
-    expenseForm(null, { head: hk.length === 1 ? hk[0] : '', title: 'Reimbursement to ' + p.name + ' – ' + ids.join(', '), description: 'Paid by ' + p.name + ' on behalf of KNPL:\n' + desc, payee: p.name, amount: total, payMethod: 'UPI', phone: p.mobile,
-      spend: { ids: ids, list: list, done: done } });
+    var desc = list.map(function (e) { return e.id + ' · ' + dmy(e.date) + ' · ' + money(e.amount) + ' · ' + (e.category ? e.category.charAt(0) + e.category.slice(1).toLowerCase() + ' – ' : '') + (e.remarks || e.purpose || e.note || '') + (e.paidTo && !pending ? ' · paid to ' + e.paidTo : '') + (e.informedBy ? ' · asked by ' + e.informedBy : ''); }).join('\n');
+    var f = { head: hk.length === 1 ? hk[0] : '', amount: total, spend: { ids: ids, list: list, done: done } };
+    if (pending) {
+      var s0 = list.map(function (e) { return e.supplier; }).filter(function (x) { return x && (x.name || x.phone || x.upi); })[0] || {};
+      Object.assign(f, { title: 'Payment to ' + (s0.name || 'supplier') + ' – ' + ids.join(', '), description: 'Payment pending. Reported by ' + p.name + ' (' + p.mobile + '):\n' + desc + '\nBill to be in the name of ONE.', payee: s0.name || '',
+        payMethod: s0.upi || s0.phone ? 'UPI' : 'BANK', upi: s0.upi || '', phone: s0.phone || '', accName: s0.name || '' });
+    } else {
+      var po = list.map(function (e) { return e.payout; }).filter(Boolean)[0] || null;
+      Object.assign(f, { title: 'Reimbursement to ' + p.name + ' – ' + ids.join(', '), description: 'Paid by ' + p.name + ' on behalf of KNPL:\n' + desc, payee: p.name, payMethod: po && po.kind === 'BANK' ? 'BANK' : 'UPI',
+        phone: po && po.kind === 'GPAY' ? po.value : (po ? '' : p.mobile), upi: po && po.kind === 'UPI' ? po.value : '', accName: po && po.kind === 'BANK' ? po.name : p.name, accNo: po && po.kind === 'BANK' ? po.value : '', ifsc: po && po.kind === 'BANK' ? po.ifsc : '' });
+    }
+    expenseForm(null, f);
   }
   function spendOpts(compact) {
     return { compact: !!compact, token: function () { return TOKEN; }, canEdit: can('spendEdit'), onSession: function (m) { signOut(m); }, onToken: can('createExpense') && can('spendEdit') ? spendToToken : null,

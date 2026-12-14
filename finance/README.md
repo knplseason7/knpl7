@@ -120,7 +120,7 @@ The same Worker also serves the Food Arrangement backend at `/food`. `cloudflare
 
 ## Spending Ledger (individual payments)
 
-- **Public page (no login):** `finance/spend/` – a volunteer enters name + mobile, then registers a payment (amount, date, UPI/Bank/Card/Cash, head or UNKNOWN with "who asked / purpose"), uploads the payment receipt, supplier quote/bill (amount read by in-browser OCR), WhatsApp screenshots or handwritten bills. Bills can be added later from "My entries". Entries are never deleted – only cancelled (VOID).
+- **Public page (no login):** `finance/spend/` – a 6-step wizard: name + mobile → upload receipts/bills (amount, date and UPI ref are read in the browser) → check details → category (Auction / Tournament / Other) + remarks → "I paid" (GPay / UPI / bank details to be paid back) or "Payment pending" (supplier details + a prefilled WhatsApp message asking for account details and a bill in the name of ONE – set in `config.js` `BILL_TO`) → submit. Heads are assigned by the committee. Entries are never deleted – only cancelled (VOID).
 - **Committee tab:** Finance Desk → **Spending** (view: Admin, Fin-Ops, Exp-Approve, Exp-Create, Pay, Viewer; edit: Admin, Fin-Ops, Exp-Approve, Exp-Create). Assign the head, ask a query, mark READY, filter, export CSV. "Generate expense token" is the next step.
 - **Backend:** `cloudflare/src/spend.js` (`SpendDO`, route `/spend`, binding `SPEND`, migration `v5`). Files go to Drive through the existing Apps Script bridge (`BRIDGE_URL` / `BRIDGE_SECRET`).
 - **Deploy:** push to GitHub; Cloudflare rebuilds the Worker and applies migration v5. After changing `fin-core.js` run `npm run sync-core` in `cloudflare/`.

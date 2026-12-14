@@ -7,8 +7,9 @@ import { DurableObject } from 'cloudflare:workers';
 const MODES = { UPI: 'UPI / GPay / PhonePe', BANK: 'Bank transfer', CARD: 'Card', CASH: 'Cash' };
 const STATUS = { REGISTERED: 'Registered', QUERY: 'More details needed', READY: 'Ready for expense token', TOKEN_RAISED: 'Expense token raised', CLOSED: 'Closed', VOID: 'Cancelled by the person' };
 const ADMIN_STATUS = { REGISTERED: 1, QUERY: 1, READY: 1, TOKEN_RAISED: 1, CLOSED: 1 };
-const KINDS = { receipt: 3, bill: 4, other: 6 };
-const MAX_FILES = 10;
+const KINDS = { receipt: 8, bill: 8, other: 6 };
+const CATS = { AUCTION: 'Auction', TOURNAMENT: 'Tournament', OTHER: 'Other' };
+const MAX_FILES = 16;
 const MAX_B64 = 8 * 1024 * 1024;       // ~6 MB file (the page shrinks photos to a few hundred KB first)
 const MAX_AMOUNT = 5000000;
 const DAY_LIMIT = 40;                  // entries per mobile per day
@@ -107,7 +108,51 @@ export class SpendDO extends DurableObject {
     if (!h) throw err('Please choose a head, or choose UNKNOWN.');
     return { code: h.code, name: h.name };
   }
+  /* the simple step-by-step page (flow 2): category + remarks instead of a head, paid-by-me / payment-pending, payout or supplier details */
+  readPayout(p) {
+    p = p || {}; const kind = String(p.kind || '').toUpperCase();
+    if (kind === 'GPAY') { const m = mobile10(p.value); if (!/^[6-9]\d{9}$/.test(m)) throw err('Please give the 10-digit GPay / PhonePe number where KNPL should send your money.'); return { kind, value: m, name: clean(p.name, 60) }; }
+    if (kind === 'UPI') { const u = clean(p.value, 60).toLowerCase().replace(/\s/g, ''); if (!/^[a-z0-9._-]{2,}@[a-z0-9.-]{2,}$/.test(u)) throw err('That UPI ID does not look right. It looks like name@bank.'); return { kind, value: u, name: clean(p.name, 60) }; }
+    if (kind === 'BANK') {
+      const ac = String(p.value || '').replace(/\D/g, ''), ifsc = clean(p.ifsc, 11).toUpperCase().replace(/\s/g, '');
+      if (ac.length < 6 || ac.length > 20) throw err('Please check the bank account number.');
+      if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)) throw err('Please check the IFSC code (11 letters/numbers, for example CNRB0007457).');
+      if (clean(p.name, 60).length < 2) throw err('Please give the name on the bank account.');
+      return { kind, value: ac, ifsc, name: clean(p.name, 60) };
+    }
+    throw err('Please tell us where KNPL should send your money (GPay number, UPI ID or bank account).');
+  }
+  readFields2(d) {
+    const o = { flow: 2 };
+    const date = clean(d.date, 10); if (!validDate(date)) throw err('Please check the date.');
+    if (date > todayIST()) throw err('The date cannot be in the future.');
+    if (date < new Date(Date.now() - 400 * 86400000).toISOString().slice(0, 10)) throw err('That date is too old.');
+    o.date = date;
+    const amount = r2(d.amount); if (!(amount > 0)) throw err('Please type the total amount.'); if (amount > MAX_AMOUNT) throw err('That amount looks too large. Please check it.');
+    o.amount = amount;
+    const cat = String(d.category || '').toUpperCase(); if (!CATS[cat]) throw err('Please choose Auction, Tournament or Other.');
+    o.category = cat;
+    o.remarks = clean(d.remarks, 120); if (o.remarks.length < 3) throw err('Please write what the expense was for, for example "Auction day food".');
+    o.purpose = o.remarks; o.head = 'UNKNOWN'; o.headName = 'To be assigned by the committee'; o.informedBy = clean(d.informedBy, 60);
+    const pb = String(d.paidBy || '').toUpperCase(); if (pb !== 'ME' && pb !== 'PENDING') throw err('Please choose "I paid" or "Payment pending".');
+    o.paidBy = pb;
+    if (pb === 'ME') {
+      const mode = String(d.mode || '').toUpperCase(); if (!MODES[mode]) throw err('Please choose how you paid (UPI, bank, card or cash).');
+      o.mode = mode; o.payout = this.readPayout(d.payout); o.supplier = null; o.paidTo = clean(d.paidTo, 80);
+    } else {
+      o.mode = 'PENDING'; o.payout = null;
+      const sp = d.supplier || {}, ph = mobile10(sp.phone);
+      if (ph && !/^[6-9]\d{9}$/.test(ph)) throw err('Please check the supplier phone number (10 digits).');
+      o.supplier = { name: clean(sp.name, 80), phone: ph, upi: clean(sp.upi, 60).toLowerCase().replace(/\s/g, ''), bank: clean(sp.bank, 160) };
+      o.paidTo = o.supplier.name;
+    }
+    o.note = clean(d.note, 300);
+    const ba = d.billAmount === '' || d.billAmount == null ? null : r2(d.billAmount); o.billAmount = ba && ba > 0 && ba <= MAX_AMOUNT ? ba : null; o.billNo = clean(d.billNo, 40);
+    o.docInfo = (Array.isArray(d.docInfo) ? d.docInfo : []).slice(0, 16).map((x) => ({ n: clean(x && x.n, 60), amount: r2(x && x.amount) || null, utr: clean(x && x.utr, 30), date: clean(x && x.date, 10) }));
+    return o;
+  }
   readFields(d, heads, old) {
+    if (d.flow === 2) return this.readFields2(d);
     const o = {};
     const date = clean(d.date, 10); if (!validDate(date)) throw err('Please give the date you paid.');
     if (date > todayIST()) throw err('The date cannot be in the future.');
@@ -176,8 +221,12 @@ export class SpendDO extends DurableObject {
     if (used >= DAY_LIMIT) throw err('That is a lot of entries for one day. Please try again tomorrow.');
     const f = this.readFields(b.entry || {}, heads);
     const files = this.prepFiles(b.files, 0);
-    if (f.mode !== 'CASH' && !files.receipt.length) throw err('Please attach the payment receipt (screenshot of the UPI / bank payment). If you paid in cash, choose Cash.');
-    if (f.mode === 'CASH' && !files.receipt.length && !files.bill.length && !files.other.length && !f.note && !f.purpose) throw err('For a cash payment please attach the bill, or write a short note about the payment.');
+    const nFiles = files.receipt.length + files.bill.length + files.other.length;
+    if (f.flow === 2) {
+      if (f.paidBy === 'ME' && f.mode !== 'CASH' && !nFiles) throw err('Please upload the payment receipt (a screenshot of the payment). If you paid in cash, choose Cash.');
+      if (f.paidBy === 'PENDING' && !nFiles && !f.supplier.name) throw err('Please upload the supplier quote / bill, or tell us who the supplier is.');
+    } else if (f.mode !== 'CASH' && !files.receipt.length) throw err('Please attach the payment receipt (screenshot of the UPI / bank payment). If you paid in cash, choose Cash.');
+    else if (f.mode === 'CASH' && !files.receipt.length && !files.bill.length && !files.other.length && !f.note && !f.purpose) throw err('For a cash payment please attach the bill, or write a short note about the payment.');
     if (!b.force) {                                                            // the same payment typed twice
       const dup = this.mine(me.mobile).filter((e) => e.status !== 'VOID' && e.amount === f.amount && e.date === f.date && e.mode === f.mode)[0];
       if (dup) return { duplicate: { id: dup.id, amount: dup.amount, date: dup.date, headName: dup.headName } };
@@ -201,7 +250,7 @@ export class SpendDO extends DurableObject {
     let changed = [], fieldsChanged = false;
     if (b.entry && (e.status === 'REGISTERED' || e.status === 'QUERY' || e.status === 'READY')) {
       const f = this.readFields(Object.assign({}, e, b.entry), heads);
-      ['date', 'amount', 'mode', 'head', 'headName', 'paidTo', 'note', 'informedBy', 'purpose', 'billAmount', 'billNo'].forEach((k) => { if (JSON.stringify(e[k]) !== JSON.stringify(f[k])) { changed.push(k); fieldsChanged = true; e[k] = f[k]; } });
+      ['date', 'amount', 'mode', 'head', 'headName', 'paidTo', 'note', 'informedBy', 'purpose', 'billAmount', 'billNo', 'category', 'remarks', 'paidBy', 'payout', 'supplier', 'docInfo'].forEach((k) => { if (JSON.stringify(e[k]) !== JSON.stringify(f[k])) { changed.push(k); fieldsChanged = true; e[k] = f[k]; } });
     }
     const had = e.files.length;
     const failed = await this.saveFiles(e, files, me.name);
