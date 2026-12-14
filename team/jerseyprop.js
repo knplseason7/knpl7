@@ -41,6 +41,7 @@
   }
 
   /* ------------------------------------------------------------------ document text */
+  const PAY = { name: 'ONE (Organization For Namboodiris Evolution)', no: '120040460298', ifsc: 'CNRB0007457', bank: 'Canara Bank, Pattikkad' };   // same account as the registration page
   const DOC = {
     en: {
       kicker: 'KERALAM NAMBOODIRIS PREMIER LEAGUE', season: 'Season 7 · 11–14 February 2027 · Angamaly',
@@ -53,6 +54,7 @@
         ['Number of jerseys', '30 jerseys in 3 years:\nKNPL-7 – 14 jerseys\nKNPL-8 – up to 8 jerseys\nKNPL-9 – up to 8 jerseys'],
         ['Amount to be paid', null]],
       amtNote: 'Total for all 3 seasons', terms: 'Terms',
+      pay: 'Payment details', payL: ['Account name', 'Account number', 'IFSC', 'Bank / branch'], payNote: 'Please share the payment screenshot with the team after paying.',
       termList: ['The amount above is the total for all three seasons. No further payment is needed for KNPL-8 and KNPL-9.',
         'Your logo will be printed on the team jerseys in the positions shown on the next page, for the number of jerseys given above.',
         'Please share your logo in high resolution (PNG / PDF / AI) with the team.',
@@ -75,6 +77,7 @@
         ['ജേഴ്സികളുടെ എണ്ണം', '3 വർഷത്തിൽ ആകെ 30 ജേഴ്സി:\nKNPL-7 – 14 ജേഴ്സി\nKNPL-8 – പരമാവധി 8 ജേഴ്സി\nKNPL-9 – പരമാവധി 8 ജേഴ്സി'],
         ['അടയ്ക്കേണ്ട തുക', null]],
       amtNote: 'ആകെ 3 സീസണിലേക്കും കൂടി', terms: 'വ്യവസ്ഥകൾ',
+      pay: 'പേയ്മെന്റ് വിവരങ്ങൾ', payL: ['അക്കൗണ്ട് പേര്', 'അക്കൗണ്ട് നമ്പർ', 'IFSC', 'ബാങ്ക് / ബ്രാഞ്ച്'], payNote: 'പണം അടച്ച ശേഷം പേയ്മെന്റ് സ്ക്രീൻഷോട്ട് ടീമിന് അയച്ചുതരിക.',
       termList: ['മുകളിലെ തുക മൂന്ന് സീസണുകൾക്കും കൂടിയുള്ളതാണ്. KNPL-8, KNPL-9 സീസണുകളിൽ വീണ്ടും തുക അടയ്ക്കേണ്ടതില്ല.',
         'മുകളിൽ പറഞ്ഞ എണ്ണം ജേഴ്സികളിൽ, അടുത്ത പേജിൽ കാണിച്ചിരിക്കുന്ന സ്ഥലങ്ങളിൽ താങ്കളുടെ ലോഗോ പ്രിന്റ് ചെയ്യും.',
         'താങ്കളുടെ ലോഗോ ഉയർന്ന റെസല്യൂഷനിൽ (PNG / PDF / AI) ടീമിന് അയച്ചു തരിക.',
@@ -183,7 +186,7 @@
 
     /* page 1 – drawn at a font scale that is reduced until everything fits (Malayalam runs longer) */
     let p1 = null;
-    for (const s of [1, 0.94, 0.88, 0.82, 0.76]) {
+    for (const s of [1, 0.94, 0.88, 0.82, 0.76, 0.70]) {
       p1 = mk(); const g = p1.g, F = n => Math.round(n * s * 10) / 10, X = 40, W = PW - 80;
       let y = band(g, lang, '', T.season, knpl, tlogo, true) + 26;
       g.font = '800 ' + F(30) + 'px ' + disp(lang); g.fillStyle = NAVY; g.textBaseline = 'alphabetic'; g.fillText(T.title, X, y + F(24));
@@ -218,7 +221,14 @@
       T.termList.forEach(tx => { g.fillStyle = SAFF; g.beginPath(); g.arc(X + 4, y + F(11), 2.6, 0, 7); g.fill(); y = textBlock(g, tx, X + 16, y, W - 16, '500 ' + F(12) + 'px ' + fam(lang), INK, F(18.5)) + 2; });
       y += 8; y = textBlock(g, T.confirm, X, y, W, '600 ' + F(12.5) + 'px ' + fam(lang), INK, F(19));
       if (link) y = textBlock(g, link, X, y, W, '600 ' + F(11) + 'px ' + fam('en'), '#1b5fc7', F(17));
-      y += 14; y = textBlock(g, T.regards, X, y, W, '600 ' + F(13) + 'px ' + fam(lang), INK, F(20));
+      { const rows = [[T.payL[0], PAY.name, 0, 0], [T.payL[1], PAY.no, 0, 1], [T.payL[2], PAY.ifsc, 1, 1], [T.payL[3], PAY.bank, 0, 2]], rh = F(34), bh2 = F(30) + rh * 3 + F(4);
+        y += 8; g.fillStyle = SOFT; rr(g, X, y, W, bh2, 10); g.fill();
+        g.font = '800 ' + F(10.5) + 'px ' + fam(lang); g.fillStyle = SAFF; g.fillText(T.pay.toUpperCase(), X + 14, y + F(19));
+        rows.forEach(r => { const cx = X + 14 + r[2] * (W / 2), cy = y + F(26) + r[3] * rh;
+          g.font = '600 ' + F(10.5) + 'px ' + fam(lang); g.fillStyle = MUTED; g.fillText(r[0], cx, cy + F(10));
+          g.font = '800 ' + F(12.5) + 'px ' + fam('en'); g.fillStyle = INK; g.fillText(r[1], cx, cy + F(10) + F(15)); });
+        y += bh2; y = textBlock(g, T.payNote, X, y + 2, W, '500 ' + F(11) + 'px ' + fam(lang), MUTED, F(16)); }
+      y += 10; y = textBlock(g, T.regards, X, y, W, '600 ' + F(13) + 'px ' + fam(lang), INK, F(20));
       y = textBlock(g, (ST.rep || T.owner) + (ST.repPhone ? ' · ' + cleanPhone(ST.repPhone) : ''), X, y + 2, W, '800 ' + F(14) + 'px ' + fam(lang), NAVY, F(21));
       y = textBlock(g, T.ownerLine.replace('{team}', team), X, y, W, '500 ' + F(12) + 'px ' + fam(lang), MUTED, F(18));
       footer(g, lang, 1, '');
