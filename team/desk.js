@@ -25,7 +25,7 @@ window.TX = {
  depProg:['Counted for your caution deposit refund: {a} of {b}','Caution Deposit തിരികെ ലഭിക്കാൻ കണക്കാക്കിയത്: {b}-ൽ {a}'],
  depFull:['Your full ₹15,000 caution deposit is covered. 20% of confirmed sponsorship above ₹15,000 comes back as Team Building Allowance: {a} so far.','₹15,000 Caution Deposit മുഴുവൻ തിരികെ ലഭിക്കും. ₹15,000-ന് മുകളിലുള്ള ഉറപ്പായ Sponsorship-ന്റെ 20% Team Building Allowance ആയി ലഭിക്കും: ഇതുവരെ {a}.'],
  spoNone:['No sponsorships yet. Share your team link with families, businesses and well-wishers.','ഇതുവരെ Sponsorships ഇല്ല. കുടുംബങ്ങൾ, സ്ഥാപനങ്ങൾ, അഭ്യുദയകാംക്ഷികൾ എന്നിവർക്ക് ടീം Link അയയ്ക്കുക.'],
- spoRule:['The caution deposit is refunded up to the confirmed sponsorship your team brings (max ₹15,000). A team jersey sponsorship counts as ₹2,600 (₹7,500 − 14 × ₹350).','ടീം കൊണ്ടുവരുന്ന ഉറപ്പായ Sponsorship വരെ (പരമാവധി ₹15,000) Caution Deposit തിരികെ ലഭിക്കും. Team Jersey Sponsorship ₹2,600 ആയി കണക്കാക്കും (₹7,500 − 14 × ₹350).'],
+ spoRule:['The caution deposit is refunded up to the confirmed sponsorship your team brings (max ₹15,000). A team jersey sponsorship counts as its amount − ₹4,900 (14 × ₹350); e.g. ₹7,500 counts as ₹2,600.','ടീം കൊണ്ടുവരുന്ന ഉറപ്പായ Sponsorship വരെ (പരമാവധി ₹15,000) Caution Deposit തിരികെ ലഭിക്കും. Team Jersey Sponsorship തുകയിൽ നിന്ന് ₹4,900 (14 × ₹350) കുറച്ചുള്ള തുകയാണ് കണക്കാക്കുക; ഉദാ. ₹7,500 → ₹2,600.'],
  spoFail:['Could not load the live sponsorship status. Try again later.','Live Sponsorship Status ലോഡ് ആയില്ല. പിന്നീട് ശ്രമിക്കുക.'],
  confirmed:['confirmed','ഉറപ്പായി'],underAppr:['under approval','Approval-ന്'],
  ocrHint:['Upload first – the date and transaction number are filled in for you.','ആദ്യം Upload ചെയ്യുക – തീയതിയും Transaction Number-ഉം സ്വയം പൂരിപ്പിക്കും.'],
@@ -404,6 +404,7 @@ function catWait(c) {   // "2d 14h 05m" until a scheduled category opens
   const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
   return (d ? d + 'd ' : '') + (d || h ? h + 'h ' : '') + String(m).padStart(2, '0') + 'm';
 }
+const JERSEY_FEE = 4900;   // 14 jerseys × ₹350: only the amount above this counts for the team
 const PORTAL_TEAMS = ['Devils Of Chitrakoot', 'Ayodhya Warriors', 'Spartans Of Nalanda', 'Mighty Mithilas', 'Kalinga United', 'Kurukshetra Yodhas', 'Jaguars Of Jhansi', 'Knights Of Kanchi',
   'Kombans Of Pataleeputhra', 'Kaaliyanz Of Dwaraka', 'Madhura Mavericks', 'Panchaala Panthers', 'Gandhara Giants', 'Vamos Vrindavan', 'Guardians Of Kamboja', 'Varahas Of Vijayanagara'];
 const sNorm = x => String(x || '').toUpperCase().replace(/[^A-Z]/g, '').replace(/H/g, '').replace(/D/g, 'T');
@@ -448,17 +449,29 @@ async function loadSpo() {
       d.items.forEach(i => {
         const left = Math.max(0, i.slots - i.taken);
         if (left && !i.closed) av.push({cat: c.name, key: c.key, code: i.code, name: i.name, rate: i.rate, left: left, slots: i.slots, perTeam: !!i.perTeam});
-        i.sponsors.forEach(s => all.push({cat: c.name, item: i.name, jersey: /jersey/i.test(i.name), sponsor: s.name, jerseyTeam: s.jerseyTeam, team: keyOf(s.team), value: (s.qty || 1) * i.rate, confirmed: s.confirmed}));
+        i.sponsors.forEach(s => { const jer = /jersey/i.test(i.name);   // a jersey sponsorship counts as its amount − ₹4,900 (14 × ₹350), for the team whose jersey it is
+          all.push({cat: c.name, item: i.name, jersey: jer, sponsor: s.name, jerseyTeam: s.jerseyTeam, team: keyOf(jer ? (s.jerseyTeam || s.team) : s.team), amount: (s.qty || 1) * i.rate, value: jer ? Math.max(0, i.rate - JERSEY_FEE) * (s.qty || 1) : (s.qty || 1) * i.rate, confirmed: s.confirmed}); });
       });
       ok = true;
       $('spolive').textContent = 'Live · ' + new Date(d.updated).toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit'});
     } catch (e) { $('spolive').textContent = t('spoFail'); }
   }
+  // jersey sponsors confirmed by teams in their Jersey tab (same rule as the public Sponsorship Log: one per team, the bigger amount wins)
+  try {
+    const j = await (await fetch('https://knpl7-finance-api.sobhapremierleague2020.workers.dev/jerseyprop', {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({fn: 'pubList'})})).json();
+    ((j && j.result && j.result.list) || []).forEach(x => {
+      const k = keyOf(x.team), amt = Number(x.amount) || 0; if (!k || !amt) return;
+      const have = all.filter(y => y.jersey && y.team === k), best = Math.max(0, ...have.map(y => y.amount || 0));
+      if (amt <= best) return;
+      have.forEach(y => all.splice(all.indexOf(y), 1));
+      all.push({cat: 'Jersey', item: 'Team Jersey Sponsor (Jersey tab)', jersey: true, sponsor: x.sponsor, jerseyTeam: title(k), team: k, amount: amt, value: Math.max(0, amt - JERSEY_FEE), confirmed: false});
+    });
+  } catch (e) {}
   SPO = {all: all, av: av, ok: ok}; renderSpo();
 }
 function teamTotals() {
   const T = {}; (S.sponsor.teams || []).forEach(k => T[k] = {got: 0, conf: 0, counted: 0});
-  (SPO ? SPO.all : []).forEach(x => { const r = T[x.team]; if (!r) return; r.got += x.value; if (x.confirmed) { r.conf += x.value; r.counted += x.jersey ? 2600 : x.value; } });
+  (SPO ? SPO.all : []).forEach(x => { const r = T[x.team]; if (!r) return; r.got += x.value; if (x.confirmed) { r.conf += x.value; r.counted += x.value; } });
   (S.sponsor.splits || []).forEach(sp => { [[sp.from, -1], [sp.to, 1]].forEach(([k, f]) => { const r = T[k]; if (r) { r.got += f * sp.amount; r.conf += f * sp.amount; r.counted += f * sp.amount; } }); });
   return T;
 }
