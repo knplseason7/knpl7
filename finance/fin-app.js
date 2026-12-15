@@ -281,10 +281,19 @@
     var rate = Number(D.settings.tbaRate) || 0.2, free = Number(D.settings.tbaFree) || 15000, tgt = Number(D.settings.sponsorTarget) || 0, n = (typeof TEAMS !== 'undefined' && TEAMS.length) || 16, byT = {};
     D.income.forEach(function (i) { if (i.head !== 'INC-SPONS') return; var t = i.team || '(no team)'; byT[t] = byT[t] || { ok: 0, wait: 0 }; if (i.status === 'APPROVED') byT[t].ok += i.amount; else if (toApprove(i)) byT[t].wait += i.amount; });
     function f(a) { return Math.round(Math.max(0, a - free) * rate); }
-    var earned = 0, ifAll = 0; Object.keys(byT).forEach(function (t) { earned += f(byT[t].ok); ifAll += f(byT[t].ok + byT[t].wait); });
-    return { rate: rate, free: free, f: f, byT: byT, earned: earned, ifAll: ifAll, atTarget: f(tgt) * n };
+    // credit moved between teams on the Team Desk (e.g. Ever-Rolling Trophy shares) counts for the receiving team
+    var nk = function (x) { return String(x || '').toUpperCase().replace(/[^A-Z]/g, ''); }, K = {};
+    (typeof TEAMS !== 'undefined' ? TEAMS : []).concat(Object.keys(byT)).forEach(function (t) { K[nk(t)] = t; });
+    if (typeof TDI !== 'undefined' && TDI && TDI.splits) TDI.splits.forEach(function (sp) {
+      [[sp.from, -1], [sp.to, 1]].forEach(function (z) { var k = nk(z[0]), t = K[k] || (K[k] = z[0] === 'COMMITTEE' ? 'COMMITTEE' : tdTitle(z[0])); byT[t] = byT[t] || { ok: 0, wait: 0 }; byT[t].ok += z[1] * sp.amount; });
+    });
+    // Committee head is treated as a team, but its allowance goes to the SAHAYOG fund instead of a reimbursement
+    var earned = 0, ifAll = 0, sahayog = 0, sahayogAll = 0;
+    Object.keys(byT).forEach(function (t) { if (nk(t) === 'COMMITTEE') { sahayog = f(byT[t].ok); sahayogAll = f(byT[t].ok + byT[t].wait); return; } earned += f(byT[t].ok); ifAll += f(byT[t].ok + byT[t].wait); });
+    return { rate: rate, free: free, f: f, byT: byT, earned: earned, ifAll: ifAll, sahayog: sahayog, sahayogAll: sahayogAll, atTarget: f(tgt) * n };
   }
   function vOverview(v) {
+    if (can('teamView')) tdLoad();   // Team Desk credit moves feed the Team Building Allowance
     var T = D.summary.totals, R = D.recon, me = D.me;
     v.appendChild(h('div', { class: 'grid g4', style: 'margin-bottom:12px' },
       kpi('Income received', money(T.incReceived), 'Target ' + money(T.incTarget) + ' · gap ' + money(T.incTarget - T.incReceived)),
@@ -320,7 +329,7 @@
         kpi('Actual surplus so far', money(T.netOperating), 'Income received − expenses paid'),
         kpi('Still to collect', money(Math.max(0, T.incTarget - T.incReceived)), money(T.incPending) + ' awaiting approval')),
       (function () { var B = tbaCalc(); return h('div', { class: 'grid g3', style: 'margin-top:10px' },
-        kpi('Team Building Allowance (earned so far)', money(B.earned), Math.round(B.rate * 100) + '% of each team\'s confirmed sponsorship above ' + money(B.free) + ' · ' + money(B.ifAll) + ' if all awaiting are approved'),
+        kpi('Team Building Allowance (earned so far)', money(B.earned), Math.round(B.rate * 100) + '% of each team\'s confirmed sponsorship above ' + money(B.free) + ' · ' + money(B.ifAll) + ' if all awaiting are approved' + (B.sahayogAll ? ' · Committee head ' + money(B.sahayogAll) + ' → SAHAYOG' : '')),
         kpi('Allowance if every team reaches target', money(B.atTarget), 'Budgeted in the expense heads · reimbursed on or before 25 Feb 2027'),
         kpi('Expected income (all heads)', money(consolData().t.expInc), 'Collected ' + money(T.incReceived) + ' · see the Consolidated tab')); })());
     var tb = h('table', { class: 't' }, h('tr', null, h('th', null, 'Expense head'), h('th', { class: 'num' }, 'Budget'), h('th', { class: 'num' }, 'Spent'), h('th', { class: 'num' }, 'Committed'), h('th', { style: 'min-width:140px' }, 'Utilisation'), h('th', { class: 'num' }, 'Available')));
@@ -739,7 +748,7 @@
         tot.expInc += exp; tot.colInc += r.actual; tot.awaitInc += r.pending; tot.toCollect += to;
       } else if (r.kind === 'EXPENSE') {
         if (!(r.budget || r.actual || r.committed)) return;
-        expense.push({ name: r.name, note: r.code === 'EXP-TBA' ? 'Earned so far ' + money(B.earned) + ' · ' + money(B.ifAll) + ' if all awaiting are approved' : '', budget: r.budget, paid: r.actual, committed: r.committed, available: r.available });
+        expense.push({ name: r.name, note: r.code === 'EXP-TBA' ? 'Earned so far ' + money(B.earned) + ' · ' + money(B.ifAll) + ' if all awaiting are approved' + (B.sahayogAll ? ' · Committee head ' + money(B.sahayogAll) + ' goes to SAHAYOG' : '') : r.code === 'EXP-SAHAYOG' && B.sahayogAll ? 'Includes ' + money(B.sahayogAll) + ' Team Building Allowance on the Committee head' : '', budget: r.budget, paid: r.actual, committed: r.committed, available: r.available });
         tot.budExp += r.budget; tot.paidExp += r.actual; tot.comExp += r.committed;
       }
     });
@@ -1076,10 +1085,10 @@
     // promoter teams
     var byT = {}; all.forEach(function (i) { if (!(i.status === 'APPROVED' || toApprove(i))) return; var t = i.team || '(no team)'; byT[t] = byT[t] || { ok: 0, wait: 0 }; byT[t][i.status === 'APPROVED' ? 'ok' : 'wait'] += i.amount; });
     var tt = h('table', { class: 't' }, h('tr', null, h('th', null, 'Promoter team'), h('th', { class: 'num' }, 'Confirmed'), h('th', { class: 'num' }, 'Awaiting'), h('th', { style: 'min-width:150px' }, 'Towards ' + money(tgt)), h('th', { class: 'num' }, 'Still to raise'), h('th', { class: 'num' }, 'Team Building Allowance')));
-    var BA = tbaCalc();
+    var BA = tbaCalc(); byT = BA.byT;   // includes credit moved between teams on the Team Desk
     TEAMS.slice().sort().concat(Object.keys(byT).filter(function (t) { return TEAMS.indexOf(t) < 0; })).forEach(function (t) {
       var x = byT[t] || { ok: 0, wait: 0 };
-      tt.appendChild(h('tr', null, h('td', null, t), h('td', { class: 'num' }, x.ok ? money(x.ok) : '–'), h('td', { class: 'num' }, x.wait ? money(x.wait) : '–'),
+      tt.appendChild(h('tr', null, h('td', null, t === 'COMMITTEE' ? 'Committee head (allowance → SAHAYOG)' : t), h('td', { class: 'num' }, x.ok ? money(x.ok) : '–'), h('td', { class: 'num' }, x.wait ? money(x.wait) : '–'),
         h('td', null, meter(x.ok, x.wait, tgt, t), h('div', { class: 'meterlbl' }, tgt ? Math.round((x.ok) / tgt * 100) + '% confirmed' : '')), h('td', { class: 'num', style: x.ok >= tgt ? 'color:var(--ok)' : '' }, money(Math.max(0, tgt - x.ok))), h('td', { class: 'num' }, BA.f(x.ok) ? money(BA.f(x.ok)) : '–')));
     });
     v.appendChild(h('div', { class: 'card' }, h('h3', null, 'By promoter team'), h('p', { class: 'small muted' }, 'Team Building Allowance = '+Math.round(BA.rate*100)+'% of confirmed sponsorship above '+money(BA.free)+' (estimate, reimbursed on or before 25 Feb 2027). All categories together, as booked in the portals. Credit moved between teams on the Team Desk (see Team accounts) is not included here.'), h('div', { class: 'tw' }, tt)));
@@ -1121,7 +1130,7 @@
     if (TDI_LOADING || ((TDI || TDI_ERR) && !force)) return;
     TDI_LOADING = true; TDI_ERR = '';
     api('teamDeskInfo', TOKEN).then(function (r) { TDI = r.result; D = r.data; }).catch(function (e) { if (e.code === 'SESSION') return signOut(e.message); TDI_ERR = e.message || String(e); })
-      .then(function () { TDI_LOADING = false; if (TAB === 'teams') render(); });
+      .then(function () { TDI_LOADING = false; if (TAB === 'teams' || TAB === 'overview') render(); });
   }
   function tdAct(fn) { var a = Array.prototype.slice.call(arguments); return act.apply(null, a).then(function (r) { TDI = r; render(); return r; }); }
   function vTeams(v) {
@@ -1160,7 +1169,7 @@
       h('p', { class: 'small muted' }, 'Use this when a sponsorship raised jointly is shared later – e.g. move ₹50,000 of the Ever-Rolling Trophy credit from Madhura Mavericks to another team. The money and the ledger do not change; only the team credit on the Team Desk (target, deposit, ranking) moves.' + (cedit ? '' : ' Moved with the Admin code.')),
       h('div', { class: 'tw' }, ct));
     if (cedit) {
-      var opts = teams.map(function (t) { return [t, tdTitle(t)]; });
+      var opts = teams.map(function (t) { return [t, tdTitle(t)]; }).concat([['COMMITTEE', 'Committee head (allowance → SAHAYOG)']]);
       var sS = inp({ placeholder: 'Ever-Rolling Trophy – 1/3 share' }), sA = inp({ type: 'number', min: 1 }), sF = sel(opts, teams.indexOf('MADHURA MAVERICKS') >= 0 ? 'MADHURA MAVERICKS' : teams[0]), sT = sel(opts, teams[1]), sN = inp({ placeholder: 'Committee decision of …' });
       card.appendChild(h('div', { class: 'grid g3', style: 'margin-top:12px' }, field('Sponsor / item', sS, true), field('Amount (₹)', sA, true), field('Note (why)', sN, true), field('From team', sF, true), field('To team', sT, true)));
       if (!TDI.creditReady) card.appendChild(h('div', { class: 'msg err' }, 'The Team Desk allows credit moves only with its committee admin PIN. To move credit from here, add that PIN as the script property TEAMDESK_ADMIN_PIN in the Finance Desk Apps Script (Project Settings ▸ Script properties).'));
