@@ -2,21 +2,32 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <title>KNPL-7 Live Broadcast | Broadcaster Questionnaire</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Broadcaster assessment questionnaire for the live broadcast of Kerala Namboodiris Premier League, Season 7.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="description" content="Broadcaster questionnaire for the live broadcast of Kerala Namboodiris Premier League, Season 7.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b1a38">
 <link rel="icon" href="knpl.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Public+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="form.css?v=3">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Public+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
 </head><body>
-<header class="top"><div class="wrap">
-  <img class="hlogo" src="knpl.png" alt="KNPL logo">
-  <div><div class="kick">Kerala Namboodiris Premier League &middot; Season 7</div><h1>Live Broadcast Questionnaire</h1></div>
-</div></header>
-<main class="wrap" id="root" aria-live="polite"><noscript>This form needs JavaScript. Please open it in a current browser.</noscript></main>
-<footer class="foot" id="foot">Kerala Namboodiris Premier League &middot; Your answers are confidential and used only to select the broadcaster for KNPL-7.</footer>
-<script src="config.js?v=1"></script>
-<script src="schema.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<div id="app">
+  <header class="top"><div class="in">
+    <img class="hlogo" src="knpl.png" alt="KNPL logo" width="40" height="40">
+    <div class="ttl"><div class="kick">Kerala Namboodiris Premier League &middot; Season 7</div><h1>Live Broadcast Questionnaire</h1></div>
+    <div class="meter" id="meter" hidden><b id="pct">0%</b><i><u id="pbar"></u></i><small id="cheer"></small></div>
+  </div></header>
+  <nav class="tabs" id="tabs" aria-label="Sections"><div class="in" id="tabrow"></div></nav>
+  <main id="stage" tabindex="-1" aria-live="polite"><noscript>This form needs JavaScript. Please open it in a current browser.</noscript></main>
+  <footer class="bar" id="bar"><div class="in">
+    <button type="button" class="btn sec" id="back">&larr; Back</button>
+    <div class="mid"><div class="dots" id="dots" aria-hidden="true"></div><div class="midt" id="midt"></div></div>
+    <button type="button" class="btn" id="next">Next &rarr;</button>
+  </div></footer>
+</div>
+<div class="sheetbg" id="sheetbg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="config.js?v=3"></script>
+<script src="schema.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body></html>

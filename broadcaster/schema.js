@@ -10,7 +10,7 @@
   var sections = [
   { id: 'company', short: 'Company', title: 'About your company', intro: 'Tell us who you are and who we should speak to. This takes about two minutes.',
     fields: [
-      { id: 'co_name', label: 'Registered name of your company or firm', type: 'text', required: true, placeholder: 'e.g. Wide View Stream', help: H('We use this name on the work order and all records.', 'The legal name as on your registration or GST certificate.', 'Wide View Stream Media Pvt Ltd') },
+      { id: 'co_name', label: 'Registered name of your company or firm', type: 'text', required: true, placeholder: 'e.g. Your Company Name', help: H('We use this name on the work order and all records.', 'The legal name as on your registration or GST certificate.', 'Your Company Media Pvt Ltd') },
       { id: 'co_type', label: 'Type of business', type: 'select', options: ['Proprietorship','Partnership','LLP','Private Limited','Other'], required: true, help: H('The type decides who signs the work order and how tax is handled.') },
       { id: 'co_year', label: 'Year you started', type: 'select', options: years, required: true, help: H('Shows how long you have been in the business.') },
       { id: 'co_exp', label: 'Years of live sports streaming experience', type: 'select', options: ['Less than 1 year','1 to 2 years','3 to 5 years','More than 5 years'], required: true, help: H('We want to know how long you have streamed live sport, not video work in general.', 'Count only the years you streamed live matches.') },
