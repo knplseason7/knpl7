@@ -19,6 +19,7 @@ export class JerseyPropDO extends DurableObject {
   call(b, team, who) {
     const fn = String(b.fn || '');
     if (fn === 'get') return { rec: this.rec(team) };
+    if (fn === 'pubList') return { list: this.sql.exec('SELECT v FROM p ORDER BY team').toArray().map((r) => JSON.parse(r.v)).filter((x) => x.confirmed).map((x) => ({ team: x.team, sponsor: x.sponsor, amount: x.amount, at: x.confirmedAt })) };
     if (fn === 'save') return this.save(b, team);
     if (fn === 'aList') {
       if (!who || !who.spendView) throw err('Sign in to the Finance Desk with a committee profile.', 'SESSION');

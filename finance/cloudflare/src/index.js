@@ -64,6 +64,7 @@ export default {
     if (new URL(req.url).pathname.replace(/\/+$/, '') === '/jerseyprop') {              // Jersey sponsorship proposal: team saves its sponsor + logo; committee lists them
       try {
         const jp = env.JERSEYPROP.get(env.JERSEYPROP.idFromName('knpl7'), { locationHint: 'apac' });
+        if (String(body.fn || '') === 'pubList') return reply(env, req, await jp.run(body, '', null));   // public: confirmed jersey sponsors (team, sponsor, amount) for the Sponsorship Log
         if (/^a[A-Z]/.test(String(body.fn || ''))) {
           const w = await env.FIN.get(env.FIN.idFromName('main'), { locationHint: 'apac' }).whoami(String(body.ftoken || ''));
           if (!w.ok) return reply(env, req, { ok: false, error: w.error, code: w.code || '' });
