@@ -554,6 +554,13 @@
   }
   function expenseForm(existing, prefill) {
     var e = existing || prefill || {}, payees = D.payees || [];
+    /* Bills / receipts already uploaded on the Spending Ledger travel with the token: bills first, then receipts, then others. */
+    var SP = prefill && prefill.spend ? prefill.spend : null, spFiles = [];
+    if (SP) {
+      ['bill', 'receipt', 'other'].forEach(function (k) { SP.list.forEach(function (x) { (x.files || []).forEach(function (fl) { if (fl.k === k && fl.u) spFiles.push({ id: x.id, k: k, u: fl.u, n: fl.n || k }); }); }); });
+      if (!e.invoiceNo) { var bn = SP.list.map(function (x) { return x.billNo; }).filter(Boolean); e.invoiceNo = (bn.length ? bn.join(', ') : SP.ids.join(', ')).slice(0, 40); }
+      if (!e.invoiceDate) { var dts = SP.list.map(function (x) { return String(x.date || '').slice(0, 10); }).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today(); }).sort(); if (dts.length) e.invoiceDate = dts[dts.length - 1]; }
+    }
     var heads = D.heads.filter(function (x) { return x.active && x.kind !== 'INCOME'; });
     var f = {
       head: sel([['', 'Choose…']].concat(heads.map(function (x) { return [x.code, (x.kind === 'DEPOSIT' ? 'Refund – ' : '') + x.name]; })), e.head || ''),
@@ -647,7 +654,7 @@
     var body = h('div', { class: 'steps' }, dl, spNote,
       e.status === 'QUERY' ? h('div', { class: 'note warn' }, h('b', null, 'Query from ' + (e.history || []).slice(-1).map(function (x) { return x.by; })[0] + ': '), e.remarks) : null,
       h('section', null, h('h3', null, 'Basic details'), h('div', { class: 'grid g2' }, field('Your name', f.raisedBy, true), field('Budget head', f.head, true), field('Title', f.title, true), field('Payee', f.payee, true), field('Amount (₹)', f.amount, true), field('Invoice / bill no.', f.invoiceNo, true), field('Invoice / bill date', f.invoiceDate, true)), field('Description', f.description)),
-      h('section', null, h('h3', null, 'Invoice / bill'), field(existing ? 'Replace the bill (optional)' : 'Upload the bill', f.file, !existing, 'Photo or PDF. Bank account / IFSC / UPI on the bill are read automatically.'), readBox, existing && e.invoiceFile ? h('div', { class: 'small' }, 'Current bill: ', link(e.invoiceFile, 'open ↗')) : null),
+      h('section', null, h('h3', null, 'Invoice / bill'), spFiles.length ? h('div', { class: 'note ok' }, h('b', null, '✓ ' + spFiles.length + ' file' + (spFiles.length > 1 ? 's' : '') + ' attached from the Spending Ledger: '), spFiles.map(function (x) { return [h('a', { href: x.u, target: '_blank', rel: 'noopener' }, x.id + ' ' + x.k + ' ↗'), ' ']; }), h('div', { class: 'small' }, 'Nothing more to upload. Use the box below only to replace them with a proper supplier bill.')) : null, field(existing ? 'Replace the bill (optional)' : spFiles.length ? 'Replace with another bill (optional)' : 'Upload the bill', f.file, !existing && !spFiles.length, 'Photo or PDF. Bank account / IFSC / UPI on the bill are read automatically.'), readBox, existing && e.invoiceFile ? h('div', { class: 'small' }, 'Current bill: ', link(e.invoiceFile, 'open ↗')) : null),
       h('section', null, h('h3', null, 'Payee payment details'), savedBox, rad, srcNote, bankBox, upiBox),
       h('section', null, h('h3', null, 'Budget check'), bc, expWrap),
       existing ? field('Reply to the query', f.reply) : null,
@@ -658,7 +665,12 @@
         return (file ? readFile(file) : Promise.resolve(null)).then(function (pf) {
           try { localStorage.setItem('knplfin_name', f.raisedBy.value.trim()); } catch (x0) {}
           var d = { raisedBy: f.raisedBy.value, head: f.head.value, title: f.title.value, description: f.description.value, payee: f.payee.value, invoiceNo: f.invoiceNo.value, invoiceDate: f.invoiceDate.value, amount: f.amount.value, payMethod: method,
-            accName: f.accName.value, accNo: f.accNo.value, ifsc: f.ifsc.value, bank: f.bank.value, branch: f.branch.value, upi: f.upi.value, phone: f.phone.value, detailsSource: source, explanation: f.explanation.value, invoiceFile: pf, reply: f.reply.value };
+            accName: f.accName.value, accNo: f.accNo.value, ifsc: f.ifsc.value, bank: f.bank.value, branch: f.branch.value, upi: f.upi.value, phone: f.phone.value, detailsSource: source, explanation: f.explanation.value, invoiceFile: pf || (spFiles[0] ? spFiles[0].u : null), reply: f.reply.value };
+          if (spFiles.length && !existing) {
+            var fl = 'Files from the Spending Ledger:\n' + spFiles.map(function (x) { return x.id + ' ' + x.k + ': ' + x.u; }).join('\n');
+            var base = d.description ? d.description + '\n\n' : '';
+            d.description = base.length + fl.length <= 800 ? base + fl : base + 'Bills / receipts: see Spending Ledger entries ' + SP.ids.join(', ') + '.';
+          }
           if (method === 'BANK' && source === 'MANUAL') d.accNo2 = f.accNo2.value;
           var r = liveCheck(d.head, Number(d.amount) || 0, e.id);
           if (r && r.expKind) { var ck = FinCore.checkExplanation(d.explanation, d.title + ' ' + d.description); if (!ck.ok) throw new Error('Please mention a clear and valid reason for the ' + (r.expKind === 'OVER' ? 'over-spending' : 'outbound expense') + ': ' + ck.issues.join(' ')); }
