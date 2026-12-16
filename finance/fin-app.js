@@ -514,7 +514,8 @@
   function vExpenses(v) {
     if (can('spendView') && window.FinSpend) { var sb = h('div'); v.appendChild(sb); window.FinSpend.mount(sb, spendOpts(true)); }
     var c = h('div', { class: 'card' });
-    c.appendChild(h('div', { class: 'row sp-b' }, h('h2', { style: 'margin:0' }, 'Expense orders'), can('createExpense') ? h('button', { class: 'btn sf', onclick: function () { expenseForm(); } }, '+ New expense order') : null));
+    var pdfBtn = h('button', { class: 'btn ok', title: 'Head-wise statement with every pending payment and the payee account / GPay details', onclick: function () { expensePdf(pdfBtn); } }, '⬇ Expense statement (PDF)');
+    c.appendChild(h('div', { class: 'row sp-b' }, h('h2', { style: 'margin:0' }, 'Expense orders'), h('div', { class: 'row' }, pdfBtn, can('createExpense') ? h('button', { class: 'btn sf', onclick: function () { expenseForm(); } }, '+ New expense order') : null)));
     c.appendChild(h('p', { class: 'small muted' }, 'A committee member raises the order with the bill (Expense creation code) → Finance verifies it against the budget and reviews the explanation if it is over budget or not budgeted → Admin gives a second approval for large or outbound orders → Finance pays and records the transaction.'));
     var F = EF.filter(function (f) { return !(f[0] === 'ACTION' && !(can('decideExpense') || can('pay') || is('ADMIN', 'EXP_CREATE'))) && !(f[0] === 'MINE' && !can('createExpense')); });
     c.appendChild(h('div', { class: 'chips' }, F.map(function (f) { var n = D.expenses.filter(function (x) { return expMatch(x, f[0]); }).length; return h('button', { 'aria-pressed': UI.exp === f[0] ? 'true' : 'false', onclick: function () { UI.exp = f[0]; render(); } }, f[1] + ' (' + n + ')'); })));
@@ -539,6 +540,24 @@
       h('div', { class: 'right' }, h('div', { class: 'amt' }, money(x.amount)), stPill(x.status, 'exp'), x.expKind ? h('div', null, pill(x.expKind === 'OVER' ? 'Over budget ' + money(x.overBy) : 'Outbound', 'bad')) : null),
       h('div', { class: 'acts' }, h('button', { class: 'btn sm' + (hl ? ' sf' : ''), onclick: function () { expenseView(x.id); } }, hl ? 'Open & act' : 'Open'),
         x.status === 'PAID' ? h('button', { class: 'btn ghost sm', onclick: function () { voucherDoc(x); } }, 'Voucher') : null));
+  }
+  /* Expense Statement PDF: head-wise position, payments to make now with account / GPay details, orders in approval,
+   * Spending Ledger dues and payments made – downloaded straight as a PDF file. */
+  function expensePdf(btn) {
+    if (!window.FinPdf) { toast('The PDF module did not load. Refresh the page.', true); return; }
+    var api = (CFG.API_URL || '').replace(/\/$/, '');
+    function spendList() {
+      if (!can('spendView')) return Promise.resolve({ list: null, note: 'Spending Ledger dues are not included: this profile cannot see the Spending Ledger.' });
+      if (DEMO || !api) return Promise.resolve({ list: [], note: '' });
+      return fetch(api + '/spend', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'aList', ftoken: TOKEN }) })
+        .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error || 'failed'); return { list: j.result.entries || [], note: '' }; })
+        .catch(function () { return { list: null, note: 'Spending Ledger dues are not included: the Spending Ledger could not be read just now. Download again to include them.' }; });
+    }
+    quiet(run(btn, null, function () {
+      return spendList().then(function (sp) {
+        return FinPdf.expenseStatement(D, sp.list, { mask: D.me.role === 'VIEWER', partial: !can('viewAll'), spendNote: sp.note });
+      }).then(function (r) { download(r.name, r.bytes, 'application/pdf'); return r; });
+    }, function (r) { return 'Expense statement downloaded · dues ' + money(r.totals.due); }));
   }
   function voucherDoc(x) { docPreview('Payment voucher ' + x.voucherNo, FinDocs.voucher(D, x), 'Voucher ' + String(x.voucherNo).replace(/\//g, '-')); }
   function liveCheck(head, amount, excludeId) {
@@ -969,6 +988,9 @@
         if (!FinCore.validDate(from.value) || !FinCore.validDate(to.value) || from.value > to.value) { toast('Choose a valid period.', true); return; }
         var s = FinCore.statement(D, { from: from.value, to: to.value }); docPreview('Finance statement', FinDocs.statement(D, s), 'KNPL-7 Finance Statement ' + from.value + ' to ' + to.value);
       } }, 'Generate statement')))));
+    var xb = h('button', { class: 'btn ok', onclick: function () { expensePdf(xb); } }, '⬇ Download expense statement (PDF)');
+    v.appendChild(h('div', { class: 'card' }, h('h2', null, 'Expense statement'),
+      h('p', { class: 'small muted' }, 'Head-wise budget, paid and dues; every approved payment still to be made with the payee\'s bank account / UPI / GPay number; orders awaiting approval; Spending Ledger dues not yet raised as orders; and the payments already made.'), xb));
     // ledger
     var c = h('div', { class: 'card' }), q = inp({ placeholder: 'Search ledger…', value: UI.ledQ, oninput: function () { UI.ledQ = q.value; draw(); } });
     var hs = sel([['', 'All heads']].concat(D.heads.map(function (x) { return [x.code, x.name]; })), UI.ledHead, { style: 'width:auto', onchange: function (ev) { UI.ledHead = ev.target.value; draw(); } });

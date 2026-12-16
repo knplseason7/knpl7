@@ -80,6 +80,8 @@ Budget vs Actual, all over-budget / outbound payments with explanations and who 
 Statement and a certification block. It is stamped DRAFT until everything is approved and reconciled, then FINAL.
 Print or "Save as PDF" from the preview; the ledger downloads as CSV for Excel.
 
+**Expense statement (PDF)** – button on the Expenses tab and the Reports tab. Downloads a real PDF (built in the browser by `fin-pdf.js` with the vendored `vendor/pdf-lib.min.js`, no print dialog): total dues to clear; payments to make now (approved orders) with the payee's bank account / IFSC / UPI ID / GPay number; orders awaiting approval with their status; Spending Ledger dues not yet raised as orders (reimburse the person or pay the supplier); head-wise budget, paid, dues and balance; and the payments already made. The Viewer profile gets masked account numbers. The PDF uses the standard Helvetica font, so Malayalam letters in names are left out (English text prints as typed).
+
 Every action is in the **Audit trail**.
 
 ### Sponsorships (all categories)
