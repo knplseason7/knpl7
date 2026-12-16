@@ -38,6 +38,31 @@ export class GoingDO extends DurableObject {
   get(k, d) { const r = this.sql.exec('SELECT v FROM g WHERE k = ?', k).toArray()[0]; return r ? JSON.parse(r.v) : d; }
   put(k, v) { this.sql.exec('INSERT OR REPLACE INTO g (k, v) VALUES (?, ?)', k, JSON.stringify(v)); }
   del(k) { this.sql.exec('DELETE FROM g WHERE k = ?', k); }
+  /* UPI "open app" health (instance "upi-health"): donors tap "My payment failed"; after more than LIMIT different
+   * devices report, the pages stop offering the UPI app button and show only the QR / UPI ID. */
+  payfail(b, admin) {
+    const LIMIT = 5, fn = String(b.fn || 'status');
+    let st = this.get('pf', { list: [], off: false, offAt: '', resetAt: '' });
+    const now = new Date(Date.now() + 330 * 60000).toISOString().replace('T', ' ').slice(0, 16);
+    if (fn === 'fail') {
+      const dev = String(b.dev || '').replace(/[^a-z0-9]/gi, '').slice(0, 24) || 'x' + Math.random().toString(36).slice(2, 10);
+      const page = String(b.page || '').replace(/[^a-z0-9-]/gi, '').slice(0, 20);
+      const app = String(b.app || '').replace(/[^a-z0-9 ]/gi, '').slice(0, 20);
+      if (!st.list.some(x => x.dev === dev)) st.list.push({ dev, page, app, at: now });
+      if (st.list.length > 300) st.list = st.list.slice(-300);
+      if (!st.off && st.list.length > LIMIT) { st.off = true; st.offAt = now; }
+      this.put('pf', st);
+    } else if (fn === 'aReset' || fn === 'aOn' || fn === 'aOff') {
+      if (!admin) return { ok: false, error: 'Admin only.' };
+      if (fn === 'aReset') st = { list: [], off: false, offAt: '', resetAt: now };
+      if (fn === 'aOn') { st.off = false; st.offAt = ''; }
+      if (fn === 'aOff') { st.off = true; st.offAt = now; }
+      this.put('pf', st);
+    }
+    const res = { off: st.off, count: st.list.length, limit: LIMIT, offAt: st.offAt };
+    if (admin) { res.list = st.list.slice(-50); res.resetAt = st.resetAt; }
+    return { ok: true, result: res };
+  }
   people() { return this.get('roster', []); }
   resp(id) { return this.get('r:' + id, null); }
   allResp() { const o = {}; for (const r of this.sql.exec("SELECT k, v FROM g WHERE k LIKE 'r:%'").toArray()) o[r.k.slice(2)] = JSON.parse(r.v); return o; }

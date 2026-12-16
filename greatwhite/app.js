@@ -205,6 +205,26 @@
     <div class="card"><h2>Fair play</h2><p class="mut">Free to enter, no payment of any kind. No cash prizes. Prizes, if any, are gifts from the sponsor. Teams stay hidden from others until the match locks. If CricHeroes corrects a statistic, scores are recalculated before they become final.</p></div>
     <div class="card"><h2>Presented by GreatWhite</h2><p>"Go for Great." Switches, lighting, fans, switchgear, wires and cables for homes and projects.</p><a class="btn alt" href="https://great-white.in/" target="_blank" rel="noopener">Visit great-white.in</a></div>`;
   }
+  /* UPI app-button health: donors report "My payment failed"; after more than 5 different phones report,
+   * the shared counter (Finance Desk worker /payfail) switches the button off for everyone. */
+  const PF_API = 'https://knpl7-finance-api.sobhapremierleague2020.workers.dev/payfail', PF_PAGE = 'greatwhite';
+  const UPIH = { off: false, failed: false, checked: false };
+  try { UPIH.off = localStorage.getItem('knpl_upi_off') === '1'; } catch (e) { }
+  function upiHealth() {
+    if (UPIH.checked) return; UPIH.checked = true;
+    fetch(PF_API, { method: 'POST', body: JSON.stringify({ fn: 'status' }) }).then(r => r.json()).then(j => {
+      if (!j.ok) return; const off = !!j.result.off; try { localStorage.setItem('knpl_upi_off', off ? '1' : '0'); } catch (e) { }
+      if (off !== UPIH.off) { UPIH.off = off; if (VIEW === 'give') render(); }
+    }).catch(() => { });
+  }
+  function payFailed() {
+    UPIH.failed = true; render();
+    let dev = ''; try { dev = localStorage.getItem('knpl_dev') || ''; if (!dev) { dev = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('knpl_dev', dev); } } catch (e) { }
+    const ua = navigator.userAgent, app = /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : 'Other';
+    fetch(PF_API, { method: 'POST', body: JSON.stringify({ fn: 'fail', page: PF_PAGE, dev, app }) }).then(r => r.json()).then(j => {
+      if (j.ok && j.result.off) { UPIH.off = true; try { localStorage.setItem('knpl_upi_off', '1'); } catch (e) { } }
+    }).catch(() => { });
+  }
   function viewGive() {
     const UPI = '339980003460298@cnrb';
     return `<div class="card"><h2>Give a little, if you wish</h2><p>Playing is free and always will be. If you like, you can give Rs. 5 to Sahayog and Rs. 5 to Farmrise, or Rs. 10 as KNPL Social Welfare for both. It is entirely voluntary. It is not a fee, it does not buy entries, and it never affects your points, rank or prizes. The money raised is used only for these two causes.</p></div>
@@ -213,9 +233,11 @@
     <div class="card"><h3>Pay in 3 easy steps</h3>
     <ol class="steps"><li>Copy the UPI ID below, or scan the QR code with any UPI app from another phone.</li><li>Open GPay, PhonePe, Paytm or any UPI app, choose <b>Pay to UPI ID</b>, and paste it.</li><li>Choose how to give, and type the matching words in the payment note or remarks, so ONE can match your payment to its cause:<br>\u2022 <b>Rs. 10</b> for both causes: note <b>KNPL Social Welfare</b><br>\u2022 <b>Rs. 5</b> to Sahayog only: note <b>Sahayog</b><br>\u2022 <b>Rs. 5</b> to Farmrise only: note <b>Farmrise</b></li></ol>
     <div class="upi"><span class="mut">UPI ID</span><b id="upiid">${UPI}</b></div>
-    <div class="give"><button class="btn" data-act="copy" data-v="${UPI}">Copy UPI ID</button><a class="btn alt" href="upi://pay?pa=${UPI}&pn=ONE&cu=INR">Open my UPI app</a></div>
+    <div class="give"><button class="btn" data-act="copy" data-v="${UPI}">Copy UPI ID</button>${UPIH.off ? '' : `<a class="btn alt" href="upi://pay?pa=${UPI}&pn=ONE&cu=INR">Open my UPI app</a>`}</div>
+    ${UPIH.off ? '' : UPIH.failed ? `<div class="pfail" role="status"><b>Sorry for the trouble.</b> Please use the other way: tap <b>Copy UPI ID</b> above, open GPay / PhonePe / Paytm, choose <b>Pay to UPI ID</b> and paste it. Or scan the QR below from another phone, or use the bank details. These always work.<span class="ml">UPI ID copy ചെയ്ത് UPI app-ൽ "Pay to UPI ID"-ൽ paste ചെയ്ത് pay ചെയ്യുക, അല്ലെങ്കിൽ QR scan ചെയ്യുക.</span></div>`
+      : `<p class="pf"><button class="linkish" data-act="payfail">My payment failed</button></p>`}
     <div class="qr"><img src="assets/one-upi-qr.png" alt="UPI QR code for ONE" width="200" height="200"><p class="mut">Scan with any UPI app. Pay Rs. 10 with the note KNPL Social Welfare to support both causes.</p></div>
-    <p class="mut" style="font-size:.88rem">Payee: ONE (Organization For Namboodiris Evolution) \u00b7 Canara Bank, Pattikkad. Both causes are collected through ONE. If the &quot;Open my UPI app&quot; button does not work on your phone, just copy the UPI ID or scan the QR. That always works.</p></div>
+    <p class="mut" style="font-size:.88rem">Payee: ONE (Organization For Namboodiris Evolution) \u00b7 Canara Bank, Pattikkad. Both causes are collected through ONE. ${UPIH.off ? 'Copy the UPI ID or scan the QR. That always works.' : 'If the &quot;Open my UPI app&quot; button does not work, tap &quot;My payment failed&quot; and use the UPI ID or QR. That always works.'}</p></div>
     <div class="card"><h3>Prefer a bank transfer?</h3><p class="mut">A/c name ONE (Organization For Namboodiris Evolution) \u00b7 Canara Bank, Pattikkad branch</p><div class="give"><button class="btn alt" data-act="copy" data-v="120040460298">Copy account number</button><button class="btn alt" data-act="copy" data-v="CNRB0007457">Copy IFSC</button></div></div>`;
   }
   const stageLabel = id => (KE.STAGES.find(s => s.id === id) || { label: id }).label;
@@ -250,7 +272,8 @@
   });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
-    if (a === 'tab') { VIEW = b.dataset.v; OPEN = null; BUILD = null; render(); window.scrollTo(0, 0); }
+    if (a === 'tab') { VIEW = b.dataset.v; OPEN = null; BUILD = null; if (VIEW === 'give') upiHealth(); render(); window.scrollTo(0, 0); }
+    else if (a === 'payfail') payFailed();
     else if (a === 'filter') { FILTER = b.dataset.f; render(); }
     else if (a === 'toggle') { const n = +b.dataset.m; OPEN = OPEN === n ? null : n; render(); }
     else if (a === 'build') { const n = +b.dataset.m, m = S.st.matches.find(x => x.no === n); if (mstate(m) !== 'open') return; const p = S.picks.m[n] || {}; BUILD = { no: n, xi: (p.xi || []).slice(), c: p.c || null, f: 'all' }; render(); window.scrollTo(0, 0); }

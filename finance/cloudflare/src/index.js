@@ -77,6 +77,17 @@ export default {
         return reply(env, req, await jp.run(body, String(td.result.team), null));
       } catch (e) { return reply(env, req, { ok: false, error: 'Server busy – please try again.' }); }
     }
+    if (new URL(req.url).pathname.replace(/\/+$/, '') === '/payfail') {                   // UPI app-button health for the Dream XI donation tab (counter in a GoingDO instance)
+      try {
+        let admin = false;
+        if (/^a[A-Z]/.test(String(body.fn || ''))) {
+          const w = await env.FIN.get(env.FIN.idFromName('main'), { locationHint: 'apac' }).whoami(String(body.ftoken || ''));
+          if (!w.ok) return reply(env, req, { ok: false, error: w.error, code: w.code || '' });
+          admin = w.result && w.result.role === 'ADMIN';
+        }
+        return reply(env, req, await env.GOING.get(env.GOING.idFromName('upi-health'), { locationHint: 'apac' }).payfail(body, admin));
+      } catch (e) { return reply(env, req, { ok: false, error: 'Server busy – please try again.' }); }
+    }
     if (new URL(req.url).pathname.replace(/\/+$/, '') === '/going') {                     // KNPL-7 Auction Pass (own Durable Object)
       try { return reply(env, req, await env.GOING.get(env.GOING.idFromName('knpl7'), { locationHint: 'apac' }).run(body)); }
       catch (e) { return reply(env, req, { ok: false, error: 'Server busy – please try again.' }, 200); }

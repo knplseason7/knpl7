@@ -559,6 +559,25 @@
       }).then(function (r) { download(r.name, r.bytes, 'application/pdf'); return r; });
     }, function (r) { return 'Expense statement downloaded · dues ' + money(r.totals.due); }));
   }
+  /* Dream XI donation tab: "Open my UPI app" button health (donors tap "My payment failed"; > 5 phones = button off for all) */
+  function upiHealthCard() {
+    var api = (CFG.API_URL || '').replace(/\/$/, '') + '/payfail', box = h('div', { class: 'small muted' }, 'Checking…');
+    function call(fn) {
+      return fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, ftoken: TOKEN }) })
+        .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error || 'failed'); show(j.result); })
+        .catch(function (e) { box.textContent = 'Could not read: ' + e.message; });
+    }
+    function show(r) {
+      box.innerHTML = '';
+      box.appendChild(h('p', null, h('b', null, r.off ? 'UPI app button is OFF' : 'UPI app button is ON'), ' · ' + r.count + ' phone(s) reported "My payment failed" (switches off after ' + r.limit + ')' + (r.offAt ? ' · off since ' + r.offAt : '')));
+      (r.list || []).slice(-10).reverse().forEach(function (x) { box.appendChild(h('div', null, x.at + ' · ' + x.page + ' · ' + x.app)); });
+      box.appendChild(h('div', { class: 'row', style: 'margin-top:8px' },
+        h('button', { class: 'btn', onclick: function () { call(r.off ? 'aOn' : 'aOff'); } }, r.off ? 'Turn the button back on' : 'Turn the button off now'),
+        h('button', { class: 'btn', onclick: function () { if (confirm('Clear all failure reports and turn the button on?')) call('aReset'); } }, 'Reset count')));
+    }
+    call('aStatus');
+    return h('div', { class: 'card' }, h('h2', null, 'Dream XI · UPI app button'), box);
+  }
   function voucherDoc(x) { docPreview('Payment voucher ' + x.voucherNo, FinDocs.voucher(D, x), 'Voucher ' + String(x.voucherNo).replace(/\//g, '-')); }
   function liveCheck(head, amount, excludeId) {
     var r = D.summary.heads.filter(function (k) { return k.code === head; })[0], ex = excludeId ? D.expenses.filter(function (e) { return e.id === excludeId; })[0] : null;
@@ -988,6 +1007,7 @@
         if (!FinCore.validDate(from.value) || !FinCore.validDate(to.value) || from.value > to.value) { toast('Choose a valid period.', true); return; }
         var s = FinCore.statement(D, { from: from.value, to: to.value }); docPreview('Finance statement', FinDocs.statement(D, s), 'KNPL-7 Finance Statement ' + from.value + ' to ' + to.value);
       } }, 'Generate statement')))));
+    if (D.me.role === 'ADMIN' && !DEMO) v.appendChild(upiHealthCard());
     var xb = h('button', { class: 'btn ok', onclick: function () { expensePdf(xb); } }, '⬇ Download expense statement (PDF)');
     v.appendChild(h('div', { class: 'card' }, h('h2', null, 'Expense statement'),
       h('p', { class: 'small muted' }, 'Head-wise budget, paid and dues; every approved payment still to be made with the payee\'s bank account / UPI / GPay number; orders awaiting approval; Spending Ledger dues not yet raised as orders; and the payments already made.'), xb));
