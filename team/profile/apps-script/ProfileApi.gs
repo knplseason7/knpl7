@@ -43,7 +43,7 @@ function doPost(e) {
   var out;
   try {
     var b = JSON.parse((e && e.postData && e.postData.contents) || '{}'), fn = String(b.fn || ''), a = b.args || {};
-    var map = {list: list_, open: open_, save: save_, teamStatus: teamStatus_, awardsExport: awardsExport_};
+    var map = {list: list_, open: open_, save: save_, teamStatus: teamStatus_};
     if (!map[fn]) fail_('Unknown request.', 'അജ്ഞാത അഭ്യർത്ഥന.');
     out = {ok: true, result: map[fn](a)};
   } catch (err) {
@@ -294,40 +294,4 @@ function rebuildSummary() {                                // per-team progress 
   var rows = [['Team', 'Players', 'Done', 'Pending', 'Pending players']];
   Object.keys(by).sort().forEach(function (t) { var d = by[t].filter(function (p) { return p.done; }).length; rows.push([t, by[t].length, d, by[t].length - d, by[t].filter(function (p) { return !p.done; }).map(function (p) { return p.name; }).join(', ')]); });
   var s = ss_().getSheetByName(CFG.TAB.summary) || ss_().insertSheet(CFG.TAB.summary); s.clear(); s.getRange(1, 1, rows.length, 5).setValues(rows); s.getRange(1, 1, 1, 5).setFontWeight('bold'); s.setFrozenRows(1);
-}
-
-
-/* ---------------- TENVOX Award Engine export (server to server, needs the AWARDS_SECRET script property) ----------------
- * Gives the Award Engine, for every squad player: CricHeroes ID used in KNPL-7, year and month of birth, main and sub profession,
- * playing role, category, whether new to KNPL (no KNPL season in Player Stats > Check Details) and jersey number.
- * No phone numbers, emergency contacts or photos leave the sheet. Without the secret the call is refused. */
-function awardsExport_(a) {
-  var want = prop_('AWARDS_SECRET', '');
-  if (!want || String(a.secret || '') !== want) fail_('Not allowed.', 'അനുമതിയില്ല.');
-  var pf = profileRows_().map;
-  var monthOf = function (v) {
-    if (v instanceof Date) return v.getFullYear() < 1901 ? v.getDate() : v.getMonth() + 1;   // a month typed as 9 but shown as a date (9 Jan 1900)
-    var t = String(v == null ? '' : v).trim(), m = t.match(/^(\d{1,2})$/); if (m) return +m[1];
-    var d = t.match(/^(\d{1,2})\s+jan\s+1900/i); if (d) return +d[1];
-    var names = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], i = names.indexOf(t.slice(0, 3).toLowerCase());
-    return i >= 0 ? i + 1 : '';
-  };
-  var raw = {}; var ps = profileTab_(); if (ps.getLastRow() > 1) ps.getRange(2, 1, ps.getLastRow() - 1, PROFILE_HEAD.length).getValues().forEach(function (r) { var id = id4_(r[0]); if (id) raw[id] = r; });
-  var stats = {}; try { var st = read_(CFG.TAB.stats), sI = col_(st.head, 'KNPL ID'), sC = col_(st.head, 'Check Details'), sU = col_(st.head, 'CricHeroes IDs Used', true);
-    st.rows.forEach(function (r) { var id = id4_(r[sI]); if (id) stats[id] = {seasons: (String(r[sC]).match(/KNPL-\d+/gi) || []), ch: sU >= 0 ? parseIds_(r[sU]) : []}; }); } catch (e) {}
-  var cat = {}; try { var ap = read_('Final Auction Pool (Frozen 22-11-2026)'), aI = col_(ap.head, 'Reg ID'), aC = col_(ap.head, 'Category');
-    ap.rows.forEach(function (r) { var id = id4_(r[aI]); if (id) cat[id] = String(r[aC]).trim(); }); } catch (e) {}
-  try { var dr = read_('Final Draft (Frozen 27-11-2026)'), dP = col_(dr.head, 'Drafted Players (name | category | SR | draft point | draft price)');
-    dr.rows.forEach(function (r) { String(r[dP]).split('\n').forEach(function (l) { var m = l.match(/KNPL7-(\d{4})[^|]*\|\s*([^|]+)\|/); if (m && !cat[m[1]]) cat[m[1]] = m[2].trim(); }); }); } catch (e) {}
-  var jer = {}; try { var jd = read_(CFG.TAB.jersey), jI = col_(jd.head, 'Reg ID'), jN = col_(jd.head, 'Number');
-    jd.rows.forEach(function (r) { var id = id4_(r[jI]); if (id && String(r[jN]).trim()) jer[id] = String(r[jN]).trim(); }); } catch (e) {}
-  var out = squad_().map(function (p) {
-    var v = (pf[p.id] || {}).vals || [], r = raw[p.id] || [], st = stats[p.id] || {seasons: [], ch: []};
-    var main = String(v[4] || ''), mainO = String(v[5] || ''), sub = String(v[6] || ''), subO = String(v[7] || '');
-    return {reg: p.id, name: p.name, team: p.team, ch: String(v[8] || '').trim() || (st.ch[0] || ''), chAll: st.ch,
-      yob: +v[3] || '', month: monthOf(r[26] !== undefined ? r[26] : v[26]),
-      prof: main === 'Other' ? (mainO || 'Other') : main, sub: sub === 'Other' ? (subO || 'Other') : sub,
-      role: String(v[16] || ''), cat: cat[p.id] || '', newKnpl: st.seasons.length === 0, knplSeasons: st.seasons.join(', '), jersey: jer[p.id] || ''};
-  });
-  return {players: out, at: nowIst_()};
 }
