@@ -4,6 +4,7 @@
   Object.assign(window.TX, {
     tabProf: ['Player Cards', 'പ്ലെയർ കാർഡ്'], pfTitle: ['Player Cards', 'പ്ലെയർ കാർഡ്'],
     pfNote: ['Every player confirms the photo, CricHeroes ID and jersey we already have, and adds a few details. It takes about 2 minutes. Share the link in your team group.', 'ഓരോ കളിക്കാരനും നമ്മുടെ കയ്യിലുള്ള ഫോട്ടോ, CricHeroes ID, ജഴ്സി എന്നിവ ശരിയാണെന്ന് ഉറപ്പാക്കി ഏതാനും വിവരങ്ങൾ കൂടി നൽകണം. ഏകദേശം 2 മിനിറ്റ് മതി. ലിങ്ക് ടീം ഗ്രൂപ്പിൽ പങ്കിടുക.'],
+    pfLive: ['📊 Live view: all teams', '📊 എല്ലാ ടീമുകളുടെയും Live വിവരം'],
     pfDup: ['Jersey number used twice: {l}. Please fix it in the Jersey tab.', 'Jersey നമ്പർ രണ്ട് പേർക്ക്: {l}. Jersey ടാബിൽ തിരുത്തുക.'],
     pfReady: ['{d} of {n} players ready', '{n} കളിക്കാരിൽ {d} പേർ തയ്യാർ'], pfAllReady: ['All players are ready. Well done!', 'എല്ലാ കളിക്കാരും തയ്യാർ. അഭിനന്ദനങ്ങൾ!'],
     pfLinkH: ['Player link', 'പ്ലെയർ ലിങ്ക്'], pfOpen: ['Open', 'തുറക്കുക'], pfMsgH: ['Message for your players (you can edit it)', 'കളിക്കാർക്കുള്ള സന്ദേശം (മാറ്റാം)'],
@@ -33,6 +34,7 @@
     if (MSG === null) MSG = message();
     box.innerHTML = (DEMO ? '<div class="card" style="background:var(--amber-soft);color:var(--amber);font-weight:700">' + esc(t('pfDemo')) + '</div>' : '') +
       '<div class="card"><h2>' + esc(t('pfTitle')) + '</h2><p class="muted">' + esc(t('pfNote')) + '</p>' +
+      '<p style="margin:6px 0 10px"><a class="btn sm" target="_blank" rel="noopener" href="profile/live/">' + esc(t('pfLive')) + '</a></p>' +
       '<div class="pfhead"><div class="pfring" style="--p:' + pct + '"><i>' + pct + '%</i></div><div><b>' + esc(t('pfReady', {d: ST.done, n: ST.total})) + '</b><div class="small muted">' + esc(ST.done === ST.total && ST.total ? t('pfAllReady') : '') + '</div></div></div>' +
       '<div class="small" style="font-weight:700;margin-top:6px">' + esc(t('pfLinkH')) + '</div><div class="pflink"><input readonly value="' + esc(link()) + '" onclick="this.select()"><a class="btn sm" target="_blank" rel="noopener" href="' + esc(link()) + '">' + esc(t('pfOpen')) + '</a></div>' +
       '<div class="small" style="font-weight:700;margin-top:14px">' + esc(t('pfMsgH')) + '</div><textarea class="pfmsg" id="pfMsg"></textarea>' +
