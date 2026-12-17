@@ -14,7 +14,7 @@
   css.textContent = '.ic-prof::before{content:"🪪"}.pfring{--p:0;flex:none;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;transition:background .6s}' +
     '.pfring i{font-style:normal;width:70px;height:70px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font:800 22px var(--display)}.pfhead{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:10px 0}' +
     '.pfchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pfchip{padding:5px 11px;border-radius:999px;font-weight:700;font-size:13px;background:var(--amber-soft);color:var(--amber)}.pfchip.ok{background:var(--ok-soft);color:var(--ok)}' +
-    '.pfmsg{width:100%;min-height:150px;font:14px/1.5 var(--body);border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}.pflink{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pflink input{flex:1;min-width:200px}';
+    '.pfspin{display:inline-block;width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--ok);border-radius:50%;vertical-align:-3px;animation:pfsp .8s linear infinite}@keyframes pfsp{to{transform:rotate(360deg)}}.pfmsg{width:100%;min-height:150px;font:14px/1.5 var(--body);border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}.pflink{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pflink input{flex:1;min-width:200px}';
   document.head.append(css);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   let ST = null, DEMO = false, LOAD = false, ERR = '', TIMER = null, MSG = null;
@@ -27,7 +27,7 @@
   async function copy(text, btn) { try { await navigator.clipboard.writeText(text); } catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); } const o = btn.textContent; btn.textContent = t('copied'); setTimeout(() => btn.textContent = o, 1400); }
   function paint() {
     const box = $('profbox'); if (!box) return;
-    if (!ST) { box.innerHTML = '<div class="card"><p class="muted">' + esc(ERR || t('pfLoading')) + '</p>' + (ERR ? '<button class="btn sm" id="pfRetry">' + esc(t('pfRefresh')) + '</button>' : '') + '</div>'; const r = $('pfRetry'); if (r) r.onclick = () => load(); return; }
+    if (!ST) { box.innerHTML = '<div class="card"><p class="muted">' + (ERR ? '' : '<span class="pfspin"></span> ') + esc(ERR || t('pfLoading')) + '</p>' + (ERR ? '<button class="btn sm" id="pfRetry">' + esc(t('pfRefresh')) + '</button>' : '') + '</div>'; const r = $('pfRetry'); if (r) r.onclick = () => load(); return; }
     const pct = ST.total ? Math.round(ST.done / ST.total * 100) : 0, pend = ST.players.filter(p => !p.done), done = ST.players.filter(p => p.done);
     if (MSG === null) MSG = message();
     box.innerHTML = (DEMO ? '<div class="card" style="background:var(--amber-soft);color:var(--amber);font-weight:700">' + esc(t('pfDemo')) + '</div>' : '') +
@@ -44,10 +44,17 @@
   async function load(quiet) {
     if (LOAD) return; LOAD = true; if (!quiet) { ERR = ''; if (!ST) paint(); }
     try {
-      if (window.PROFILE_API_URL) { const r = await fetch(window.PROFILE_API_URL, {method: 'POST', body: JSON.stringify({fn: 'teamStatus', args: {team: S.team}}), redirect: 'follow'}); const j = await r.json(); if (!j.ok) throw new Error(j.error); ST = j.result; DEMO = false; }
+      if (window.PROFILE_API_URL) {
+        let j = null, last = null;
+        for (let k = 0; k < 3 && !j; k++) {                                   // first call after idle can be slow or fail once: retry quietly
+          try { const ac = new AbortController(), to = setTimeout(() => ac.abort(), 20000); const r = await fetch(window.PROFILE_API_URL, {method: 'POST', body: JSON.stringify({fn: 'teamStatus', args: {team: S.team}}), redirect: 'follow', signal: ac.signal}); clearTimeout(to); const x = await r.json(); if (!x.ok) throw new Error(String(x.error || 'error').split('\n')[0]); j = x; } catch (e) { last = e; await new Promise(res => setTimeout(res, 900)); }
+        }
+        if (!j) throw last || new Error('no response');
+        ST = j.result; DEMO = false;
+      }
       else { if (!window.demoTeamStatus) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'profile/demo.js?v=1'; sc.onload = res; sc.onerror = rej; document.head.append(sc); }); ST = window.demoTeamStatus(S.team); DEMO = true; }
       ERR = '';
-    } catch (e) { if (!quiet) ERR = t('pfErr'); }
+    } catch (e) { if (!quiet) ERR = t('pfErr') + ' (' + String(e && e.message || e).slice(0, 80) + ')'; }
     LOAD = false; MSG = MSG === null || quiet ? MSG : null; paint();
   }
   window.paintProf = () => { MSG = null; paint(); };
