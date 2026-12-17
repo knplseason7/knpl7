@@ -295,7 +295,13 @@ async function sendForm() {
   } catch (e) { m.className = 'msg err'; m.textContent = msgOf(e); }
   finally { $('fsend').disabled = false; }
 }
+let _pdfP = null;
+function loadPdf() {   // jsPDF (93 KB) is only needed for receipts, so it loads on first use
+  if (window.jspdf) return Promise.resolve();
+  return _pdfP || (_pdfP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.onload = res; s.onerror = () => { _pdfP = null; rej(); }; document.head.append(s); }));
+}
 async function receipt(p) {
+  try { await loadPdf(); } catch (e) {}
   if (!window.jspdf || !window.KNPLReceipt) { alert(t('rcptFail')); return; }
   const doc = await KNPLReceipt.makeReceipt({p, team: S.team, owner: S.owner, draft: S.draft, base: '../'});
   doc.save(KNPLReceipt.fileName(p, S.team));
@@ -305,6 +311,7 @@ async function autoReceipts() {
   const seen = n => { try { return localStorage.getItem('knpl_rct_' + n); } catch (e) { return '1'; } };
   const todo = S.payments.filter(p => p.status === 'APPROVED' && p.receiptNo && !seen(p.receiptNo));
   if (!todo.length) return;
+  try { await loadPdf(); } catch (e) {}
   for (let i = 0; i < 60 && !(window.jspdf && window.KNPLReceipt); i++) await new Promise(r => setTimeout(r, 100));
   for (const p of todo) { await receipt(p); await new Promise(r => setTimeout(r, 700)); }
   $('pmsg').className = 'msg ok'; $('pmsg').textContent = t('newRcpt', {n: todo.length, l: todo.map(p => p.receiptNo).join(', ')});

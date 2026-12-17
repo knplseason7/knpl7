@@ -100,7 +100,7 @@ function show(key) {
   if (!gate) { paintCard(); paintRail(); }
   const sc = $('sc-' + key); if (sc) { sc.style.animation = 'none'; void sc.offsetWidth; sc.style.animation = ''; }
   if (!gate) { const nos = stepKeys(); const n = nos.indexOf(key) + 1; if (n > 0) { const no = q('.chap .no', sc); if (no) no.textContent = n; } }
-  window.scrollTo({top: 0, behavior: 'smooth'});
+  if (sc) sc.scrollTop = 0; window.scrollTo(0, 0);
   paint(key);
 }
 function paint(key) {
@@ -120,7 +120,7 @@ function paintTeams() {
   const g = $('tgrid'); g.replaceChildren();
   if (!S.players.length) { for (let i = 0; i < 8; i++) g.append(el('div', 'skel')); return; }
   groupTeams().forEach((x, i) => {
-    const b = el('button', 'tt'); b.style.animationDelay = (i * 30) + 'ms'; const k = teamColours(x.team); b.style.setProperty('--c1', lum(k.dark) < .5 ? k.dark : '#1C2B5A');
+    const b = el('button', 'tt'); const k = teamColours(x.team); b.style.setProperty('--c1', lum(k.dark) < .5 ? k.dark : '#1C2B5A');
     const im = el('img'); im.alt = ''; setLogo(im, x.team); b.append(im, el('b', null, tn(x.team)), el('small', null, t('doneOf', {d: x.done, n: x.players.length})));
     b.onclick = () => { S.team = x.team; go('name'); }; g.append(b);
   });
@@ -130,11 +130,11 @@ function paintNames() {
   const th = $('teamhead'); th.replaceChildren();
   if (S.team) { const im = el('img'); im.alt = ''; setLogo(im, S.team); const d = list.filter(p => p.done).length; const w = el('div'); w.append(el('b', null, tn(S.team)), el('div', 'small mut', t('doneOf', {d, n: list.length})));
     const bar = el('div', 'bar'); const i = el('i'); i.style.width = (list.length ? d / list.length * 100 : 0) + '%'; bar.append(i); w.append(bar); th.append(im, w); }
-  $('allp').hidden = all; const f = $('find').value.trim().toLowerCase(); const box = $('plist'); box.replaceChildren();
+  $('find').hidden = list.length <= 16; $('allp').hidden = all; const f = $('find').value.trim().toLowerCase(); const box = $('plist'); box.replaceChildren();
   const saved = (() => { try { return JSON.parse(localStorage.getItem('knpl_pf_me') || 'null'); } catch (_) { return null; } })();
   if (saved && !f) { const me = S.players.find(p => p.id === saved.id && (!S.team || p.team === S.team)); if (me) { const b = el('button', 'cta ok', t('itsMe', {n: me.name})); b.onclick = () => pick(me); box.append(b); } }
   list.filter(p => !f || p.name.toLowerCase().includes(f) || p.id.includes(f)).slice(0, 60).forEach((p, i) => {
-    const b = el('button', 'pr'); b.style.animationDelay = Math.min(i, 12) * 25 + 'ms'; const a = el('span', 'av', p.name.trim().charAt(0).toUpperCase());
+    const b = el('button', 'pr'); const a = el('span', 'av', p.name.trim().charAt(0).toUpperCase());
     const n = el('span', 'nm', p.name); n.append(el('small', null, 'KNPL7-' + p.id + (all ? ' · ' + tn(p.team) : '')));
     b.append(a, n, el('span', 'st ' + (p.done ? 'done' : 'todo'), p.done ? '✓ ' + t('done') : t('todo'))); b.onclick = () => pick(p); box.append(b);
   });
@@ -194,14 +194,14 @@ function advance(from) { clearErrs(); vib(14); const n = nextAfter(from); go(n);
 /* ---------- 1 photo ---------- */
 function paintPhoto() {
   const src = photoSrc(), im = $('phImg'); if (src) { im.src = src; im.style.display = ''; $('phPh').hidden = true; } else { im.removeAttribute('src'); im.style.display = 'none'; $('phPh').hidden = false; }
-  $('phYes').hidden = !src; q('label[for=phFile]').textContent = t(src ? 'photoChange' : 'photoAdd'); $('cropbox').hidden = true; q('.lead', $('sc-photo')).textContent = t(src ? 'photoP' : 'noPhoto');
+  $('phYes').hidden = !src; q('label[for=phFile]').textContent = t(src ? 'photoChange' : 'photoAdd'); $('cropbox').hidden = true; $('sc-photo').classList.remove('cropping'); q('.lead', $('sc-photo')).textContent = t(src ? 'photoP' : 'noPhoto');
 }
 const CR = {img: null, z: 1, ox: 0, oy: 0, base: 1};
 function cropDraw() { const c = $('cropc'), g = c.getContext('2d'), W = c.width; g.fillStyle = '#000'; g.fillRect(0, 0, W, W); if (!CR.img) return; const s = CR.base * CR.z; g.drawImage(CR.img, CR.ox + (W - CR.img.width * s) / 2, CR.oy + (W - CR.img.height * s) / 2, CR.img.width * s, CR.img.height * s); }
 function cropClamp() { const W = 320, s = CR.base * CR.z, mx = Math.max(0, (CR.img.width * s - W) / 2), my = Math.max(0, (CR.img.height * s - W) / 2); CR.ox = Math.max(-mx, Math.min(mx, CR.ox)); CR.oy = Math.max(-my, Math.min(my, CR.oy)); }
 function openCrop(file) {
   const m = $('phMsg'); m.textContent = ''; const u = URL.createObjectURL(file), i = new Image();
-  i.onload = () => { CR.img = i; CR.base = 320 / Math.min(i.width, i.height); CR.z = 1; CR.ox = CR.oy = 0; $('zoom').value = 100; $('cropbox').hidden = false; cropDraw(); $('cropbox').scrollIntoView({behavior: 'smooth', block: 'center'}); };
+  i.onload = () => { CR.img = i; CR.base = 320 / Math.min(i.width, i.height); CR.z = 1; CR.ox = CR.oy = 0; $('zoom').value = 100; $('cropbox').hidden = false; $('sc-photo').classList.add('cropping'); cropDraw(); };
   i.onerror = () => { m.textContent = t('badImg'); }; i.src = u;
 }
 (function () {
@@ -211,11 +211,11 @@ function openCrop(file) {
   on(c, 'pointerup', () => drag = null); on(c, 'pointercancel', () => drag = null);
   on($('zoom'), 'input', () => { CR.z = $('zoom').value / 100; if (CR.img) { cropClamp(); cropDraw(); } });
   on($('phFile'), 'change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) openCrop(f); });
-  on($('cropNo'), 'click', () => { $('cropbox').hidden = true; });
+  on($('cropNo'), 'click', () => { $('cropbox').hidden = true; $('sc-photo').classList.remove('cropping'); });
   on($('cropUse'), 'click', () => {
     const OUT = 600; /* small on purpose: 600x600 JPEG is about 40-90 KB, enough for the card and the broadcast */ const o = document.createElement('canvas'); o.width = o.height = OUT; const g = o.getContext('2d'), k = OUT / 320, s = CR.base * CR.z * k; g.fillStyle = '#fff'; g.fillRect(0, 0, OUT, OUT); g.imageSmoothingQuality = 'high';
     g.drawImage(CR.img, CR.ox * k + (OUT - CR.img.width * s) / 2, CR.oy * k + (OUT - CR.img.height * s) / 2, CR.img.width * s, CR.img.height * s);
-    let url = o.toDataURL('image/jpeg', .78); if (url.length > 130000) url = o.toDataURL('image/jpeg', .6); S.d.photo = {data: url, id: S.d.photo && S.d.photo.id || ''}; $('cropbox').hidden = true; save('photo', {action: 'new', data: url.split(',')[1]}); advance('photo');
+    let url = o.toDataURL('image/jpeg', .78); if (url.length > 130000) url = o.toDataURL('image/jpeg', .6); S.d.photo = {data: url, id: S.d.photo && S.d.photo.id || ''}; $('cropbox').hidden = true; $('sc-photo').classList.remove('cropping'); save('photo', {action: 'new', data: url.split(',')[1]}); advance('photo');
   });
   on($('phYes'), 'click', () => { save('photo', {action: 'keep'}); advance('photo'); });
 })();
@@ -279,22 +279,27 @@ on($('jSave'), 'click', () => {
 
 /* ---------- 4 about you ---------- */
 function paintAbout() {
-  const a = S.draft.a || (S.draft.a = {yob: S.d.about.yob || '', prof: S.d.about.prof || '', profOther: S.d.about.profOther || '', sub: S.d.about.sub || '', subOther: S.d.about.subOther || '', dec: ''});
-  const maxY = 2012, decs = [2010, 2000, 1990, 1980, 1970, 1960, 1950]; if (!a.dec) a.dec = a.yob ? Math.floor(a.yob / 10) * 10 : 1990;
+  const a = S.draft.a || (S.draft.a = {yob: S.d.about.yob || '', prof: S.d.about.prof || '', profOther: S.d.about.profOther || '', sub: S.d.about.sub || '', subOther: S.d.about.subOther || '', dec: '', ap: 0});
+  const maxY = 2012, decs = [2010, 2000, 1990, 1980, 1970, 1960, 1950]; if (!a.dec) a.dec = a.yob ? Math.floor(a.yob / 10) * 10 : 1990; if (a.ap === undefined) a.ap = 0;
+  qa('#sc-about .ap').forEach(x => x.hidden = Number(x.dataset.ap) !== a.ap);
+  $('abBack').hidden = a.ap === 0; $('abGo').textContent = t(a.ap === 2 ? 'confirm' : 'cont'); $('abMsg').textContent = '';
   const dh = $('decs'); dh.replaceChildren(); decs.forEach(d => { const b = el('button', 'chip' + (a.dec === d ? ' on' : ''), d + 's'); b.type = 'button'; b.onclick = () => { a.dec = d; vib(6); paintAbout(); }; dh.append(b); });
-  const yh = $('yrs'); yh.replaceChildren(); for (let y = a.dec; y < a.dec + 10; y++) { if (y > maxY || y < 1955) continue; const b = el('button', 'chip yr' + (Number(a.yob) === y ? ' on' : ''), String(y)); b.type = 'button'; b.onclick = () => { a.yob = y; vib(8); paintAbout(); }; yh.append(b); }
+  const yh = $('yrs'); yh.replaceChildren(); for (let y = a.dec; y < a.dec + 10; y++) { if (y > maxY || y < 1955) continue; const b = el('button', 'chip yr' + (Number(a.yob) === y ? ' on' : ''), String(y)); b.type = 'button'; b.onclick = () => { a.yob = y; vib(8); paintAbout(); setTimeout(() => { if (a.ap === 0) { a.ap = 1; paintAbout(); } }, 260); }; yh.append(b); }
   const ys = $('yobShow'); ys.hidden = !a.yob; if (a.yob) { ys.textContent = '🎂 ' + a.yob; ys.append(el('small', null, t('ageAbout', {n: new Date().getFullYear() - a.yob}))); }
-  const tiles = (box, val, setv) => { box.replaceChildren(); PROFS.forEach(p => { const b = el('button', 'tile' + (val === p[0] ? ' on' : '')); b.type = 'button'; b.append(el('span', 'e', p[1]), el('span', null, p[2 + L()])); b.onclick = () => { setv(p[0]); vib(10); paintAbout(); }; box.append(b); }); };
+  const tiles = (box, val, setv) => { box.replaceChildren(); PROFS.forEach(p => { const b = el('button', 'tile' + (val === p[0] ? ' on' : '')); b.type = 'button'; b.append(el('span', 'e', p[1]), el('span', null, p[2 + L()])); b.onclick = () => { setv(p[0]); vib(10); paintAbout(); if (p[0] !== 'Other') setTimeout(() => { if (a.ap === 1 && a.prof === p[0]) { a.ap = 2; paintAbout(); } }, 260); else setTimeout(() => $('profOther').focus(), 60); }; box.append(b); }); };
   const subChips = (box, val, setv) => { box.replaceChildren(); const mk = (key, emoji, text) => { const b = el('button', 'chip' + (val === key ? ' on' : '')); b.type = 'button'; b.append(el('span', 'e', emoji), document.createTextNode(text)); b.onclick = () => { setv(key); vib(8); paintAbout(); }; box.append(b); }; mk('', '➖', t('none')); PROFS.forEach(p => mk(p[0], p[1], p[2 + L()])); };
   tiles($('prof'), a.prof, v => a.prof = v); subChips($('sub'), a.sub, v => a.sub = v);
   $('profOtherBox').hidden = a.prof !== 'Other'; $('subOtherBox').hidden = a.sub !== 'Other'; $('profOther').value = a.profOther; $('subOther').value = a.subOther;
 }
 on($('profOther'), 'input', e => { S.draft.a.profOther = e.target.value; }); on($('subOther'), 'input', e => { S.draft.a.subOther = e.target.value; });
+on($('abBack'), 'click', () => { const a = S.draft.a; if (a.ap > 0) { a.ap--; paintAbout(); } });
 on($('abGo'), 'click', () => {
   const a = S.draft.a, m = $('abMsg'); m.textContent = '';
-  if (!a.yob) { m.textContent = t('vYob'); return; } if (!a.prof) { m.textContent = t('vProf'); return; } if (a.prof === 'Other' && !a.profOther.trim()) { m.textContent = t('vProfO'); return; } if (a.sub === 'Other' && !a.subOther.trim()) { m.textContent = t('vProfO'); return; }
+  if (a.ap === 0) { if (!a.yob) { m.textContent = t('vYob'); return; } a.ap = 1; paintAbout(); return; }
+  if (a.ap === 1) { if (!a.prof) { m.textContent = t('vProf'); return; } if (a.prof === 'Other' && !a.profOther.trim()) { m.textContent = t('vProfO'); return; } a.ap = 2; paintAbout(); return; }
+  if (a.sub === 'Other' && !a.subOther.trim()) { m.textContent = t('vProfO'); return; }
   S.d.about = {yob: a.yob, prof: a.prof, profOther: a.prof === 'Other' ? a.profOther.trim() : '', sub: a.sub, subOther: a.sub === 'Other' ? a.subOther.trim() : ''};
-  save('about', S.d.about); advance('about');
+  save('about', S.d.about); a.ap = 0; advance('about');
 });
 
 /* ---------- 5 your game ---------- */
@@ -365,7 +370,7 @@ function burst() {
 
 /* ---------- boot ---------- */
 async function loadList() {
-  try { const r = await papi('list', {}); S.players = r.players; try { sessionStorage.setItem('knpl_pf_list', JSON.stringify(r.players)); } catch (_) {} }
+  try { const r = await papi('list', {}); S.players = r.players; try { localStorage.setItem('knpl_pf_list', JSON.stringify(r.players)); } catch (_) {} }
   catch (e) { if (!S.players.length) { const g = $('tgrid'); g.replaceChildren(); const b = el('button', 'cta ghost', t('loadErr')); b.onclick = () => { paintTeams(); loadList(); }; g.append(b); return; } }
   const tm = new URLSearchParams(location.search).get('team'); if (tm && !S.team && S.cur === 'team') { const x = groupTeams().find(g => slug(tn(g.team)) === slug(tm)); if (x) { S.team = x.team; show('name'); return; } }
   if (S.cur === 'team') paintTeams(); else if (S.cur === 'name') paintNames();
@@ -384,8 +389,8 @@ function bind() {
 function paintCardText() { if (S.d) paintCard(); }
 (async function boot() {
   applyStatic(); $('demo').hidden = !DEMO; bind();
-  try { const c = sessionStorage.getItem('knpl_pf_list'); if (c && !DEMO) S.players = JSON.parse(c); } catch (_) {}
-  try { S.info = await (await fetch('../a/teams.json?v=1')).json(); } catch (_) { S.info = {}; }
+  try { const c = localStorage.getItem('knpl_pf_list'); if (c && !DEMO) S.players = JSON.parse(c); } catch (_) {}
   if (DEMO) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'demo.js?v=1'; s.onload = res; s.onerror = rej; document.head.append(s); });
-  show('team'); loadList();
+  S.info = {}; show('team'); loadList();                                   // paint at once from the saved list, refresh in the background
+  fetch('../a/teams.json?v=1').then(r => r.json()).then(j => { S.info = j; if (S.cur === 'team') paintTeams(); else if (S.cur === 'name') paintNames(); }).catch(() => {});
 })();

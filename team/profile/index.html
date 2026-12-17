@@ -8,8 +8,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b1b3a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Public+Sans:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="profile.css?v=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Public+Sans:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Public+Sans:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="profile.css?v=2">
 <script src="../common.js?v=4"></script>
 <script src="config.js?v=1"></script>
 </head>
@@ -65,7 +67,7 @@
       <div class="chap"><span class="no">1</span><span data-t="photoK"></span></div>
       <h2 class="big" data-t="photoH"></h2><p class="lead" data-t="photoP"></p>
       <div class="bigphoto"><span class="ring"></span><img id="phImg" alt=""><i id="phPh">🏏</i></div>
-      <div class="two"><button class="cta ok" id="phYes" data-t="photoYes"></button><label class="cta ghost" for="phFile" data-t="photoChange"></label></div>
+      <div class="two" id="phBtns"><button class="cta ok" id="phYes" data-t="photoYes"></button><label class="cta ghost" for="phFile" data-t="photoChange"></label></div>
       <input type="file" id="phFile" accept="image/*" hidden>
       <div class="cropbox" id="cropbox" hidden>
         <canvas id="cropc" width="320" height="320"></canvas>
@@ -96,10 +98,10 @@
       </div>
       <div class="two" id="jBtns"><button class="cta ok" id="jYes" data-t="looksRight"></button><button class="cta ghost" id="jEdit" data-t="change"></button></div>
       <div class="jform" id="jform" hidden>
-        <label class="fl" for="jName" data-t="nm"></label><input id="jName" maxlength="12" autocomplete="off" style="text-transform:uppercase"><p class="small mut" data-t="nmNote"></p>
-        <label class="fl" for="jNum" data-t="num"></label>
-        <div class="stepper"><button type="button" id="jMinus" aria-label="−">−</button><input id="jNum" inputmode="numeric" maxlength="2"><button type="button" id="jPlus" aria-label="+">+</button></div>
-        <div class="taken" id="jTaken"></div>
+        <div class="jr1"><div class="jf1"><label class="fl" for="jName" data-t="nm"></label><input id="jName" maxlength="12" autocomplete="off" style="text-transform:uppercase"></div>
+        <div class="jf2"><label class="fl" for="jNum" data-t="num"></label>
+        <div class="stepper"><button type="button" id="jMinus" aria-label="−">−</button><input id="jNum" inputmode="numeric" maxlength="2"><button type="button" id="jPlus" aria-label="+">+</button></div></div></div>
+        <p class="small mut jnote" data-t="nmNote"></p><div class="taken" id="jTaken"></div>
         <label class="fl" data-t="size"></label><div class="chips" id="jSize"></div>
         <label class="fl" data-t="sleeve"></label><div class="chips" id="jSleeve"></div>
         <button class="cta" id="jSave" data-t="saveJersey"></button>
@@ -110,17 +112,17 @@
     <div class="scr" id="sc-about" data-s="about" hidden>
       <div class="chap"><span class="no">4</span><span data-t="abK"></span></div>
       <h2 class="big" data-t="abH"></h2><p class="lead" data-t="abP"></p>
-      <label class="fl" data-t="yobL"></label>
+      <div class="ap" data-ap="0"><label class="fl" data-t="yobL"></label>
       <div class="chips dec" id="decs"></div><div class="chips yrs" id="yrs"></div>
-      <div class="yobshow" id="yobShow" hidden></div>
-      <label class="fl big2" data-t="profL"></label>
+      <div class="yobshow" id="yobShow" hidden></div></div>
+      <div class="ap" data-ap="1" hidden><label class="fl big2" data-t="profL"></label>
       <div class="warnbox" data-t="profW"></div>
       <div class="tiles" id="prof"></div>
-      <div class="other" id="profOtherBox" hidden><input id="profOther" maxlength="40" autocomplete="off" data-tp="profOtherPh"></div>
-      <label class="fl" data-t="subL"></label><p class="small mut" data-t="subN"></p>
+      <div class="other" id="profOtherBox" hidden><input id="profOther" maxlength="40" autocomplete="off" data-tp="profOtherPh"></div></div>
+      <div class="ap" data-ap="2" hidden><label class="fl" data-t="subL"></label><p class="small mut" data-t="subN"></p>
       <div class="chips" id="sub"></div>
-      <div class="other" id="subOtherBox" hidden><input id="subOther" maxlength="40" autocomplete="off" data-tp="profOtherPh"></div>
-      <button class="cta" id="abGo" data-t="confirm"></button>
+      <div class="other" id="subOtherBox" hidden><input id="subOther" maxlength="40" autocomplete="off" data-tp="profOtherPh"></div></div>
+      <div class="two abbtns"><button class="cta" id="abGo" data-t="confirm"></button><button class="cta ghost" id="abBack" data-t="back" hidden></button></div>
       <div class="msg err" id="abMsg" role="alert"></div>
     </div>
 
@@ -158,5 +160,5 @@
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div class="toast" id="toast" hidden role="status"></div>
 <footer class="foot" data-t="foot"></footer>
-<script src="profile.js?v=1"></script>
+<script src="profile.js?v=2"></script>
 </body></html>
