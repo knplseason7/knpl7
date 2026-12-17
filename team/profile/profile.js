@@ -213,9 +213,9 @@ function openCrop(file) {
   on($('phFile'), 'change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) openCrop(f); });
   on($('cropNo'), 'click', () => { $('cropbox').hidden = true; });
   on($('cropUse'), 'click', () => {
-    const o = document.createElement('canvas'); o.width = o.height = 720; const g = o.getContext('2d'), k = 720 / 320, s = CR.base * CR.z * k; g.fillStyle = '#fff'; g.fillRect(0, 0, 720, 720);
-    g.drawImage(CR.img, CR.ox * k + (720 - CR.img.width * s) / 2, CR.oy * k + (720 - CR.img.height * s) / 2, CR.img.width * s, CR.img.height * s);
-    const url = o.toDataURL('image/jpeg', .86); S.d.photo = {data: url, id: S.d.photo && S.d.photo.id || ''}; $('cropbox').hidden = true; save('photo', {action: 'new', data: url.split(',')[1]}); advance('photo');
+    const OUT = 600; /* small on purpose: 600x600 JPEG is about 40-90 KB, enough for the card and the broadcast */ const o = document.createElement('canvas'); o.width = o.height = OUT; const g = o.getContext('2d'), k = OUT / 320, s = CR.base * CR.z * k; g.fillStyle = '#fff'; g.fillRect(0, 0, OUT, OUT); g.imageSmoothingQuality = 'high';
+    g.drawImage(CR.img, CR.ox * k + (OUT - CR.img.width * s) / 2, CR.oy * k + (OUT - CR.img.height * s) / 2, CR.img.width * s, CR.img.height * s);
+    let url = o.toDataURL('image/jpeg', .78); if (url.length > 130000) url = o.toDataURL('image/jpeg', .6); S.d.photo = {data: url, id: S.d.photo && S.d.photo.id || ''}; $('cropbox').hidden = true; save('photo', {action: 'new', data: url.split(',')[1]}); advance('photo');
   });
   on($('phYes'), 'click', () => { save('photo', {action: 'keep'}); advance('photo'); });
 })();

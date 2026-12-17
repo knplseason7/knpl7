@@ -20,6 +20,8 @@ var CFG = {
   SIZES: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'],
   YOB_MIN: 1955, YOB_MAX: 2012,
   PHOTO_FOLDER: 'KNPL-7 Profile Photos',
+  MAX_PHOTO_B64: 260000,   // about 190 KB as a file; the page sends a 600x600 JPEG of roughly 40-90 KB, so Drive space stays small
+  TRASH_OLD_PHOTO: false,  // true = when a player replaces a photo, move the OLD file to Drive trash (recoverable for 30 days) to free space
   MAX_TRIES: 5, LOCK_SECONDS: 900,
   PROFS: ['Student', 'IT / Software', 'Engineer', 'Doctor / Health', 'Teacher / Professor', 'Business / Self-employed', 'Government / PSU', 'Banking / Finance', 'CA / Lawyer / Consultant', 'Priest / Thantri / Pooja Rituals', 'Agriculture', 'Technician / Skilled work', 'Retired', 'Other'],
   ROLES: ['Opener', 'Middle order', 'Wicket-keeper', 'All-rounder', 'Bowler'],
@@ -187,12 +189,14 @@ function save_(a) {
     var t = nowIst_(), v = {}, extra = {};
     if (step === 'photo') {
       if (d.action === 'new') {
-        var b64 = String(d.data || ''); if (b64.length < 1000 || b64.length > 2200000) fail_('The photo is too small or too large. Please choose another.', 'ഫോട്ടോ വളരെ ചെറുതോ വലുതോ ആണ്. മറ്റൊന്ന് തിരഞ്ഞെടുക്കുക.');
+        var b64 = String(d.data || ''); if (b64.length < 1000 || b64.length > CFG.MAX_PHOTO_B64 || b64.indexOf('/9j/') !== 0) fail_('The photo is too small or too large. Please choose another.', 'ഫോട്ടോ വളരെ ചെറുതോ വലുതോ ആണ്. മറ്റൊന്ന് തിരഞ്ഞെടുക്കുക.');
         var blob = Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', 'KNPL7-' + au.id + '-' + Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyyMMdd-HHmmss') + '.jpg');
         var fs = DriveApp.getFoldersByName(CFG.PHOTO_FOLDER), folder = fs.hasNext() ? fs.next() : DriveApp.createFolder(CFG.PHOTO_FOLDER);
         var f = folder.createFile(blob), oldId = String(au.row[col_(au.reg.head, 'Photo File ID', true)] || '').trim();
         f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);                 // same visibility the registration photos have
-        replacePhoto_(au, f);                                                                    // the new photo now REPLACES the old one in Registrations and Player Stats
+        replacePhoto_(au, f);
+        if (CFG.TRASH_OLD_PHOTO && oldId) { try { DriveApp.getFileById(oldId).setTrashed(true); } catch (e) {} }
+                                                                           // the new photo now REPLACES the old one in Registrations and Player Stats
         v['New Photo File ID'] = f.getId(); v['Photo Status'] = 'Replaced by player' + (oldId ? ' (old file kept in Drive: ' + oldId + ')' : '');
       } else { v['Photo Status'] = 'Confirmed'; }
       v['Photo Confirmed On'] = t;
