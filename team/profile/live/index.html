@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>KNPL-7 Player Cards · Live | Kerala Namboodiris Premier League</title>
+<meta name="description" content="Live count of KNPL-7 Player Cards prepared by every team.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b1b3a">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Public+Sans:wght@400;600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+<script src="../config.js?v=1"></script>
+<style>
+:root{--navy:#0b1b3a;--ink:#fff;--mut:#9fb0d6;--green:#3dff8b;--gold:#ffd400;--gold2:#ff9d00;--card:#13264f;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{background:radial-gradient(1200px 700px at 50% -10%,#1d3a7a 0%,var(--navy) 60%) fixed;color:var(--ink);font:500 15px/1.4 "Public Sans",system-ui,Arial,sans-serif}
+body.ml{font-family:"Noto Sans Malayalam","Public Sans",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 14px 40px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header img{width:46px;height:46px;border-radius:50%;background:#fff;padding:2px}
+h1{font:800 26px/1.05 "Saira Condensed",Arial Narrow,sans-serif;letter-spacing:.3px}body.ml h1{font-size:19px}
+.live{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:12px;color:#ff5a7a;letter-spacing:1px}
+.live i{width:9px;height:9px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 0 0 rgba(255,59,92,.7);animation:pl 1.6s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 10px rgba(255,59,92,0)}100%{box-shadow:0 0 0 0 rgba(255,59,92,0)}}
+.sp{flex:1}
+.lang{display:flex;background:rgba(255,255,255,.1);border-radius:99px;padding:3px}.lang button{border:0;background:none;color:#fff;font:700 13px inherit;padding:6px 12px;border-radius:99px;cursor:pointer}.lang button[aria-pressed=true]{background:linear-gradient(135deg,#ff2d95,#ff9d00)}
+.total{margin:16px 0 6px;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+.total b{font:800 40px/1 "Saira Condensed",sans-serif;color:var(--green)}.total small{display:block;color:var(--mut);font-size:12.5px}
+.bar{flex:1;height:12px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff2d95,#ffd400,#3dff8b);transition:width 1s}
+.hint{color:var(--mut);font-size:12.5px;margin:8px 2px 14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tc{position:relative;border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,var(--card),#0e1d3f);padding:10px 8px 12px;text-align:center;cursor:pointer;color:inherit;font:inherit;transition:transform .2s,border-color .3s}
+.tc:active{transform:scale(.97)}@media(hover:hover){.tc:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.35)}}
+.ringbox{position:relative;width:min(100%,190px);aspect-ratio:1;margin:0 auto}
+.ringbox svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ringbox .lg{position:absolute;left:26%;top:26%;width:48%;height:48%;border-radius:50%;background:#fff;object-fit:contain;padding:3px;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+.ball{fill:#2a3b66;stroke:#4a5f94;stroke-width:1;transition:fill .6s,filter .6s}
+.ball.on{fill:#2bd86f;stroke:#b6ffd3;filter:drop-shadow(0 0 5px rgba(61,255,139,.9))}
+.seam{stroke:rgba(255,255,255,.0);stroke-width:1.2;fill:none}.ball.on+.seam{stroke:#eafff2}
+.ball.new{animation:pop 1.2s ease-out 3}@keyframes pop{0%{transform:scale(1)}40%{transform:scale(2.1)}100%{transform:scale(1)}}
+.ball{transform-box:fill-box;transform-origin:center}
+.nm{font:800 13.5px/1.15 "Public Sans",sans-serif;margin-top:6px;min-height:31px;display:flex;align-items:center;justify-content:center}body.ml .nm{font-size:12.5px}
+.ct{font:800 24px/1 "Saira Condensed",sans-serif;margin-top:2px;color:var(--green)}.ct small{font:700 14px "Public Sans";color:var(--mut)}
+.badge{display:none;position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:99px;font:800 11px/1.1 "Public Sans";letter-spacing:.5px;white-space:nowrap;color:#3b2500;background:linear-gradient(90deg,#fff3a0,#ffd400 40%,#ff9d00 70%,#ffe36b);box-shadow:0 4px 16px rgba(255,180,0,.55);z-index:2}
+.tc.gold{border:2px solid transparent;background:linear-gradient(#14284f,#0e1d3f) padding-box,linear-gradient(135deg,#fff3a0,#ffd400,#ff9d00,#ff2d95,#ffd400,#fff3a0) border-box;background-size:100% 100%,300% 300%;animation:gl 4s linear infinite;box-shadow:0 0 28px rgba(255,200,0,.35)}
+@keyframes gl{to{background-position:0 0,300% 300%}}
+.tc.gold .badge{display:block}.tc.gold .ct{background:linear-gradient(90deg,#fff3a0,#ffd400,#ff9d00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tc.gold .ball.on{fill:#ffd400;stroke:#fff6c0;filter:drop-shadow(0 0 6px rgba(255,200,0,.95))}
+.tc.gold:before{content:"";position:absolute;inset:0;border-radius:22px;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.28) 50%,transparent 60%);background-size:250% 100%;animation:sh 3s infinite;pointer-events:none}
+@keyframes sh{0%{background-position:150% 0}100%{background-position:-100% 0}}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(3,8,22,.78);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.ov.show{display:flex}
+.sheet{width:100%;max-width:560px;max-height:88dvh;overflow:auto;background:linear-gradient(160deg,#16306a,#0b1b3a);border:1px solid var(--line);border-radius:26px 26px 0 0;padding:18px 16px max(20px,env(safe-area-inset-bottom));animation:up .25s ease-out}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:26px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sh{display:flex;align-items:center;gap:12px}.sh img{width:56px;height:56px;border-radius:50%;background:#fff;padding:3px}.sh h2{font:800 24px/1.05 "Saira Condensed",sans-serif}.sh .x{margin-left:auto;border:0;background:rgba(255,255,255,.12);color:#fff;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer}
+.sec{margin-top:14px}.sec h3{font:800 12.5px/1 "Public Sans";letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px}
+.sec.d h3{color:var(--green)}.sec.p h3{color:#ffb84d}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chips span{padding:7px 12px;border-radius:99px;font-weight:700;font-size:13.5px;background:rgba(255,255,255,.09)}
+.sec.d .chips span{background:rgba(61,255,139,.15);border:1px solid rgba(61,255,139,.5)}
+.sec.p .chips span{background:rgba(255,184,77,.12);border:1px solid rgba(255,184,77,.45)}
+.none{color:var(--mut);font-size:13.5px}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:linear-gradient(135deg,#1fcf6a,#0e9e4d);color:#04200f;font-weight:800;padding:11px 18px;border-radius:99px;z-index:60;transition:.35s;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.toast.show{opacity:1;transform:translate(-50%,0)}.toast.g{background:linear-gradient(135deg,#fff3a0,#ffd400,#ff9d00);color:#3b2500}
+.err{color:#ffb84d;text-align:center;margin:20px}
+canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:70}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="../../a/knpl.png" alt="KNPL">
+    <div><h1 id="ttl"></h1><span class="live"><i></i>LIVE</span></div>
+    <div class="sp"></div>
+    <div class="lang"><button data-l="en" aria-pressed="true">EN</button><button data-l="ml" aria-pressed="false">മല</button></div>
+  </header>
+  <div class="total"><div><b id="tn">0</b><small id="tl"></small></div><div class="bar"><i id="tb"></i></div></div>
+  <div class="hint"><span id="h1"></span><span id="upd"></span></div>
+  <div class="grid" id="grid"></div>
+  <p class="err" id="err" hidden></p>
+</div>
+<div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+<canvas id="cf" aria-hidden="true"></canvas>
+<script>
+(function(){
+const Q=new URLSearchParams(location.search), DEMO=Q.has('demo')||!window.PROFILE_API_URL;
+const $=id=>document.getElementById(id);
+let LANG=(localStorage.getItem('knpl_lang')||'en')==='ml'?'ml':'en';
+const TX={
+ ttl:['KNPL-7 Player Cards','KNPL-7 Player Card'],
+ tl:['Player Cards ready','Player Card തയ്യാറായവർ'],
+ h1:['Tap a team logo to see who is done and who is pending.','ടീമിന്റെ ലോഗോ അമർത്തി തയ്യാറായവരെയും ബാക്കിയുള്ളവരെയും കാണൂ.'],
+ upd:['Updated {t}','പുതുക്കിയത് {t}'],
+ all:['🏆 ALL {n} READY','🏆 എല്ലാ {n} പേരും തയ്യാർ'],
+ done:['Ready','തയ്യാറായവർ'],pend:['Yet to do','ബാക്കിയുള്ളവർ'],
+ noneP:['Everyone is ready. Well done! 🎉','എല്ലാവരും തയ്യാർ. അഭിനന്ദനങ്ങൾ! 🎉'],noneD:['Nobody yet. Be the first! 💪','ആരും ആയിട്ടില്ല. ആദ്യത്തെ ആളാകൂ! 💪'],
+ newp:['🎉 {p} ({t}) is ready!','🎉 {p} ({t}) തയ്യാർ!'],newt:['🏆 {t} completed all {n}!','🏆 {t} എല്ലാ {n} പേരെയും പൂർത്തിയാക്കി!'],
+ err:['Could not load. Retrying…','ലോഡ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുന്നു…']
+};
+const t=(k,o)=>{let s=TX[k][LANG==='ml'?1:0];for(const x in(o||{}))s=s.replace('{'+x+'}',o[x]);return s};
+const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const title=s=>String(s||'').toLowerCase().replace(/\b[a-z]/g,m=>m.toUpperCase()).replace(/\bOf\b/g,'of');
+const NEED=14; let DATA=[], PREV=null, FIRST=true;
+function stat(){document.body.classList.toggle('ml',LANG==='ml');$('ttl').textContent=t('ttl');$('tl').textContent=t('tl');$('h1').textContent=t('h1');document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LANG))}
+function teams(players){const m={};players.forEach(p=>{(m[p.team]=m[p.team]||[]).push(p)});return Object.keys(m).map(k=>({team:k,players:m[k].sort((a,b)=>a.name.localeCompare(b.name)),done:m[k].filter(p=>p.done).length,need:Math.max(NEED,m[k].length)})).sort((a,b)=>(b.done/b.need)-(a.done/a.need)||a.team.localeCompare(b.team))}
+function ring(x,newIds){
+  const R=44,C=50,pl=x.players.slice().sort((a,b)=>(b.done-a.done)||a.name.localeCompare(b.name)), n=Math.max(NEED,pl.length);let s='';
+  for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n,cx=C+R*Math.cos(a),cy=C+R*Math.sin(a),p=pl[i],on=p&&p.done,nw=on&&newIds.has(p.id);
+    s+=`<circle class="ball${on?' on':''}${nw?' new':''}" cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="4.6"/><path class="seam" d="M${(cx-2.6).toFixed(2)} ${(cy-1.6).toFixed(2)}q2.6 1.8 5.2 0M${(cx-2.6).toFixed(2)} ${(cy+1.6).toFixed(2)}q2.6-1.8 5.2 0"/>`}
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${s}</svg>`}
+function logo(team){return '../../../draft/logos/'+slug(title(team))+'.png'}
+function paint(newIds){
+  const g=$('grid'),tot=DATA.reduce((a,x)=>a+x.done,0),all=DATA.reduce((a,x)=>a+x.players.length,0);
+  $('tn').textContent=tot+' / '+all;$('tb').style.width=(all?tot/all*100:0)+'%';
+  g.replaceChildren();
+  DATA.forEach(x=>{
+    const b=document.createElement('button');b.type='button';b.className='tc'+(x.done>=x.need?' gold':'');b.setAttribute('aria-label',title(x.team)+' '+x.done+'/'+x.need);
+    b.innerHTML=`<span class="badge">${t('all',{n:x.need})}</span><div class="ringbox">${ring(x,newIds)}<img class="lg" alt="" src="${logo(x.team)}"></div><div class="nm">${title(x.team)}</div><div class="ct">${x.done}<small> / ${x.need}</small></div>`;
+    b.querySelector('img').onerror=function(){this.onerror=null;this.src='../../a/knpl.png'};
+    b.onclick=()=>open(x);g.append(b)});
+  $('upd').textContent=t('upd',{t:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+}
+function open(x){
+  const d=x.players.filter(p=>p.done),p=x.players.filter(p=>!p.done),sh=$('sheet');
+  sh.innerHTML=`<div class="sh"><img alt="" src="${logo(x.team)}"><div><h2>${title(x.team)}</h2><div class="ct">${x.done}<small> / ${x.need}</small></div></div><button class="x" aria-label="Close">✕</button></div>
+  <div class="sec d"><h3>✓ ${t('done')} (${d.length})</h3>${d.length?'<div class="chips">'+d.map(q=>'<span>✓ '+esc(q.name)+'</span>').join('')+'</div>':'<p class="none">'+t('noneD')+'</p>'}</div>
+  <div class="sec p"><h3>⏳ ${t('pend')} (${p.length})</h3>${p.length?'<div class="chips">'+p.map(q=>'<span>'+esc(q.name)+'</span>').join('')+'</div>':'<p class="none">'+t('noneP')+'</p>'}</div>`;
+  sh.querySelector('img').onerror=function(){this.onerror=null;this.src='../../a/knpl.png'};
+  sh.querySelector('.x').onclick=close;$('ov').classList.add('show');OPEN=x.team}
+let OPEN=null;function close(){$('ov').classList.remove('show');OPEN=null}
+$('ov').onclick=e=>{if(e.target===$('ov'))close()};addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let TT;function toast(m,gold){const e=$('toast');e.textContent=m;e.className='toast show'+(gold?' g':'');clearTimeout(TT);TT=setTimeout(()=>e.className='toast',3600)}
+/* confetti for a team that has just completed */
+function burst(){const c=$('cf'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const P=[];for(let i=0;i<120;i++)P.push({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,r:Math.random()*6+3,c:['#ffd400','#ff9d00','#3dff8b','#ff2d95','#00e5ff'][i%5],a:1});
+  let f=0;(function step(){g.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.a-=.011;g.globalAlpha=Math.max(p.a,0);g.fillStyle=p.c;g.fillRect(p.x,p.y,p.r,p.r*.6)});if(++f<110)requestAnimationFrame(step);else g.clearRect(0,0,c.width,c.height)})()}
+function apply(players){
+  const cur={};players.forEach(p=>cur[p.id]=p);const newIds=new Set(),newTeams=[];
+  if(PREV){players.forEach(p=>{if(p.done&&PREV[p.id]===false)newIds.add(p.id)})}
+  const before=DATA.reduce((m,x)=>(m[x.team]=x.done,m),{});
+  DATA=teams(players);
+  if(PREV&&newIds.size){DATA.forEach(x=>{if(x.done>=x.need&&(before[x.team]||0)<x.need)newTeams.push(x)})}
+  PREV={};players.forEach(p=>PREV[p.id]=!!p.done);
+  paint(newIds);
+  if(OPEN){const x=DATA.find(y=>y.team===OPEN);if(x)open(x)}
+  if(newTeams.length){toast(t('newt',{t:title(newTeams[0].team),n:newTeams[0].need}),true);burst()}
+  else if(newIds.size){const p=players.find(q=>newIds.has(q.id));toast(t('newp',{p:p.name,t:title(p.team)}))}
+}
+async function demoList(){
+  if(!window._DP){const T=['AYODHYA WARRIORS','DEVILS OF CHITHRAKOOT','GANDHARA GIANTS','GUARDIANS OF KAMBOJA','JAGUARS OF JHANSI','KAALIYANZ OF DWARAKA','KALINGA UNITED','KNIGHTS OF KANCHI','KOMBANS OF KURUKSHETRA','MADHURA MAVERICKS','MAGADHA MARAUDERS','PANCHALA PANTHERS','SURASENA STRIKERS','VATSA VIKINGS','VIDARBHA VIPERS','YADAVA YODDHAS'],N=['Arjun K','Vishnu P','Hari N','Akash M','Sreeram V','Mohan T','Rahul N','Anand S','Gopal R','Karthik B','Madhav C','Nikhil D','Prasad E','Ravi F'];window._DP=[];T.forEach((tm,ti)=>N.forEach((n,i)=>_DP.push({id:ti*20+i,name:n+' '+String.fromCharCode(65+ti),team:tm,done:i<[14,14,11,9,8,7,6,5,4,3,2,1,0,12,10,13][ti]})))}
+  const p=_DP.find(x=>!x.done&&Math.random()<.2);if(p&&Q.has('tick'))p.done=true;return _DP.map(x=>({...x}))}
+async function fetchList(){
+  if(DEMO)return demoList();
+  const r=await fetch(window.PROFILE_API_URL,{method:'POST',body:JSON.stringify({fn:'list',args:{}}),redirect:'follow'});const j=await r.json();if(!j.ok)throw new Error(j.error);return j.result.players}
+async function load(){
+  try{const p=await fetchList();$('err').hidden=true;try{localStorage.setItem('knpl_live_list',JSON.stringify(p))}catch(_){};apply(p)}
+  catch(e){$('err').textContent=t('err');$('err').hidden=false}
+}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;try{localStorage.setItem('knpl_lang',LANG)}catch(_){};stat();paint(new Set());if(OPEN){const x=DATA.find(y=>y.team===OPEN);if(x)open(x)}});
+stat();
+try{const c=!DEMO&&localStorage.getItem('knpl_live_list');if(c){const p=JSON.parse(c);DATA=teams(p);paint(new Set());PREV={};p.forEach(q=>PREV[q.id]=!!q.done)}}catch(_){}
+load();setInterval(()=>{if(!document.hidden)load()},DEMO?4000:20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+})();
+</script></body></html>
