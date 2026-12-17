@@ -162,7 +162,7 @@ const AREAS = ['Kochi / Ernakulam','Aluva / Angamaly','Perumbavoor / Kalady','Mu
 const DATES = ['Fri, 11 Dec', 'Sat, 12 Dec'];
 const TIMES = { 'Fri, 11 Dec': ['12.00 PM','2.00 PM','4.00 PM','5.00 PM','6.00 PM','7.00 PM','8.00 PM','9.00 PM','10.00 PM'], 'Sat, 12 Dec': ['4.30 AM','5.00 AM','5.15 AM','5.30 AM','5.45 AM','6.00 AM','6.15 AM','6.30 AM','6.45 AM','7.00 AM','7.15 AM'] };
 const PICKS = ['Bus stand', 'Railway station', 'Highway junction', 'My home', 'Will call & fix'];
-const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
+const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL', '6XL'];
 const $ = (i) => document.getElementById(i);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };

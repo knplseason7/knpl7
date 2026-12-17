@@ -106,7 +106,7 @@ function draw() {
   ({ over, people, rides, desk, assist, bb: blazer, dna: dnaView, set: settings })[V]($('m'));
 }
 /* ---------- Bid Blazer: who needs one + size, then a one-page order PDF for the maker (numbers only) */
-const BBS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
+const BBS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL', '6XL'];
 const TD_API = 'https://script.google.com/macros/s/AKfycbxX7MQ9VkfZo7USkdxQzldaOVKIkE8hFiwe-xZsJl_ynAKcGBu8wRX6OmwMBTb22ARg/exec';
 const bbSz = (v) => { const z = String(v || '').toUpperCase().replace(/\s/g, ''); return z === '2XL' ? 'XXL' : BBS.includes(z) ? z : ''; };
 let BBDIRTY = false, BBT = null, BBQ = '', BBF = '';
