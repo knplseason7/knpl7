@@ -92,7 +92,7 @@ function submit_(a) {
     if (name.length < 3) fail_('Enter the full name.', 'മുഴുവൻ പേര് നൽകുക.');
     if (!/^[6-9]\d{9}$/.test(phone)) fail_('Enter a 10-digit mobile number.', '10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) fail_('Enter a correct email ID.', 'ശരിയായ Email ID നൽകുക.');
-    if (['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'].indexOf(size) < 0) fail_('Choose the jersey size.', 'Jersey Size തിരഞ്ഞെടുക്കുക.');
+    if (['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL'].indexOf(size) < 0) fail_('Choose the jersey size.', 'Jersey Size തിരഞ്ഞെടുക്കുക.');
     if (['Half', 'Full'].indexOf(sl) < 0) fail_('Choose half or full sleeve.', 'Half / Full Sleeve തിരഞ്ഞെടുക്കുക.');
     if (!/^[A-Z][A-Z .\-']{0,11}$/.test(pn)) fail_('Enter the name to print.', 'പ്രിന്റ് ചെയ്യേണ്ട പേര് നൽകുക.');
     if (!/^\d{1,2}$/.test(num)) fail_('Enter a number from 0 to 99.', '0 മുതൽ 99 വരെ ഒരു നമ്പർ നൽകുക.');

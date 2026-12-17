@@ -35,7 +35,7 @@
     vC: ['Please tick all 4 promises to continue.', 'തുടരാൻ 4 ഉറപ്പുകളും ടിക് ചെയ്യുക.'], vName: ['Enter the full name.', 'മുഴുവൻ പേര് നൽകുക.'], vPhone: ['Enter a 10-digit mobile number.', '10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.'], vMail: ['Enter a correct email ID.', 'ശരിയായ Email ID നൽകുക.'],
     vSize: ['Choose the jersey size.', 'Jersey Size തിരഞ്ഞെടുക്കുക.'], vNum: ['Enter a number from 0 to 99.', '0 മുതൽ 99 വരെ ഒരു നമ്പർ നൽകുക.'], vNumUsed: ['Number {n} is already used by {p} in your team. Choose another number.', 'നമ്പർ {n} നിങ്ങളുടെ ടീമിലെ {p} ഉപയോഗിക്കുന്നുണ്ട്. മറ്റൊരു നമ്പർ തിരഞ്ഞെടുക്കുക.'], vPName: ['Enter the name to print (capital letters, up to 12).', 'പ്രിന്റ് ചെയ്യേണ്ട പേര് നൽകുക (വലിയ അക്ഷരം, പരമാവധി 12).'], vSleeve: ['Choose half or full sleeve.', 'Half / Full Sleeve തിരഞ്ഞെടുക്കുക.'], vJC: ['Please tick the confirmation to submit.', 'Submit ചെയ്യാൻ സ്ഥിരീകരണം ടിക് ചെയ്യുക.']
   });
-  const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'], esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL'], esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const L = () => LANG === 'ml' ? 1 : 0, T = (k, v) => t(k, v), TA = k => TX[k][0].map((_, i) => TX[k][L()][i]);
   let ST = 'intro', ASS = null, TOKEN = '', REQS = [], LOAD = false, ERR = '', DEMO = false, ERRMSG = '', SENT = false;
   const F = {c: [0, 0, 0, 0], name: '', phone: '', mail: '', size: '', num: '', pname: '', sleeve: '', jc: false, pool: null};
