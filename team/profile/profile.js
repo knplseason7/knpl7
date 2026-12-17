@@ -14,7 +14,10 @@ const ROLES = [['Opener', '🏏', 'Opener', 'ഓപ്പണർ'], ['Middle orde
 const BATS = [['Right-hand', 'Right-hand', 'വലംകൈ'], ['Left-hand', 'Left-hand', 'ഇടംകൈ']];
 const BOWLS = [['Right-arm fast', 'Right-arm fast', 'വലംകൈ ഫാസ്റ്റ്'], ['Right-arm medium', 'Right-arm medium', 'വലംകൈ മീഡിയം'], ['Right-arm off-spin', 'Right-arm off-spin', 'വലംകൈ ഓഫ് സ്പിൻ'], ['Right-arm leg-spin', 'Right-arm leg-spin', 'വലംകൈ ലെഗ് സ്പിൻ'],
   ['Left-arm fast', 'Left-arm fast', 'ഇടംകൈ ഫാസ്റ്റ്'], ['Left-arm medium', 'Left-arm medium', 'ഇടംകൈ മീഡിയം'], ['Left-arm orthodox', 'Left-arm orthodox', 'ഇടംകൈ ഓർത്തഡോക്സ്'], ['Does not bowl', 'Does not bowl', 'ബൗൾ ചെയ്യില്ല']];
-const STEP_META = {photo: ['📸', 'Photo', 'ഫോട്ടോ'], ch: ['🆔', 'CricHeroes', 'CricHeroes'], jersey: ['🎽', 'Jersey', 'ജഴ്സി'], about: ['🙋', 'About you', 'നിങ്ങളെക്കുറിച്ച്'], game: ['🏏', 'Your game', 'നിങ്ങളുടെ കളി'], safety: ['🛡️', 'Match day', 'മത്സര ദിവസം']};
+const MONTHS = [['Jan','ജനുവരി'],['Feb','ഫെബ്രുവരി'],['Mar','മാർച്ച്'],['Apr','ഏപ്രിൽ'],['May','മേയ്'],['Jun','ജൂൺ'],['Jul','ജൂലൈ'],['Aug','ഓഗസ്റ്റ്'],['Sep','സെപ്റ്റംബർ'],['Oct','ഒക്ടോബർ'],['Nov','നവംബർ'],['Dec','ഡിസംബർ']];
+const HOBBIES = [['Music','🎵','Music','സംഗീതം'],['Travel','✈️','Travel','യാത്ര'],['Reading','📚','Reading','വായന'],['Cooking','🍳','Cooking','പാചകം'],['Fitness / Gym','💪','Fitness / Gym','Fitness / Gym'],['Movies','🎬','Movies','സിനിമ'],['Photography','📷','Photography','Photography'],['Gardening','🌱','Gardening','പൂന്തോട്ടം'],['Gaming','🎮','Gaming','Gaming'],['Temple / Spiritual','🛕','Temple / Spiritual','ക്ഷേത്രം / ആത്മീയം'],['Trekking','🥾','Trekking','Trekking'],['Family time','👨‍👩‍👧','Family time','കുടുംബത്തോടൊപ്പം']];
+const BLOODS = ['A+','A-','B+','B-','O+','O-','AB+','AB-'];
+const STEP_META = {photo: ['📸', 'Photo', 'ഫോട്ടോ'], ch: ['🆔', 'CricHeroes', 'CricHeroes'], jersey: ['🎽', 'Jersey', 'ജഴ്സി'], about: ['🙋', 'About you', 'നിങ്ങളെക്കുറിച്ച്'], game: ['🏏', 'Your game', 'നിങ്ങളുടെ കളി'], sub: ['💼', 'Second work', 'രണ്ടാമത്തെ ജോലി'], likes: ['🎯', 'Likes', 'ഇഷ്ടങ്ങൾ'], story: ['🎙️', 'Your story', 'നിങ്ങളുടെ കഥ'], safety: ['🛡️', 'Match day', 'മത്സര ദിവസം']};
 
 window.TX = {
   h: ['Player Card', 'പ്ലെയർ കാർഡ്'], demo: ['TRAINING DEMO · made-up players · nothing is saved · last 4 digits: 1234', 'ട്രെയിനിങ് ഡെമോ · സാങ്കല്പിക കളിക്കാർ · ഒന്നും സേവ് ആകില്ല · അവസാന 4 അക്കം: 1234'],
@@ -44,6 +47,11 @@ window.TX = {
   vTaken: ['Number {n} is already taken in your team.', '{n} എന്ന നമ്പർ ടീമിൽ ഇതിനകം എടുത്തിട്ടുണ്ട്.'],
   abK: ['About you', 'നിങ്ങളെക്കുറിച്ച്'], abH: ['Tell us about you', 'നിങ്ങളെക്കുറിച്ച് പറയൂ'], abP: ['For your player card and match-day introductions. It may appear on your card.', 'നിങ്ങളുടെ പ്ലെയർ കാർഡിനും മത്സര ദിവസത്തെ പരിചയപ്പെടുത്തലിനും. ഇത് കാർഡിൽ കാണിച്ചേക്കാം.'],
   yobL: ['Year of birth', 'ജനന വർഷം'], profL: ['Your MAIN profession', 'നിങ്ങളുടെ പ്രധാന തൊഴിൽ'], profW: ['Pick ONE: the work that takes most of your time and gives most of your income.', 'ഒന്ന് മാത്രം തിരഞ്ഞെടുക്കുക: ഏറ്റവും കൂടുതൽ സമയം എടുക്കുന്നതും പ്രധാന വരുമാനം തരുന്നതുമായ ജോലി.'],
+  max3: ['You can pick up to 3.', '3 എണ്ണം വരെ തിരഞ്ഞെടുക്കാം.'],
+  moL: ['Month of birth', 'ജനന മാസം'], moN: ['Tap your birth month. Commentators may wish you on your birthday.', 'ജനന മാസം തിരഞ്ഞെടുക്കുക. പിറന്നാളിന് commentators ആശംസിച്ചേക്കാം.'], vMo: ['Choose your birth month.', 'ജനന മാസം തിരഞ്ഞെടുക്കുക.'],
+  subK: ['Second work', 'രണ്ടാമത്തെ ജോലി'], subH: ['Do you do any other work?', 'വേറെ ഏതെങ്കിലും ജോലിയും ചെയ്യുന്നുണ്ടോ?'], subP: ['Apart from your main work, do you also have a second job, a business or a side income? For example, an engineer who also runs a farm. Pick one, or tap “No, only one”.', 'പ്രധാന ജോലിക്ക് പുറമേ രണ്ടാമതൊരു ജോലിയോ ബിസിനസോ ഉണ്ടോ? ഉദാഹരണം: എൻജിനീയർ ആയിരിക്കെ കൃഷിയും ചെയ്യുന്നു. ഒന്ന് തിരഞ്ഞെടുക്കുക, ഇല്ലെങ്കിൽ “ഇല്ല, ഒന്നേയുള്ളൂ” തൊടുക.'], subNone: ['No, only one', 'ഇല്ല, ഒന്നേയുള്ളൂ'], vSub: ['Pick one, or tap “No, only one”.', 'ഒന്ന് തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ “ഇല്ല, ഒന്നേയുള്ളൂ” തൊടുക.'],
+  lkK: ['Likes', 'ഇഷ്ടങ്ങൾ'], lkH: ['What do you enjoy?', 'നിങ്ങൾക്ക് എന്താണ് ഇഷ്ടം?'], lkP: ['Pick up to 3 hobbies. Commentators can chat about them during your match.', 'പരമാവധി 3 ഹോബികൾ തിരഞ്ഞെടുക്കുക. കളിക്കിടെ commentators ഇത് പറയും.'], hobL: ['Hobbies (up to 3)', 'ഹോബികൾ (3 വരെ)'], bgL: ['Blood group (optional)', 'Blood group (ഓപ്ഷണൽ)'], bgN: ['Only organisers see your blood group. It is not shown on your card.', 'Blood group organisers മാത്രമേ കാണൂ. കാർഡിൽ വരില്ല.'], bgUnk: ['Not sure', 'അറിയില്ല'],
+  stK: ['Your story', 'നിങ്ങളുടെ കഥ'], stH: ['Your commentary corner', 'നിങ്ങളുടെ commentary കോർണർ'], stP: ['Three small lines the commentators can use when you bat or bowl.', 'നിങ്ങൾ ബാറ്റ് ചെയ്യുമ്പോഴോ ബൗൾ ചെയ്യുമ്പോഴോ commentators-ന് പറയാൻ മൂന്ന് ചെറിയ വരികൾ.'], houseL: ['Illam / Madom / House name', 'ഇല്ലം / മഠം / വീട്ടുപേര്'], housePh: ['e.g. Moorkkannoor Mana', 'ഉദാ: മൂർക്കന്നൂർ മന'], cricL: ['Favourite cricketer', 'ഇഷ്ടപ്പെട്ട ക്രിക്കറ്റർ'], cricPh: ['e.g. Sachin Tendulkar', 'ഉദാ: സച്ചിൻ തെണ്ടുൽക്കർ'], mantraL: ['Your life mantra', 'നിങ്ങളുടെ ജീവിതമന്ത്രം'], mantraPh: ['A line you live by', 'നിങ്ങൾ പിന്തുടരുന്ന ഒരു വരി'], mantraN: ['Keep it short and positive. It may appear on your card and in commentary.', 'ചെറുതും positive ആയും എഴുതുക. കാർഡിലും commentary-യിലും വന്നേക്കാം.'],
   subL: ['Anything else you do? (optional)', 'വേറെ ഏതെങ്കിലും ജോലി ഉണ്ടോ? (ഓപ്ഷണൽ)'], subN: ['A second job or business, if any.', 'രണ്ടാമതൊരു ജോലിയോ ബിസിനസോ ഉണ്ടെങ്കിൽ.'], profOtherPh: ['Type your work', 'നിങ്ങളുടെ ജോലി എഴുതുക'],
   vYob: ['Choose your year of birth.', 'ജനന വർഷം തിരഞ്ഞെടുക്കുക.'], vProf: ['Choose your main profession.', 'പ്രധാന തൊഴിൽ തിരഞ്ഞെടുക്കുക.'], vProfO: ['Type your work.', 'നിങ്ങളുടെ ജോലി എഴുതുക.'], ageAbout: ['about {n} years', 'ഏകദേശം {n} വയസ്സ്'], none: ['None', 'ഇല്ല'],
   gmK: ['Your game', 'നിങ്ങളുടെ കളി'], gmH: ['How do you play?', 'നിങ്ങൾ എങ്ങനെ കളിക്കുന്നു?'], gmP: ['Helps us introduce you properly. We filled in what CricHeroes shows; change it if needed.', 'നിങ്ങളെ ശരിയായി പരിചയപ്പെടുത്താൻ സഹായിക്കും. CricHeroes-ൽ കാണുന്നത് ഞങ്ങൾ ചേർത്തിട്ടുണ്ട്, വേണമെങ്കിൽ മാറ്റാം.'],
@@ -71,7 +79,7 @@ const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 2
 const on = (e, ev, f) => e.addEventListener(ev, f);
 const q = (s, r) => (r || document).querySelector(s);
 const qa = (s, r) => Array.from((r || document).querySelectorAll(s));
-function stepKeys() { return ['photo', 'ch', 'jersey', 'about'].concat(CFG.game ? ['game'] : [], CFG.safety ? ['safety'] : []); }
+function stepKeys() { return ['photo', 'ch', 'jersey', 'about', 'sub'].concat(CFG.game ? ['game'] : [], ['likes', 'story'], CFG.safety ? ['safety'] : []); }
 const REQUIRED = ['photo', 'ch', 'jersey', 'about'];
 function toast(msg, ms) { const e = $('toast'); e.textContent = msg; e.hidden = false; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, ms || 2200); }
 async function papi(fn, args) {
@@ -104,7 +112,7 @@ function show(key) {
   paint(key);
 }
 function paint(key) {
-  ({team: paintTeams, name: paintNames, pin: paintPin, photo: paintPhoto, ch: paintCh, jersey: paintJersey, about: paintAbout, game: paintGame, safety: paintSafety, done: paintDone})[key || S.cur]?.();
+  ({team: paintTeams, name: paintNames, pin: paintPin, photo: paintPhoto, ch: paintCh, jersey: paintJersey, about: paintAbout, sub: paintSub, game: paintGame, likes: paintLikes, story: paintStory, safety: paintSafety, done: paintDone})[key || S.cur]?.();
 }
 function go(key) { vib(8); show(key); }
 function nextAfter(key) {
@@ -186,7 +194,7 @@ async function attempt(step, data, n) {
 }
 on($('savepill'), 'click', () => { if (FAILED) { const f = FAILED; FAILED = null; save(f.step, f.data); } });
 addEventListener('beforeunload', e => { if (pend) { e.preventDefault(); e.returnValue = ''; } });
-const ERRBOX = {photo: 'phMsg', ch: 'chMsg', jersey: 'jMsg', about: 'abMsg', game: 'gmMsg', safety: 'sfMsg'};
+const ERRBOX = {photo: 'phMsg', ch: 'chMsg', jersey: 'jMsg', about: 'abMsg', sub: 'subMsg', game: 'gmMsg', likes: 'lkMsg', story: 'stMsg', safety: 'sfMsg'};
 function showErr(step, m) { const b = $(ERRBOX[step]); if (b) { b.textContent = m; b.className = 'msg err'; } }
 function clearErrs() { Object.values(ERRBOX).forEach(i => $(i).textContent = ''); }
 function advance(from) { clearErrs(); vib(14); const n = nextAfter(from); go(n); if (n === 'done') setTimeout(burst, 250); }
@@ -277,30 +285,43 @@ on($('jSave'), 'click', () => {
   save('jersey', {size: d.size, sleeve: d.sleeve, name: d.name.trim(), num}); advance('jersey');
 });
 
-/* ---------- 4 about you ---------- */
+/* ---------- 4 about you: birth year -> birth month -> main profession ---------- */
 function paintAbout() {
-  const a = S.draft.a || (S.draft.a = {yob: S.d.about.yob || '', prof: S.d.about.prof || '', profOther: S.d.about.profOther || '', sub: S.d.about.sub || '', subOther: S.d.about.subOther || '', dec: '', ap: 0});
-  const maxY = 2012, decs = [2010, 2000, 1990, 1980, 1970, 1960, 1950]; if (!a.dec) a.dec = a.yob ? Math.floor(a.yob / 10) * 10 : 1990; if (a.ap === undefined) a.ap = 0;
+  const ab = S.d.about || {}, a = S.draft.a || (S.draft.a = {yob: ab.yob || '', month: ab.month || '', prof: ab.prof || '', profOther: ab.profOther || '', dec: '', ap: 0});
+  const maxY = 2012, decs = [2010, 2000, 1990, 1980, 1970, 1960, 1950]; if (!a.dec) a.dec = a.yob ? Math.floor(a.yob / 10) * 10 : 1990;
   qa('#sc-about .ap').forEach(x => x.hidden = Number(x.dataset.ap) !== a.ap);
   $('abBack').hidden = a.ap === 0; $('abGo').textContent = t(a.ap === 2 ? 'confirm' : 'cont'); $('abMsg').textContent = '';
   const dh = $('decs'); dh.replaceChildren(); decs.forEach(d => { const b = el('button', 'chip' + (a.dec === d ? ' on' : ''), d + 's'); b.type = 'button'; b.onclick = () => { a.dec = d; vib(6); paintAbout(); }; dh.append(b); });
   const yh = $('yrs'); yh.replaceChildren(); for (let y = a.dec; y < a.dec + 10; y++) { if (y > maxY || y < 1955) continue; const b = el('button', 'chip yr' + (Number(a.yob) === y ? ' on' : ''), String(y)); b.type = 'button'; b.onclick = () => { a.yob = y; vib(8); paintAbout(); setTimeout(() => { if (a.ap === 0) { a.ap = 1; paintAbout(); } }, 260); }; yh.append(b); }
   const ys = $('yobShow'); ys.hidden = !a.yob; if (a.yob) { ys.textContent = '🎂 ' + a.yob; ys.append(el('small', null, t('ageAbout', {n: new Date().getFullYear() - a.yob}))); }
-  const tiles = (box, val, setv) => { box.replaceChildren(); PROFS.forEach(p => { const b = el('button', 'tile' + (val === p[0] ? ' on' : '')); b.type = 'button'; b.append(el('span', 'e', p[1]), el('span', null, p[2 + L()])); b.onclick = () => { setv(p[0]); vib(10); paintAbout(); if (p[0] !== 'Other') setTimeout(() => { if (a.ap === 1 && a.prof === p[0]) { a.ap = 2; paintAbout(); } }, 260); else setTimeout(() => $('profOther').focus(), 60); }; box.append(b); }); };
-  const subChips = (box, val, setv) => { box.replaceChildren(); const mk = (key, emoji, text) => { const b = el('button', 'chip' + (val === key ? ' on' : '')); b.type = 'button'; b.append(el('span', 'e', emoji), document.createTextNode(text)); b.onclick = () => { setv(key); vib(8); paintAbout(); }; box.append(b); }; mk('', '➖', t('none')); PROFS.forEach(p => mk(p[0], p[1], p[2 + L()])); };
-  tiles($('prof'), a.prof, v => a.prof = v); subChips($('sub'), a.sub, v => a.sub = v);
-  $('profOtherBox').hidden = a.prof !== 'Other'; $('subOtherBox').hidden = a.sub !== 'Other'; $('profOther').value = a.profOther; $('subOther').value = a.subOther;
+  const mh = $('months'); mh.replaceChildren(); MONTHS.forEach((m, i) => { const b = el('button', 'chip mo' + (Number(a.month) === i + 1 ? ' on' : ''), m[L()]); b.type = 'button'; b.onclick = () => { a.month = i + 1; vib(8); paintAbout(); setTimeout(() => { if (a.ap === 1 && a.month === i + 1) { a.ap = 2; paintAbout(); } }, 260); }; mh.append(b); });
+  const box = $('prof'); box.replaceChildren(); PROFS.forEach(p => { const b = el('button', 'tile' + (a.prof === p[0] ? ' on' : '')); b.type = 'button'; b.append(el('span', 'e', p[1]), el('span', null, p[2 + L()])); b.onclick = () => { a.prof = p[0]; vib(10); paintAbout(); if (p[0] === 'Other') setTimeout(() => $('profOther').focus(), 60); }; box.append(b); });
+  $('profOtherBox').hidden = a.prof !== 'Other'; $('profOther').value = a.profOther;
 }
-on($('profOther'), 'input', e => { S.draft.a.profOther = e.target.value; }); on($('subOther'), 'input', e => { S.draft.a.subOther = e.target.value; });
+on($('profOther'), 'input', e => { S.draft.a.profOther = e.target.value; });
 on($('abBack'), 'click', () => { const a = S.draft.a; if (a.ap > 0) { a.ap--; paintAbout(); } });
 on($('abGo'), 'click', () => {
   const a = S.draft.a, m = $('abMsg'); m.textContent = '';
   if (a.ap === 0) { if (!a.yob) { m.textContent = t('vYob'); return; } a.ap = 1; paintAbout(); return; }
-  if (a.ap === 1) { if (!a.prof) { m.textContent = t('vProf'); return; } if (a.prof === 'Other' && !a.profOther.trim()) { m.textContent = t('vProfO'); return; } a.ap = 2; paintAbout(); return; }
-  if (a.sub === 'Other' && !a.subOther.trim()) { m.textContent = t('vProfO'); return; }
-  S.d.about = {yob: a.yob, prof: a.prof, profOther: a.prof === 'Other' ? a.profOther.trim() : '', sub: a.sub, subOther: a.sub === 'Other' ? a.subOther.trim() : ''};
-  save('about', S.d.about); a.ap = 0; advance('about');
+  if (a.ap === 1) { if (!a.month) { m.textContent = t('vMo'); return; } a.ap = 2; paintAbout(); return; }
+  if (!a.prof) { m.textContent = t('vProf'); return; } if (a.prof === 'Other' && !a.profOther.trim()) { m.textContent = t('vProfO'); return; }
+  S.d.about = Object.assign(S.d.about || {}, {yob: a.yob, month: a.month, prof: a.prof, profOther: a.prof === 'Other' ? a.profOther.trim() : ''});
+  save('about', {yob: a.yob, month: a.month, prof: a.prof, profOther: S.d.about.profOther}); a.ap = 0; advance('about');
 });
+
+/* ---------- 5 second work (its own step, so nobody misses it) ---------- */
+function paintSub() {
+  const ab = S.d.about || {}, b = S.draft.sb || (S.draft.sb = {sub: ab.sub || '', subOther: ab.subOther || ''});
+  const box = $('subTiles'); box.replaceChildren(); $('subMsg').textContent = '';
+  PROFS.filter(p => p[0] === 'Other' || p[0] !== ab.prof).forEach(p => { const x = el('button', 'tile' + (b.sub === p[0] ? ' on' : '')); x.type = 'button'; x.append(el('span', 'e', p[1]), el('span', null, p[2 + L()])); x.onclick = () => { b.sub = p[0]; vib(10); paintSub(); if (p[0] === 'Other') setTimeout(() => $('subOther').focus(), 60); }; box.append(x); });
+  $('subOtherBox').hidden = b.sub !== 'Other'; $('subOther').value = b.subOther;
+}
+on($('subOther'), 'input', e => { S.draft.sb.subOther = e.target.value; });
+on($('subGo'), 'click', () => {
+  const b = S.draft.sb, m = $('subMsg'); m.textContent = ''; if (!b.sub) { m.textContent = t('vSub'); return; } if (b.sub === 'Other' && !b.subOther.trim()) { m.textContent = t('vProfO'); return; }
+  S.d.about = Object.assign(S.d.about || {}, {sub: b.sub, subOther: b.sub === 'Other' ? b.subOther.trim() : ''}); save('sub', {sub: b.sub, subOther: S.d.about.subOther}); advance('sub');
+});
+on($('subNone'), 'click', () => { S.draft.sb = {sub: '', subOther: ''}; S.d.about = Object.assign(S.d.about || {}, {sub: '', subOther: ''}); save('sub', {sub: ''}); advance('sub'); });
 
 /* ---------- 5 your game ---------- */
 function mapBat(s) { s = String(s || ''); return /LHB|left[- ]hand/i.test(s) ? 'Left-hand' : /RHB|right[- ]hand/i.test(s) ? 'Right-hand' : ''; }
@@ -317,6 +338,25 @@ function paintGame() {
 }
 on($('gmGo'), 'click', () => { const g = S.draft.g, m = $('gmMsg'); m.textContent = ''; if (!g.role) { m.textContent = t('vRole'); return; } S.d.game = Object.assign(S.d.game || {}, {role: g.role, bat: g.bat, bowl: g.bowl}); save('game', {role: g.role, bat: g.bat, bowl: g.bowl}); advance('game'); });
 on($('gmSkip'), 'click', () => { save('game', {skipped: true}); advance('game'); });
+
+/* ---------- 6 likes: hobbies + blood group ---------- */
+function paintLikes() {
+  const lk = S.d.likes || {}, b = S.draft.lk || (S.draft.lk = {hobbies: (lk.hobbies || []).slice(), blood: lk.blood || ''});
+  const hh = $('hobs'); hh.replaceChildren(); HOBBIES.forEach(h => { const c = el('button', 'chip' + (b.hobbies.includes(h[0]) ? ' on' : '')); c.type = 'button'; c.append(el('span', 'e', h[1]), document.createTextNode(h[2 + L()])); c.onclick = () => { const i = b.hobbies.indexOf(h[0]); if (i >= 0) b.hobbies.splice(i, 1); else if (b.hobbies.length < 3) b.hobbies.push(h[0]); else { toast(t('max3')); return; } vib(8); paintLikes(); }; hh.append(c); });
+  const bb = $('bloods'); bb.replaceChildren(); BLOODS.forEach(x => { const c = el('button', 'chip' + (b.blood === x ? ' on' : ''), x); c.type = 'button'; c.onclick = () => { b.blood = b.blood === x ? '' : x; vib(8); paintLikes(); }; bb.append(c); });
+  $('lkMsg').textContent = '';
+}
+on($('lkGo'), 'click', () => { const b = S.draft.lk; S.d.likes = {hobbies: b.hobbies.slice(), blood: b.blood}; save('likes', {hobbies: b.hobbies, blood: b.blood}); advance('likes'); });
+on($('lkSkip'), 'click', () => { save('likes', {skipped: true}); advance('likes'); });
+
+/* ---------- 7 your story: illam / favourite cricketer / life mantra ---------- */
+function paintStory() {
+  const st = S.d.story || {}, b = S.draft.st || (S.draft.st = {house: st.house || '', cricketer: st.cricketer || '', mantra: st.mantra || ''});
+  $('stHouse').value = b.house; $('stCric').value = b.cricketer; $('stMantra').value = b.mantra; $('stMsg').textContent = '';
+}
+[['stHouse', 'house'], ['stCric', 'cricketer'], ['stMantra', 'mantra']].forEach(([id, k]) => on($(id), 'input', e => { (S.draft.st || (S.draft.st = {}))[k] = e.target.value; }));
+on($('stGo'), 'click', () => { const b = {house: $('stHouse').value.trim(), cricketer: $('stCric').value.trim(), mantra: $('stMantra').value.trim()}; S.draft.st = b; S.d.story = b; save('story', b); advance('story'); });
+on($('stSkip'), 'click', () => { save('story', {skipped: true}); advance('story'); });
 
 /* ---------- 6 match day ---------- */
 function paintSafety() {
@@ -348,13 +388,16 @@ async function drawCard() {
   const [logo, ph] = await Promise.all([loadImg(logoOf(S.team)), loadImg(photoSrc())]);
   if (logo) { g.save(); g.beginPath(); g.arc(120, 110, 62, 0, 7); g.clip(); g.fillStyle = '#fff'; g.fillRect(58, 48, 124, 124); g.drawImage(logo, 62, 52, 116, 116); g.restore(); }
   g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.roundRect(W - 290, 70, 230, 64, 32); g.fill(); g.fillStyle = '#fff'; g.font = '800 30px "Public Sans",Arial'; g.textAlign = 'center'; g.fillText('KNPL-7', W - 175, 112);
-  const cx = W / 2, cy = 480, R = 268; const ring = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R); ['#ff2d95', '#ffd400', '#7cff4d', '#00e5ff'].forEach((x, i) => ring.addColorStop(i / 3, x)); g.fillStyle = ring; g.beginPath(); g.arc(cx, cy, R + 12, 0, 7); g.fill();
+  const cx = W / 2, cy = 430, R = 240; const ring = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R); ['#ff2d95', '#ffd400', '#7cff4d', '#00e5ff'].forEach((x, i) => ring.addColorStop(i / 3, x)); g.fillStyle = ring; g.beginPath(); g.arc(cx, cy, R + 12, 0, 7); g.fill();
   g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip(); g.fillStyle = '#1b2c55'; g.fillRect(cx - R, cy - R, 2 * R, 2 * R); if (ph) { const s = Math.max(2 * R / ph.width, 2 * R / ph.height); g.drawImage(ph, cx - ph.width * s / 2, cy - ph.height * s / 2, ph.width * s, ph.height * s); } g.restore();
-  g.fillStyle = '#fff'; g.textAlign = 'center'; let fs = 110; g.font = '800 ' + fs + 'px "Saira Condensed",Arial Narrow,Arial'; const nm = d.player.name.toUpperCase(); while (g.measureText(nm).width > W - 120 && fs > 50) { fs -= 4; g.font = '800 ' + fs + 'px "Saira Condensed",Arial Narrow,Arial'; } g.fillText(nm, cx, 905);
-  g.fillStyle = '#ffffffcc'; g.font = '700 36px "Public Sans",Arial'; g.fillText(tn(S.team).toUpperCase(), cx, 965);
+  g.fillStyle = '#fff'; g.textAlign = 'center'; let fs = 104; g.font = '800 ' + fs + 'px "Saira Condensed",Arial Narrow,Arial'; const nm = d.player.name.toUpperCase(); while (g.measureText(nm).width > W - 120 && fs > 50) { fs -= 4; g.font = '800 ' + fs + 'px "Saira Condensed",Arial Narrow,Arial'; } g.fillText(nm, cx, 830);
+  g.fillStyle = '#ffffffcc'; g.font = '700 36px "Public Sans",Arial'; g.fillText(tn(S.team).toUpperCase(), cx, 886);
   const chips = []; if (d.done.ch && d.ch.chosen) chips.push('🆔 CricHeroes ' + d.ch.chosen); if (d.done.jersey && j.name) chips.push('🎽 ' + j.name + (j.num !== '' ? '  #' + j.num : '')); if (d.done.about && d.about.prof) chips.push((PROFS.find(p => p[0] === d.about.prof) || ['', '💼'])[1] + ' ' + (d.about.prof === 'Other' && d.about.profOther ? d.about.profOther : d.about.prof)); if (d.done.game && d.game.role) chips.push((ROLES.find(r => r[0] === d.game.role) || ['', '🏏'])[1] + ' ' + d.game.role);
-  g.font = '800 34px "Public Sans",Arial,sans-serif'; let y = 1060, x = 0; const rows = [[]]; chips.forEach(cn => { const w = g.measureText(cn).width + 56; let r = rows[rows.length - 1]; const tw = r.reduce((a, b) => a + b.w + 14, 0); if (tw + w > W - 120) { r = []; rows.push(r); } r.push({cn, w}); });
-  rows.forEach(r => { let tw = r.reduce((a, b) => a + b.w + 14, -14); x = (W - tw) / 2; r.forEach(o => { g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.roundRect(x, y - 44, o.w, 70, 35); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(o.cn, x + 28, y + 4); x += o.w + 14; }); y += 90; });
+  { const st = d.story || {}, lk = d.likes || {}; if (st.house) chips.unshift('🏠 ' + st.house); if (st.cricketer) chips.push('⭐ Fan of ' + st.cricketer); if ((lk.hobbies || []).length) chips.push(lk.hobbies.map(h => (HOBBIES.find(x => x[0] === h) || ['', '', h])[2]).join(' · ')); }
+  g.font = '800 34px "Public Sans",Arial,sans-serif'; { const mq = (d.story && d.story.mantra) || ''; if (mq) { g.fillStyle = '#ffd400'; g.textAlign = 'center'; let mf = 36; g.font = 'italic 700 ' + mf + 'px "Public Sans",Arial'; const txt = '“' + mq + '”'; while (g.measureText(txt).width > W - 140 && mf > 24) { mf -= 2; g.font = 'italic 700 ' + mf + 'px "Public Sans",Arial'; } g.fillText(txt, cx, 950, W - 100); } }
+  { const i = chips.findIndex(c => c.startsWith('🆔')); if (i >= 0) chips.push(chips.splice(i, 1)[0]); }      // CricHeroes ID is the least interesting on a shared card
+  g.font = '800 32px "Public Sans",Arial,sans-serif'; let y = 1045, x = 0; const rows = [[]]; chips.forEach(cn => { const w = g.measureText(cn).width + 56; let r = rows[rows.length - 1]; const tw = r.reduce((a, b) => a + b.w + 14, 0); if (tw + w > W - 120) { r = []; rows.push(r); } r.push({cn, w}); });
+  rows.slice(0, 3).forEach(r => { let tw = r.reduce((a, b) => a + b.w + 14, -14); x = (W - tw) / 2; r.forEach(o => { g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.roundRect(x, y - 44, o.w, 70, 35); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(o.cn, x + 28, y + 4); x += o.w + 14; }); y += 80; });
   g.fillStyle = '#ffd400'; g.fillRect(0, H - 110, W, 110); g.fillStyle = '#000'; g.fillRect(0, H - 114, W, 6); g.fillStyle = '#0b1b3a'; g.textAlign = 'center'; g.font = '800 36px "Public Sans",Arial'; g.fillText('KERALA NAMBOODIRIS PREMIER LEAGUE · SEASON 7', W / 2, H - 42);
   return new Promise(res => c.toBlob(res, 'image/png'));
 }

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Public+Sans:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Public+Sans:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="profile.css?v=2">
+<link rel="stylesheet" href="profile.css?v=3">
 <script src="../common.js?v=4"></script>
 <script src="config.js?v=1"></script>
 </head>
@@ -115,15 +115,23 @@
       <div class="ap" data-ap="0"><label class="fl" data-t="yobL"></label>
       <div class="chips dec" id="decs"></div><div class="chips yrs" id="yrs"></div>
       <div class="yobshow" id="yobShow" hidden></div></div>
-      <div class="ap" data-ap="1" hidden><label class="fl big2" data-t="profL"></label>
+      <div class="ap" data-ap="1"><label class="fl big2" data-t="moL"></label><p class="small mut" data-t="moN"></p>
+      <div class="months" id="months"></div></div>
+      <div class="ap" data-ap="2" hidden><label class="fl big2" data-t="profL"></label>
       <div class="warnbox" data-t="profW"></div>
       <div class="tiles" id="prof"></div>
       <div class="other" id="profOtherBox" hidden><input id="profOther" maxlength="40" autocomplete="off" data-tp="profOtherPh"></div></div>
-      <div class="ap" data-ap="2" hidden><label class="fl" data-t="subL"></label><p class="small mut" data-t="subN"></p>
-      <div class="chips" id="sub"></div>
-      <div class="other" id="subOtherBox" hidden><input id="subOther" maxlength="40" autocomplete="off" data-tp="profOtherPh"></div></div>
       <div class="two abbtns"><button class="cta" id="abGo" data-t="confirm"></button><button class="cta ghost" id="abBack" data-t="back" hidden></button></div>
       <div class="msg err" id="abMsg" role="alert"></div>
+    </div>
+
+    <div class="scr" id="sc-sub" data-s="sub" hidden>
+      <div class="chap"><span class="no">5</span><span data-t="subK"></span><em data-t="optional"></em></div>
+      <h2 class="big" data-t="subH"></h2><p class="lead" data-t="subP"></p>
+      <div class="tiles" id="subTiles"></div>
+      <div class="other" id="subOtherBox" hidden><input id="subOther" maxlength="40" autocomplete="off" data-tp="profOtherPh"></div>
+      <div class="two"><button class="cta" id="subGo" data-t="confirm"></button><button class="cta ghost" id="subNone" data-t="subNone"></button></div>
+      <div class="msg err" id="subMsg" role="alert"></div>
     </div>
 
     <div class="scr" id="sc-game" data-s="game" hidden>
@@ -134,6 +142,26 @@
       <label class="fl" data-t="bowlL"></label><div class="chips" id="bowl"></div>
       <div class="two"><button class="cta" id="gmGo" data-t="confirm"></button><button class="cta ghost" id="gmSkip" data-t="skip"></button></div>
       <div class="msg err" id="gmMsg" role="alert"></div>
+    </div>
+
+    <div class="scr" id="sc-likes" data-s="likes" hidden>
+      <div class="chap"><span class="no">7</span><span data-t="lkK"></span><em data-t="optional"></em></div>
+      <h2 class="big" data-t="lkH"></h2><p class="lead" data-t="lkP"></p>
+      <label class="fl" data-t="hobL"></label><div class="chips hob" id="hobs"></div>
+      <label class="fl" data-t="bgL"></label><div class="chips bg" id="bloods"></div>
+      <div class="two"><button class="cta" id="lkGo" data-t="confirm"></button><button class="cta ghost" id="lkSkip" data-t="skip"></button></div>
+      <div class="msg err" id="lkMsg" role="alert"></div>
+    </div>
+
+    <div class="scr" id="sc-story" data-s="story" hidden>
+      <div class="chap"><span class="no">8</span><span data-t="stK"></span><em data-t="optional"></em></div>
+      <h2 class="big" data-t="stH"></h2><p class="lead" data-t="stP"></p>
+      <label class="fl" for="stHouse" data-t="houseL"></label><input id="stHouse" maxlength="50" autocomplete="off" data-tp="housePh">
+      <label class="fl" for="stCric" data-t="cricL"></label><input id="stCric" maxlength="40" autocomplete="off" data-tp="cricPh">
+      <label class="fl" for="stMantra" data-t="mantraL"></label><input id="stMantra" maxlength="90" autocomplete="off" data-tp="mantraPh">
+      <p class="small mut" data-t="mantraN"></p>
+      <div class="two"><button class="cta" id="stGo" data-t="confirm"></button><button class="cta ghost" id="stSkip" data-t="skip"></button></div>
+      <div class="msg err" id="stMsg" role="alert"></div>
     </div>
 
     <div class="scr" id="sc-safety" data-s="safety" hidden>
@@ -160,5 +188,5 @@
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div class="toast" id="toast" hidden role="status"></div>
 <footer class="foot" data-t="foot"></footer>
-<script src="profile.js?v=2"></script>
+<script src="profile.js?v=3"></script>
 </body></html>

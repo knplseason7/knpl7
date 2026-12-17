@@ -28,11 +28,14 @@ var CFG = {
   BATS: ['Right-hand', 'Left-hand'],
   BOWLS: ['Right-arm fast', 'Right-arm medium', 'Right-arm off-spin', 'Right-arm leg-spin', 'Left-arm fast', 'Left-arm medium', 'Left-arm orthodox', 'Does not bowl'],
   REQUIRED: ['photo', 'ch', 'jersey', 'about'],
-  ALLSTEPS: ['photo', 'ch', 'jersey', 'about', 'game', 'safety']
+  HOBBIES: ['Music', 'Travel', 'Reading', 'Cooking', 'Fitness / Gym', 'Movies', 'Photography', 'Gardening', 'Gaming', 'Temple / Spiritual', 'Trekking', 'Family time'],
+  BLOODS: ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'],
+  ALLSTEPS: ['photo', 'ch', 'jersey', 'about', 'sub', 'game', 'likes', 'story', 'safety']
 };
 var PROFILE_HEAD = ['Reg ID', 'Player Name', 'Team', 'Year of Birth', 'Main Profession', 'Main Profession (Other)', 'Sub Profession', 'Sub Profession (Other)',
   'CricHeroes ID (KNPL-7)', 'CH Source', 'CH Confirmed On', 'Photo Status', 'New Photo File ID', 'Photo Confirmed On', 'Jersey Status', 'Jersey Confirmed On',
-  'Playing Role', 'Batting Hand', 'Bowling Style', 'Emergency Contact', 'Emergency Mobile', 'Media Consent', 'Steps Done', 'Completed On', 'First Opened', 'Last Updated'];
+  'Playing Role', 'Batting Hand', 'Bowling Style', 'Emergency Contact', 'Emergency Mobile', 'Media Consent', 'Steps Done', 'Completed On', 'First Opened', 'Last Updated',
+  'Birth Month', 'Hobbies', 'Blood Group', 'Favourite Cricketer', 'Life Mantra', 'Illam / House Name'];   // new columns are only ever added at the END
 
 /* ---------------- web app entry ---------------- */
 function doGet() { return ContentService.createTextOutput('KNPL-7 Player Profile API is running.'); }
@@ -83,6 +86,7 @@ function squad_() {
 function profileTab_() {
   var s = ss_().getSheetByName(CFG.TAB.profile);
   if (!s) { s = ss_().insertSheet(CFG.TAB.profile); s.getRange(1, 1, 1, PROFILE_HEAD.length).setValues([PROFILE_HEAD]).setFontWeight('bold').setBackground('#0b1b3a').setFontColor('#ffffff'); s.setFrozenRows(1); s.getRange(1, 1, 1000, 1).setNumberFormat('@'); }
+  var have = s.getLastColumn(); if (have < PROFILE_HEAD.length) { s.getRange(1, 1, 1, PROFILE_HEAD.length).setValues([PROFILE_HEAD]).setFontWeight('bold').setBackground('#0b1b3a').setFontColor('#ffffff'); }   // older sheet: add the new columns
   return s;
 }
 function profileRows_() {                                  // map id -> {row, vals}
@@ -90,7 +94,9 @@ function profileRows_() {                                  // map id -> {row, va
   v.forEach(function (r, i) { var id = id4_(r[0]); if (id) m[id] = {row: i + 2, vals: r}; });
   return {sheet: s, map: m};
 }
-function stepsOf_(vals) { var o = {}; String(vals ? vals[22] : '').split(',').forEach(function (k) { k = k.trim(); if (k) o[k] = true; }); return o; }
+function stepsOf_(vals) { var o = {}; String(vals ? vals[22] : '').split(',').forEach(function (k) { k = k.trim(); if (k) o[k] = true; });
+  if (o.about && vals && !String(vals[26] || '').trim()) delete o.about;      // birth month was added later: ask older answers again
+  return o; }
 function isDone_(steps) { return CFG.REQUIRED.every(function (k) { return steps[k]; }); }
 
 /* ---------------- list (no personal data: names, teams, done flag) ---------------- */
@@ -151,7 +157,9 @@ function open_(a) {
     ch: {ids: ids, chosen: P(8)},
     sizes: CFG.SIZES,
     jersey: {filled: !!jr.mine, locked: locked, size: jr.mine ? jr.mine.size : '', sleeve: jr.mine ? jr.mine.sleeve : '', name: jr.mine ? jr.mine.name : '', num: jr.mine ? jr.mine.num : '', taken: jr.taken},
-    about: {yob: P(3) ? Number(P(3)) : '', prof: P(4), profOther: P(5), sub: P(6), subOther: P(7)},
+    about: {yob: P(3) ? Number(P(3)) : '', month: P(26) ? Number(P(26)) : '', prof: P(4), profOther: P(5), sub: P(6), subOther: P(7)},
+    likes: {hobbies: P(27) ? P(27).split(' | ') : [], blood: P(28)},
+    story: {house: P(31) || g('Illam / House Name'), cricketer: P(29), mantra: P(30)},
     game: {role: P(16), bat: P(17), bowl: P(18), cricheroes: rawBB},
     safety: {cname: P(19), cphone: ecm, consent: P(21) === 'YES'},
     done: steps
@@ -219,7 +227,18 @@ function save_(a) {
       if (CFG.PROFS.indexOf(d.prof) < 0) fail_('Choose your main profession.', 'പ്രധാന തൊഴിൽ തിരഞ്ഞെടുക്കുക.');
       var po = String(d.profOther || '').trim().slice(0, 40), so = String(d.subOther || '').trim().slice(0, 40), sub = String(d.sub || '');
       if (d.prof === 'Other' && !po) fail_('Type your work.', 'നിങ്ങളുടെ ജോലി എഴുതുക.'); if (sub && CFG.PROFS.indexOf(sub) < 0) sub = '';
-      v['Year of Birth'] = y; v['Main Profession'] = d.prof; v['Main Profession (Other)'] = d.prof === 'Other' ? po : ''; v['Sub Profession'] = sub; v['Sub Profession (Other)'] = sub === 'Other' ? so : '';
+      var mo = Number(d.month); if (!(mo >= 1 && mo <= 12) || Math.floor(mo) !== mo) fail_('Choose your birth month.', 'ജനന മാസം തിരഞ്ഞെടുക്കുക.');
+      v['Year of Birth'] = y; v['Birth Month'] = mo; v['Main Profession'] = d.prof; v['Main Profession (Other)'] = d.prof === 'Other' ? po : '';
+    } else if (step === 'sub') {
+      var sb = String(d.sub || ''), sbo = String(d.subOther || '').trim().slice(0, 40); if (sb && CFG.PROFS.indexOf(sb) < 0) sb = '';
+      if (sb === 'Other' && !sbo) fail_('Type your second work.', 'രണ്ടാമത്തെ ജോലി എഴുതുക.');
+      v['Sub Profession'] = sb; v['Sub Profession (Other)'] = sb === 'Other' ? sbo : '';
+    } else if (step === 'likes') {
+      if (!d.skipped) { var hb = (Array.isArray(d.hobbies) ? d.hobbies : []).filter(function (h, i, A) { return CFG.HOBBIES.indexOf(h) >= 0 && A.indexOf(h) === i; }).slice(0, 3), bl = CFG.BLOODS.indexOf(d.blood) >= 0 ? d.blood : '';
+        v['Hobbies'] = hb.join(' | '); v['Blood Group'] = bl; }
+    } else if (step === 'story') {
+      if (!d.skipped) { var cl = function (x, n) { return String(x || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); };
+        v['Illam / House Name'] = cl(d.house, 50); v['Favourite Cricketer'] = cl(d.cricketer, 40); v['Life Mantra'] = cl(d.mantra, 90); }
     } else if (step === 'game') {
       if (!d.skipped) { if (CFG.ROLES.indexOf(d.role) < 0) fail_('Choose your main role.', 'പ്രധാന റോൾ തിരഞ്ഞെടുക്കുക.'); v['Playing Role'] = d.role; v['Batting Hand'] = CFG.BATS.indexOf(d.bat) >= 0 ? d.bat : ''; v['Bowling Style'] = CFG.BOWLS.indexOf(d.bowl) >= 0 ? d.bowl : ''; }
     } else if (step === 'safety') {
@@ -255,6 +274,14 @@ function writeJersey_(au, size, sleeve, name, num) {
 function setup() {                                         // run once: creates the Player Profile tab and the photo folder
   profileTab_(); var fs = DriveApp.getFoldersByName(CFG.PHOTO_FOLDER); if (!fs.hasNext()) DriveApp.createFolder(CFG.PHOTO_FOLDER);
   Logger.log('Ready. Sheet: ' + ss_().getUrl() + ' · Tab "' + CFG.TAB.profile + '" · Drive folder "' + CFG.PHOTO_FOLDER + '"');
+}
+function commentaryNotes() {                               // run from the editor: builds a "Commentary Notes" tab, one line per player, for the commentators
+  var pr = profileRows_().map, sq = squad_(), reg = read_(CFG.TAB.reg || 'Registrations'), mon = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var out = [['Team', 'Player', 'Jersey', 'Illam / House', 'Born', 'Profession', 'Second work', 'Role', 'Bat', 'Bowl', 'Hobbies', 'Favourite cricketer', 'Life mantra']];
+  sq.forEach(function (p) { var r = pr[p.id], v = r ? r.vals : []; var X = function (i) { return String(v[i] || '').trim(); }; var jr = jerseyOf_(p.team, p.id).mine;
+    out.push([p.team, p.name, jr ? jr.num : '', X(31), (X(26) ? mon[Number(X(26))] + ' ' : '') + X(3), X(4) === 'Other' ? X(5) : X(4), X(6) === 'Other' ? X(7) : X(6), X(16), X(17), X(18), X(27), X(29), X(30)]); });
+  var s = ss_().getSheetByName('Commentary Notes') || ss_().insertSheet('Commentary Notes'); s.clear(); s.getRange(1, 1, out.length, out[0].length).setValues(out); s.getRange(1, 1, 1, out[0].length).setFontWeight('bold'); s.setFrozenRows(1);
+  Logger.log('Commentary Notes ready: ' + out.length + ' rows');
 }
 function rebuildSummary() {                                // per-team progress + who is pending, in the "Profile Summary" tab
   var all = list_().players, by = {}; all.forEach(function (p) { (by[p.team] = by[p.team] || []).push(p); });

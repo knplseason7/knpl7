@@ -17,12 +17,12 @@
     if (fn === 'open') {
       const taken = Object.values(P).filter(x => x.team === p.team && x.id !== p.id && x.jersey).map(x => x.jersey.num);
       const j = p.jersey; return {player: {id: p.id, name: p.name, team: p.team}, photo: p.photo ? {data: p.photo, id: ''} : null, ch: {ids: p.ids, chosen: p.ch}, sizes: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'],
-        jersey: Object.assign({filled: !!j, locked: false, taken}, j || {}), about: p.about, game: Object.assign({role: '', bat: '', bowl: ''}, p.game), safety: p.safety, done: Object.assign({}, p.done)};
+        jersey: Object.assign({filled: !!j, locked: false, taken}, j || {}), about: p.about, likes: p.likes || {hobbies: [], blood: ''}, story: p.story || {house: 'Demo Mana', cricketer: '', mantra: ''}, game: Object.assign({role: '', bat: '', bowl: ''}, p.game), safety: p.safety, done: Object.assign({}, p.done)};
     }
     if (fn === 'save') {
       const d = a.data || {}; if (a.step === 'photo' && d.action === 'new') p.photo = 'data:image/jpeg;base64,' + d.data;
       if (a.step === 'ch') p.ch = d.id; if (a.step === 'jersey' && !d.confirm) { const clash = Object.values(P).some(x => x.team === p.team && x.id !== p.id && x.jersey && Number(x.jersey.num) === Number(d.num)); if (clash) throw NAT('Number ' + d.num + ' is already taken in your team.', d.num + ' എന്ന നമ്പർ ടീമിൽ ഇതിനകം എടുത്തിട്ടുണ്ട്.'); p.jersey = {size: d.size, sleeve: d.sleeve, name: d.name, num: d.num}; }
-      if (a.step === 'about') p.about = d; if (a.step === 'game' && !d.skipped) Object.assign(p.game, d); if (a.step === 'safety' && !d.skipped) { if (d.cname) p.safety = {cname: d.cname, cphone: '••••••' + d.cphone.slice(-4), consent: d.consent}; else p.safety.consent = d.consent; }
+      if (a.step === 'about') p.about = Object.assign(p.about || {}, d); if (a.step === 'sub') p.about = Object.assign(p.about || {}, {sub: d.sub, subOther: d.subOther}); if (a.step === 'likes' && !d.skipped) p.likes = d; if (a.step === 'story' && !d.skipped) p.story = d; if (a.step === 'game' && !d.skipped) Object.assign(p.game, d); if (a.step === 'safety' && !d.skipped) { if (d.cname) p.safety = {cname: d.cname, cphone: '••••••' + d.cphone.slice(-4), consent: d.consent}; else p.safety.consent = d.consent; }
       p.done[a.step] = true; return {ok: true};
     }
     throw new Error('Unknown request.');
