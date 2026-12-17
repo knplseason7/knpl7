@@ -6,7 +6,7 @@
  *    CricHeroes bat/bowl type, jersey details) so the page can show it and ask the player only to CONFIRM.
  *  - Stores what is new (year of birth, main profession, role, emergency contact, consent) and each confirmation in ONE new tab: "Player Profile".
  *  - Jersey changes are written to the existing "Jersey Details" tab in the same columns the Team Desk uses (Updated By = "Player Profile").
- *  - A new photo is saved to the Drive folder "KNPL-7 Profile Photos" and REPLACES the old one in Registrations (Photo, Photo File ID) and Player Stats (Photo Link); the old file stays in Drive.
+ *  - A new photo is saved to the Drive folder "KNPL-7 Profile Photos" and REPLACES the old one in Registrations (Photo, Photo File ID) and Player Stats (Photo Link); the old file is moved to the Drive trash (recoverable for 30 days).
  *
  * Players log in with: name + last 4 digits of the WhatsApp number they registered with (5 wrong tries lock that player for 15 minutes).
  * Nothing sensitive is sent before login. After login the emergency number is only ever shown masked.
