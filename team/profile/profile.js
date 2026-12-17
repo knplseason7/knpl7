@@ -8,7 +8,7 @@ const PROFS = [
   ['Student', '🎓', 'Student', 'വിദ്യാർത്ഥി'], ['IT / Software', '💻', 'IT / Software', 'ഐടി / സോഫ്റ്റ്‌വെയർ'], ['Engineer', '🛠️', 'Engineer', 'എൻജിനീയർ'],
   ['Doctor / Health', '⚕️', 'Doctor / Health', 'ഡോക്ടർ / ആരോഗ്യം'], ['Teacher / Professor', '📚', 'Teacher / Professor', 'അധ്യാപകൻ'], ['Business / Self-employed', '🏪', 'Business / Self-employed', 'ബിസിനസ് / സ്വയം തൊഴിൽ'],
   ['Government / PSU', '🏛️', 'Government / PSU', 'സർക്കാർ / പൊതുമേഖല'], ['Banking / Finance', '🏦', 'Banking / Finance', 'ബാങ്കിങ് / ധനകാര്യം'], ['CA / Lawyer / Consultant', '⚖️', 'CA / Lawyer / Consultant', 'CA / വക്കീൽ / കൺസൾട്ടന്റ്'],
-  ['Priest / Temple / Vedic', '🪔', 'Temple Priest / Vedic', 'ക്ഷേത്ര പൂജാരി / വൈദികം'], ['Thantri / Pooja Rituals', '🔱', 'Thantri / Pooja Rituals', 'തന്ത്രി / പൂജാകർമ്മങ്ങൾ / പരികർമ്മം'], ['Agriculture', '🌾', 'Agriculture', 'കൃഷി'], ['Technician / Skilled work', '🔧', 'Technician / Skilled work', 'ടെക്നീഷ്യൻ / നൈപുണ്യ ജോലി'],
+  ['Priest / Thantri / Pooja Rituals', '🪔', 'Priest / Thantri / Pooja Rituals', 'പൂജാരി / തന്ത്രി / പൂജാകർമ്മങ്ങൾ'], ['Agriculture', '🌾', 'Agriculture', 'കൃഷി'], ['Technician / Skilled work', '🔧', 'Technician / Skilled work', 'ടെക്നീഷ്യൻ / നൈപുണ്യ ജോലി'],
   ['Retired', '🌿', 'Retired', 'വിരമിച്ചവർ'], ['Other', '✍️', 'Other', 'മറ്റുള്ളത്']];
 const ROLES = [['Opener', '🏏', 'Opener', 'ഓപ്പണർ'], ['Middle order', '🎯', 'Middle order', 'മിഡിൽ ഓർഡർ'], ['Wicket-keeper', '🧤', 'Wicket-keeper', 'വിക്കറ്റ് കീപ്പർ'], ['All-rounder', '⚡', 'All-rounder', 'ഓൾറൗണ്ടർ'], ['Bowler', '🎳', 'Bowler', 'ബൗളർ']];
 const BATS = [['Right-hand', 'Right-hand', 'വലംകൈ'], ['Left-hand', 'Left-hand', 'ഇടംകൈ']];

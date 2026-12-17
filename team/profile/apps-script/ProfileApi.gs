@@ -21,7 +21,7 @@ var CFG = {
   YOB_MIN: 1955, YOB_MAX: 2012,
   PHOTO_FOLDER: 'KNPL-7 Profile Photos',
   MAX_TRIES: 5, LOCK_SECONDS: 900,
-  PROFS: ['Student', 'IT / Software', 'Engineer', 'Doctor / Health', 'Teacher / Professor', 'Business / Self-employed', 'Government / PSU', 'Banking / Finance', 'CA / Lawyer / Consultant', 'Priest / Temple / Vedic', 'Thantri / Pooja Rituals', 'Agriculture', 'Technician / Skilled work', 'Retired', 'Other'],
+  PROFS: ['Student', 'IT / Software', 'Engineer', 'Doctor / Health', 'Teacher / Professor', 'Business / Self-employed', 'Government / PSU', 'Banking / Finance', 'CA / Lawyer / Consultant', 'Priest / Thantri / Pooja Rituals', 'Agriculture', 'Technician / Skilled work', 'Retired', 'Other'],
   ROLES: ['Opener', 'Middle order', 'Wicket-keeper', 'All-rounder', 'Bowler'],
   BATS: ['Right-hand', 'Left-hand'],
   BOWLS: ['Right-arm fast', 'Right-arm medium', 'Right-arm off-spin', 'Right-arm leg-spin', 'Left-arm fast', 'Left-arm medium', 'Left-arm orthodox', 'Does not bowl'],
