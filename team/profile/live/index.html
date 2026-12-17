@@ -67,6 +67,29 @@ h1{font:800 26px/1.05 "Saira Condensed",Arial Narrow,sans-serif;letter-spacing:.
 .err{color:#ffb84d;text-align:center;margin:20px}
 canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:70}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* fit-to-screen: all 16 teams on one screen, no scrolling */
+html,body{height:100%;overflow:hidden}
+.wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom));max-width:1500px}
+header{flex:none;gap:10px}header img{width:38px;height:38px}h1{font-size:22px}body.ml h1{font-size:16px}
+.total{flex:none;margin:8px 0 4px;padding:8px 12px;border-radius:16px;gap:12px}.total b{font-size:30px}.total small{font-size:11.5px}
+.hint{flex:none;margin:2px 2px 6px;font-size:11.5px}
+.grid{flex:1;min-height:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:7px}
+.tc{display:flex;flex-direction:column;min-height:0;padding:7px 3px 6px;border-radius:16px;overflow:visible}
+.rw{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size;width:100%}
+.ringbox{width:min(100cqw,100cqh);height:min(100cqw,100cqh);max-width:none;aspect-ratio:auto;margin:0;flex:none}
+.nm{font-size:clamp(9.5px,1.5dvh,13px);min-height:0;margin-top:2px;line-height:1.1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+body.ml .nm{font-size:clamp(9px,1.4dvh,12px)}
+.ct{font-size:clamp(16px,2.8dvh,24px);margin-top:1px}.ct small{font-size:.6em}
+.badge{top:-8px;font-size:clamp(8px,1.2dvh,11px);padding:3px 8px}
+.tc.gold{border-width:2px}
+@media(min-width:900px) and (orientation:landscape){
+  .grid{grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:14px}
+  header{gap:16px}.total{margin:10px 0 6px;padding:10px 16px}.total b{font-size:38px}h1{font-size:28px}
+  .nm{font-size:clamp(12px,1.9dvh,16px)}.ct{font-size:clamp(22px,4dvh,34px)}.badge{font-size:12px;padding:4px 12px}
+}
+@media(max-height:560px){.total{display:none}.hint{display:none}}
+.sub{display:inline-flex;align-items:center;gap:6px}
 </style></head>
 <body>
 <div class="wrap">
@@ -92,9 +115,9 @@ let LANG=(localStorage.getItem('knpl_lang')||'en')==='ml'?'ml':'en';
 const TX={
  ttl:['KNPL-7 Player Cards','KNPL-7 Player Card'],
  tl:['Player Cards ready','Player Card തയ്യാറായവർ'],
- h1:['Tap a team logo to see who is done and who is pending.','ടീമിന്റെ ലോഗോ അമർത്തി തയ്യാറായവരെയും ബാക്കിയുള്ളവരെയും കാണൂ.'],
+ h1:['Tap a logo: who is done, who is pending · updates by itself','ലോഗോ അമർത്തൂ: ആരൊക്കെ തയ്യാർ, ആരൊക്കെ ബാക്കി · തനിയെ പുതുക്കും'],
  upd:['Updated {t}','പുതുക്കിയത് {t}'],
- all:['🏆 ALL {n} READY','🏆 എല്ലാ {n} പേരും തയ്യാർ'],
+ all:['🏆 ALL READY','🏆 എല്ലാവരും തയ്യാർ'],
  done:['Ready','തയ്യാറായവർ'],pend:['Yet to do','ബാക്കിയുള്ളവർ'],
  noneP:['Everyone is ready. Well done! 🎉','എല്ലാവരും തയ്യാർ. അഭിനന്ദനങ്ങൾ! 🎉'],noneD:['Nobody yet. Be the first! 💪','ആരും ആയിട്ടില്ല. ആദ്യത്തെ ആളാകൂ! 💪'],
  newp:['🎉 {p} ({t}) is ready!','🎉 {p} ({t}) തയ്യാർ!'],newt:['🏆 {t} completed all {n}!','🏆 {t} എല്ലാ {n} പേരെയും പൂർത്തിയാക്കി!'],
@@ -118,7 +141,7 @@ function paint(newIds){
   g.replaceChildren();
   DATA.forEach(x=>{
     const b=document.createElement('button');b.type='button';b.className='tc'+(x.done>=x.need?' gold':'');b.setAttribute('aria-label',title(x.team)+' '+x.done+'/'+x.need);
-    b.innerHTML=`<span class="badge">${t('all',{n:x.need})}</span><div class="ringbox">${ring(x,newIds)}<img class="lg" alt="" src="${logo(x.team)}"></div><div class="nm">${title(x.team)}</div><div class="ct">${x.done}<small> / ${x.need}</small></div>`;
+    b.innerHTML=`<span class="badge">${t('all',{n:x.need})}</span><div class="rw"><div class="ringbox">${ring(x,newIds)}<img class="lg" alt="" src="${logo(x.team)}"></div></div><div class="nm">${title(x.team)}</div><div class="ct">${x.done}<small> / ${x.need}</small></div>`;
     b.querySelector('img').onerror=function(){this.onerror=null;this.src='../../a/knpl.png'};
     b.onclick=()=>open(x);g.append(b)});
   $('upd').textContent=t('upd',{t:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
@@ -162,7 +185,7 @@ async function load(){
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;try{localStorage.setItem('knpl_lang',LANG)}catch(_){};stat();paint(new Set());if(OPEN){const x=DATA.find(y=>y.team===OPEN);if(x)open(x)}});
 stat();
 try{const c=!DEMO&&localStorage.getItem('knpl_live_list');if(c){const p=JSON.parse(c);DATA=teams(p);paint(new Set());PREV={};p.forEach(q=>PREV[q.id]=!!q.done)}}catch(_){}
-load();setInterval(()=>{if(!document.hidden)load()},DEMO?4000:20000);
+load();setInterval(()=>{if(!document.hidden)load()},DEMO?4000:15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 })();
 </script></body></html>
