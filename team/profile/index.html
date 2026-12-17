@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>KNPL-7 Player Card | Kerala Namboodiris Premier League</title>
+<meta name="description" content="KNPL-7 players: confirm your photo, CricHeroes profile and jersey, and complete your player card in a few taps.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Kerala Namboodiris Premier League · KNPL-7">
+<meta property="og:title" content="KNPL-7 · Build your Player Card"><meta property="og:description" content="A few taps. Confirm what we have, add what is missing, get your card.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b1b3a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Public+Sans:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="profile.css?v=1">
+<script src="../common.js?v=4"></script>
+<script src="config.js?v=1"></script>
+</head>
+<body class="pf s-gate">
+<div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="top"><img class="hlogo" src="../a/knpl.png" alt="KNPL"><div class="ttl"><div class="kick">KNPL-7</div><h1 data-t="h"></h1></div>
+  <div class="lang" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">EN</button><button data-l="ml" aria-pressed="false">മല</button></div></header>
+<div class="demoband" id="demo" hidden data-t="demo"></div>
+<div class="savepill" id="savepill" hidden role="status" aria-live="polite"></div>
+
+<main class="stage" id="stage">
+  <aside class="cardcol" id="cardcol" hidden>
+    <div class="pcard" id="pcard" aria-label="Player card">
+      <div class="pc-glow"></div><div class="pc-no" id="pcno">00</div>
+      <div class="pc-top"><img id="pclogo" alt="" class="pc-logo"><span class="pc-tag">KNPL-7</span></div>
+      <div class="pc-photo"><span class="ring"></span><img id="pcimg" alt=""><i class="pc-ph" id="pcph">🏏</i></div>
+      <div class="pc-name" id="pcname"></div><div class="pc-team" id="pcteam"></div>
+      <div class="pc-chips" id="pcchips"></div>
+    </div>
+    <div class="meter" id="meter" aria-hidden="true"><div class="mbar"><i id="mfill"></i></div><b id="mtxt"></b></div>
+  </aside>
+
+  <section class="panel" id="panel">
+    <!-- 1 pick team -->
+    <div class="scr" id="sc-team" data-s="team">
+      <h2 class="big" data-t="pickTeam"></h2><p class="lead" data-t="pickTeamNote"></p>
+      <div class="tgrid" id="tgrid"></div>
+    </div>
+    <!-- 2 pick name -->
+    <div class="scr" id="sc-name" data-s="name" hidden>
+      <button class="back" data-go="team" data-t="back"></button>
+      <div class="teamhead" id="teamhead"></div>
+      <h2 class="big" data-t="pickName"></h2>
+      <input id="find" class="find" type="search" autocomplete="off" data-tp="find">
+      <div class="plist" id="plist"></div>
+      <button class="linkbtn" id="allp" data-t="notHere"></button>
+    </div>
+    <!-- 3 last 4 -->
+    <div class="scr" id="sc-pin" data-s="pin" hidden>
+      <button class="back" data-go="name" data-t="back"></button>
+      <h2 class="big" id="pinname"></h2>
+      <p class="lead" data-t="l4"></p>
+      <div class="pin" id="pin"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="1"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="2"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="3"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="4"></div>
+      <p class="small mut" data-t="l4note"></p>
+      <button class="cta" id="pinGo" data-t="cont"></button>
+      <div class="msg err" id="pinMsg" role="alert"></div>
+    </div>
+
+    <!-- steps -->
+    <div class="rail" id="rail" hidden></div>
+
+    <div class="scr" id="sc-photo" data-s="photo" hidden>
+      <div class="chap"><span class="no">1</span><span data-t="photoK"></span></div>
+      <h2 class="big" data-t="photoH"></h2><p class="lead" data-t="photoP"></p>
+      <div class="bigphoto"><span class="ring"></span><img id="phImg" alt=""><i id="phPh">🏏</i></div>
+      <div class="two"><button class="cta ok" id="phYes" data-t="photoYes"></button><label class="cta ghost" for="phFile" data-t="photoChange"></label></div>
+      <input type="file" id="phFile" accept="image/*" hidden>
+      <div class="cropbox" id="cropbox" hidden>
+        <canvas id="cropc" width="320" height="320"></canvas>
+        <div class="zoomrow"><span>−</span><input type="range" id="zoom" min="100" max="300" value="100" aria-label="Zoom"><span>+</span></div>
+        <p class="small mut" data-t="cropHint"></p>
+        <div class="two"><button class="cta ok" id="cropUse" data-t="cropUse"></button><button class="cta ghost" id="cropNo" data-t="cancel"></button></div>
+      </div>
+      <div class="msg err" id="phMsg" role="alert"></div>
+    </div>
+
+    <div class="scr" id="sc-ch" data-s="ch" hidden>
+      <div class="chap"><span class="no">2</span><span data-t="chK"></span></div>
+      <h2 class="big" data-t="chH"></h2><p class="lead" id="chP"></p>
+      <div class="chlist" id="chlist"></div>
+      <div class="other" id="chOtherBox" hidden><label class="fl" for="chOther" data-t="chOtherL"></label><input id="chOther" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="1234567"><p class="small mut" data-t="chOtherN"></p></div>
+      <button class="cta" id="chGo" data-t="confirm"></button>
+      <div class="msg err" id="chMsg" role="alert"></div>
+    </div>
+
+    <div class="scr" id="sc-jersey" data-s="jersey" hidden>
+      <div class="chap"><span class="no">3</span><span data-t="jerK"></span></div>
+      <h2 class="big" data-t="jerH"></h2><p class="lead" id="jerP"></p>
+      <div class="jwrap"><div class="jsvg" id="jsvg"></div>
+        <div class="jview" id="jview">
+          <div class="jrow"><span data-t="size"></span><b id="vSize"></b></div><div class="jrow"><span data-t="sleeve"></span><b id="vSleeve"></b></div>
+          <div class="jrow"><span data-t="nm"></span><b id="vName"></b></div><div class="jrow"><span data-t="num"></span><b id="vNum"></b></div>
+        </div>
+      </div>
+      <div class="two" id="jBtns"><button class="cta ok" id="jYes" data-t="looksRight"></button><button class="cta ghost" id="jEdit" data-t="change"></button></div>
+      <div class="jform" id="jform" hidden>
+        <label class="fl" for="jName" data-t="nm"></label><input id="jName" maxlength="12" autocomplete="off" style="text-transform:uppercase"><p class="small mut" data-t="nmNote"></p>
+        <label class="fl" for="jNum" data-t="num"></label>
+        <div class="stepper"><button type="button" id="jMinus" aria-label="−">−</button><input id="jNum" inputmode="numeric" maxlength="2"><button type="button" id="jPlus" aria-label="+">+</button></div>
+        <div class="taken" id="jTaken"></div>
+        <label class="fl" data-t="size"></label><div class="chips" id="jSize"></div>
+        <label class="fl" data-t="sleeve"></label><div class="chips" id="jSleeve"></div>
+        <button class="cta" id="jSave" data-t="saveJersey"></button>
+      </div>
+      <div class="msg err" id="jMsg" role="alert"></div>
+    </div>
+
+    <div class="scr" id="sc-about" data-s="about" hidden>
+      <div class="chap"><span class="no">4</span><span data-t="abK"></span></div>
+      <h2 class="big" data-t="abH"></h2><p class="lead" data-t="abP"></p>
+      <label class="fl" data-t="yobL"></label>
+      <div class="chips dec" id="decs"></div><div class="chips yrs" id="yrs"></div>
+      <div class="yobshow" id="yobShow" hidden></div>
+      <label class="fl big2" data-t="profL"></label>
+      <div class="warnbox" data-t="profW"></div>
+      <div class="tiles" id="prof"></div>
+      <div class="other" id="profOtherBox" hidden><input id="profOther" maxlength="40" autocomplete="off" data-tp="profOtherPh"></div>
+      <label class="fl" data-t="subL"></label><p class="small mut" data-t="subN"></p>
+      <div class="chips" id="sub"></div>
+      <div class="other" id="subOtherBox" hidden><input id="subOther" maxlength="40" autocomplete="off" data-tp="profOtherPh"></div>
+      <button class="cta" id="abGo" data-t="confirm"></button>
+      <div class="msg err" id="abMsg" role="alert"></div>
+    </div>
+
+    <div class="scr" id="sc-game" data-s="game" hidden>
+      <div class="chap"><span class="no">5</span><span data-t="gmK"></span><em data-t="optional"></em></div>
+      <h2 class="big" data-t="gmH"></h2><p class="lead" data-t="gmP"></p>
+      <label class="fl" data-t="roleL"></label><div class="tiles sm" id="role"></div>
+      <label class="fl" data-t="batL"></label><div class="chips" id="bat"></div>
+      <label class="fl" data-t="bowlL"></label><div class="chips" id="bowl"></div>
+      <div class="two"><button class="cta" id="gmGo" data-t="confirm"></button><button class="cta ghost" id="gmSkip" data-t="skip"></button></div>
+      <div class="msg err" id="gmMsg" role="alert"></div>
+    </div>
+
+    <div class="scr" id="sc-safety" data-s="safety" hidden>
+      <div class="chap"><span class="no">6</span><span data-t="sfK"></span><em data-t="optional"></em></div>
+      <h2 class="big" data-t="sfH"></h2><p class="lead" data-t="sfP"></p>
+      <div class="two2"><div><label class="fl" for="ecName" data-t="ecName"></label><input id="ecName" maxlength="40" autocomplete="off"></div>
+      <div><label class="fl" for="ecPhone" data-t="ecPhone"></label><input id="ecPhone" inputmode="tel" maxlength="14" autocomplete="off"></div></div>
+      <p class="small mut" id="ecMasked"></p>
+      <label class="chk"><input type="checkbox" id="consent"><span data-t="consent"></span></label>
+      <div class="two"><button class="cta" id="sfGo" data-t="finish"></button><button class="cta ghost" id="sfSkip" data-t="skip"></button></div>
+      <div class="msg err" id="sfMsg" role="alert"></div>
+    </div>
+
+    <div class="scr" id="sc-done" data-s="done" hidden>
+      <div class="party" aria-hidden="true">🎉</div>
+      <h2 class="big" data-t="doneH"></h2><p class="lead" data-t="doneP"></p>
+      <div class="two"><button class="cta" id="dlCard" data-t="dlCard"></button><button class="cta ghost" id="shCard" data-t="shCard"></button></div>
+      <div class="recap" id="recap"></div>
+      <button class="linkbtn" id="reviewAll" data-t="reviewAll"></button>
+      <p class="small mut" data-t="doneN"></p>
+    </div>
+  </section>
+</main>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" hidden role="status"></div>
+<footer class="foot" data-t="foot"></footer>
+<script src="profile.js?v=1"></script>
+</body></html>

@@ -1,0 +1,260 @@
+/**
+ * KNPL-7 Player Profile API (Google Apps Script web app).
+ *
+ * What it does
+ *  - Reads the data you ALREADY have in the "KNPL-7 Player Registration - 1st Phase" sheet (names, teams, WhatsApp, photo, CricHeroes IDs,
+ *    CricHeroes bat/bowl type, jersey details) so the page can show it and ask the player only to CONFIRM.
+ *  - Stores what is new (year of birth, main profession, role, emergency contact, consent) and each confirmation in ONE new tab: "Player Profile".
+ *  - Jersey changes are written to the existing "Jersey Details" tab in the same columns the Team Desk uses (Updated By = "Player Profile").
+ *  - A new photo is saved to the Drive folder "KNPL-7 Profile Photos" and REPLACES the old one in Registrations (Photo, Photo File ID) and Player Stats (Photo Link); the old file stays in Drive.
+ *
+ * Players log in with: name + last 4 digits of the WhatsApp number they registered with (5 wrong tries lock that player for 15 minutes).
+ * Nothing sensitive is sent before login. After login the emergency number is only ever shown masked.
+ *
+ * Going live: see ../README.md
+ */
+var CFG = {
+  SHEET_ID: '1yLTJPg-2sh2xjuF8jVH6imyHxF99tVRmd8RvdStvZpw',          // overridden by Script property SHEET_ID
+  TAB: {reg: 'Registrations', squad: 'Team Squads', jersey: 'Jersey Details', stats: 'Player Stats', profile: 'Player Profile', log: 'Profile Log', summary: 'Profile Summary'},
+  JERSEY_LAST: '2026-12-25T23:59:00+05:30',                           // overridden by Script property JERSEY_LAST
+  SIZES: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'],
+  YOB_MIN: 1955, YOB_MAX: 2012,
+  PHOTO_FOLDER: 'KNPL-7 Profile Photos',
+  MAX_TRIES: 5, LOCK_SECONDS: 900,
+  PROFS: ['Student', 'IT / Software', 'Engineer', 'Doctor / Health', 'Teacher / Professor', 'Business / Self-employed', 'Government / PSU', 'Banking / Finance', 'CA / Lawyer / Consultant', 'Priest / Temple / Vedic', 'Agriculture', 'Technician / Skilled work', 'Retired', 'Other'],
+  ROLES: ['Opener', 'Middle order', 'Wicket-keeper', 'All-rounder', 'Bowler'],
+  BATS: ['Right-hand', 'Left-hand'],
+  BOWLS: ['Right-arm fast', 'Right-arm medium', 'Right-arm off-spin', 'Right-arm leg-spin', 'Left-arm fast', 'Left-arm medium', 'Left-arm orthodox', 'Does not bowl'],
+  REQUIRED: ['photo', 'ch', 'jersey', 'about'],
+  ALLSTEPS: ['photo', 'ch', 'jersey', 'about', 'game', 'safety']
+};
+var PROFILE_HEAD = ['Reg ID', 'Player Name', 'Team', 'Year of Birth', 'Main Profession', 'Main Profession (Other)', 'Sub Profession', 'Sub Profession (Other)',
+  'CricHeroes ID (KNPL-7)', 'CH Source', 'CH Confirmed On', 'Photo Status', 'New Photo File ID', 'Photo Confirmed On', 'Jersey Status', 'Jersey Confirmed On',
+  'Playing Role', 'Batting Hand', 'Bowling Style', 'Emergency Contact', 'Emergency Mobile', 'Media Consent', 'Steps Done', 'Completed On', 'First Opened', 'Last Updated'];
+
+/* ---------------- web app entry ---------------- */
+function doGet() { return ContentService.createTextOutput('KNPL-7 Player Profile API is running.'); }
+function doPost(e) {
+  var out;
+  try {
+    var b = JSON.parse((e && e.postData && e.postData.contents) || '{}'), fn = String(b.fn || ''), a = b.args || {};
+    var map = {list: list_, open: open_, save: save_, teamStatus: teamStatus_};
+    if (!map[fn]) fail_('Unknown request.', 'അജ്ഞാത അഭ്യർത്ഥന.');
+    out = {ok: true, result: map[fn](a)};
+  } catch (err) {
+    if (!err.user) { log_('ERROR', String(err && err.stack || err)); }
+    out = {ok: false, error: err.user ? err.message : 'Something went wrong. Please try again.\nഎന്തോ പിഴവ് സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.'};
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+function fail_(en, ml) { var e = new Error(en + '\n' + ml); e.user = true; throw e; }
+
+/* ---------------- sheet helpers ---------------- */
+function prop_(k, d) { var v = PropertiesService.getScriptProperties().getProperty(k); return v ? v : d; }
+function ss_() { return SpreadsheetApp.openById(prop_('SHEET_ID', CFG.SHEET_ID)); }
+function tab_(name) { var s = ss_().getSheetByName(name); if (!s) throw new Error('Tab not found: ' + name); return s; }
+function read_(name) {                                    // {sheet, head, rows}: display values, so 0026 stays 0026
+  var s = tab_(name), v = s.getDataRange().getDisplayValues();
+  return {sheet: s, head: v[0].map(function (x) { return String(x).trim(); }), rows: v.slice(1)};
+}
+function col_(head, name, optional) {
+  var n = String(name).toLowerCase(), i = -1;
+  for (var k = 0; k < head.length; k++) { if (head[k].toLowerCase() === n) { i = k; break; } }
+  if (i < 0 && !optional) throw new Error('Column not found: ' + name);
+  return i;
+}
+function id4_(v) { var m = String(v == null ? '' : v).match(/(\d+)\s*$/); return m ? ('0000' + m[1]).slice(-4) : ''; }
+function digits_(v) { return String(v == null ? '' : v).replace(/\D/g, ''); }
+function teamKey_(t) { return String(t || '').toUpperCase().replace(/[^A-Z]/g, ''); }
+function nowIst_() { return Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd MMM yyyy, h:mm a'); }
+function jerseyStamp_() { return Utilities.formatDate(new Date(), 'Asia/Kolkata', 'd MMM yyyy, h:mm a'); }
+function log_(kind, msg) {
+  try { var s = ss_().getSheetByName(CFG.TAB.log) || ss_().insertSheet(CFG.TAB.log); if (!s.getLastRow()) s.appendRow(['Time (IST)', 'Kind', 'Message']); s.appendRow([nowIst_(), kind, String(msg).slice(0, 900)]); } catch (e) {}
+}
+
+/* the squads (224 players): Team Squads gives team + name, Registrations gives everything else */
+function squad_() {
+  var sq = read_(CFG.TAB.squad), cT = col_(sq.head, 'Team'), cI = col_(sq.head, 'Reg ID'), cN = col_(sq.head, 'Player Name'), out = [];
+  sq.rows.forEach(function (r) { var id = id4_(r[cI]); if (id && String(r[cT]).trim()) out.push({id: id, team: String(r[cT]).trim(), name: String(r[cN]).trim()}); });
+  return out;
+}
+function profileTab_() {
+  var s = ss_().getSheetByName(CFG.TAB.profile);
+  if (!s) { s = ss_().insertSheet(CFG.TAB.profile); s.getRange(1, 1, 1, PROFILE_HEAD.length).setValues([PROFILE_HEAD]).setFontWeight('bold').setBackground('#0b1b3a').setFontColor('#ffffff'); s.setFrozenRows(1); s.getRange(1, 1, 1000, 1).setNumberFormat('@'); }
+  return s;
+}
+function profileRows_() {                                  // map id -> {row, vals}
+  var s = profileTab_(), v = s.getLastRow() > 1 ? s.getRange(2, 1, s.getLastRow() - 1, PROFILE_HEAD.length).getDisplayValues() : [], m = {};
+  v.forEach(function (r, i) { var id = id4_(r[0]); if (id) m[id] = {row: i + 2, vals: r}; });
+  return {sheet: s, map: m};
+}
+function stepsOf_(vals) { var o = {}; String(vals ? vals[22] : '').split(',').forEach(function (k) { k = k.trim(); if (k) o[k] = true; }); return o; }
+function isDone_(steps) { return CFG.REQUIRED.every(function (k) { return steps[k]; }); }
+
+/* ---------------- list (no personal data: names, teams, done flag) ---------------- */
+function list_() {
+  var cache = CacheService.getScriptCache(), hit = cache.get('pf_list'); if (hit) return JSON.parse(hit);
+  var pr = profileRows_().map, res = {players: squad_().map(function (p) { var r = pr[p.id]; return {id: p.id, name: p.name, team: p.team, done: !!(r && isDone_(stepsOf_(r.vals)))}; })};
+  try { cache.put('pf_list', JSON.stringify(res), 60); } catch (e) {}
+  return res;
+}
+function teamStatus_(a) {
+  var k = teamKey_(a.team), all = list_().players.filter(function (p) { return teamKey_(p.team) === k; });
+  return {team: all.length ? all[0].team : a.team, total: all.length, done: all.filter(function (p) { return p.done; }).length, players: all.map(function (p) { return {id: p.id, name: p.name, done: p.done}; })};
+}
+
+/* ---------------- login ---------------- */
+function auth_(id, last4) {
+  id = id4_(id); last4 = digits_(last4);
+  var cache = CacheService.getScriptCache(), fk = 'pf_try_' + id, tries = Number(cache.get(fk) || 0);
+  if (tries >= CFG.MAX_TRIES) fail_('Too many wrong tries. Please try again after 15 minutes.', 'ഒരുപാട് തെറ്റായ ശ്രമങ്ങൾ. 15 മിനിറ്റിന് ശേഷം വീണ്ടും ശ്രമിക്കുക.');
+  var sq = squad_().filter(function (p) { return p.id === id; })[0]; if (!sq) fail_('Player not found.', 'കളിക്കാരനെ കണ്ടില്ല.');
+  var reg = read_(CFG.TAB.reg), cI = col_(reg.head, 'Reg ID'), cW = col_(reg.head, 'WhatsApp'), row = null, rowNo = 0;
+  for (var i = 0; i < reg.rows.length; i++) { if (id4_(reg.rows[i][cI]) === id) { row = reg.rows[i]; rowNo = i + 2; break; } }
+  if (!row) fail_('Player not found.', 'കളിക്കാരനെ കണ്ടില്ല.');
+  var wa = digits_(row[cW]);
+  if (last4.length !== 4 || wa.slice(-4) !== last4) { cache.put(fk, String(tries + 1), CFG.LOCK_SECONDS); fail_('These digits do not match. Please try again.', 'അക്കങ്ങൾ യോജിക്കുന്നില്ല. വീണ്ടും ശ്രമിക്കുക.'); }
+  cache.remove(fk);
+  return {id: id, sq: sq, reg: reg, row: row, rowNo: rowNo};
+}
+
+/* ---------------- open: everything the page needs for one player ---------------- */
+function parseIds_(s) { var seen = {}, out = []; String(s || '').split(/[^0-9]+/).forEach(function (x) { if (x.length >= 4 && x.length <= 10 && !seen[x]) { seen[x] = 1; out.push(x); } }); return out; }
+function photoData_(fileId) {
+  if (!fileId) return null;
+  var cache = CacheService.getScriptCache(), k = 'pf_ph_' + fileId, hit = cache.get(k); if (hit) return hit;
+  try {
+    var r = UrlFetchApp.fetch('https://drive.google.com/thumbnail?id=' + encodeURIComponent(fileId) + '&sz=w600', {headers: {Authorization: 'Bearer ' + ScriptApp.getOAuthToken()}, muteHttpExceptions: true});
+    if (r.getResponseCode() === 200 && /^image\//.test(r.getHeaders()['Content-Type'] || r.getHeaders()['content-type'] || '')) {
+      var uri = 'data:image/jpeg;base64,' + Utilities.base64Encode(r.getBlob().getBytes()); if (uri.length < 95000) cache.put(k, uri, 21600); return uri;
+    }
+  } catch (e) {}
+  return null;
+}
+function open_(a) {
+  var au = auth_(a.id, a.last4), id = au.id, reg = au.reg, row = au.row, head = reg.head;
+  var g = function (n) { var i = col_(head, n, true); return i < 0 ? '' : String(row[i]).trim(); };
+  var ids = parseIds_(g('All CricHeroes IDs')), stats = null, rawBB = '';
+  try { var st = read_(CFG.TAB.stats), cK = col_(st.head, 'KNPL ID'), cB = col_(st.head, 'BAT / BOWL TYPE (CricHeroes)', true), cU = col_(st.head, 'CricHeroes IDs Used', true);
+    for (var i = 0; i < st.rows.length; i++) { if (id4_(st.rows[i][cK]) === id) { if (cB >= 0) rawBB = String(st.rows[i][cB]).trim(); if (cU >= 0) parseIds_(st.rows[i][cU]).forEach(function (x) { if (ids.indexOf(x) < 0) ids.push(x); }); break; } }
+  } catch (e) {}
+  var pr = profileRows_(), pv = pr.map[id] ? pr.map[id].vals : null, P = function (i) { return pv ? String(pv[i]).trim() : ''; }, steps = stepsOf_(pv);
+  if (!pv) touch_(au, {});                                 // first time this player opens the page
+  var photoId = g('Photo File ID') || P(12);
+  var jr = jerseyOf_(au.sq.team, id), locked = new Date() > new Date(prop_('JERSEY_LAST', CFG.JERSEY_LAST));
+  var ecm = P(20) ? '••••••' + P(20).slice(-4) : '';
+  return {
+    player: {id: id, name: au.sq.name, team: au.sq.team, district: g('District'), illam: g('Illam / House Name')},
+    photo: {id: photoId, data: photoData_(photoId)},
+    ch: {ids: ids, chosen: P(8)},
+    sizes: CFG.SIZES,
+    jersey: {filled: !!jr.mine, locked: locked, size: jr.mine ? jr.mine.size : '', sleeve: jr.mine ? jr.mine.sleeve : '', name: jr.mine ? jr.mine.name : '', num: jr.mine ? jr.mine.num : '', taken: jr.taken},
+    about: {yob: P(3) ? Number(P(3)) : '', prof: P(4), profOther: P(5), sub: P(6), subOther: P(7)},
+    game: {role: P(16), bat: P(17), bowl: P(18), cricheroes: rawBB},
+    safety: {cname: P(19), cphone: ecm, consent: P(21) === 'YES'},
+    done: steps
+  };
+}
+function jerseyOf_(team, id) {
+  var jd = read_(CFG.TAB.jersey), cT = col_(jd.head, 'Team'), cI = col_(jd.head, 'Reg ID'), cS = col_(jd.head, 'Size'), cL = col_(jd.head, 'Sleeve'), cN = col_(jd.head, 'Name to Print'), cU = col_(jd.head, 'Number'), mine = null, taken = [];
+  jd.rows.forEach(function (r) {
+    if (teamKey_(r[cT]) !== teamKey_(team)) return; var n = String(r[cU]).trim();
+    if (id4_(r[cI]) === id) mine = {size: String(r[cS]).trim(), sleeve: String(r[cL]).trim(), name: String(r[cN]).trim(), num: n === '' ? '' : Number(n)}; else if (n !== '' && !isNaN(Number(n))) taken.push(Number(n));
+  });
+  if (mine && (!mine.size || !mine.sleeve || !mine.name || mine.num === '')) mine = null;
+  return {mine: mine, taken: taken};
+}
+
+/* ---------------- save ---------------- */
+function touch_(au, vals) { return upsert_(au, vals, null); }
+function upsert_(au, vals, step) {                          // vals: {columnName: value}. Returns steps map.
+  var pr = profileRows_(), s = pr.sheet, ex = pr.map[au.id], row = ex ? ex.row : s.getLastRow() + 1, cur = ex ? ex.vals.slice() : [];
+  while (cur.length < PROFILE_HEAD.length) cur.push('');
+  if (!ex) { cur[0] = au.id; cur[1] = au.sq.name; cur[2] = au.sq.team; cur[24] = nowIst_(); }
+  Object.keys(vals).forEach(function (k) { var i = PROFILE_HEAD.indexOf(k); if (i >= 0) cur[i] = vals[k]; });
+  var steps = stepsOf_(cur); if (step) steps[step] = true; cur[22] = CFG.ALLSTEPS.filter(function (k) { return steps[k]; }).join(',');
+  if (!cur[23] && isDone_(steps)) cur[23] = nowIst_();
+  cur[25] = nowIst_();
+  s.getRange(row, 1, 1, 1).setNumberFormat('@'); s.getRange(row, 1, 1, PROFILE_HEAD.length).setValues([cur]);
+  CacheService.getScriptCache().remove('pf_list');
+  return steps;
+}
+function save_(a) {
+  var au = auth_(a.id, a.last4), step = String(a.step || ''), d = a.data || {}, lock = LockService.getScriptLock();
+  if (CFG.ALLSTEPS.indexOf(step) < 0) fail_('Unknown step.', 'അജ്ഞാത ഘട്ടം.');
+  lock.waitLock(25000);
+  try {
+    var t = nowIst_(), v = {}, extra = {};
+    if (step === 'photo') {
+      if (d.action === 'new') {
+        var b64 = String(d.data || ''); if (b64.length < 1000 || b64.length > 2200000) fail_('The photo is too small or too large. Please choose another.', 'ഫോട്ടോ വളരെ ചെറുതോ വലുതോ ആണ്. മറ്റൊന്ന് തിരഞ്ഞെടുക്കുക.');
+        var blob = Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', 'KNPL7-' + au.id + '-' + Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyyMMdd-HHmmss') + '.jpg');
+        var fs = DriveApp.getFoldersByName(CFG.PHOTO_FOLDER), folder = fs.hasNext() ? fs.next() : DriveApp.createFolder(CFG.PHOTO_FOLDER);
+        var f = folder.createFile(blob), oldId = String(au.row[col_(au.reg.head, 'Photo File ID', true)] || '').trim();
+        f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);                 // same visibility the registration photos have
+        replacePhoto_(au, f);                                                                    // the new photo now REPLACES the old one in Registrations and Player Stats
+        v['New Photo File ID'] = f.getId(); v['Photo Status'] = 'Replaced by player' + (oldId ? ' (old file kept in Drive: ' + oldId + ')' : '');
+      } else { v['Photo Status'] = 'Confirmed'; }
+      v['Photo Confirmed On'] = t;
+    } else if (step === 'ch') {
+      var cid = digits_(d.id); if (!/^\d{4,10}$/.test(cid)) fail_('Enter 4 to 10 digits.', '4 മുതൽ 10 വരെ അക്കം നൽകുക.');
+      var found = parseIds_(au.row[col_(au.reg.head, 'All CricHeroes IDs', true)]);
+      v['CricHeroes ID (KNPL-7)'] = cid; v['CH Source'] = found.indexOf(cid) >= 0 ? 'Confirmed (from registration)' : 'Entered by player'; v['CH Confirmed On'] = t;
+    } else if (step === 'jersey') {
+      var jr = jerseyOf_(au.sq.team, au.id), locked = new Date() > new Date(prop_('JERSEY_LAST', CFG.JERSEY_LAST));
+      if (d.confirm) { if (!jr.mine) fail_('Please enter your jersey details first.', 'ആദ്യം ജഴ്സി വിവരങ്ങൾ നൽകുക.'); v['Jersey Status'] = 'Confirmed'; v['Jersey Confirmed On'] = t; }
+      else {
+        if (locked) fail_('Jersey details are closed now. Please call Ivish Kumar: +91 98466 54562.', 'ജഴ്സി വിവരങ്ങൾ ഇപ്പോൾ അടച്ചു. Ivish Kumar-നെ വിളിക്കുക: +91 98466 54562.');
+        var nm = String(d.name || '').toUpperCase().replace(/\s+/g, ' ').trim(), num = Number(d.num);
+        if (CFG.SIZES.indexOf(d.size) < 0 || (d.sleeve !== 'Half' && d.sleeve !== 'Full') || !/^[A-Z .\-']{1,12}$/.test(nm) || !(num >= 0 && num <= 99 && Math.floor(num) === num)) fail_('Please check the jersey size, sleeve, name and number.', 'ജഴ്സി സൈസ്, സ്ലീവ്, പേര്, നമ്പർ പരിശോധിക്കുക.');
+        if (jr.taken.indexOf(num) >= 0) fail_('Number ' + num + ' is already taken in your team.', num + ' എന്ന നമ്പർ ടീമിൽ ഇതിനകം എടുത്തിട്ടുണ്ട്.');
+        writeJersey_(au, d.size, d.sleeve, nm, num); v['Jersey Status'] = jr.mine ? 'Updated by player' : 'Filled by player'; v['Jersey Confirmed On'] = t; extra.jersey = {filled: true, size: d.size, sleeve: d.sleeve, name: nm, num: num};
+      }
+    } else if (step === 'about') {
+      var y = Number(d.yob); if (!(y >= CFG.YOB_MIN && y <= CFG.YOB_MAX) || Math.floor(y) !== y) fail_('Choose your year of birth.', 'ജനന വർഷം തിരഞ്ഞെടുക്കുക.');
+      if (CFG.PROFS.indexOf(d.prof) < 0) fail_('Choose your main profession.', 'പ്രധാന തൊഴിൽ തിരഞ്ഞെടുക്കുക.');
+      var po = String(d.profOther || '').trim().slice(0, 40), so = String(d.subOther || '').trim().slice(0, 40), sub = String(d.sub || '');
+      if (d.prof === 'Other' && !po) fail_('Type your work.', 'നിങ്ങളുടെ ജോലി എഴുതുക.'); if (sub && CFG.PROFS.indexOf(sub) < 0) sub = '';
+      v['Year of Birth'] = y; v['Main Profession'] = d.prof; v['Main Profession (Other)'] = d.prof === 'Other' ? po : ''; v['Sub Profession'] = sub; v['Sub Profession (Other)'] = sub === 'Other' ? so : '';
+    } else if (step === 'game') {
+      if (!d.skipped) { if (CFG.ROLES.indexOf(d.role) < 0) fail_('Choose your main role.', 'പ്രധാന റോൾ തിരഞ്ഞെടുക്കുക.'); v['Playing Role'] = d.role; v['Batting Hand'] = CFG.BATS.indexOf(d.bat) >= 0 ? d.bat : ''; v['Bowling Style'] = CFG.BOWLS.indexOf(d.bowl) >= 0 ? d.bowl : ''; }
+    } else if (step === 'safety') {
+      if (!d.skipped) {
+        v['Media Consent'] = d.consent ? 'YES' : 'NO';
+        if (d.cname || d.cphone) { var ph = digits_(d.cphone).replace(/^(91|0)(?=\d{10}$)/, ''), cn = String(d.cname || '').trim().slice(0, 40); if (!cn || !/^[6-9]\d{9}$/.test(ph)) fail_('Enter the name and a 10-digit mobile number.', 'പേരും 10 അക്ക മൊബൈൽ നമ്പറും നൽകുക.'); v['Emergency Contact'] = cn; v['Emergency Mobile'] = ph; }
+      }
+    }
+    upsert_(au, v, step);
+    return extra.jersey ? {ok: true, jersey: extra.jersey} : {ok: true};
+  } finally { lock.releaseLock(); }
+}
+function replacePhoto_(au, file) {
+  var url = 'https://drive.google.com/file/d/' + file.getId() + '/view?usp=drivesdk';
+  var h = au.reg.head, sh = au.reg.sheet, r = au.rowNo;                                         // Registrations row of this player
+  var cp = col_(h, 'Photo', true), ci = col_(h, 'Photo File ID', true);
+  if (cp >= 0) sh.getRange(r, cp + 1).setValue(url); if (ci >= 0) sh.getRange(r, ci + 1).setValue(file.getId());
+  try { var st = read_(CFG.TAB.stats), cK = col_(st.head, 'KNPL ID'), cL = col_(st.head, 'Photo Link', true);
+    if (cL >= 0) for (var i = 0; i < st.rows.length; i++) { if (id4_(st.rows[i][cK]) === au.id) { st.sheet.getRange(i + 2, cL + 1).setValue(url); break; } } } catch (e) {}
+  CacheService.getScriptCache().remove('pf_ph_' + file.getId());
+}
+function writeJersey_(au, size, sleeve, name, num) {
+  var jd = read_(CFG.TAB.jersey), s = jd.sheet, h = jd.head, cI = col_(h, 'Reg ID'), row = -1;
+  for (var i = 0; i < jd.rows.length; i++) { if (id4_(jd.rows[i][cI]) === au.id) { row = i + 2; break; } }
+  var vals = {'Team': au.sq.team, 'Reg ID': au.id, 'Player Name': au.sq.name, 'Size': size, 'Sleeve': sleeve, 'Name to Print': name, 'Number': num, 'Updated On (IST)': jerseyStamp_(), 'Updated By': 'Player Profile'};
+  var cur = row > 0 ? s.getRange(row, 1, 1, h.length).getValues()[0] : h.map(function () { return ''; });
+  Object.keys(vals).forEach(function (k) { var c = col_(h, k, true); if (c >= 0) cur[c] = vals[k]; });
+  if (row < 0) row = s.getLastRow() + 1;
+  s.getRange(row, cI + 1).setNumberFormat('@'); s.getRange(row, 1, 1, h.length).setValues([cur]);
+}
+
+/* ---------------- admin helpers (run from the Apps Script editor) ---------------- */
+function setup() {                                         // run once: creates the Player Profile tab and the photo folder
+  profileTab_(); var fs = DriveApp.getFoldersByName(CFG.PHOTO_FOLDER); if (!fs.hasNext()) DriveApp.createFolder(CFG.PHOTO_FOLDER);
+  Logger.log('Ready. Sheet: ' + ss_().getUrl() + ' · Tab "' + CFG.TAB.profile + '" · Drive folder "' + CFG.PHOTO_FOLDER + '"');
+}
+function rebuildSummary() {                                // per-team progress + who is pending, in the "Profile Summary" tab
+  var all = list_().players, by = {}; all.forEach(function (p) { (by[p.team] = by[p.team] || []).push(p); });
+  var rows = [['Team', 'Players', 'Done', 'Pending', 'Pending players']];
+  Object.keys(by).sort().forEach(function (t) { var d = by[t].filter(function (p) { return p.done; }).length; rows.push([t, by[t].length, d, by[t].length - d, by[t].filter(function (p) { return !p.done; }).map(function (p) { return p.name; }).join(', ')]); });
+  var s = ss_().getSheetByName(CFG.TAB.summary) || ss_().insertSheet(CFG.TAB.summary); s.clear(); s.getRange(1, 1, rows.length, 5).setValues(rows); s.getRange(1, 1, 1, 5).setFontWeight('bold'); s.setFrozenRows(1);
+}

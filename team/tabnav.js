@@ -11,6 +11,7 @@
     rep: ['Season replacement request (from 25 Jan)', 'Season replacement (25 ജനു. മുതൽ)'],
     spo: ['Your sponsorship target, link and leaderboard', 'Sponsorship ലക്ഷ്യം, link, leaderboard'],
     mock: ['Practice the auction with the real pool, vs 15 computer teams', 'യഥാർത്ഥ pool ഉപയോഗിച്ച് ലേലം പരിശീലിക്കാം (15 computer ടീമുകൾക്കെതിരെ)'],
+    prof: ['Player cards: photo, CricHeroes ID, jersey and details of your players', 'പ്ലെയർ കാർഡ്: കളിക്കാരുടെ ഫോട്ടോ, CricHeroes ID, ജഴ്സി, വിവരങ്ങൾ'],
     food: ['Food arrangement for match days', 'മത്സര ദിവസങ്ങളിലെ ഭക്ഷണം'],
     asst: ['Request an Auction Assistant for your team', 'ടീമിന് Auction Assistant-നുള്ള അപേക്ഷ'],
     grp: ['Squad WhatsApp numbers + invite to make your team group', 'ടീം group ഉണ്ടാക്കാൻ squad-ന്റെ WhatsApp നമ്പറുകൾ + invite'],
