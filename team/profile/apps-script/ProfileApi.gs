@@ -108,7 +108,13 @@ function list_() {
 }
 function teamStatus_(a) {
   var k = teamKey_(a.team), all = list_().players.filter(function (p) { return teamKey_(p.team) === k; });
-  return {team: all.length ? all[0].team : a.team, total: all.length, done: all.filter(function (p) { return p.done; }).length, players: all.map(function (p) { return {id: p.id, name: p.name, done: p.done}; })};
+  return {team: all.length ? all[0].team : a.team, total: all.length, done: all.filter(function (p) { return p.done; }).length, players: all.map(function (p) { return {id: p.id, name: p.name, done: p.done}; }), jerseyDupes: jerseyDupes_(k)};
+}
+function jerseyDupes_(teamK) {                             // safety net: jersey numbers used twice in one team, whichever page (Player Card, team link, Team Desk) saved them
+  try { var jd = read_(CFG.TAB.jersey), cT = col_(jd.head, 'Team'), cU = col_(jd.head, 'Number'), cN = col_(jd.head, 'Player Name'), by = {};
+    jd.rows.forEach(function (r) { if (teamKey_(r[cT]) !== teamK) return; var n = String(r[cU]).trim(); if (n === '' || isNaN(Number(n))) return; (by[Number(n)] = by[Number(n)] || []).push(String(r[cN]).trim()); });
+    return Object.keys(by).filter(function (n) { return by[n].length > 1; }).map(function (n) { return {num: Number(n), names: by[n]}; });
+  } catch (e) { return []; }
 }
 
 /* ---------------- login ---------------- */

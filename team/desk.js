@@ -125,6 +125,7 @@ szNote:['All values in inches. Sleeve length and shoulder width are given for ad
  half:['Half','Half'],full:['Full','Full'],size:['Size','Size'],sleeve:['Sleeve','Sleeve'],
  jSave:['Save jersey details','Jersey Details സേവ് ചെയ്യുക'],saving:['Saving…','സേവ് ചെയ്യുന്നു…'],saved:['Saved for {n} player(s).','{n} കളിക്കാരുടെ വിവരം സേവ് ചെയ്തു.'],
  vRow:['Complete all four details for {p} (or leave the row empty).','{p}-ന്റെ നാല് വിവരങ്ങളും നൽകുക (അല്ലെങ്കിൽ വരി ഒഴിച്ചിടുക).'],
+ vTakenBy:['Number {n} is already taken by {p}. Please choose another number.','{n} എന്ന നമ്പർ {p} എടുത്തിട്ടുണ്ട്. മറ്റൊരു നമ്പർ തിരഞ്ഞെടുക്കുക.'],
  vDupNum:['Number {n} is given to two players. Each number must be unique.','{n} എന്ന നമ്പർ രണ്ട് പേർക്ക് നൽകി. ഓരോ നമ്പറും ഒരാൾക്ക് മാത്രം.'],
  vNone:['Nothing new to save.','സേവ് ചെയ്യാൻ പുതിയതായി ഒന്നുമില്ല.'],
  repTitle:['Season replacement request','Season Replacement അപേക്ഷ'],
@@ -340,6 +341,11 @@ function renderJersey() {
     tr.append(pn, td(sz), td(sl), td(nm), td(nu), pv); tb.append(tr);
   });
 }
+let _jrAt = 0;
+async function refreshJersey(force) {   // numbers and sizes players saved via the Player Card or the team link show up here without a re-login
+  if (!force && Date.now() - _jrAt < 15000) return; _jrAt = Date.now();
+  try { const f = await api('teamDeskLogin', CODE); if (f && f.players) { S.players = f.players; if (f.jersey) S.jersey = f.jersey; renderJersey(); } } catch (e) {}
+}
 async function saveJersey() {
   const m = $('jmsg'); m.className = 'msg err'; m.textContent = ''; const rows = [], nums = {};
   for (const tr of $('jrows').querySelectorAll('tr[data-id]')) {
@@ -352,6 +358,10 @@ async function saveJersey() {
   }
   for (const tr of $('jrows').querySelectorAll('tr[data-id]')) { const n = tr.querySelector('[data-k=num]').value; if (n === '' || !tr.querySelector('[data-k=name]').value) continue; const k = String(Number(n)); if (nums[k]) return m.textContent = t('vDupNum', {n: k}); nums[k] = 1; }
   if (!rows.length) return m.textContent = t('vNone');
+  try {   // last look at what is saved right now: someone may have taken a number through the Player Card or the team link since this page opened
+    const f = await api('teamDeskLogin', CODE), mine = {}; rows.forEach(r => mine[r.id] = 1);
+    for (const r of rows) { const o = (f.players || []).find(x => x.id !== r.id && !mine[x.id] && x.j && x.j.num !== '' && x.j.num != null && Number(x.j.num) === Number(r.num)); if (o) { await refreshJersey(true); return m.textContent = t('vTakenBy', {n: Number(r.num), p: o.name}); } }
+  } catch (e) {}
   $('jsave').disabled = true; m.className = 'msg'; m.textContent = t('saving');
   try { S = await api('teamDeskJersey', CODE, rows); $('jrows').replaceChildren(); render(); m.className = 'msg ok'; m.textContent = t('saved', {n: rows.length}); }
   catch (e) { m.className = 'msg err'; m.textContent = msgOf(e); }
@@ -655,7 +665,7 @@ function LIVE_MSG(team) { return '🔴 *XBID LIVE* – KNPL-7 Mega Auction, LIVE
 function renderLive() { const f = $('livefr'); if (!f.dataset.src) { f.dataset.src = LIVE_URL; f.src = LIVE_URL; }
   $('lvOpen').href = LIVE_URL; $('lvWa').href = 'https://wa.me/?text=' + encodeURIComponent(LIVE_MSG(title(S.team))); }
 function renderFix() { const f = $('fixfr'), src = FIX_BASE + '#/embed?team=' + encodeURIComponent(S.team) + '&lang=' + LANG; if (f.dataset.src !== src) { f.dataset.src = src; f.src = src; } }
-function tab(k) { const fm = k === 'fix' || k === 'live'; document.querySelector('.tabs').classList.toggle('mini', fm); document.body.classList.toggle('fixmode', fm); document.body.classList.toggle('livemode', k === 'live'); document.documentElement.classList.toggle('fixmode', fm); if (k === 'live') { renderLive(); if (innerWidth > 600) setTimeout(() => document.querySelector('.xbidc').scrollIntoView({block: 'start'}), 50); else window.scrollTo(0, 0); } if (k === 'pts' && window.paintPts) paintPts(); if (k === 'pool' && window.paintPool) paintPool(); ['live', 'pay', 'pts', 'pool', 'fix', 'jer', 'prof', 'rep', 'spo', 'food', 'asst', 'grp', 'help'].forEach(x => { $('tb-' + x).setAttribute('aria-selected', x === k); $('pg-' + x).hidden = x !== k; }); if (k === 'spo') { renderSpo(); if (!SPO) loadSpo(); } if (k === 'jer') renderDesigns(); if (k === 'food' && window.renderFood) renderFood(); if (k === 'prof' && window.renderProf) renderProf(); if (k === 'asst' && window.renderAsst) renderAsst(); if (k === 'grp' && window.renderGrp) renderGrp(); if (k === 'fix') { renderFix(); window.scrollTo(0, 0); document.querySelector('.tabs').scrollLeft = 0; } }
+function tab(k) { const fm = k === 'fix' || k === 'live'; document.querySelector('.tabs').classList.toggle('mini', fm); document.body.classList.toggle('fixmode', fm); document.body.classList.toggle('livemode', k === 'live'); document.documentElement.classList.toggle('fixmode', fm); if (k === 'live') { renderLive(); if (innerWidth > 600) setTimeout(() => document.querySelector('.xbidc').scrollIntoView({block: 'start'}), 50); else window.scrollTo(0, 0); } if (k === 'pts' && window.paintPts) paintPts(); if (k === 'pool' && window.paintPool) paintPool(); ['live', 'pay', 'pts', 'pool', 'fix', 'jer', 'prof', 'rep', 'spo', 'food', 'asst', 'grp', 'help'].forEach(x => { $('tb-' + x).setAttribute('aria-selected', x === k); $('pg-' + x).hidden = x !== k; }); if (k === 'spo') { renderSpo(); if (!SPO) loadSpo(); } if (k === 'jer') { renderDesigns(); refreshJersey(); } if (k === 'food' && window.renderFood) renderFood(); if (k === 'prof' && window.renderProf) renderProf(); if (k === 'asst' && window.renderAsst) renderAsst(); if (k === 'grp' && window.renderGrp) renderGrp(); if (k === 'fix') { renderFix(); window.scrollTo(0, 0); document.querySelector('.tabs').scrollLeft = 0; } }
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l, () => { render(); if (!$('pg-fix').hidden) renderFix(); if (!$('pg-pts').hidden && window.paintPts) paintPts(); if (!$('pg-pool').hidden && window.paintPool) paintPool(); if (!$('pg-food').hidden && window.paintFood) paintFood(); if (!$('pg-prof').hidden && window.paintProf) paintProf(); if (!$('pg-asst').hidden && window.paintAsst) paintAsst(); }));
 $('go').onclick = login; $('code').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
 $('upAny').onclick = () => openForm(''); $('fitem').onchange = () => { itemInfo(); renderCover(OCR.f && OCR.f.res ? fixAmount(OCR.f.res.amount, uploadable()) : null); }; $('fsend').onclick = sendForm; $('fcancel').onclick = closeForm; $('fx').onclick = closeForm; $('formcard').addEventListener('click', e => { if (e.target.id === 'formcard') closeForm(); }); document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('formcard').hidden) closeForm(); });

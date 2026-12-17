@@ -139,6 +139,7 @@ async function save(){
   const m=$('m3');m.className='msg err';m.textContent='';
   const d={size:$('size').value,sleeve:$('sleeve').value,name:$('nm').value.trim(),num:$('num').value};
   if(!d.size||!d.sleeve||!d.name||d.num==='')return m.textContent=t('vAll');
+  try{const f=await api('teamDeskJerseyTeam',TOK);if(f&&f.taken)T.taken=f.taken}catch(e){}   // fresh list: another player may have just taken this number
   if(T.taken.some(x=>x.id!==P.id&&Number(x.num)===Number(d.num)))return m.textContent=t('vTaken',{n:Number(d.num)});
   $('save').disabled=true;m.className='msg';m.textContent=t('saving');
   try{const r=await api('teamDeskJerseyPlayerSave',TOK,P.id,L4,d);

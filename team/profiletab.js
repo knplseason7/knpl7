@@ -4,6 +4,7 @@
   Object.assign(window.TX, {
     tabProf: ['Player Cards', 'പ്ലെയർ കാർഡ്'], pfTitle: ['Player Cards', 'പ്ലെയർ കാർഡ്'],
     pfNote: ['Every player confirms the photo, CricHeroes ID and jersey we already have, and adds a few details. It takes about 2 minutes. Share the link in your team group.', 'ഓരോ കളിക്കാരനും നമ്മുടെ കയ്യിലുള്ള ഫോട്ടോ, CricHeroes ID, ജഴ്സി എന്നിവ ശരിയാണെന്ന് ഉറപ്പാക്കി ഏതാനും വിവരങ്ങൾ കൂടി നൽകണം. ഏകദേശം 2 മിനിറ്റ് മതി. ലിങ്ക് ടീം ഗ്രൂപ്പിൽ പങ്കിടുക.'],
+    pfDup: ['Jersey number used twice: {l}. Please fix it in the Jersey tab.', 'Jersey നമ്പർ രണ്ട് പേർക്ക്: {l}. Jersey ടാബിൽ തിരുത്തുക.'],
     pfReady: ['{d} of {n} players ready', '{n} കളിക്കാരിൽ {d} പേർ തയ്യാർ'], pfAllReady: ['All players are ready. Well done!', 'എല്ലാ കളിക്കാരും തയ്യാർ. അഭിനന്ദനങ്ങൾ!'],
     pfLinkH: ['Player link', 'പ്ലെയർ ലിങ്ക്'], pfOpen: ['Open', 'തുറക്കുക'], pfMsgH: ['Message for your players (you can edit it)', 'കളിക്കാർക്കുള്ള സന്ദേശം (മാറ്റാം)'],
     pfWa: ['Send on WhatsApp', 'WhatsApp-ൽ അയക്കുക'], pfCopyMsg: ['Copy message', 'സന്ദേശം copy ചെയ്യുക'], pfPending: ['Still to do', 'ബാക്കിയുള്ളവർ'], pfDone: ['Ready', 'തയ്യാർ'],
@@ -36,6 +37,7 @@
       '<div class="small" style="font-weight:700;margin-top:6px">' + esc(t('pfLinkH')) + '</div><div class="pflink"><input readonly value="' + esc(link()) + '" onclick="this.select()"><a class="btn sm" target="_blank" rel="noopener" href="' + esc(link()) + '">' + esc(t('pfOpen')) + '</a></div>' +
       '<div class="small" style="font-weight:700;margin-top:14px">' + esc(t('pfMsgH')) + '</div><textarea class="pfmsg" id="pfMsg"></textarea>' +
       '<div class="pflink" style="margin-top:8px"><button class="btn or" id="pfCopy">' + esc(t('pfCopyMsg')) + '</button><a class="btn" id="pfWa" target="_blank" rel="noopener">' + esc(t('pfWa')) + '</a><button class="btn ghost sm" id="pfRef">' + esc(t('pfRefresh')) + '</button></div></div>' +
+      ((ST.jerseyDupes || []).length ? '<div class="card" style="background:var(--red-soft,#fde8e8);color:#b42318;font-weight:700">⚠️ ' + esc(t('pfDup', {l: ST.jerseyDupes.map(x => '#' + x.num + ' (' + x.names.join(', ') + ')').join('; ')})) + '</div>' : '') +
       '<div class="card"><h3>' + esc(t('pfPending')) + ' (' + pend.length + ')</h3>' + (pend.length ? '<div class="pfchips">' + pend.map(p => '<span class="pfchip">' + esc(p.name) + '</span>').join('') + '</div>' : '<p class="muted">' + esc(t('pfNoneP')) + '</p>') +
       (done.length ? '<h3 style="margin-top:16px">' + esc(t('pfDone')) + ' (' + done.length + ')</h3><div class="pfchips">' + done.map(p => '<span class="pfchip ok">✓ ' + esc(p.name) + '</span>').join('') + '</div>' : '') + '</div>';
     const ta = $('pfMsg'); ta.value = MSG; ta.oninput = () => { MSG = ta.value; $('pfWa').href = 'https://wa.me/?text=' + encodeURIComponent(MSG); }; $('pfWa').href = 'https://wa.me/?text=' + encodeURIComponent(MSG);
