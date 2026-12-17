@@ -266,7 +266,7 @@ function paintJersey() {
   $('jEdit').hidden = locked; $('jYes').textContent = locked ? t('cont') : t('looksRight');
   if (filled) { $('vSize').textContent = j.size; $('vSleeve').textContent = j.sleeve === 'Half' ? t('half') : t('full'); $('vName').textContent = j.name; $('vNum').textContent = j.num; }
   if (edit && !locked) {
-    const d = jDraft(), sz = $('jSize'); sz.replaceChildren(); (S.d.sizes || ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL']).forEach(s => { const b = el('button', 'chip' + (d.size === s ? ' on' : ''), s); b.type = 'button'; b.onclick = () => { d.size = s; vib(6); paintJersey(); }; sz.append(b); });
+    const d = jDraft(), sz = $('jSize'); sz.replaceChildren(); (S.d.sizes || ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL']).forEach(s => { const b = el('button', 'chip' + (d.size === s ? ' on' : ''), s); b.type = 'button'; b.onclick = () => { d.size = s; vib(6); paintJersey(); }; sz.append(b); });
     const sl = $('jSleeve'); sl.replaceChildren(); [['Half', 'half'], ['Full', 'full']].forEach(([v, k]) => { const b = el('button', 'chip' + (d.sleeve === v ? ' on' : ''), t(k)); b.type = 'button'; b.onclick = () => { d.sleeve = v; vib(6); paintJersey(); }; sl.append(b); });
     $('jName').value = d.name; $('jNum').value = d.num; const tk = (j.taken || []).slice().sort((a, b) => a - b); $('jTaken').textContent = tk.length ? t('takenL', {l: tk.join(', ')}) : '';
   }

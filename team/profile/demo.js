@@ -16,7 +16,7 @@
     if (String(a.last4) !== '1234') throw NAT('These digits do not match. Please try again.', 'അക്കങ്ങൾ യോജിക്കുന്നില്ല. വീണ്ടും ശ്രമിക്കുക.');
     if (fn === 'open') {
       const taken = Object.values(P).filter(x => x.team === p.team && x.id !== p.id && x.jersey).map(x => x.jersey.num);
-      const j = p.jersey; return {player: {id: p.id, name: p.name, team: p.team}, photo: p.photo ? {data: p.photo, id: ''} : null, ch: {ids: p.ids, chosen: p.ch}, sizes: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'],
+      const j = p.jersey; return {player: {id: p.id, name: p.name, team: p.team}, photo: p.photo ? {data: p.photo, id: ''} : null, ch: {ids: p.ids, chosen: p.ch}, sizes: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL'],
         jersey: Object.assign({filled: !!j, locked: false, taken}, j || {}), about: p.about, likes: p.likes || {hobbies: [], blood: ''}, story: p.story || {house: 'Demo Mana', cricketer: '', mantra: ''}, game: Object.assign({role: '', bat: '', bowl: ''}, p.game), safety: p.safety, done: Object.assign({}, p.done)};
     }
     if (fn === 'save') {

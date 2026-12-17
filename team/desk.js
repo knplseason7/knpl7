@@ -117,7 +117,7 @@ szNote:['All values in inches. Sleeve length and shoulder width are given for ad
  jd1:['Owner and drafted players: on or before 5 Dec 2026.','Owner, Drafted കളിക്കാർ: 5 ഡിസംബർ 2026-നകം.'],
  jd2:['Players bought at the Mega Auction (12 Dec 2026) are added to this list after the auction: on or before 25 Dec 2026.','Mega Auction-ൽ (12 ഡിസംബർ 2026) എടുത്ത കളിക്കാരെ ലേലത്തിന് ശേഷം ഈ ലിസ്റ്റിൽ ചേർക്കും: 25 ഡിസംബർ 2026-നകം.'],
  jd3:['Season replacement players are added after approval: on or before 10 Feb 2027.','Season Replacement കളിക്കാരെ Approval-ന് ശേഷം ചേർക്കും: 10 ഫെബ്രുവരി 2027-നകം.'],
- jd4:['Name: capitals, up to 12 characters · Number: 0–99, unique in the team · Size: XS–4XL · Sleeve: half or full.','പേര്: ഇംഗ്ലീഷ് വലിയ അക്ഷരം, പരമാവധി 12 · നമ്പർ: 0–99, ടീമിൽ ആവർത്തിക്കരുത് · Size: XS–4XL · Sleeve: Half / Full.'],
+ jd4:['Name: capitals, up to 12 characters · Number: 0–99, unique in the team · Size: XS–6XL · Sleeve: half or full.','പേര്: ഇംഗ്ലീഷ് വലിയ അക്ഷരം, പരമാവധി 12 · നമ്പർ: 0–99, ടീമിൽ ആവർത്തിക്കരുത് · Size: XS–6XL · Sleeve: Half / Full.'],
  jerList:['Team list','ടീം ലിസ്റ്റ്'],jerListNote:['Rows after the last date are locked. Contact the committee for any change after that.','അവസാന തീയതി കഴിഞ്ഞ വരികൾ Lock ആകും. അതിനുശേഷം മാറ്റത്തിന് കമ്മിറ്റിയെ ബന്ധപ്പെടുക.'],
  thPlayer:['Player','കളിക്കാരൻ'],thSize:['Size','Size'],thSleeve:['Sleeve','Sleeve'],thName:['Name to print','പ്രിന്റ് ചെയ്യേണ്ട പേര്'],thNo:['No.','നമ്പർ'],thBack:['Back','പിൻവശം'],
  roleOwner:['Owner','Owner'],roleDrafted:['Drafted','Drafted'],roleSquad:['Auction','Auction'],roleReplacement:['Season replacement','Season Replacement'],
@@ -329,7 +329,7 @@ function renderJersey() {
     const pn = el('td', 'pn'); pn.append(el('b', null, p.name || ('KNPL7-' + p.id)));
     pn.append(el('span', 'small muted', 'KNPL7-' + p.id + ' · ' + t('role' + p.role) + ' · ' + (p.locked ? t('locked') : t('by', {d: dmy(p.due)})) + (p.replacedBy ? ' · ' + t('replacedBy') : '')));
     pn.append(el('span', 'pill ' + (j.size ? 'APPROVED' : 'none'), j.size ? t('done') : t('pending')));
-    const sz = el('select'); sz.append(el('option', null, t('size'))); sz.options[0].value = ''; S.jersey.sizes.forEach(s => { const op = el('option', null, s); op.value = s; sz.append(op); }); sz.value = o.size ?? j.size ?? ''; sz.dataset.k = 'size';
+    const sz = el('select'); sz.append(el('option', null, t('size'))); sz.options[0].value = ''; [...new Set([...S.jersey.sizes, '5XL', '6XL'])].forEach(s => { const op = el('option', null, s); op.value = s; sz.append(op); }); sz.value = o.size ?? j.size ?? ''; sz.dataset.k = 'size';
     const sl = el('select'); [['', t('sleeve')], ['Half', t('half')], ['Full', t('full')]].forEach(([v, x]) => { const op = el('option', null, x); op.value = v; sl.append(op); }); sl.value = o.sleeve ?? j.sleeve ?? ''; sl.dataset.k = 'sleeve';
     const nm = el('input', 'nm'); nm.type = 'text'; nm.maxLength = 12; nm.value = o.name ?? j.name ?? ''; nm.placeholder = 'NAME'; nm.dataset.k = 'name';
     const nu = el('input', 'num'); nu.type = 'text'; nu.inputMode = 'numeric'; nu.maxLength = 2; nu.value = o.num ?? j.num ?? ''; nu.placeholder = 'No.'; nu.dataset.k = 'num';

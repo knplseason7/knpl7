@@ -17,7 +17,7 @@ var CFG = {
   SHEET_ID: '1yLTJPg-2sh2xjuF8jVH6imyHxF99tVRmd8RvdStvZpw',          // overridden by Script property SHEET_ID
   TAB: {reg: 'Registrations', squad: 'Team Squads', jersey: 'Jersey Details', stats: 'Player Stats', profile: 'Player Profile', log: 'Profile Log', summary: 'Profile Summary'},
   JERSEY_LAST: '2026-12-25T23:59:00+05:30',                           // overridden by Script property JERSEY_LAST
-  SIZES: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'],
+  SIZES: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL'],
   YOB_MIN: 1955, YOB_MAX: 2012,
   PHOTO_FOLDER: 'KNPL-7 Profile Photos',
   MAX_PHOTO_B64: 260000,   // about 190 KB as a file; the page sends a 600x600 JPEG of roughly 40-90 KB, so Drive space stays small

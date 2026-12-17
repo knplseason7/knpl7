@@ -122,7 +122,7 @@ async function load(){
   catch(e){$('m1').textContent=msgOf(e)}
 }
 function fillForm(r){
-  const sz=$('size');sz.replaceChildren(el('option',null,t('choose')),...T.sizes.map(s=>{const o=el('option',null,s);o.value=s;return o}));sz.options[0].value='';
+  const sz=$('size');sz.replaceChildren(el('option',null,t('choose')),...[...new Set([...T.sizes,'5XL','6XL'])].map(s=>{const o=el('option',null,s);o.value=s;return o}));sz.options[0].value='';
   const sl=$('sleeve');sl.replaceChildren(el('option',null,t('choose')),...[['Half',t('half')],['Full',t('full')]].map(([v,x])=>{const o=el('option',null,x);o.value=v;return o}));sl.options[0].value='';
   const j=r.j||{};sz.value=j.size||'';sl.value=j.sleeve||'';$('nm').value=j.name||'';$('num').value=j.num||'';pv();
   $('pname3').textContent=r.player.name;$('pdue').textContent=r.player.locked?t('lockedT'):t('due',{r:t('role'+r.player.role),d:dmy(r.player.due)});
