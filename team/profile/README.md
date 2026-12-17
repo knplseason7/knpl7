@@ -27,7 +27,7 @@ Everything stays in **your existing Google Sheet** "KNPL-7 Player Registration -
 
 * **Player Profile** (new tab, one row per player, keyed by Reg ID): year of birth, main profession (+ other text), sub profession, CricHeroes ID chosen for KNPL-7 (and whether it was confirmed or typed), photo status, jersey status, role, bat, bowl, emergency contact, consent, steps done, completed on. The Awards Engine reads year of birth (Emerging Player) and main profession (Kaayika Sreshta) from here.
 * **Jersey Details** (existing tab): jersey changes are written in the same columns the Team Desk uses, `Updated By = Player Profile`. Same-team number clashes are refused.
-* **Photos**: when a player taps *Update & save*, the new photo is stored in the Drive folder "KNPL-7 Profile Photos" and **replaces the old one** in Registrations (Photo, Photo File ID) and Player Stats (Photo Link). The old file is not deleted; its ID is noted in Player Profile (Photo Status).
+* **Photos**: when a player taps *Update & save*, the new photo is stored in the Drive folder "KNPL-7 Profile Photos" and **replaces the old one** in Registrations (Photo, Photo File ID) and Player Stats (Photo Link). The old file is moved to the Drive trash (recoverable for 30 days; switch `TRASH_OLD_PHOTO` in `ProfileApi.gs`), and its ID is noted in Player Profile (Photo Status).
 * **Profile Log** (tab, errors only) and **Profile Summary** (tab, run `rebuildSummary` any time).
 
 ## Going live (about 10 minutes)

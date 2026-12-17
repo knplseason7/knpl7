@@ -21,7 +21,7 @@ var CFG = {
   YOB_MIN: 1955, YOB_MAX: 2012,
   PHOTO_FOLDER: 'KNPL-7 Profile Photos',
   MAX_PHOTO_B64: 260000,   // about 190 KB as a file; the page sends a 600x600 JPEG of roughly 40-90 KB, so Drive space stays small
-  TRASH_OLD_PHOTO: false,  // true = when a player replaces a photo, move the OLD file to Drive trash (recoverable for 30 days) to free space
+  TRASH_OLD_PHOTO: true,   // true = when a player replaces a photo, move the OLD file to Drive trash (recoverable for 30 days) to free space
   MAX_TRIES: 5, LOCK_SECONDS: 900,
   PROFS: ['Student', 'IT / Software', 'Engineer', 'Doctor / Health', 'Teacher / Professor', 'Business / Self-employed', 'Government / PSU', 'Banking / Finance', 'CA / Lawyer / Consultant', 'Priest / Thantri / Pooja Rituals', 'Agriculture', 'Technician / Skilled work', 'Retired', 'Other'],
   ROLES: ['Opener', 'Middle order', 'Wicket-keeper', 'All-rounder', 'Bowler'],
