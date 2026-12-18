@@ -72,12 +72,12 @@ select,input[type=datetime-local]{background:#0b1220;color:var(--tx);border:1px 
   function start() { loadMeta().then(draw); clearInterval(TMR); TMR = setInterval(function () { if (VIEW === 'contests') refresh().then(function () { loadMeta().then(function () { if (!SEL && !document.activeElement || document.activeElement.tagName !== 'INPUT') draw(); }); }); }, 15000); }
   /* ---------- shell */
   function draw() {
-    var navs = [['home', '🏠 Home'], ['pass', '🎟️ Auction Pass'], ['dna', '🧬 Owner DNA'], ['contests', '🏆 Contests'], ['launch', '🚀 Launch'], ['sponsors', '🤝 Sponsors'], ['strategist', '♟️ Strategist'], ['assistants', '🧑‍💼 Assistants'], ['jersey', '👕 Jersey Desk'], ['finance', '💰 Finance Desk'], ['auction', '🔨 Mega Auction'], ['links', '🧰 All Tools']];
+    var navs = [['home', '🏠 Home'], ['pass', '🎟️ Auction Pass'], ['xride', '🌱 XRIDE'], ['dna', '🧬 Owner DNA'], ['contests', '🏆 Contests'], ['launch', '🚀 Launch'], ['sponsors', '🤝 Sponsors'], ['strategist', '♟️ Strategist'], ['assistants', '🧑‍💼 Assistants'], ['jersey', '👕 Jersey Desk'], ['finance', '💰 Finance Desk'], ['auction', '🔨 Mega Auction'], ['links', '🧰 All Tools']];
     $('root').innerHTML = '<div class="hd"><img class="l" src="../bidcast/knpl-logo.png" alt=""><b>KNPL ADMIN DESK<small>KERALA NAMBOODIRIS PREMIER LEAGUE</small></b><span class="sp"></span><span class="pill ' + (PRACT ? 'pr' : 'on') + '">' + (PRACT ? 'PRACTICE ROOM' : 'REAL ROOM') + '</span><button class="btn sm" id="lo">Lock</button></div><div class="nav">' + navs.map(function (n) { return '<button data-v="' + n[0] + '" class="' + (VIEW === n[0] ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div><main id="mn"></main>';
     [].forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { go(b.getAttribute('data-v')); }; });
     var on = document.querySelector('.nav button.on'); if (on && on.scrollIntoView) { var nv = on.parentNode; if (nv.scrollWidth > nv.clientWidth) nv.scrollLeft = on.offsetLeft - (nv.clientWidth - on.offsetWidth) / 2; }
     $('lo').onclick = function () { try { sessionStorage.removeItem(SK); } catch (e) {} CODE = ''; clearInterval(TMR); gate(); };
-    var m = $('mn'); ({ home: home, contests: contests, launch: launchView, sponsors: sponsorsView, strategist: strategistView, assistants: assistantsView, pass: passView, dna: dnaDesk, jersey: jerseyView, finance: financeView, auction: auction, links: links })[VIEW](m);
+    var m = $('mn'); ({ home: home, contests: contests, launch: launchView, sponsors: sponsorsView, strategist: strategistView, assistants: assistantsView, pass: passView, xride: xrideView, dna: dnaDesk, jersey: jerseyView, finance: financeView, auction: auction, links: links })[VIEW](m);
   }
   /* open a tab at once (with the last data we have), then refresh its data in the background – no waiting on a blank screen */
   var LOADERS = { auction: function () { return loadMeta(); }, contests: function () { return refresh().then(loadMeta); }, launch: function () { return loadLaunch(); }, sponsors: function () { return loadSp(); }, strategist: function () { return loadSt(); }, assistants: function () { return Promise.all([loadAs(), LC ? null : loadLaunch()]); }, dna: function () { return dnaLoad(); } };
@@ -391,6 +391,12 @@ select,input[type=datetime-local]{background:#0b1220;color:var(--tx);border:1px 
       .then(function (r) { return r.json(); }).then(function (j) { if (j.ok) REGF = j.result || {}; }).catch(function () {});
   }
   function loadAs() { ASE = ''; return asApi('adminList').then(function (r) { if (r.ok) { ASD = r.result.requests; return loadReg(); } else { ASD = null; ASE = /Unknown request/i.test(r.error || '') ? 'The Assistant backend needs the latest version (redeploy AssistantApi.gs).' : (r.error || 'Could not load.'); } }); }
+  /* ---------- TENVOX XRIDE · Green Traveller (KNPL-7 rides): committee panel = the page with ?admin */
+  function xrideView(m) {
+    m.innerHTML = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0;flex:1">🌱 XRIDE · Green Traveller</h2><a class="btn sm" href="../going/xride.html" target="_blank" rel="noopener">Public page ↗</a><a class="btn sm" href="../going/xride.html?admin" target="_blank" rel="noopener">Open full screen ↗</a></div>' +
+      '<p class="mu" style="margin:0 0 10px;font-size:13px">Tap <b>🛠 Open committee panel</b> and enter the Auction Pass admin code: who can sign in, ground pins for auto check-in, announcement, all plans (CSV).</p>' +
+      '<iframe src="../going/xride.html?admin" title="XRIDE committee panel" allow="geolocation" style="width:100%;height:85vh;border:0;border-radius:14px;background:#06101c;display:block"></iframe>';
+  }
   function passView(m) {
     m.innerHTML = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0;flex:1">🎟️ Auction Pass</h2><a class="btn sm" href="../going/" target="_blank" rel="noopener">Public page ↗</a><a class="btn sm" href="../going/admin.html" target="_blank" rel="noopener">Open full screen ↗</a></div>' +
       '<iframe id="gpf" src="../going/admin.html?embed=1&v=12104" title="Auction Pass admin" scrolling="no" style="width:100%;height:80vh;border:0;border-radius:14px;background:#0a1124;display:block"></iframe>';
