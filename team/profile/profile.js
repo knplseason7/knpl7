@@ -114,8 +114,10 @@ function show(key) {
 function paint(key) {
   ({team: paintTeams, name: paintNames, pin: paintPin, photo: paintPhoto, ch: paintCh, jersey: paintJersey, about: paintAbout, sub: paintSub, game: paintGame, likes: paintLikes, story: paintStory, safety: paintSafety, done: paintDone})[key || S.cur]?.();
 }
-function missingReq() { return S.d ? stepKeys().find(k => REQUIRED.includes(k) && !S.d.done[k]) : ''; }
-function go(key) { vib(8); if (key === 'done' && FAILED) { toast(L() ? 'ചില വിവരങ്ങൾ സേവ് ആയിട്ടില്ല – “വീണ്ടും ശ്രമിക്കൂ” അമർത്തൂ' : 'Something is not saved yet – tap Retry', 4800); return; } if (key === 'done') { const m = missingReq(); if (m) { key = m; toast(L() ? 'ഈ ഘട്ടം കൂടി പൂർത്തിയാക്കൂ' : 'One more step to finish your card', 3800); } } show(key); }
+function missingReq() { return S.d ? stepKeys().find(k => !S.d.done[k]) : ''; }
+function maxStep() { const ks = stepKeys(), i = ks.findIndex(k => !S.d.done[k]); return i < 0 ? ks.length - 1 : i; }
+function go(key) { vib(8); if (key === 'done' && FAILED) { toast(L() ? 'ചില വിവരങ്ങൾ സേവ് ആയിട്ടില്ല – “വീണ്ടും ശ്രമിക്കൂ” അമർത്തൂ' : 'Something is not saved yet – tap Retry', 4800); return; } if (S.d && key !== 'done' && stepKeys().includes(key) && stepKeys().indexOf(key) > maxStep()) { key = stepKeys()[maxStep()]; toast(L() ? 'ആദ്യം ഈ പേജ് പൂരിപ്പിക്കൂ' : 'Please fill this page first', 3000); }
+  if (key === 'done') { const m = missingReq(); if (m) { key = m; toast(L() ? 'ഈ ഘട്ടം കൂടി പൂർത്തിയാക്കൂ' : 'One more step to finish your card', 3800); } } show(key); }
 function nextAfter(key) {
   const ks = stepKeys(), i = ks.indexOf(key); const rest = ks.slice(i + 1).concat(ks.slice(0, i));
   const nxt = rest.find(k => !S.d.done[k] && (REQUIRED.includes(k) || !S.d.done[k]));
@@ -179,7 +181,7 @@ function paintCard() {
 }
 function paintRail() {
   const r = $('rail'); r.replaceChildren(); const ks = stepKeys();
-  ks.forEach((k, i) => { const m = STEP_META[k]; const b = el('button', (S.d.done[k] ? 'done ' : '') + (k === S.cur ? 'cur' : '')); b.append(el('span', null, S.d.done[k] && k !== S.cur ? '✓' : m[0]), el('span', 'l', m[1 + L()])); b.onclick = () => go(k); r.append(b); });
+  ks.forEach((k, i) => { const m = STEP_META[k]; const lock = i > maxStep(), b = el('button', (S.d.done[k] ? 'done ' : '') + (k === S.cur ? 'cur' : '') + (lock ? ' lock' : '')); b.append(el('span', null, S.d.done[k] && k !== S.cur ? '✓' : m[0]), el('span', 'l', m[1 + L()])); b.onclick = () => go(k); r.append(b); });
 }
 
 /* ---------- saving queue ---------- */
@@ -338,7 +340,7 @@ function paintGame() {
   ch($('bat'), BATS, 'bat'); ch($('bowl'), BOWLS, 'bowl');
 }
 on($('gmGo'), 'click', () => { const g = S.draft.g, m = $('gmMsg'); m.textContent = ''; if (!g.role) { m.textContent = t('vRole'); return; } S.d.game = Object.assign(S.d.game || {}, {role: g.role, bat: g.bat, bowl: g.bowl}); save('game', {role: g.role, bat: g.bat, bowl: g.bowl}); advance('game'); });
-on($('gmSkip'), 'click', () => { save('game', {skipped: true}); advance('game'); });
+$('gmSkip') && on($('gmSkip'), 'click', () => { save('game', {skipped: true}); advance('game'); });
 
 /* ---------- 6 likes: hobbies + blood group ---------- */
 function paintLikes() {
@@ -347,8 +349,8 @@ function paintLikes() {
   const bb = $('bloods'); bb.replaceChildren(); BLOODS.forEach(x => { const c = el('button', 'chip' + (b.blood === x ? ' on' : ''), x); c.type = 'button'; c.onclick = () => { b.blood = b.blood === x ? '' : x; vib(8); paintLikes(); }; bb.append(c); });
   $('lkMsg').textContent = '';
 }
-on($('lkGo'), 'click', () => { const b = S.draft.lk; S.d.likes = {hobbies: b.hobbies.slice(), blood: b.blood}; save('likes', {hobbies: b.hobbies, blood: b.blood}); advance('likes'); });
-on($('lkSkip'), 'click', () => { save('likes', {skipped: true}); advance('likes'); });
+on($('lkGo'), 'click', () => { const b = S.draft.lk; if (!b.hobbies.length) { $('lkMsg').textContent = L() ? 'ഒരു ഹോബിയെങ്കിലും തിരഞ്ഞെടുക്കൂ' : 'Pick at least one hobby'; return; } S.d.likes = {hobbies: b.hobbies.slice(), blood: b.blood}; save('likes', {hobbies: b.hobbies, blood: b.blood}); advance('likes'); });
+$('lkSkip') && on($('lkSkip'), 'click', () => { save('likes', {skipped: true}); advance('likes'); });
 
 /* ---------- 7 your story: illam / favourite cricketer / life mantra ---------- */
 function paintStory() {
@@ -356,8 +358,8 @@ function paintStory() {
   $('stHouse').value = b.house; $('stCric').value = b.cricketer; $('stMantra').value = b.mantra; $('stMsg').textContent = '';
 }
 [['stHouse', 'house'], ['stCric', 'cricketer'], ['stMantra', 'mantra']].forEach(([id, k]) => on($(id), 'input', e => { (S.draft.st || (S.draft.st = {}))[k] = e.target.value; }));
-on($('stGo'), 'click', () => { const b = {house: $('stHouse').value.trim(), cricketer: $('stCric').value.trim(), mantra: $('stMantra').value.trim()}; S.draft.st = b; S.d.story = b; save('story', b); advance('story'); });
-on($('stSkip'), 'click', () => { save('story', {skipped: true}); advance('story'); });
+on($('stGo'), 'click', () => { const b = {house: $('stHouse').value.trim(), cricketer: $('stCric').value.trim(), mantra: $('stMantra').value.trim()}; S.draft.st = b; if (!b.house || !b.cricketer || !b.mantra) { $('stMsg').textContent = L() ? 'ഇല്ലം / വീട്ടുപേര്, ഇഷ്ട ക്രിക്കറ്റർ, ജീവിത മന്ത്രം – മൂന്നും എഴുതൂ' : 'Please fill house name, favourite cricketer and life mantra'; return; } S.d.story = b; save('story', b); advance('story'); });
+$('stSkip') && on($('stSkip'), 'click', () => { save('story', {skipped: true}); advance('story'); });
 
 /* ---------- 6 match day ---------- */
 function paintSafety() {
@@ -366,12 +368,12 @@ function paintSafety() {
 }
 on($('sfGo'), 'click', () => {
   const m = $('sfMsg'); m.textContent = ''; const n = $('ecName').value.trim(), p = $('ecPhone').value.replace(/[^\d]/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
-  if ((n || p) && (!n || !/^[6-9]\d{9}$/.test(p))) { m.textContent = t('vEc'); return; }
+  if (!(S.d.safety && S.d.safety.cname && !n && !p) && (!n || !/^[6-9]\d{9}$/.test(p))) { m.textContent = t('vEc'); return; }
   const data = {consent: $('consent').checked}; if (n) { data.cname = n; data.cphone = p; }
   S.d.safety = Object.assign(S.d.safety || {}, {consent: data.consent}); if (n) { S.d.safety.cname = n; S.d.safety.cphone = '••••••' + p.slice(-4); }
   save('safety', data); advance('safety');
 });
-on($('sfSkip'), 'click', () => { save('safety', {skipped: true}); advance('safety'); });
+$('sfSkip') && on($('sfSkip'), 'click', () => { save('safety', {skipped: true}); advance('safety'); });
 
 /* ---------- done + card image ---------- */
 function paintDone() {

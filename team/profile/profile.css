@@ -351,3 +351,5 @@ body.s-done .meter{margin-top:8px}
 @media (max-height:700px){#jSize .chip{min-height:34px}#jSize{gap:5px}}
 @media (max-height:700px){.jsvg{width:74px}.jsvg.sm{width:74px}#sc-jersey .big{display:none}#sc-jersey .jwrap{margin:0}}
 @media (min-width:960px) and (max-height:820px){.jsvg,.jsvg.sm{width:92px}#sc-jersey .lead{display:none}#sc-jersey .jwrap{margin:0}}
+
+.rail button.lock{opacity:.4;cursor:not-allowed}
