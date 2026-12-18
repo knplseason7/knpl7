@@ -129,6 +129,7 @@
     var pg = PAGES[VIEW];
     document.title = 'KNPL-7 · ' + (VIEW === 'pub' ? 'All Links' : pg.t + ' Links');
     $('h1').innerHTML = pg.h; $('sub').textContent = pg.d;
+    if (VIEW !== 'adm') { $('views').style.display = 'none'; $('arrb').style.display = 'none'; return; }   // Public and Committee pages show only their own links
     $('views').innerHTML = ['pub', 'com', 'adm'].map(function (g) { return '<a href="' + PAGES[g].url + '" class="' + (g === VIEW ? 'on' : '') + '">' + PAGES[g].ic + ' ' + PAGES[g].t + '</a>'; }).join('');
   }
   function setArr(v) {
@@ -139,7 +140,7 @@
   }
   function load() {
     return fetch(API + '/links?t=' + Math.floor(Date.now() / 15000)).then(function (r) { return r.json(); }).then(function (j) {
-      if (j && j.ok && j.cfg) { LIVE = j.cfg.marks || null; SAVEDAT = j.cfg.updated || 0; if (LIVE) P.forEach(function (p) { if (!LIVE[p.id]) LIVE[p.id] = ['adm']; });   // a page added after the last arrange shows on Admin only }
+      if (j && j.ok && j.cfg) { LIVE = j.cfg.marks || null; SAVEDAT = j.cfg.updated || 0; if (LIVE) P.forEach(function (p) { if (!LIVE[p.id]) LIVE[p.id] = ['adm']; }); /* a page added after the last arrange shows on Admin only */ }
     }).catch(function () {}).then(function () { $('saved').textContent = SAVEDAT ? 'Last arranged ' + new Date(SAVEDAT).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}) : ''; draw(); });
   }
   function publish(reset) {
