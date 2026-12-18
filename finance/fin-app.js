@@ -390,6 +390,10 @@
     return i.status === f;
   }
   function srcLabel(s) { var c = FinCore.sponsorCat(D.settings, s); if (c) return c.cat + ' sponsorship'; return { TEAMDESK: 'Team Desk', SPONSOR: 'Sponsorship portal', REG: 'Registration', MANUAL: 'Outbound (manual)', BANK: 'From bank statement' }[s] || s; }
+  function dupOf(i) {
+    var n = String(i.utr || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (n.length < 6 || ['REJECTED', 'CANCELLED', 'REVERSED'].indexOf(i.status) >= 0) return '';
+    var o = D.income.filter(function (x) { return x.id !== i.id && String(x.utr || '').toUpperCase().replace(/[^A-Z0-9]/g, '') === n && ['REJECTED', 'CANCELLED', 'REVERSED'].indexOf(x.status) < 0; })[0]; return o ? o.id : '';
+  }
   function incomeItem(i) {
     var mine = i.createdBy === D.me.id, td = tdPending(i), canD = can('decideIncome') && toApprove(i) && !mine && inScope(i);
     var it = h('div', { class: 'item' + (canD ? ' hl' : '') },
@@ -397,7 +401,7 @@
         h('div', { class: 'd' }, [i.id, srcLabel(i.source), i.mode, i.utr ? 'Ref ' + i.utr : 'No transaction ref', 'paid ' + dmy(i.paidOn), i.srcReceipt ? 'source receipt ' + i.srcReceipt : ''].filter(Boolean).join(' · ')),
         i.note ? h('div', { class: 'd' }, 'Note: ' + i.note) : null, i.remarks ? h('div', { class: 'd' }, 'Remarks: ' + i.remarks) : null,
         i.status === 'APPROVED' ? h('div', { class: 'd' }, 'Approved by ' + i.decidedBy + ' · ' + dmy(i.decidedAt) + ' · ' + i.receiptNo + ' · ' + i.ledgerNo) : h('div', { class: 'd' }, 'Added by ' + nameOf(i.createdBy) + ' · ' + dmy(i.createdAt))),
-      h('div', { class: 'right' }, h('div', { class: 'amt' }, money(i.amount)), stPill(i.status), i.outbound ? h('div', null, pill('Outbound', 'sf')) : null));
+      h('div', { class: 'right' }, h('div', { class: 'amt' }, money(i.amount)), stPill(i.status), i.outbound ? h('div', null, pill('Outbound', 'sf')) : null, dupOf(i) ? h('div', null, pill('Duplicate ref of ' + dupOf(i), 'bad')) : null));
     var acts = h('div', { class: 'acts' });
     if (i.proof) acts.appendChild(link(i.proof, 'Payment proof ↗'));
     if (canD) {

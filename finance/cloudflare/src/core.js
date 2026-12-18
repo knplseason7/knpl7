@@ -671,6 +671,11 @@ var FinCore = (function () {
     state.log(user, 'INCOME_CREATE', row.id, party + ' · ' + inr(amount) + ' · ' + h.name);
     return row;
   }
+  /* Another live income entry (pending / awaiting source / approved) carrying the same transaction reference, or null. Rejected, cancelled and reversed entries do not count. */
+  function dupRef(state, row) {
+    var n = normRef(row.utr); if (n.length < 6) return null;
+    return state.t('Income').filter(function (x) { return x.id !== row.id && normRef(x.utr) === n && ['REJECTED', 'CANCELLED', 'REVERSED'].indexOf(x.status) < 0; })[0] || null;
+  }
   function approveIncome(state, user, row, byName) {
     var s = state.settings();
     row.status = 'APPROVED'; row.decidedBy = byName || user.name; row.decidedAt = state.now;
@@ -688,6 +693,7 @@ var FinCore = (function () {
     if (!incomeScope(user.role, state.settings(), row)) throw E(id + ' (' + row.head + ') is ' + (user.role === 'FEES' ? 'not franchise income – it is approved with the Finance (other income) code.' : 'franchise income – it is approved with the Franchise fees code.'));
     if (row.createdBy === user.id) throw E('This entry was added with your profile\'s code, so it must be approved with another code (Admin, or the other income profile).');
     remarks = str(remarks, 300);
+    if (dec === 'APPROVED') { var dd = dupRef(state, row); if (dd) throw E('Transaction reference ' + row.utr + ' is already used by ' + dd.id + ' (' + dd.party + ', ' + dd.status + '). Duplicates are not allowed – reject this entry, or reverse the other one first.'); }
     if (dec === 'APPROVED') { approveIncome(state, user, row); state.log(user, 'INCOME_APPROVE', id, row.receiptNo + ' · ' + inr(row.amount)); }
     else if (dec === 'REJECTED') { if (remarks.length < 5) throw E('Give the reason for rejecting.'); row.status = 'REJECTED'; row.remarks = remarks; row.decidedBy = user.name; row.decidedAt = state.now; state.touch('Income'); state.log(user, 'INCOME_REJECT', id, remarks); }
     else throw E('Unknown decision.');
@@ -812,7 +818,7 @@ var FinCore = (function () {
         ['party', 'team', 'description', 'mode', 'utr', 'paidOn', 'proof', 'srcReceipt', 'srcType', 'contactName', 'contactPhone'].forEach(function (k) { if (r[k] != null && String(r[k]) !== ex[k] && ex.status !== 'APPROVED') { ex[k] = String(r[k]); ch = true; } });
         if (Math.abs(ex.amount - amt) > 0.009) { ex.amount = amt; ch = true; }
         ex.srcStatus = r.srcStatus;
-        if (ex.status === 'PENDING' && r.trust && r.srcStatus === 'APPROVED') { approveIncome(state, user, ex, r.approver || 'Source approval'); res.autoApproved++; ch = true; }
+        if (ex.status === 'PENDING' && r.trust && r.srcStatus === 'APPROVED') { var d1 = dupRef(state, ex); if (d1) { if (ex.note.indexOf('DUPLICATE') < 0) { ex.note = 'DUPLICATE ref of ' + d1.id + ' – not auto-approved'; ch = true; res.warnings.push(ex.id + ': same reference as ' + d1.id); } } else { approveIncome(state, user, ex, r.approver || 'Source approval'); res.autoApproved++; ch = true; } }
         if (ch) { res.updated++; state.touch('Income'); }
         return;
       }
@@ -823,7 +829,8 @@ var FinCore = (function () {
         decidedBy: '', decidedAt: '', remarks: '', receiptNo: '', ledgerNo: '', bankId: '', srcType: str(r.srcType, 12), contactName: str(r.contactName, 60), contactPhone: str(r.contactPhone, 15) };
       if (!row.paidOn) row.paidOn = String(state.now).slice(0, 10);
       inc.push(row); state.touch('Income'); res.added++;
-      if (r.trust && r.srcStatus === 'APPROVED') { if (r.srcReceipt) row.receiptNo = r.srcReceipt; approveIncome(state, user, row, r.approver || 'Source approval'); res.autoApproved++; }
+      var d2 = dupRef(state, row); if (d2) { row.note = 'DUPLICATE ref of ' + d2.id + ' – not auto-approved'; res.warnings.push(row.id + ': same reference as ' + d2.id); }
+      else if (r.trust && r.srcStatus === 'APPROVED') { if (r.srcReceipt) row.receiptNo = r.srcReceipt; approveIncome(state, user, row, r.approver || 'Source approval'); res.autoApproved++; }
     });
     state.setSetting('lastSync', { at: state.now, by: user.name, result: res });
     state.log(user, 'SYNC', '', res.read + ' read, ' + res.added + ' new, ' + res.updated + ' updated, ' + res.autoApproved + ' auto-approved');
