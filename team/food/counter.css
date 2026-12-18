@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #msg{margin:auto;max-width:420px;text-align:center;font:700 22px/1.3 inherit;padding:20px;color:#ffd37a}
 /* tiles */
 .tile{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.02);padding:calc(var(--u)*.04);border-radius:calc(var(--u)*.12);border:3px solid #2e7d57;background:#fff;color:#0b1220;overflow:hidden;text-align:center}
-.tile img{width:calc(var(--u)*.3);height:calc(var(--u)*.3);object-fit:contain;flex:0 0 auto}
+.tile img{width:calc(var(--u)*.27);height:calc(var(--u)*.27);object-fit:contain;flex:0 0 auto}
 .tile .nm{font:800 max(9px,calc(var(--u)*.088))/1.05 "Saira Condensed","Public Sans",sans-serif;letter-spacing:.02em;text-transform:uppercase;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile .pe{font:800 calc(var(--u)*.27)/1 "Saira Condensed",sans-serif;color:#136b46}
 .tile .tg{position:absolute;top:calc(var(--u)*.03);right:calc(var(--u)*.05);font:800 max(8px,calc(var(--u)*.07)) "Public Sans",sans-serif;color:#d6dcf0;background:#4a5d8a;border-radius:99px;padding:1px 6px}
@@ -71,3 +71,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#136b46;color:#fff;font:800 20px "Saira Condensed",sans-serif;letter-spacing:.05em;padding:8px 20px;border-radius:99px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.4);pointer-events:none}
 .toast.bad{background:#a02b20}
 @media (max-height:430px){#top{padding:3px 8px}#top img{width:28px;height:28px}#menu{width:36px;height:36px}.chip{padding:1px 8px}.chip b{font-size:17px}#bar{padding:4px 10px}#undo{padding:7px 18px;font-size:19px}#grid{gap:4px;padding:4px}}
+
+/* names never clipped: a little room for the second line */
+.tile .nm{line-height:1.12;padding-bottom:1px}
+#grid.tight .tile img,#grid.tight .tile.sp .em{display:none}#grid.tight .tile .nm{font-size:max(10px,calc(var(--u)*.1))}
+#grid.tight .tile .tg{font-size:8px;padding:0 5px}#grid.tight .tile .tg~.nm,#grid.tight .tile .nm{margin-top:9px}
