@@ -139,7 +139,7 @@
   }
   function load() {
     return fetch(API + '/links?t=' + Math.floor(Date.now() / 15000)).then(function (r) { return r.json(); }).then(function (j) {
-      if (j && j.ok && j.cfg) { LIVE = j.cfg.marks || null; SAVEDAT = j.cfg.updated || 0; if (LIVE) P.forEach(function (p) { if (!LIVE[p.id]) LIVE[p.id] = []; }); }
+      if (j && j.ok && j.cfg) { LIVE = j.cfg.marks || null; SAVEDAT = j.cfg.updated || 0; if (LIVE) P.forEach(function (p) { if (!LIVE[p.id]) LIVE[p.id] = ['adm']; });   // a page added after the last arrange shows on Admin only }
     }).catch(function () {}).then(function () { $('saved').textContent = SAVEDAT ? 'Last arranged ' + new Date(SAVEDAT).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}) : ''; draw(); });
   }
   function publish(reset) {
