@@ -64,6 +64,7 @@
     bc:{n:'Broadcaster committee code', like:'Committee access code', who:'Core Committee', srch:'<code>Broadcaster</code>', ask:'Krishnadas M N · 99862 18725'}
   };
 
+  var SH = {"sponsor-knpl-7-sponsorship": ["Sponsor · team link · team progress", "Sponsorship, team link, caution deposit", "No code for sponsors"], "tenvox-xview-live-scores": ["Live scores, results, fixtures, points table", "Live score, results, points table", "No code"], "knpl-dream-xi": ["Free Dream XI contest for every match", "ഓരോ match-നും Dream XI", "Name + mobile + your PIN"], "samshayappetti-ask-thuppan": ["Ask any doubt about KNPL-7 rules", "Rules സംശയങ്ങൾ ചോദിക്കാം", "No code"], "spending-ledger": ["Paid for KNPL? Upload your receipt", "KNPL-നായി ചെലവാക്കിയ receipt", "Name + mobile"], "knpl-flexcards": ["Award poster cards & memento QR", "Award poster card", "No code"], "final-squads-find-your-team-card": ["All 16 squads · get your Team Card", "16 team squads, Team Card", "No code"], "fixture-centre": ["Fixtures, rounds, grounds & times", "Fixtures, rounds, grounds", "No code"], "dynamic-ladder-simulator": ["See how the Dynamic Ladder pairs teams", "Dynamic Ladder simulation", "No code"], "pool-draw": ["Group A / Group B draw", "Group draw", "No code"], "thuppan-knpl-smart-assistant": ["Ask Thuppan about KNPL", "തുപ്പനോട് ചോദിക്കാം", "No code"], "strategist-challenge": ["Playbook quiz & results", "Playbook quiz results", "Mobile + your PIN"], "cover-drive-sponsorship": ["Cover Drive sponsorship category", "Cover Drive category", "No code"], "straight-drive-sponsorship": ["Straight Drive sponsorship category", "Straight Drive category", "No code"], "flick-sponsorship": ["Flick sponsorship category", "Flick category", "No code"], "poster-boy-sponsorship": ["Poster Boy sponsorship category", "Poster Boy category", "No code"], "annadanam-mithra-sponsorship": ["Annadanam Mithra – food provisions from ₹32", "Annadanam Mithra – ₹32 മുതൽ", "No code"], "live-sponsorship-status": ["Open and taken sponsorship slots", "Sponsorship slots നില", "No code"], "broadcaster-questionnaire": ["Form for live-broadcast vendors", "Broadcaster form", "No code"], "knpl-dream-xi-practice": ["Practise Dream XI before February", "Dream XI practice", "No code"], "team-desk": ["Owners: fees, receipts, squad", "Owner page: fees, receipts, squad", "Code KD7-…"], "player-card": ["Every squad player fills his Player Card", "Player Card പൂരിപ്പിക്കുക", "Last 4 digits"], "jersey-details": ["Jersey size, name & number", "Jersey size, പേര്, നമ്പർ", "Link from your owner"], "xride-green-traveller": ["Share rides to the grounds", "Ground-ലേക്ക് ride share", "Registered mobile"], "food-tap-your-meals": ["Book your match-day meals", "Match-day ഭക്ഷണം", "Link from your owner"], "player-cards-live-status": ["Player Cards filled, team-wise", "Player Card നില – team തിരിച്ച്", "No code"], "jersey-approval": ["Teams submit jersey designs", "Jersey design സമർപ്പിക്കാൻ", "Code KD7-…"], "knpl-admin-desk": ["All committee tools in one place", "Committee all-in-one page", "Admin code"], "finance-desk": ["Income, expenses, budget, bank", "Income, expense, budget", "Finance access code"], "team-desk-committee": ["Approve franchise payments & receipts", "Franchise payments approve", "Committee PIN"], "meeting-desk": ["KNPL video meetings, minutes, polls", "KNPL meetings", "Meeting link"], "tenvox-xtap-umpires": ["Umpires record match awards", "Umpires – match awards", "Name + mobile"], "food-counter": ["Check meal codes at the counter", "Food counter", "Counter code"], "jersey-admin": ["Jersey design approvals", "Jersey approvals", "Jersey admin PIN"], "jersey-production-pack": ["Jersey list for the manufacturer", "Manufacturer-ന് jersey list", "Committee PIN"], "food-committee": ["Meal plan per team & counters", "Food plan", "Food access code"], "broadcaster-evaluation": ["Compare & choose the broadcaster", "Broadcaster താരതമ്യം", "Committee code"], "fixture-centre-admin": ["Run fixtures, rounds & results", "Fixtures നടത്താൻ", "From Admin Desk"], "awards-podium": ["Verify & publish awards", "Awards publish", "From Admin Desk"], "tenvox-relay": ["Live CricHeroes data feed", "CricHeroes data feed", "Relay token"], "sponsor-demo-page-branded": ["Branded demo for sponsor pitches", "Sponsor demo", "From Admin Desk"], "dream-xi-sponsor-previews": ["Dream XI previews for sponsor pitches", "Sponsor previews", "No code"]};
   var PAGES = {pub: {t: 'Public', ic: '🌍', h: 'KNPL-7 · <span>Links</span>', d: 'For everyone: sponsors, players, owners and fans.', url: K + 'links/'},
     com: {t: 'Committee', ic: '🛡️', h: 'KNPL-7 · <span>Committee Links</span>', d: 'For committee members and duty holders.', url: K + 'links/committee/'},
     adm: {t: 'Admin', ic: '🔑', h: 'KNPL-7 · <span>Admin Links</span>', d: 'For the KNPL admin.', url: K + 'links/admin/'}};
@@ -100,9 +101,53 @@
       '<dl class="meta"><dt>For</dt><dd>' + esc(p.who) + '</dd></dl>' + key +
       '<div class="go">' + (p.u ? (ARR ? '<a href="' + p.u + '" target="_blank" rel="noopener">Open ↗</a>' : 'Open ↗') : 'Link comes from your team owner') + '</div>' + arr + '</' + tag + '>';
   }
+  function tile(p) {
+    var sh = SH[p.id] || [p.t, '', p.key], c = p.ck && C[p.ck];
+    var inner = '<span class="tic">' + p.ic + '</span><span class="tx"><b>' + esc(p.t) + '</b><span class="ts">' + esc(sh[0]) + '</span>' + (sh[1] ? '<span class="tm ml">' + esc(sh[1]) + '</span>' : '') +
+      '<span class="tk"><i class="' + (p.free ? 'fr' : 'lk') + '">' + (p.free ? '🔓 ' : '🔑 ') + esc(sh[2]) + '</i>' + (p.st === 'soon' ? '<i class="sn">Feb 2027</i>' : '') + '</span></span>';
+    return '<div class="tile" style="--c:' + COL[p.g] + '">' + (p.u ? '<a class="tl" href="' + p.u + '" target="_blank" rel="noopener">' + inner + '</a>' : '<div class="tl" data-info="' + p.id + '">' + inner + '</div>') +
+      '<button class="ti" type="button" data-info="' + p.id + '" aria-label="More about ' + esc(p.t) + '">i</button></div>';
+  }
+  function fit() {
+    var L = $('list'); if (ARR || !L.classList.contains('tiles')) return;
+    var n = L.children.length, w = L.clientWidth, cols = w < 560 ? (n <= 3 ? 1 : 2) : w < 900 ? (n <= 4 ? 2 : 3) : (n <= 4 ? 2 : n <= 9 ? 3 : 4);
+    L.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))';
+    /* if any card's text does not fit, drop the Malayalam line, then the icon size, so everything stays on one screen */
+    L.classList.remove('tight', 'tighter');
+    if (L.classList.contains('many')) return;
+    var over = function () { return [].some.call(L.querySelectorAll('.tl'), function (t) { return t.scrollHeight > t.clientHeight + 1; }); };
+    if (over()) { L.classList.add('tight'); if (over()) L.classList.add('tighter'); }
+  }
+  function info(id) {
+    var p = P.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+    var c = p.ck && C[p.ck];
+    $('shc').innerHTML = '<div class="shh" style="--c:' + COL[p.g] + '"><span class="tic">' + p.ic + '</span><b>' + esc(p.t) + '</b></div>' +
+      '<p>' + esc(p.w) + '</p><p class="ml">' + esc(p.wm) + '</p><p><span class="lb">For</span> ' + esc(p.who) + '</p>' +
+      '<p class="kb ' + (p.free ? 'fr' : '') + '">' + (p.free ? '🔓 ' : '🔑 ') + esc(p.key) + '</p>' +
+      (c ? '<div class="cc"><b>' + c.n + '</b><span>Looks like: ' + c.like + '</span><span>Who has it: ' + c.who + '</span><span>Search WhatsApp for: ' + c.srch + '</span><span>Lost it? Ask ' + c.ask + '</span></div>' : '') +
+      (p.u ? '<a class="sbtn" href="' + p.u + '" target="_blank" rel="noopener">Open ' + esc(p.t) + ' ↗</a>' : '<p class="lb">The link comes from your team owner (Team Desk).</p>');
+    $('sheet').hidden = false;
+  }
+  function codesSheet() {
+    var used = {}; P.forEach(function (p) { if (on(p.id, VIEW) && p.ck) used[p.ck] = 1; });
+    var ks = Object.keys(C).filter(function (k) { return used[k]; });
+    $('shc').innerHTML = '<div class="shh" style="--c:var(--gold)"><span class="tic">🔑</span><b>Find my code</b></div><p class="lb">Codes are never shown here – only what your code looks like and whom to ask. <span class="ml">Code ഇവിടെ കാണിക്കില്ല.</span></p>' +
+      (ks.length ? ks.map(function (k) { var c = C[k]; return '<div class="cc"><b>' + c.n + '</b><span>Looks like: ' + c.like + '</span><span>Who has it: ' + c.who + '</span><span>Search WhatsApp for: ' + c.srch + '</span><span>Lost it? Ask ' + c.ask + '</span></div>'; }).join('') : '<p>No page here needs a code. Pages for players use the last 4 digits of the WhatsApp number.</p>') +
+      '<p class="lb" style="margin-top:10px">Help: Krishnadas M N <a href="tel:+919986218725">99862 18725</a> · Team fees: Unnikrishnan S <a href="tel:+919961255542">99612 55542</a> · Jersey: Ivish Kumar <a href="tel:+919846654562">98466 54562</a></p>';
+    $('sheet').hidden = false;
+  }
   function visible(p) { return ARR ? (G === '' || on(p.id, G) || (G === 'none' && !['pub', 'com', 'adm'].some(function (g) { return on(p.id, g); }))) : on(p.id, VIEW); }
   function draw() {
     var q = Q.toLowerCase().trim(), out = '', shown = [];
+    document.body.classList.toggle('compact', !ARR);
+    if (!ARR) {
+      var rows = P.filter(function (p) { return visible(p) && (!q || (p.t + ' ' + p.w + ' ' + p.wm + ' ' + p.who + ' ' + p.key + ' ' + (p.s || '') + ' ' + (SH[p.id] || []).join(' ')).toLowerCase().indexOf(q) >= 0); });
+      var order = {pub: 0, team: 1, adm: 2}; rows.sort(function (a, b) { return order[a.g] - order[b.g]; });
+      var L = $('list'); L.className = 'tiles' + (P.filter(visible).length > 12 ? ' many' : ''); L.innerHTML = rows.map(tile).join('');
+      $('qbar').style.display = P.filter(visible).length > 9 ? '' : 'none';
+      $('empty').style.display = rows.length ? 'none' : 'block'; fit(); return;
+    }
+    $('list').className = '';
     ['pub', 'team', 'adm'].forEach(function (g) {
       var rows = P.filter(function (p) { return p.g === g && visible(p) && (!q || (p.t + ' ' + p.w + ' ' + p.wm + ' ' + p.who + ' ' + p.key + ' ' + (p.s || '') + ' ' + (p.ck ? C[p.ck].n + ' ' + C[p.ck].like : '')).toLowerCase().indexOf(q) >= 0); });
       shown = shown.concat(rows); if (!rows.length) return;
@@ -161,6 +206,9 @@
     var m = e.target.closest('[data-mk]');
     if (m) { e.preventDefault(); var id = m.dataset.mk, g = m.dataset.pg, a = (DRAFT[id] || []).slice(), i = a.indexOf(g); if (i >= 0) a.splice(i, 1); else a.push(g); DRAFT[id] = a; saveDraft(); draw(); return; }
     var f = e.target.closest('#afilt button'); if (f) { G = f.dataset.f; draw(); return; }
+    var inf = e.target.closest('[data-info]'); if (inf && !ARR) { e.preventDefault(); info(inf.getAttribute('data-info')); return; }
+    if (e.target.closest('#codesb')) { codesSheet(); return; }
+    if (e.target.id === 'sheet' || e.target.closest('#shx')) { $('sheet').hidden = true; return; }
     var c = e.target.closest('[data-code]'); if (c) { e.preventDefault(); e.stopPropagation(); $('codesec').style.display = ''; $('codesec').scrollIntoView({behavior: 'smooth'}); }
   }, true);
   $('arrb').onclick = function () { setArr(true); };
@@ -170,6 +218,8 @@
   $('arec').onclick = function () { if (!confirm('Mark pages as suggested? Pages suggested to keep or decide later go on the page for their group (Public, or Committee for committee tools) and on Admin; the rest go on Admin only. You can change any card after this.')) return; DRAFT = {}; P.forEach(function (p) { var r = REC[p.t], k = r ? r.k : 'keep'; DRAFT[p.id] = k === 'keep' || k === 'later' ? (p.g === 'adm' ? ['com', 'adm'] : ['pub', 'adm']) : ['adm']; }); saveDraft(); draw(); };
   $('aundo').onclick = function () { DRAFT = JSON.parse(JSON.stringify(LIVE || defaults())); try { localStorage.removeItem(DK); } catch (e) {} draw(); };
 
+  window.addEventListener('resize', fit);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('sheet').hidden = true; });
   shell();
   if (/[?&]arrange\b/.test(location.search)) { load().then(function () { setArr(true); }); } else load();
   draw();

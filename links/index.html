@@ -10,11 +10,12 @@
 <meta name="theme-color" content="#071226">
 <link rel="icon" href="../bidcast/knpl-logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Poppins:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@500;600&display=swap">
-<link rel="stylesheet" href="links.css?v=1">
+<link rel="stylesheet" href="links.css?v=4">
 </head>
 <body><div class="wrap">
 <header><img src="../bidcast/knpl-logo.png" alt="KNPL"><div><h1 id="h1">KNPL-7 · <span>Links</span></h1><p id="sub">Kerala Namboodiris Premier League · Season 7 · 11–14 Feb 2027, Angamaly</p></div></header>
 <nav class="views" id="views"></nav>
+<p class="tip">Tap a card to open · <b>i</b> = details <span class="ml">· tap ചെയ്ത് തുറക്കുക</span></p>
 
 <div class="intro">Tap the page you need. Each card says <b>what the page is for</b>, <b>who uses it</b> and <b>how to open it</b>. Colours: <b style="color:var(--pub)">green = everyone</b>, <b style="color:var(--team)">gold = teams</b>, <b style="color:var(--adm)">blue = committee</b>.
 <span class="ml">ആവശ്യമുള്ള page-ൽ tap ചെയ്യുക. ഓരോ card-ലും page എന്തിനാണ്, ആർക്കാണ്, എങ്ങനെ തുറക്കാം എന്ന് കാണാം.</span></div>
@@ -27,7 +28,7 @@
   <div id="saved" style="margin-top:6px"></div>
 </div>
 
-<div class="bar"><input id="q" type="search" placeholder="Search: sponsor, jersey, food, code, scores…" autocomplete="off"></div>
+<div class="bar" id="qbar"><input id="q" type="search" placeholder="Search: sponsor, jersey, food, code, scores…" autocomplete="off"></div>
 <div id="list"></div>
 <p class="empty" id="empty">Nothing here yet. Try another word, or call Krishnadas · 99862 18725.</p>
 
@@ -38,9 +39,11 @@
 </section>
 
 <div class="help"><b>Still confused?</b> Call: Admin &amp; sponsorship – Krishnadas M N <a href="tel:+919986218725">99862 18725</a> · Team fees – Unnikrishnan S <a href="tel:+919961255542">99612 55542</a> · Jersey – Ivish Kumar <a href="tel:+919846654562">98466 54562</a>.</div>
-<button class="arrb" id="arrb">✏️ Arrange pages (admin)</button>
+
 <p class="closed">Player registration, Team Draft and the Mega Auction are complete, so their pages are not listed.</p>
+<footer class="fbar"><button id="codesb" type="button">🔑 Find my code · Help</button><button class="arrb" id="arrb" type="button">✏️ Arrange pages</button></footer>
 </div>
+<div class="sheet" id="sheet" hidden><div class="shb"><button id="shx" type="button" aria-label="Close">✕</button><div id="shc"></div></div></div>
 <script>window.LINKS_VIEW = 'pub';</script>
-<script src="links.js?v=3"></script>
+<script src="links.js?v=6"></script>
 </body></html>
