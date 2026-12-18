@@ -3,6 +3,7 @@
  * A person signs in with his name + the last 4 digits of his own mobile, which is checked here only. */
 import { DurableObject } from 'cloudflare:workers';
 import { createHash, randomBytes } from 'node:crypto';
+import { xride, xrideAdmin } from './xride.js';
 
 const ADMIN_HASH = 'bc75eaf7eff5606f6043cb1a3c48a9986c7c88e06aa4c97a05ac6109a2a2f6ae';  // sha256('knpl7-going:' + admin code)
 const REG_KEY_HASH = '251c43454d519239830445ea860fc831984babd2b284740961428eded858a6c2';  // sha256('knpl7-reg:' + import key) – loads the registration lookup (Reg ID by mobile)
@@ -83,6 +84,7 @@ export class GoingDO extends DurableObject {
       return this.admin(fn, b);
     }
     if (fn === 'regUpload') return this.regUpload(b);
+    if (fn.startsWith('x')) return xride(this, fn, b);          // TENVOX XRIDE · Green Traveller (KNPL-7 tournament rides)
     if (fn === 'info') return this.info();
     if (fn === 'tboard') return this.tboard();
     if (fn === 'dnaInfo') return this.dnaWin();
@@ -309,6 +311,7 @@ export class GoingDO extends DurableObject {
 
   /* ---------- admin */
   admin(fn, b) {
+    if (fn.startsWith('aX')) return xrideAdmin(this, fn, b);
     if (fn === 'aImport') {
       const list = Array.isArray(b.roster) ? b.roster : [];
       if (!list.length) throw err('Empty list.');

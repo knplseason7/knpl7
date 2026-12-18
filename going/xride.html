@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TENVOX XRIDE · Green Traveller · KNPL-7</title>
+<meta name="description" content="Ride together to KNPL-7 (11–14 Feb 2027, FISAT & Boundary Grounds): car and bike pooling, live trip, auto check-in and Green points.">
+<meta name="theme-color" content="#06101c">
+<link rel="icon" href="../auction/lg/knpl.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06101c;--card:#0d1a2b;--line:#1d3047;--tx:#e8f1ff;--mu:#93a6c4;--green:#13d080;--green2:#0fb36d;--gold:#ffd166;--pink:#ff3d7f;--blue:#3a86ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--tx);font-family:Poppins,"Noto Sans Malayalam",sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(70% 40% at 100% 0,#13d08024,transparent 70%),radial-gradient(60% 35% at 0 30%,#3a86ff1c,transparent 70%),var(--bg)}
+button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
+input,select{font:inherit}
+a{color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 96px}
+.ml{display:block;font-family:"Noto Sans Malayalam",sans-serif;font-size:.86em;color:var(--mu);font-weight:500;margin-top:2px}
+/* header */
+.hd{display:flex;align-items:center;gap:10px;padding:6px 2px 12px}
+.logo{font:900 30px/1 Orbitron,sans-serif;letter-spacing:3px;color:var(--green);text-shadow:0 0 18px #13d08099}
+.logo span{color:#fff}
+.hd .sub{font:600 11px Poppins;letter-spacing:2px;color:var(--mu);text-transform:uppercase}
+.hd .k{margin-left:auto;width:42px;height:42px;border-radius:50%;background:#fff;padding:2px}
+.ann{display:flex;gap:10px;align-items:flex-start;background:linear-gradient(90deg,#ffd16626,#ff3d7f1a);border:1px solid #ffd16655;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:13.5px}
+.ann b{color:var(--gold)}
+/* hero */
+.hero{border-radius:22px;padding:20px 18px;background:linear-gradient(150deg,#0f2a2a,#0d1a2b 55%,#1a1240);border:1px solid #13d08040;position:relative;overflow:hidden}
+.hero:after{content:"🌱";position:absolute;right:-8px;bottom:-22px;font-size:120px;opacity:.12}
+.hero h1{font:800 27px/1.15 Poppins}
+.hero h1 em{font-style:normal;color:var(--green)}
+.hero p{color:#c9d6ee;font-size:14px;margin-top:8px;line-height:1.5}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.kp div{background:#ffffff0c;border:1px solid #ffffff1a;border-radius:12px;padding:9px 4px;text-align:center}
+.kp b{display:block;font:800 21px Orbitron;color:#fff}
+.kp span{font-size:10.5px;color:var(--mu);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.card h2{font:700 17px Poppins;margin-bottom:8px}
+.steps{display:grid;gap:10px}
+.steps div{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:#d5e1f5}
+.steps i{flex:none;font-style:normal;width:34px;height:34px;border-radius:50%;background:#13d08022;border:1px solid #13d08066;display:flex;align-items:center;justify-content:center;font-size:17px}
+.steps b{color:#fff}
+.pin{display:flex;gap:8px;justify-content:center;margin:12px 0 6px}
+.pin input{width:54px;height:62px;text-align:center;font:800 28px Orbitron;color:#fff;background:#081322;border:2px solid var(--line);border-radius:14px;outline:none}
+.pin input:focus{border-color:var(--green);box-shadow:0 0 0 3px #13d08033}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:14px;background:var(--green);color:#03231a;font:800 16px Poppins;margin-top:10px;text-decoration:none}
+.btn.sec{background:#ffffff10;color:var(--tx);border:1px solid var(--line)}
+.btn.red{background:#ff3d7f22;color:#ff8fb0;border:1px solid #ff3d7f55}
+.btn.gold{background:var(--gold);color:#2a1d00}
+.btn.sm{padding:10px;font-size:14px;width:auto;margin-top:0}
+.btn:disabled{opacity:.5}
+.err{color:#ff8fb0;font-size:13px;text-align:center;min-height:18px;margin-top:6px}
+.who{display:grid;gap:8px;margin-top:10px}
+.who button{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;background:#ffffff0b;border:1px solid var(--line);text-align:left}
+.av{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 15%;background:#1d3047;flex:none;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+.av.s{width:34px;height:34px;font-size:12px}
+.tlg{width:22px;height:22px;border-radius:50%;background:#fff;vertical-align:-6px;margin-right:4px}
+.small{font-size:12.5px;color:var(--mu)}
+/* me strip */
+.me{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#13d08018,#0d1a2b);border:1px solid #13d08040;border-radius:18px;padding:12px}
+.me .av{width:56px;height:56px;border:2px solid var(--green)}
+.me b{font-size:16px}
+.me .gp{margin-left:auto;text-align:center}
+.me .gp b{display:block;font:900 24px Orbitron;color:var(--green)}
+.me .gp span{font-size:10px;color:var(--mu);font-weight:700;letter-spacing:1px}
+.badge{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;color:#03231a;background:var(--green);border-radius:10px;padding:1px 8px}
+/* days */
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.days button{padding:9px 2px;border-radius:12px;background:#ffffff0a;border:1px solid var(--line);font-size:12px;font-weight:700;line-height:1.2;position:relative}
+.days button small{display:block;font-size:10.5px;color:var(--mu);font-weight:600}
+.days button.on{background:var(--green);color:#03231a;border-color:var(--green)}
+.days button.on small{color:#03432a}
+.days button .dot{position:absolute;right:6px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.modes button{padding:16px 10px;border-radius:16px;background:#ffffff0a;border:1px solid var(--line);text-align:center}
+.modes button i{display:block;font-style:normal;font-size:30px}
+.modes button b{display:block;font-size:15px;margin-top:4px}
+.modes button span{display:block;font-size:11.5px;color:var(--mu);margin-top:2px}
+.modes button.on{border-color:var(--green);background:#13d0801c}
+.plan{display:flex;gap:12px;align-items:center}
+.plan .ic{font-size:34px}
+.plan b{font-size:16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;background:#ffffff10;border:1px solid var(--line);font-size:12px;font-weight:600}
+.chip.g{background:#13d08022;border-color:#13d08066;color:#8ff0c3}
+.chip.y{background:#ffd16622;border-color:#ffd16666;color:var(--gold)}
+.ride{display:flex;gap:10px;align-items:center;padding:10px;border-radius:14px;background:#ffffff08;border:1px solid var(--line);margin-top:8px}
+.ride .t{flex:1;min-width:0}
+.ride .t b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ride .t span{font-size:12px;color:var(--mu)}
+.ic2{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:#ffffff10;font-size:18px;text-decoration:none;flex:none}
+.ic2.wa{background:#25d36633}
+.live{display:flex;gap:10px;align-items:center;border-radius:14px;padding:12px;background:linear-gradient(90deg,#13d08026,#3a86ff1a);border:1px solid #13d08066;margin-top:10px;font-size:13.5px}
+.pulse{width:12px;height:12px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 #13d080aa;animation:pu 1.6s infinite;flex:none}
+@keyframes pu{0%{box-shadow:0 0 0 0 #13d080aa}70%{box-shadow:0 0 0 12px #13d08000}100%{box-shadow:0 0 0 0 #13d08000}}
+.done{text-align:center;padding:18px;border-radius:18px;background:linear-gradient(140deg,#13d0802a,#0d1a2b);border:1px solid #13d08077;margin-top:12px}
+.done i{font-size:44px;font-style:normal}
+.done b{display:block;font-size:20px;margin-top:4px}
+.tabs[hidden]{display:none!important}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#06101cf2;backdrop-filter:blur(8px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
+.tabs button{padding:6px;border-radius:12px;font-size:11.5px;font-weight:700;color:var(--mu)}
+.tabs button i{display:block;font-style:normal;font-size:20px}
+.tabs button.on{color:var(--green);background:#13d08014}
+.lb{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #ffffff10}
+.lb .n{width:24px;font:800 14px Orbitron;color:var(--mu)}
+.lb .lg{width:34px;height:34px;border-radius:50%;background:#fff}
+.lb .nm{flex:1;font-size:14px;font-weight:600}
+.lb .pt{font:800 16px Orbitron;color:var(--green)}
+.bar{height:6px;border-radius:4px;background:linear-gradient(90deg,var(--green),#3a86ff);margin-top:4px}
+.seg{display:flex;gap:6px;background:#ffffff0a;border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:10px}
+.seg button{flex:1;padding:8px;border-radius:9px;font-size:13px;font-weight:700;color:var(--mu)}
+.seg button.on{background:var(--green);color:#03231a}
+label.f{display:block;font-size:13px;font-weight:700;margin-top:12px}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:6px;padding:12px;border-radius:12px;background:#081322;border:1px solid var(--line);color:var(--tx);font:500 15px Poppins;outline:none}
+.step{display:flex;align-items:center;gap:14px;margin-top:6px}
+.step button{width:44px;height:44px;border-radius:12px;background:#ffffff12;font:800 22px Poppins}
+.step b{font:800 26px Orbitron;min-width:36px;text-align:center}
+/* sheet */
+.shade{position:fixed;inset:0;background:#000a;display:none;z-index:40}
+.shade.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:#0b1626;border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));z-index:41;transform:translateY(105%);transition:transform .25s;max-width:560px;margin:0 auto}
+.shade.on+.sheet{transform:none}
+.sh{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px}
+.sh div{flex:1}.sh b{font-size:17px}.sh span{display:block;font-size:12.5px;color:var(--mu)}
+.x{width:36px;height:36px;border-radius:50%;background:#ffffff12;font-size:16px}
+.res button{display:block;width:100%;text-align:left;padding:10px;border-radius:12px;background:#ffffff08;margin-top:6px;font-size:14px}
+.res button small{display:block;color:var(--mu);font-size:11.5px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#13d080;color:#03231a;font-weight:700;padding:10px 16px;border-radius:12px;z-index:60;max-width:90vw;text-align:center;box-shadow:0 8px 24px #0008}
+/* map (from the Travel Board) */
+.map{position:relative;height:260px;border-radius:14px;overflow:hidden;background:#e8e4dc;touch-action:none;margin-top:10px;user-select:none;-webkit-user-select:none;cursor:grab}
+.map .tl,.map .pl{position:absolute;inset:0}
+.map .tl img{position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;pointer-events:none}
+.map .ov{position:absolute;left:0;top:0;pointer-events:none}
+.mp{position:absolute;left:0;top:0;pointer-events:none}
+.mp i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);font-style:normal}
+.mp span{position:absolute;left:12px;top:-22px;white-space:nowrap;background:rgba(10,17,36,.88);color:#fff;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px}
+.mp.ven i{left:-15px;top:-15px;width:30px;height:30px;background:#0a1124;border-color:var(--gold);font-size:15px;line-height:24px;text-align:center}
+.mp.car i{left:-15px;top:-15px;width:30px;height:30px;background:#13d080;font-size:15px;line-height:24px;text-align:center}
+.mp.me i{background:#ff3d7f}
+.map .zm{position:absolute;right:8px;top:8px;display:grid;gap:4px;z-index:2}
+.map .zm button{width:34px;height:34px;border-radius:9px;background:#fff;color:#0a1124;font:800 20px/1 Poppins;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.map .att{position:absolute;right:0;bottom:0;background:rgba(255,255,255,.8);color:#333;font-size:10px;padding:1px 5px;border-radius:6px 0 0 0;text-decoration:none;z-index:2}
+.map .mh{position:absolute;left:8px;top:8px;background:rgba(10,17,36,.85);color:#fff;font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;pointer-events:none}
+.foot{text-align:center;font-size:11.5px;color:#5f7394;margin-top:26px}
+.foot b{font-family:Orbitron;color:var(--green);letter-spacing:2px}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="hd"><div><div class="logo">X<span>RIDE</span></div><div class="sub">Green Traveller · KNPL-7 · by TENVOX</div></div><img class="k" src="../auction/lg/knpl.webp" alt="KNPL"></div>
+  <div id="ann"></div>
+  <div id="main"><p class="small" style="text-align:center;margin-top:40px">Loading…</p></div>
+  <div class="foot"><b>TENVOX XRIDE</b><br>Ride together. Reach together. · KNPL Season 7 · 11–14 Feb 2027</div>
+</div>
+<nav class="tabs" id="tabs" hidden><button data-t="trip" class="on"><i>🚗</i>My trip</button><button data-t="board"><i>🗺️</i>Rides board</button><button data-t="green"><i>🌱</i>Green board</button></nav>
+<div class="shade" id="shade"></div><div class="sheet" id="sheet"></div>
+<script>
+const API = 'https://knpl7-finance-api.sobhapremierleague2020.workers.dev/going';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+let TOK = LS.get('xride_tok'), ME = null, INFO = null, TEAMS = {}, DAY = 0, TAB = 'trip', BOARD = null, BG = -1, WATCH = null, WAKE = null, LASTPOS = 0, POLL = null;
+const DAYS = ['Thu 11 Feb', 'Fri 12 Feb', 'Sat 13 Feb', 'Sun 14 Feb'], DATES = ['2027-02-11', '2027-02-12', '2027-02-13', '2027-02-14'];
+const GN = ['FISAT', 'Boundary Grounds'];
+const MODE = { car: ['🚗', 'Driving my car', 'I have free seats', 'കാറിൽ വരുന്നു – സീറ്റ് ഉണ്ട്'], bike: ['🏍️', 'On my bike', '1 pillion seat', 'ബൈക്കിൽ – ഒരാൾക്ക് പിന്നിൽ ഇരിക്കാം'], need: ['🙋', 'I need a ride', 'Find a car or bike', 'ഒരു റൈഡ് വേണം'], own: ['👍', 'Coming on my own', 'Bus, train or family', 'സ്വന്തമായി വരുന്നു'] };
+function toast(t, ms) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 2600); }
+async function api(b) {
+  let r; try { r = await fetch(API, { method: 'POST', body: JSON.stringify(b) }); } catch (e) { throw new Error('No internet. Please try again.'); }
+  const j = await r.json().catch(() => ({ ok: false, error: 'Server busy. Please try again.' }));
+  if (!j.ok) { if (/sign in again/i.test(j.error || '')) { TOK = null; LS.set('xride_tok', null); ME = null; } throw new Error(j.error || 'Please try again.'); }
+  return j.result;
+}
+const first = (n) => String(n || '').split(' ')[0];
+const pic = (p) => (p && p.pic ? '../spa/p/' + p.pic + '.jpg' : '');
+const av = (p, c) => pic(p) ? `<img class="av ${c || ''}" src="${pic(p)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'av ${c || ''}',textContent:'${esc(first(p.name)).slice(0, 1)}'}))">` : `<span class="av ${c || ''}">${esc(first(p && p.name).slice(0, 1) || '?')}</span>`;
+const tlogo = (c) => TEAMS[c] ? `<img class="tlg" src="../auction/${TEAMS[c].hd}" alt="">` : '';
+const tname = (c) => (TEAMS[c] ? TEAMS[c].n : '');
+const wa = (ph, t) => `https://wa.me/91${String(ph).slice(-10)}${t ? '?text=' + encodeURIComponent(t) : ''}`;
+const fmtD = (m) => (m < 1000 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(m < 10000 ? 1 : 0) + ' km');
+const hav = (a, b) => { const R = 6371000, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r; const h = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const t12 = (t) => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
+const todayIdx = () => DATES.indexOf(new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10));
+const gPt = (g) => { const x = (ME || INFO || {}).grounds; return x && x[g] && x[g].p ? [x[g].p.lat, x[g].p.lng] : null; };
+
+/* ---------- map (same light map as the Travel Board) ---------- */
+const TILE = (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+const LX = (lng, z) => ((lng + 180) / 360) * 256 * 2 ** z;
+const LY = (lat, z) => { const s = Math.sin((lat * Math.PI) / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256 * 2 ** z; };
+const UX = (x, z) => (x / (256 * 2 ** z)) * 360 - 180;
+const UY = (y, z) => (180 / Math.PI) * Math.atan(Math.sinh(Math.PI - (2 * Math.PI * y) / (256 * 2 ** z)));
+function mapIn(el, o) {
+  o = o || {};
+  el.className = 'map'; el.innerHTML = `<div class="tl"></div><svg class="ov"></svg><div class="pl"></div><div class="zm"><button type="button" data-z="1">+</button><button type="button" data-z="-1">−</button></div><a class="att" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>${o.hint ? `<div class="mh">${esc(o.hint)}</div>` : ''}`;
+  const tl = el.querySelector('.tl'), ov = el.querySelector('.ov'), pl = el.querySelector('.pl'), cache = new Map();
+  const M = { z: 10, cx: LX(76.4, 10), cy: LY(10.2, 10), d: { lines: [], pins: [] } };
+  let raf = 0; const req = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
+  function draw() {
+    const w = el.clientWidth || 300, h = el.clientHeight || 220, z = M.z, n = 2 ** z, x0 = M.cx - w / 2, y0 = M.cy - h / 2, seen = new Set();
+    for (let tx = Math.floor(x0 / 256); tx <= Math.floor((x0 + w) / 256); tx++) for (let ty = Math.floor(y0 / 256); ty <= Math.floor((y0 + h) / 256); ty++) {
+      if (ty < 0 || ty >= n) continue; const k = z + '/' + tx + '/' + ty; seen.add(k); let im = cache.get(k);
+      if (!im) { im = new Image(); im.alt = ''; im.draggable = false; im.src = TILE(z, ((tx % n) + n) % n, ty); cache.set(k, im); tl.appendChild(im); }
+      im.style.transform = `translate(${tx * 256 - x0}px,${ty * 256 - y0}px)`;
+    }
+    for (const [k, im] of cache) if (!seen.has(k)) { im.remove(); cache.delete(k); }
+    ov.setAttribute('width', w); ov.setAttribute('height', h);
+    ov.innerHTML = (M.d.lines || []).map((L) => `<polyline points="${L.pts.map((p) => (LX(p[1], z) - x0).toFixed(1) + ',' + (LY(p[0], z) - y0).toFixed(1)).join(' ')}" fill="none" stroke="${L.c}" stroke-width="${L.w || 5}" stroke-linecap="round" stroke-dasharray="${L.dash ? '2 10' : ''}" opacity=".9"/>`).join('');
+    pl.innerHTML = (M.d.pins || []).map((P) => `<div class="mp ${P.t || ''}" style="transform:translate(${(LX(P.lng, z) - x0).toFixed(1)}px,${(LY(P.lat, z) - y0).toFixed(1)}px)"><i>${P.e || ''}</i>${P.lb ? `<span>${esc(P.lb)}</span>` : ''}</div>`).join('');
+  }
+  function fit(pts, maxZ) {
+    pts = (pts || []).filter(Boolean); if (!pts.length) return; const w = (el.clientWidth || 300) - 70, h = (el.clientHeight || 220) - 80;
+    const la = pts.map((p) => p[0]), ln = pts.map((p) => p[1]), a = Math.min(...la), b = Math.max(...la), c = Math.min(...ln), d = Math.max(...ln);
+    let z = maxZ || 16; while (z > 5 && (LX(d, z) - LX(c, z) > w || LY(a, z) - LY(b, z) > h)) z--;
+    M.z = z; M.cx = (LX(c, z) + LX(d, z)) / 2; M.cy = (LY(a, z) + LY(b, z)) / 2 + 8; draw();
+  }
+  function zoomBy(dz) { const lat = UY(M.cy, M.z), lng = UX(M.cx, M.z); M.z = Math.max(5, Math.min(18, M.z + dz)); M.cx = LX(lng, M.z); M.cy = LY(lat, M.z); draw(); }
+  el.querySelector('.zm').onclick = (e) => { const b = e.target.closest('button'); if (b) zoomBy(+b.dataset.z); };
+  const ptrs = new Map(); let pin0 = 0;
+  el.addEventListener('pointerdown', (e) => { if (e.target.closest('.zm,.att')) return; try { el.setPointerCapture(e.pointerId); } catch (x) {} ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pin0 = Math.hypot(a.x - b.x, a.y - b.y); } });
+  el.addEventListener('pointermove', (e) => { const p = ptrs.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    if (ptrs.size === 1) { M.cx -= dx; M.cy -= dy; req(); } else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pin0 && d / pin0 > 1.45) { zoomBy(1); pin0 = d; } else if (pin0 && d / pin0 < 0.68) { zoomBy(-1); pin0 = d; } } });
+  const up = (e) => ptrs.delete(e.pointerId); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  draw();
+  return { set(d, fitPts, maxZ) { M.d = d || { lines: [], pins: [] }; if (fitPts) fit(fitPts, maxZ); else draw(); } };
+}
+/* place search & names (OpenStreetMap) */
+const phLabel = (p) => [...new Set([p.name, p.street && p.street !== p.name ? p.street : '', p.city || p.town || p.village || p.locality || p.district || p.county].filter(Boolean))].slice(0, 3).join(', ');
+async function geoSearch(q) {
+  try { const j = await (await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=7&lang=en&lat=10.2&lon=76.4&bbox=74.5,8,78.5,13.6`)).json();
+    const r = (j.features || []).map((f) => ({ lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], lb: phLabel(f.properties), sub: [f.properties.district || f.properties.county, f.properties.state].filter(Boolean).join(', ') })).filter((x) => x.lb); if (r.length) return r; } catch (e) {}
+  try { const j = await (await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=in&limit=7&q=${encodeURIComponent(q)}`)).json();
+    return j.map((x) => { const p = x.display_name.split(',').map((s) => s.trim()); return { lat: +x.lat, lng: +x.lon, lb: p.slice(0, 3).join(', '), sub: p.slice(3, 5).join(', ') }; }); } catch (e) { return []; }
+}
+async function revGeo(lat, lng) {
+  try { const j = await (await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&lang=en`)).json(); const f = (j.features || [])[0]; if (f && phLabel(f.properties)) return phLabel(f.properties); } catch (e) {}
+  return lat.toFixed(4) + ', ' + lng.toFixed(4);
+}
+
+/* ---------- sheet ---------- */
+function sheet(h) { $('sheet').innerHTML = h; $('shade').classList.add('on'); const x = $('sheet').querySelector('.x'); if (x) x.onclick = closeSheet; }
+function closeSheet() { $('shade').classList.remove('on'); }
+$('shade').onclick = closeSheet;
+
+/* ---------- start ---------- */
+async function boot() {
+  try { const d = await (await fetch('../auction/k7squads.json')).json(); d.teams.forEach((t) => { TEAMS[t.c] = { n: t.n, hd: t.hd }; }); } catch (e) {}
+  try { INFO = await api({ fn: 'xInfo' }); } catch (e) { INFO = { stats: { drivers: 0, seats: 0, matched: 0, co2: 0, reached: 0, board: [], top: [] }, grounds: [], ann: '' }; }
+  if (TOK) { try { ME = await api({ fn: 'xMe', token: TOK }); } catch (e) { ME = null; } }
+  const t = todayIdx(); if (t >= 0) DAY = t;
+  render(); if (ME) autoStart();
+}
+function annBox() { const a = (ME && ME.ann) || (INFO && INFO.ann); $('ann').innerHTML = a ? `<div class="ann"><span>📣</span><div><b>From the committee</b><br>${esc(a)}</div></div>` : ''; }
+function render() {
+  annBox(); $('tabs').hidden = !ME;
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === TAB));
+  if (!ME) return landing();
+  if (TAB === 'board') return boardView();
+  if (TAB === 'green') return greenView();
+  return tripView();
+}
+document.querySelectorAll('#tabs button').forEach((b) => (b.onclick = () => { TAB = b.dataset.t; BOARD = null; render(); window.scrollTo(0, 0); }));
+
+function kpis(s) { return `<div class="kp"><div><b>${s.seats || 0}</b><span>Seats offered</span></div><div><b>${s.matched || 0}</b><span>Seats shared</span></div><div><b>${s.co2 || 0}</b><span>kg CO₂ saved</span></div><div><b>${s.reached || 0}</b><span>Reached</span></div></div>`; }
+function teamBoard(list, n) {
+  if (!list || !list.length) return '<p class="small">No green points yet. Be the first team on the board! 🌱</p>';
+  const mx = list[0].pts || 1;
+  return list.slice(0, n || 16).map((x, i) => `<div class="lb"><span class="n">${i + 1}</span>${TEAMS[x.t] ? `<img class="lg" src="../auction/${TEAMS[x.t].hd}" alt="">` : ''}<div style="flex:1"><div class="nm">${esc(tname(x.t) || x.t)}</div><div class="bar" style="width:${Math.max(6, (x.pts / mx) * 100)}%"></div></div><span class="pt">${x.pts}</span></div>`).join('');
+}
+
+/* ---------- landing (not signed in) ---------- */
+function landing() {
+  const s = INFO.stats || {};
+  $('main').innerHTML = `<div class="hero"><h1>Ride together.<br><em>Reach together.</em></h1><p>Going to KNPL-7? Share your car or bike, or find a seat with a teammate. Fewer cars, more fun, and every shared seat earns <b>Green points</b> for your team.<span class="ml">KNPL-7-ലേക്ക് ഒന്നിച്ച് യാത്ര ചെയ്യാം. കാറിലോ ബൈക്കിലോ ഒഴിവുള്ള സീറ്റ് പങ്കുവെക്കൂ, അല്ലെങ്കിൽ ഒരു സീറ്റ് കണ്ടെത്തൂ.</span></p>${kpis(s)}</div>
+  <div class="card"><h2>🔐 Sign in</h2><p class="small">Type the <b>last 4 digits</b> of your mobile number.<span class="ml">മൊബൈൽ നമ്പറിന്റെ അവസാന 4 അക്കം നൽകുക.</span></p>
+    <div class="pin">${[0, 1, 2, 3].map((i) => `<input inputmode="numeric" maxlength="1" id="p${i}" autocomplete="off">`).join('')}</div><div class="err" id="perr"></div><div id="pick"></div></div>
+  <div class="card"><h2>How it works</h2><div class="steps">
+    <div><i>1</i><div><b>Tell us how you are coming</b> on each match day: driving, on a bike, need a ride, or on your own.<span class="ml">ഓരോ ദിവസവും എങ്ങനെ വരുന്നു എന്ന് അറിയിക്കുക.</span></div></div>
+    <div><i>2</i><div><b>Match up.</b> Riders see cars and bikes starting near them and tap <b>Join</b>. Call or WhatsApp in one tap.<span class="ml">അടുത്തുള്ള റൈഡിൽ Join ചെയ്യൂ, ഒരു ടാപ്പിൽ വിളിക്കാം.</span></div></div>
+    <div><i>3</i><div><b>Start trip.</b> Your riders see you coming live on the map. Reach the ground and you are <b>checked in automatically</b>. ✅<span class="ml">Start trip അമർത്തിയാൽ live ആയി കാണാം. ഗ്രൗണ്ടിൽ എത്തുമ്പോൾ സ്വയം check-in.</span></div></div>
+  </div></div>
+  <div class="card"><h2>🌱 Green team board</h2>${teamBoard(s.board, 5)}</div>`;
+  const ins = [0, 1, 2, 3].map((i) => $('p' + i));
+  ins.forEach((el, i) => { el.oninput = () => { el.value = el.value.replace(/\D/g, '').slice(-1); if (el.value && i < 3) ins[i + 1].focus(); if (ins.every((x) => x.value)) tryPin(ins.map((x) => x.value).join('')); };
+    el.onkeydown = (e) => { if (e.key === 'Backspace' && !el.value && i) ins[i - 1].focus(); }; });
+}
+async function tryPin(pin, id) {
+  $('perr').textContent = '';
+  try {
+    const r = await api({ fn: 'xLogin', pin, id });
+    if (r.pick) {
+      if (r.pick.length === 1) return tryPin(pin, r.pick[0].id);
+      $('pick').innerHTML = `<p class="small" style="margin-top:8px">Tap your name:</p><div class="who">${r.pick.map((p) => `<button data-id="${esc(p.id)}">${av(p)}<div><b>${esc(p.name)}</b><div class="small">${tlogo(p.team)}${esc(tname(p.team) || 'KNPL Committee')}</div></div></button>`).join('')}</div>`;
+      $('pick').querySelectorAll('button').forEach((b) => (b.onclick = () => tryPin(pin, b.dataset.id)));
+      return;
+    }
+    TOK = r.token; LS.set('xride_tok', TOK); ME = r; TAB = 'trip'; render(); window.scrollTo(0, 0); toast('Welcome, ' + first(r.me.name) + '! 🌱');
+  } catch (e) { $('perr').textContent = e.message; }
+}
+
+/* ---------- my trip ---------- */
+function meStrip() {
+  const pts = ME.total || 0, bad = pts >= 25 ? 'Green Champion 🏆' : pts >= 10 ? 'Green Traveller 🌱' : pts > 0 ? 'Green Starter' : '';
+  return `<div class="me">${av(ME.me)}<div><b>${esc(ME.me.name)}</b><div class="small">${tlogo(ME.me.team)}${esc(tname(ME.me.team) || 'KNPL Committee')}</div>${bad ? `<span class="badge">${bad}</span>` : ''}</div><div class="gp"><b>${pts}</b><span>GREEN PTS</span></div></div>`;
+}
+function dayChips() {
+  return `<div class="days">${DAYS.map((d, i) => `<button data-d="${i}" class="${i === DAY ? 'on' : ''}">${d.split(' ')[0]}<small>${d.split(' ').slice(1).join(' ')}</small>${ME && ME.days[i] ? '<span class="dot"></span>' : ''}</button>`).join('')}</div>`;
+}
+function bindDays(fn) { document.querySelectorAll('.days button').forEach((b) => (b.onclick = () => { DAY = +b.dataset.d; BOARD = null; fn(); })); }
+function tripView() {
+  const p = ME.days[DAY], dname = DAYS[DAY];
+  let h = meStrip() + dayChips();
+  if (!p) {
+    h += `<div class="card"><h2>How are you coming on ${dname}?</h2><p class="small">Tap one. You can change it any time.<span class="ml">ഒന്ന് തിരഞ്ഞെടുക്കൂ. പിന്നീട് മാറ്റാം.</span></p>
+      <div class="modes">${Object.keys(MODE).map((m) => `<button data-m="${m}"><i>${MODE[m][0]}</i><b>${MODE[m][1]}</b><span>${MODE[m][2]}</span></button>`).join('')}</div></div>`;
+    $('main').innerHTML = h; bindDays(tripView);
+    document.querySelectorAll('.modes button').forEach((b) => (b.onclick = () => planForm(b.dataset.m)));
+    return;
+  }
+  const M = MODE[p.mode], drv = p.mode === 'car' || p.mode === 'bike';
+  h += `<div class="card"><div class="plan"><span class="ic">${M[0]}</span><div style="flex:1"><b>${M[1]}</b><div class="row" style="margin-top:4px"><span class="chip">📍 ${GN[p.g]}</span>${p.time ? `<span class="chip">⏰ ${t12(p.time)}</span>` : ''}${p.mode === 'car' ? `<span class="chip">💺 ${p.seats} seats</span>` : ''}${p.pts ? `<span class="chip g">🌱 +${p.pts}</span>` : ''}</div>${p.from ? `<div class="small" style="margin-top:4px">From ${esc(p.from.lb)}${p.km ? ' · about ' + p.km + ' km' : ''}</div>` : ''}</div><button class="btn sec sm" id="edit">Edit</button></div></div>`;
+  if (p.rch) h += `<div class="done"><i>✅</i><b>Reached ${GN[p.rch.g]}</b><div class="small">Checked in at ${new Date(p.rch.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} · Green points added 🌱</div></div>`;
+  if (drv) {
+    const rs = p.riderList || [], left = (p.mode === 'bike' ? 1 : p.seats) - rs.length;
+    h += `<div class="card"><h2>👥 Your riders <span class="small">· ${left > 0 ? left + ' seat' + (left > 1 ? 's' : '') + ' free' : 'full'}</span></h2>${rs.length ? rs.map((r) => `<div class="ride">${av(r, 's')}<div class="t"><b>${esc(r.name)}</b><span>${tlogo(r.team)}${r.from ? 'Pickup: ' + esc(r.from.lb.split(',')[0]) : ''}${r.rch ? ' · ✅ reached' : ''}</span></div><a class="ic2" href="tel:+91${r.ph}">📞</a><a class="ic2 wa" target="_blank" rel="noopener" href="${wa(r.ph, `Hi ${first(r.name)}, this is ${first(ME.me.name)} – your KNPL-7 ride on ${dname}. 🚗`)}">💬</a><button class="ic2" data-drop="${esc(r.id)}" title="Remove">✕</button></div>`).join('') : `<p class="small">No riders yet. Teammates near you will see your ride on the board.<span class="ml">ഇതുവരെ ആരും ഇല്ല. അടുത്തുള്ളവർക്ക് നിങ്ങളുടെ റൈഡ് കാണാം.</span></p>`}</div>`;
+  }
+  if (p.mode === 'need' && p.driver) {
+    const d = p.driver, live = d.live && d.pos && Date.now() - d.pos.at < 4 * 60000, g = gPt(p.g);
+    h += `<div class="card"><h2>🚗 Your ride</h2><div class="ride">${av(d)}<div class="t"><b>${esc(d.name)}</b><span>${tlogo(d.team)}${MODE[d.mode][0]} ${d.time ? 'leaves ' + t12(d.time) : ''}${d.lb ? ' · from ' + esc(d.lb.split(',')[0]) : ''}</span></div><a class="ic2" href="tel:+91${d.ph}">📞</a><a class="ic2 wa" target="_blank" rel="noopener" href="${wa(d.ph, `Hi ${first(d.name)}, this is ${first(ME.me.name)} – I'm riding with you to KNPL-7 on ${dname}. 🙏`)}">💬</a></div>
+      ${d.rch ? `<div class="live">✅ ${esc(first(d.name))} has reached the ground.</div>` : live ? `<div class="live"><span class="pulse"></span><div><b>${esc(first(d.name))} is on the way</b><br><span class="small">Updated ${Math.max(0, Math.round((Date.now() - d.pos.at) / 60000))} min ago${g ? ' · ' + fmtD(hav([d.pos.lat, d.pos.lng], g)) + ' from ' + GN[p.g] : ''}</span></div></div><div id="lmap"></div>` : d.live ? `<div class="live"><span class="pulse"></span>Trip started. Waiting for the first location…</div>` : `<p class="small" style="margin-top:8px">When ${esc(first(d.name))} taps <b>Start trip</b>, you will see the ride coming live here.</p>`}
+      <button class="btn red" id="leave">Leave this ride</button></div>`;
+  }
+  if (p.mode === 'need' && !p.driver) h += `<div class="card"><h2>🔎 Rides near you</h2><div id="near"><p class="small">Finding rides…</p></div></div>`;
+  if (!p.rch) {
+    const on = WATCH != null, isD = drv;
+    h += `<div class="card"><h2>${isD ? '▶ Trip' : '📍 On the day'}</h2>${on ? `<div class="live"><span class="pulse"></span><div><b>${isD ? 'Trip is live' : 'Auto check-in is on'}</b><br><span class="small">${isD ? 'Your riders can see you coming. ' : ''}Keep this page open; you will be checked in when you reach the ground.<span class="ml">ഈ പേജ് തുറന്നുവെക്കുക; ഗ്രൗണ്ടിൽ എത്തുമ്പോൾ സ്വയം check-in ആകും.</span></span></div></div><div id="mymap"></div><button class="btn sec" id="stop">■ Stop</button>`
+      : `<button class="btn" id="go">${isD ? '▶ Start trip' : '📍 I\'m on my way'}</button><p class="small" style="margin-top:8px">${isD ? 'Shares your live location with your riders and checks you in automatically at the ground.' : 'Checks you in automatically when you reach the ground.'}<span class="ml">${isD ? 'റൈഡർമാർക്ക് നിങ്ങളെ live ആയി കാണാം; ഗ്രൗണ്ടിൽ എത്തുമ്പോൾ സ്വയം check-in.' : 'ഗ്രൗണ്ടിൽ എത്തുമ്പോൾ സ്വയം check-in ആകും.'}</span></p>`}
+      ${isD && (p.riderList || []).length ? `<p class="small" style="margin-top:10px">💡 Phone locked? Also share <b>live location</b> in WhatsApp with your riders (📎 → Location → Share live location). It keeps working in the background.</p>` : ''}</div>`;
+  }
+  h += `<button class="btn sec" id="clear" style="margin-top:14px">Change how I'm coming</button>`;
+  $('main').innerHTML = h; bindDays(tripView);
+  $('edit').onclick = () => planForm(p.mode, p);
+  $('clear').onclick = async () => { if (!confirm('Remove your plan for ' + dname + '?')) return; try { stopWatch(); ME = await api({ fn: 'xPlan', token: TOK, day: DAY, clear: 1 }); tripView(); } catch (e) { toast(e.message); } };
+  document.querySelectorAll('[data-drop]').forEach((b) => (b.onclick = async () => { if (!confirm('Remove this rider from your ride?')) return; try { ME = await api({ fn: 'xDrop', token: TOK, day: DAY, rider: b.dataset.drop }); tripView(); } catch (e) { toast(e.message); } }));
+  if ($('leave')) $('leave').onclick = async () => { if (!confirm('Leave this ride? Please also tell the driver.')) return; try { ME = await api({ fn: 'xLeave', token: TOK, day: DAY }); tripView(); } catch (e) { toast(e.message); } };
+  if ($('go')) $('go').onclick = () => startTrip(true);
+  if ($('stop')) $('stop').onclick = async () => { stopWatch(); if (drv) { try { ME = await api({ fn: 'xStop', token: TOK, day: DAY }); } catch (e) {} } tripView(); };
+  if ($('near')) nearRides();
+  if ($('lmap') && p.driver && p.driver.pos) { const m = mapIn($('lmap'), { hint: 'Live · ' + first(p.driver.name) }), g = gPt(p.g), pins = [{ lat: p.driver.pos.lat, lng: p.driver.pos.lng, t: 'car', e: MODE[p.driver.mode][0], lb: first(p.driver.name) }]; if (g) pins.push({ lat: g[0], lng: g[1], t: 'ven', e: '🏏', lb: GN[p.g] }); if (p.from) pins.push({ lat: p.from.lat, lng: p.from.lng, t: 'me', lb: 'You' }); m.set({ pins }, pins.map((x) => [x.lat, x.lng]), 15); }
+  if ($('mymap')) drawMyMap();
+  setPoll();
+}
+let MYPOS = null;
+function drawMyMap() {
+  const el = $('mymap'); if (!el) return; const p = ME.days[DAY], g = gPt(p.g), pins = [];
+  if (MYPOS) pins.push({ lat: MYPOS[0], lng: MYPOS[1], t: 'car', e: MODE[p.mode][0], lb: 'You' });
+  if (g) pins.push({ lat: g[0], lng: g[1], t: 'ven', e: '🏏', lb: GN[p.g] });
+  if (!el._m) el._m = mapIn(el, { hint: MYPOS && g ? fmtD(hav(MYPOS, g)) + ' to ' + GN[p.g] : 'Waiting for location…' });
+  el._m.set({ pins }, pins.map((x) => [x.lat, x.lng]), 15);
+}
+async function nearRides() {
+  try {
+    const b = await api({ fn: 'xBoard', token: TOK, day: DAY }), p = ME.days[DAY], list = b.rides.filter((r) => r.left > 0 && r.g === p.g);
+    $('near').innerHTML = list.length ? list.slice(0, 12).map((r) => rideRow(r, true)).join('') + `<p class="small" style="margin-top:8px">Sorted by distance from where you start. Call the driver before joining if you like.</p>`
+      : `<p class="small">No free seats to ${GN[p.g]} yet. We'll keep looking; check back later or see the Rides board.<span class="ml">ഇപ്പോൾ സീറ്റ് ഇല്ല. പിന്നീട് നോക്കൂ.</span></p>`;
+    bindJoin($('near'));
+  } catch (e) { $('near').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+function rideRow(r, join) {
+  return `<div class="ride">${av(r, 's')}<div class="t"><b>${MODE[r.mode][0]} ${esc(r.name)}</b><span>${tlogo(r.team)}${r.time ? t12(r.time) + ' · ' : ''}${esc((r.lb || '').split(',')[0])}${r.dist != null ? ' · ' + fmtD(r.dist) + ' away' : ''}</span><div class="row" style="margin-top:3px"><span class="chip ${r.left > 0 ? 'g' : ''}">${r.left > 0 ? r.left + ' free' : 'Full'}</span><span class="chip">${GN[r.g]}</span>${r.live ? '<span class="chip y">● live</span>' : ''}</div></div>${join && r.left > 0 ? `<button class="btn sm" data-join="${esc(r.id)}">Join</button>` : ''}</div>`;
+}
+function bindJoin(el) {
+  el.querySelectorAll('[data-join]').forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    try { ME = await api({ fn: 'xJoin', token: TOK, day: DAY, driver: b.dataset.join }); toast('You are in! Say hello to your driver 👋'); TAB = 'trip'; render(); }
+    catch (e) { toast(e.message); b.disabled = false; }
+  }));
+}
+
+/* ---------- plan form ---------- */
+function planForm(mode, cur) {
+  cur = cur || {}; let L = cur.from || null, seats = cur.seats || 3, g = cur.g != null ? cur.g : 0;
+  const M = MODE[mode], needsFrom = mode !== 'own';
+  sheet(`<div class="sh"><div><b>${M[0]} ${M[1]} · ${DAYS[DAY]}</b><span>${M[3]}</span></div><button class="x">✕</button></div>
+    <label class="f">Which ground?<div class="seg" id="gs">${GN.map((n, i) => `<button type="button" data-g="${i}" class="${i === g ? 'on' : ''}">${n}</button>`).join('')}</div></label>
+    ${mode !== 'own' ? `<label class="f">${mode === 'need' ? 'When do you want to leave?' : 'Leaving at'}<input type="time" id="tm" value="${esc(cur.time || '06:45')}"></label>` : ''}
+    ${mode === 'car' ? `<label class="f">Free seats<div class="step"><button type="button" id="sm">−</button><b id="sv">${seats}</b><button type="button" id="sp">+</button></div></label>` : ''}
+    ${needsFrom ? `<label class="f">Starting from<span class="small" style="display:block;font-weight:500">Only the area is shown to others, never your exact home.</span></label><div id="lc"></div><button class="btn sec" type="button" id="gps">📍 Use my current location</button><label class="f" style="margin-top:8px"><input id="q" placeholder="Or search: town, junction, landmark" autocomplete="off"></label><div class="res" id="rs"></div>` : ''}
+    <label class="f">Note (optional)<input id="nt" maxlength="120" placeholder="e.g. Pickup at Aluva bus stand" value="${esc(cur.note || '')}"></label>
+    <div class="err" id="fe"></div><button class="btn" id="sv2">Save</button>`);
+  const showL = () => { if ($('lc')) $('lc').innerHTML = L ? `<div class="chip g" style="margin-top:8px">📍 ${esc(L.lb)}</div>` : ''; };
+  showL();
+  $('gs').querySelectorAll('button').forEach((b) => (b.onclick = () => { g = +b.dataset.g; $('gs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); }));
+  if ($('sm')) { $('sm').onclick = () => { seats = Math.max(1, seats - 1); $('sv').textContent = seats; }; $('sp').onclick = () => { seats = Math.min(6, seats + 1); $('sv').textContent = seats; }; }
+  if ($('gps')) $('gps').onclick = () => {
+    if (!navigator.geolocation) return toast('Location is not available on this phone. Please search.');
+    $('gps').textContent = 'Finding you…';
+    navigator.geolocation.getCurrentPosition(async (pp) => { const la = +pp.coords.latitude.toFixed(5), ln = +pp.coords.longitude.toFixed(5); L = { lat: la, lng: ln, lb: await revGeo(la, ln) }; showL(); $('gps').textContent = '📍 Use my current location'; },
+      () => { $('gps').textContent = '📍 Use my current location'; toast('Could not get your location. Please search instead.'); }, { enableHighAccuracy: true, timeout: 15000 });
+  };
+  let tq = 0;
+  if ($('q')) $('q').oninput = () => { clearTimeout(tq); const v = $('q').value.trim(); if (v.length < 3) { $('rs').innerHTML = ''; return; } tq = setTimeout(async () => { const r = await geoSearch(v); $('rs').innerHTML = (r || []).map((x, i) => `<button data-i="${i}">${esc(x.lb)}<small>${esc(x.sub || '')}</small></button>`).join(''); $('rs').querySelectorAll('button').forEach((b) => (b.onclick = () => { const x = r[+b.dataset.i]; L = { lat: +x.lat.toFixed(5), lng: +x.lng.toFixed(5), lb: x.lb }; $('rs').innerHTML = ''; $('q').value = ''; showL(); })); }, 400); };
+  $('sv2').onclick = async () => {
+    $('fe').textContent = '';
+    if (needsFrom && !L) return ($('fe').textContent = 'Please set where you start from.');
+    $('sv2').disabled = true;
+    try {
+      ME = await api({ fn: 'xPlan', token: TOK, day: DAY, mode, g, seats, time: $('tm') ? $('tm').value : '', from: L, note: $('nt').value });
+      closeSheet(); toast(mode === 'car' || mode === 'bike' ? 'Your ride is on the board! 🚗' : mode === 'need' ? 'Saved. Now pick a ride near you 🙋' : 'Saved. Thank you! 👍'); tripView();
+    } catch (e) { $('fe').textContent = e.message; $('sv2').disabled = false; }
+  };
+}
+
+/* ---------- live trip: location while the page is open, screen kept awake, auto check-in ---------- */
+async function keepAwake() { try { if ('wakeLock' in navigator) { WAKE = await navigator.wakeLock.request('screen'); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && WATCH != null) keepAwake(); });
+function stopWatch() { if (WATCH != null) navigator.geolocation.clearWatch(WATCH); WATCH = null; MYPOS = null; try { WAKE && WAKE.release(); } catch (e) {} WAKE = null; }
+async function startTrip(ask) {
+  const p = ME.days[DAY]; if (!p) return;
+  if (!navigator.geolocation) return toast('This phone cannot share location.');
+  if (!gPt(p.g)) toast('Ground location will be set by the committee soon; live trip still works.');
+  if ((p.mode === 'car' || p.mode === 'bike') && !p.live) { try { ME = await api({ fn: 'xStart', token: TOK, day: DAY }); } catch (e) { return toast(e.message); } }
+  stopWatch(); keepAwake();
+  WATCH = navigator.geolocation.watchPosition(async (pos) => {
+    const la = pos.coords.latitude, ln = pos.coords.longitude; MYPOS = [la, ln]; drawMyMap();
+    const g = gPt(ME.days[DAY] ? ME.days[DAY].g : 0), near = g && hav([la, ln], g) < 600;
+    if (Date.now() - LASTPOS < (near ? 5000 : 20000)) return; LASTPOS = Date.now();
+    try {
+      const r = await api({ fn: 'xPos', token: TOK, day: DAY, lat: la, lng: ln, acc: pos.coords.accuracy });
+      if (r.reached) { stopWatch(); ME = await api({ fn: 'xMe', token: TOK }); toast('✅ Checked in at ' + r.reached + '! +2 Green points', 4000); if (navigator.vibrate) navigator.vibrate([80, 60, 80]); tripView(); }
+    } catch (e) {}
+  }, (e) => { if (ask) toast('Please allow location for XRIDE to share your trip.'); stopWatch(); tripView(); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+  tripView();
+}
+/* automated start: on a match day, if location was already allowed and it is close to the leaving time, the trip starts by itself when the page is opened */
+async function autoStart() {
+  const t = todayIdx(); if (t < 0) return; const p = ME.days[t]; if (!p || p.rch || WATCH != null) return;
+  let ok = false; try { ok = (await navigator.permissions.query({ name: 'geolocation' })).state === 'granted'; } catch (e) {}
+  const [h, m] = (p.time || '07:00').split(':').map(Number), now = new Date(Date.now() + 330 * 60000), mins = now.getUTCHours() * 60 + now.getUTCMinutes(), lv = h * 60 + m;
+  if (mins < lv - 45 || mins > lv + 240) return;
+  DAY = t;
+  if (ok) { toast('Good morning! Your KNPL-7 trip has started 🚗', 3500); startTrip(false); }
+  else { render(); toast('It\'s time! Tap Start trip to go live 🚗', 4000); }
+}
+function setPoll() {
+  clearInterval(POLL); const p = ME && ME.days[DAY];
+  const fast = p && p.mode === 'need' && p.driver && p.driver.live && !p.driver.rch;
+  POLL = setInterval(async () => { if (document.visibilityState !== 'visible' || TAB !== 'trip' || document.querySelector('.shade.on')) return; try { ME = await api({ fn: 'xMe', token: TOK }); annBox(); tripView(); } catch (e) {} }, fast ? 15000 : 60000);
+}
+
+/* ---------- rides board ---------- */
+async function boardView() {
+  $('main').innerHTML = meStrip() + dayChips() + `<div class="seg" id="bg"><button data-g="-1" class="${BG < 0 ? 'on' : ''}">Both grounds</button><button data-g="0" class="${BG === 0 ? 'on' : ''}">FISAT</button><button data-g="1" class="${BG === 1 ? 'on' : ''}">Boundary</button></div><div id="bl"><p class="small" style="margin-top:12px">Loading…</p></div>`;
+  bindDays(boardView);
+  $('bg').querySelectorAll('button').forEach((b) => (b.onclick = () => { BG = +b.dataset.g; boardView(); }));
+  try {
+    if (!BOARD || BOARD.day !== DAY) BOARD = await api({ fn: 'xBoard', token: TOK, day: DAY });
+    const f = (x) => BG < 0 || x.g === BG, rides = BOARD.rides.filter(f), needs = BOARD.needs.filter(f), mine = ME.days[DAY], canJoin = !mine || (mine.mode === 'need' && !mine.with) || mine.mode === 'own';
+    $('bl').innerHTML = `<div class="card"><h2>🚗 Rides offered <span class="small">· ${rides.length}</span></h2>${rides.length ? rides.map((r) => rideRow(r, canJoin && mine)).join('') : '<p class="small">No rides yet for this day. Driving? Offer your seats from <b>My trip</b>.</p>'}${!mine ? '<p class="small" style="margin-top:8px">To join a ride, first set your plan in <b>My trip</b> (choose “I need a ride”).</p>' : ''}</div>
+      <div class="card"><h2>🙋 Looking for a ride <span class="small">· ${needs.length}</span></h2>${needs.length ? needs.map((r) => `<div class="ride">${av(r, 's')}<div class="t"><b>${esc(r.name)}</b><span>${tlogo(r.team)}${r.time ? t12(r.time) + ' · ' : ''}${esc((r.lb || '').split(',')[0])}${r.dist != null ? ' · ' + fmtD(r.dist) + ' away' : ''} · ${GN[r.g]}</span></div></div>`).join('') + '<p class="small" style="margin-top:8px">Driving past them? Offer a ride from <b>My trip</b>; they can then join you.</p>' : '<p class="small">Nobody is waiting for a ride on this day. 🎉</p>'}</div>
+      <p class="small" style="text-align:center;margin-top:10px">👍 ${BOARD.own} coming on their own</p>`;
+    bindJoin($('bl'));
+  } catch (e) { $('bl').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+/* ---------- green board ---------- */
+async function greenView() {
+  $('main').innerHTML = meStrip() + `<div id="gv"><p class="small" style="margin-top:12px">Loading…</p></div>`;
+  try {
+    const s = await api({ fn: 'xStats', token: TOK });
+    $('gv').innerHTML = `<div class="hero" style="margin-top:12px"><h1 style="font-size:22px">Every shared seat <em>counts.</em></h1>${kpis(s)}</div>
+      <div class="card"><h2>🏆 Green team board</h2><p class="small" style="margin-bottom:6px">Points for every franchise: drivers who share seats, riders who share, and every check-in.</p>${teamBoard(s.board)}</div>
+      <div class="card"><h2>🌱 Top Green Travellers</h2>${s.top && s.top.length ? s.top.map((x, i) => `<div class="lb"><span class="n">${i + 1}</span>${av(x, 's')}<div class="nm">${esc(x.name)}<div class="small">${tlogo(x.team)}${esc(tname(x.team))}</div></div><span class="pt">${x.pts}</span></div>`).join('') : '<p class="small">Be the first! 🌱</p>'}</div>
+      <div class="card"><h2>How points work</h2><div class="steps"><div><i>🚗</i><span><b>Driver sharing seats:</b> 10 points + 5 for every rider</span></div><div><i>🙋</i><span><b>Riding with a teammate:</b> 5 points</span></div><div><i>✅</i><span><b>Checked in at the ground:</b> 2 points</span></div><div><i>💺</i><span><b>Offering seats</b> (even if nobody joins yet): 2 points</span></div></div></div>
+      <button class="btn sec" id="out" style="margin-top:16px">Sign out</button>`;
+    $('out').onclick = () => { stopWatch(); TOK = null; ME = null; LS.set('xride_tok', null); TAB = 'trip'; render(); };
+  } catch (e) { $('gv').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+/* ---------- committee: ?admin (Auction Pass admin code) – announcement, ground pins, full list ---------- */
+if (/[?&]admin\b/.test(location.search)) {
+  document.addEventListener('DOMContentLoaded', () => {});
+  window.adminPanel = async function () {
+    const code = prompt('Committee code (Auction Pass admin):'); if (!code) return;
+    const call = (b) => api(Object.assign({ admin: code }, b));
+    let d; try { d = await call({ fn: 'aXList' }); } catch (e) { return alert(e.message); }
+    const gp = d.settings.g || [];
+    $('main').innerHTML = `<div class="card"><h2>📣 Announcement</h2><label class="f"><input id="an" maxlength="240" value="${esc(d.settings.ann || '')}" placeholder="e.g. FISAT parking at Gate 2"></label><button class="btn" id="anS">Save announcement</button></div>
+      <div class="card"><h2>📍 Ground pins (for auto check-in)</h2>${GN.map((n, i) => `<p class="small" style="margin-top:8px"><b>${n}:</b> ${gp[i] ? gp[i].lat + ', ' + gp[i].lng : 'not set'}</p><div class="row"><input id="g${i}" placeholder="lat, lng (paste from Google Maps)" style="flex:1;padding:10px;border-radius:10px;background:#081322;border:1px solid var(--line);color:#fff"><button class="btn sm" data-gs="${i}">Save</button><button class="btn sec sm" data-gh="${i}">📍 Here</button></div>`).join('')}</div>
+      <div class="card"><h2>📋 All plans <span class="small">· ${d.plans.length} · ${d.people} people can sign in</span></h2>${kpis(d.stats)}<button class="btn sec" id="csv">⬇ Download as sheet (CSV)</button></div>`;
+    $('anS').onclick = async () => { try { await call({ fn: 'aXAnn', text: $('an').value }); toast('Saved'); } catch (e) { toast(e.message); } };
+    const saveG = async (i, lat, lng) => { try { await call({ fn: 'aXGround', g: i, lat, lng }); toast(GN[i] + ' pin saved'); window.adminPanel = window.adminPanel; } catch (e) { toast(e.message); } };
+    document.querySelectorAll('[data-gs]').forEach((b) => (b.onclick = () => { const v = $('g' + b.dataset.gs).value.split(',').map((x) => parseFloat(x)); if (v.length < 2 || v.some(isNaN)) return toast('Paste as: 10.2345, 76.4012'); saveG(+b.dataset.gs, v[0], v[1]); }));
+    document.querySelectorAll('[data-gh]').forEach((b) => (b.onclick = () => navigator.geolocation.getCurrentPosition((p) => saveG(+b.dataset.gh, p.coords.latitude, p.coords.longitude), () => toast('No location'), { enableHighAccuracy: true })));
+    $('csv').onclick = () => { const H = ['day', 'name', 'id', 'team', 'ph', 'mode', 'g', 'time', 'from', 'seats', 'riders', 'with', 'reached']; const rows = [H.join(',')].concat(d.plans.map((x) => H.map((k) => '"' + String(k === 'g' ? GN[x.g] : x[k] == null ? '' : x[k]).replace(/"/g, '""') + '"').join(','))); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.join('\n')], { type: 'text/csv' })); a.download = 'XRIDE plans.csv'; a.click(); };
+  };
+}
+boot().then(() => { if (window.adminPanel) { $('tabs').hidden = true; $('main').insertAdjacentHTML('afterbegin', '<button class="btn gold" id="adm">🛠 Open committee panel</button>'); $('adm').onclick = window.adminPanel; } });
+</script>
+</body></html>
