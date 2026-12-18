@@ -512,7 +512,13 @@ var FinCore = (function () {
   }
 
   /* --------------------------------------------------------- ledger posting */
+  /* Hard stop: one live money-in ledger entry per transaction reference, whichever route posts it. */
+  function ledgerRefTaken(state, e) {
+    var n = normRef(e.utr); if (e.dir !== 'IN' || e.reversalOf || n.length < 6) return null;
+    return state.t('Ledger').filter(function (l) { return l.dir === 'IN' && !l.reversedBy && !l.reversalOf && normRef(l.utr) === n; })[0] || null;
+  }
   function post(state, user, e) {
+    var tk = ledgerRefTaken(state, e); if (tk) throw E('Transaction reference ' + e.utr + ' is already in the ledger as ' + tk.no + ' (' + tk.party + '). The same reference cannot be recorded twice.');
     var s = state.settings(), no = s.prefixLedger + pad(state.next('L'), 5);
     var row = { no: no, date: e.date, dir: e.dir, head: e.head, refType: e.refType, refId: e.refId, party: e.party, description: str(e.description, 300),
       amount: r2(e.amount), mode: e.mode || '', utr: e.utr || '', postedBy: user ? user.name : 'System', postedAt: state.now, bankId: '', reconType: '', reconBy: '', reconAt: '', reconNote: '', reversedBy: '', reversalOf: e.reversalOf || '' };
@@ -677,6 +683,7 @@ var FinCore = (function () {
     return state.t('Income').filter(function (x) { return x.id !== row.id && normRef(x.utr) === n && ['REJECTED', 'CANCELLED', 'REVERSED'].indexOf(x.status) < 0; })[0] || null;
   }
   function approveIncome(state, user, row, byName) {
+    var tk0 = ledgerRefTaken(state, { dir: 'IN', utr: row.utr }); if (tk0) throw E('Transaction reference ' + row.utr + ' is already in the ledger as ' + tk0.no + ' (' + tk0.party + '). The same reference cannot be recorded twice.');
     var s = state.settings();
     row.status = 'APPROVED'; row.decidedBy = byName || user.name; row.decidedAt = state.now;
     if (!row.receiptNo) row.receiptNo = s.prefixReceipt + pad(state.next('FR'), 4);
@@ -818,7 +825,7 @@ var FinCore = (function () {
         ['party', 'team', 'description', 'mode', 'utr', 'paidOn', 'proof', 'srcReceipt', 'srcType', 'contactName', 'contactPhone'].forEach(function (k) { if (r[k] != null && String(r[k]) !== ex[k] && ex.status !== 'APPROVED') { ex[k] = String(r[k]); ch = true; } });
         if (Math.abs(ex.amount - amt) > 0.009) { ex.amount = amt; ch = true; }
         ex.srcStatus = r.srcStatus;
-        if (ex.status === 'PENDING' && r.trust && r.srcStatus === 'APPROVED') { var d1 = dupRef(state, ex); if (d1) { if (ex.note.indexOf('DUPLICATE') < 0) { ex.note = 'DUPLICATE ref of ' + d1.id + ' – not auto-approved'; ch = true; res.warnings.push(ex.id + ': same reference as ' + d1.id); } } else { approveIncome(state, user, ex, r.approver || 'Source approval'); res.autoApproved++; ch = true; } }
+        if (ex.status === 'PENDING' && r.trust && r.srcStatus === 'APPROVED') { var d1 = dupRef(state, ex); if (d1) { if (ex.note.indexOf('DUPLICATE') < 0) { ex.note = 'DUPLICATE ref of ' + d1.id + ' – not auto-approved'; ch = true; res.warnings.push(ex.id + ': same reference as ' + d1.id); } } else { try { approveIncome(state, user, ex, r.approver || 'Source approval'); res.autoApproved++; ch = true; } catch (e1) { ex.note = 'Not auto-approved: ' + String(e1.message || e1).slice(0, 150); ch = true; res.warnings.push(ex.id + ': ' + e1.message); } } }
         if (ch) { res.updated++; state.touch('Income'); }
         return;
       }
@@ -830,7 +837,7 @@ var FinCore = (function () {
       if (!row.paidOn) row.paidOn = String(state.now).slice(0, 10);
       inc.push(row); state.touch('Income'); res.added++;
       var d2 = dupRef(state, row); if (d2) { row.note = 'DUPLICATE ref of ' + d2.id + ' – not auto-approved'; res.warnings.push(row.id + ': same reference as ' + d2.id); }
-      else if (r.trust && r.srcStatus === 'APPROVED') { if (r.srcReceipt) row.receiptNo = r.srcReceipt; approveIncome(state, user, row, r.approver || 'Source approval'); res.autoApproved++; }
+      else if (r.trust && r.srcStatus === 'APPROVED') { try { if (r.srcReceipt) row.receiptNo = r.srcReceipt; approveIncome(state, user, row, r.approver || 'Source approval'); res.autoApproved++; } catch (e2) { row.note = 'Not auto-approved: ' + String(e2.message || e2).slice(0, 150); res.warnings.push(row.id + ': ' + e2.message); } }
     });
     state.setSetting('lastSync', { at: state.now, by: user.name, result: res });
     state.log(user, 'SYNC', '', res.read + ' read, ' + res.added + ' new, ' + res.updated + ' updated, ' + res.autoApproved + ' auto-approved');
