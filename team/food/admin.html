@@ -8,7 +8,7 @@
 </head><body>
 <header><div class="wrap"><img class="hlogo" src="../a/knpl.png" alt="KNPL"><div class="sp"><div class="kick">KNPL-7 · Core Committee</div><h1>Food Desk</h1><div class="tagline">Counts, allotment, buffer and daily record</div></div></div></header>
 <main class="wrap">
-<section id="login" class="card"><label class="fl" for="acode">Committee food code</label><input id="acode" type="password" autocomplete="off"><div class="row"><button class="btn or" id="go">Open</button></div><div class="msg err" id="lmsg"></div></section>
+<section id="login" class="card"><label class="fl" for="acode">Food access code <span style="font-weight:400;opacity:.75">(the Finance Desk code of the Food management profile, e.g. 7KQ3-PXM9)</span></label><input id="acode" type="password" autocomplete="off"><div class="row"><button class="btn or" id="go">Open</button></div><div class="msg err" id="lmsg"></div></section>
 <section id="app" hidden>
   <div class="card"><div class="cardhead"><h3 style="margin:0">Meals</h3><button class="btn ghost sm" id="ref">Refresh</button></div>
   <p class="small muted">Before 7:30 / 12:00 / 3:00 the split is a live preview from the Yes counts and the fixture, so the caterer can plan. The timer locks it at the meal time. After locking, only the changes made here apply.</p>
@@ -40,7 +40,20 @@ function paint() {
 async function report(test) {
   try { const r = await foodApi('adminReport', {token: TOKEN, day: Number($('rday').value), test}); $('rep').innerHTML = r.length ? r.map(m => '<div class="dayhead">' + MN[m.meal] + ' · Yes ' + m.totalYes + ' · Buffer used ' + D.grounds[0] + ' ' + m.bufferUsed[0] + ' / ' + D.grounds[1] + ' ' + m.bufferUsed[1] + ' of ' + m.buffer + '</div><table class="ftbl"><tbody>' + m.teams.filter(t => t.yes || t.served).map(t => '<tr><td>' + esc(title(t.team)) + '</td><td>' + esc(t.ground) + '</td><td>Given ' + t.served + ' of ' + t.yes + '</td></tr>').join('') + '</tbody></table>').join('') : 'Nothing locked for this day yet.'; } catch (e) { say(msgOf(e), 1); }
 }
-$('go').onclick = async () => { try { TOKEN = (await foodApi('adminLogin', {code: $('acode').value})).token; $('login').hidden = true; $('app').hidden = false; load(); } catch (e) { $('lmsg').textContent = msgOf(e); } };
+/* The Food Desk accepts the old committee food code, or the Finance Desk access code of the Food management (or Admin) profile. */
+async function financeToken(code) {
+  const r = await fetch('https://knpl7-finance-api.sobhapremierleague2020.workers.dev', {method: 'POST', body: JSON.stringify({fn: 'login', args: [code, '']}), redirect: 'follow'});
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Wrong code.'); return j.result.token;
+}
+$('go').onclick = async () => {
+  const code = $('acode').value.trim(), fin = code.replace(/[^0-9a-z]/gi, '').length === 8; $('lmsg').textContent = '';
+  try {
+    try { TOKEN = (await foodApi('adminLogin', {code})).token; }
+    catch (e) { if (!fin) throw e; TOKEN = (await foodApi('adminLogin', {financeToken: await financeToken(code)})).token; }
+    $('login').hidden = true; $('app').hidden = false; load();
+  } catch (e) { $('lmsg').textContent = msgOf(e); }
+};
+$('acode').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
 $('ref').onclick = load; $('rrun').onclick = () => report(false); $('rtest').onclick = () => report(true);
 $('clr').onclick = async () => { if (!confirm('Delete all practice entries?')) return; try { const r = await foodApi('adminClearTest', {token: TOKEN}); say('Cleared ' + r.cleared + ' practice entries.'); } catch (e) { say(msgOf(e), 1); } };
 </script></body></html>
