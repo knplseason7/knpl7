@@ -1042,8 +1042,27 @@
     draw();
   }
 
+
+  /* Same transaction reference on more than one live entry: income entries, ledger entries (money in / out), or a receipt reference reused for a payment. */
+  function dupCard() {
+    var DEAD = ['REJECTED', 'CANCELLED', 'REVERSED'], nr = function (s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }, g = {};
+    function add(ref, label, st) { var n = nr(ref); if (n.length < 6) return; (g[n] = g[n] || { ref: ref, rows: [] }).rows.push({ label: label, st: st }); }
+    (D.income || []).forEach(function (i) { if (DEAD.indexOf(i.status) < 0) add(i.utr, i.id + ' · ' + i.party + ' · ' + money(i.amount), 'Income · ' + (ST[i.status] ? ST[i.status][0] : i.status)); });
+    (D.ledger || []).forEach(function (l) { if (l.dir === 'OUT' && !l.reversedBy && !l.reversalOf) add(l.utr, l.no + ' · ' + l.party + ' · ' + money(l.amount), 'Payment out'); });
+    var bad = Object.keys(g).map(function (k) { return g[k]; }).filter(function (x) { return x.rows.length > 1; });
+    var card = h('div', { class: 'card' }, h('h2', null, 'Duplicate transaction references'),
+      h('p', { class: 'small muted' }, 'Checks every live income entry and payment. A reference should appear only once. Cash entries and references shorter than 6 characters are not checked.'));
+    if (!bad.length) { card.appendChild(h('div', { class: 'msg ok' }, '✓ No duplicate references found.')); return card; }
+    card.appendChild(h('div', { class: 'msg err' }, bad.length + ' reference' + (bad.length > 1 ? 's are' : ' is') + ' used more than once.'));
+    bad.forEach(function (x) { var box = h('div', { class: 'item' }, h('div', null, h('div', { class: 't1' }, 'Ref ' + x.ref)));
+      x.rows.forEach(function (r) { box.firstChild.appendChild(h('div', { class: 'd' }, r.label + '  –  ' + r.st)); }); card.appendChild(box); });
+    card.appendChild(h('p', { class: 'small muted' }, 'To fix: reject the wrong entry if it is still pending (Income tab), or reverse its ledger entry if it is already approved (Ledger tab, Admin only).'));
+    return card;
+  }
+
   /* ---------------------------------------------------------------- audit */
   function vAudit(v) {
+    v.appendChild(dupCard());
     var q = inp({ placeholder: 'Search the audit trail…', value: UI.audQ, oninput: function () { UI.audQ = q.value; draw(); } }), tw = h('div', { class: 'tw', style: 'margin-top:8px' });
     v.appendChild(h('div', { class: 'card' }, h('h2', null, 'Audit trail'), h('p', { class: 'small muted' }, 'Every change – who did it and when. The latest 500 actions are shown.'), q, tw));
     function draw() {
