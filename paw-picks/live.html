@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081428">
+<title>KNPL Dream XI · Live contest</title>
+<meta property="og:title" content="KNPL Dream XI · Live contest">
+<meta property="og:description" content="Pick your 12, back your Captain and climb the leaderboard. Free to play. Points from the CricHeroes MVP list.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#081428;--card:#0F2547;--card2:#12305C;--line:#21406E;--ink:#F4F1EA;--mute:#94A6C2;--green:#18C97A;--gold:#F7B500;--red:#E63964;--blue:#35A9FF}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Poppins,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}button{border:0;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:rgba(8,20,40,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hd{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.lk{display:flex;align-items:center;gap:4px;flex:none}.lk img{height:34px;width:auto}.lk img.rr{height:30px;border-radius:6px;background:#fff}.lk i{font-style:normal;color:var(--mute);font-size:12px}
+.hd b{font-weight:800;letter-spacing:.06em}.hd b span{color:var(--green)}.hd small{display:block;font-size:10px;letter-spacing:.14em;color:var(--mute);font-weight:700}
+.hd .me{margin-left:auto;font-size:12px;color:var(--mute);text-align:right}.hd .me a{color:var(--mute)}
+.tabs{max-width:760px;margin:0 auto;display:flex;gap:6px;padding:0 14px 10px}
+.tabs button{flex:1;padding:9px 6px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:13px;color:var(--mute)}
+.tabs button.on{background:var(--green);color:#062014;border-color:var(--green)}
+main{max-width:760px;margin:0 auto;padding:14px 14px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+.hero{background:linear-gradient(135deg,#18C97A,#0f8f56);color:#04170d;border:0}
+.hero h1{margin:0;font-size:24px}.hero p{margin:6px 0 0;font-size:14px}
+.lbl{font-size:12px;font-weight:700;color:var(--mute);margin:12px 2px 5px;display:block}
+.txt{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:17px}
+.big{width:100%;padding:15px;border-radius:14px;background:var(--green);color:#062014;font-weight:800;font-size:16px;margin-top:14px}
+.big:disabled{opacity:.45}.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.err{color:#ff8aa6;font-weight:600;min-height:20px;margin-top:10px;font-size:14px}
+.mut{color:var(--mute);font-size:13px}
+.m{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px}
+.m .w{flex:1;min-width:0}.m .w b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m .w span{font-size:12px;color:var(--mute)}
+.tag{font-size:10px;font-weight:800;letter-spacing:.1em;padding:4px 8px;border-radius:7px;white-space:nowrap}
+.tag.open{background:#0f3b2c;color:var(--green)}.tag.locked{background:#3a2a07;color:var(--gold)}.tag.done{background:#2a3b58;color:#c9d3e3}
+.pts{font-weight:800;color:var(--gold);font-size:16px;white-space:nowrap}
+h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:18px 2px 8px}
+/* picker */
+.bar{position:sticky;top:106px;z-index:4;background:var(--bg);padding:8px 0 10px}
+.meter{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:700}
+.meter .t{flex:1;height:8px;border-radius:99px;background:var(--card2);overflow:hidden}.meter .t i{display:block;height:100%;background:var(--green);transition:width .2s}
+.meter .t.over i{background:var(--red)}
+.sides{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}@media(min-width:560px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pl{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:6px 5px 7px;text-align:center;font-size:11.5px;font-weight:600;line-height:1.2}
+.pl .ph{width:100%;aspect-ratio:1;border-radius:10px;background:#1b2f52 center/cover;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:var(--mute);margin-bottom:5px}
+.pl .sr{position:absolute;left:8px;top:8px;font-size:10.5px;font-weight:800;color:var(--gold);background:rgba(8,20,40,.88);border-radius:6px;padding:1px 5px}
+.pl.on{border-color:var(--green);background:#0f3b2c}.pl.no{opacity:.38}
+.pl .cb{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:50%;background:rgba(8,20,40,.9);border:1.5px solid var(--gold);color:var(--gold);font-weight:800;font-size:12px;display:none;align-items:center;justify-content:center}
+.pl.on .cb{display:flex}.pl.cap .cb{background:var(--gold);color:#201600}
+.save{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(8,20,40,.97);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.save .in{max-width:760px;margin:0 auto;display:flex;gap:8px}.save .in button{margin:0;flex:1}.save .in .ghost{flex:.5}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;border-top:1px solid var(--line);text-align:left}th{color:var(--mute);font-weight:600;font-size:11.5px}td.r,th.r{text-align:right}
+.lb .me td{background:rgba(24,201,122,.1)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0b1d3a;border:1px solid var(--green);color:var(--ink);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;display:none;z-index:9;max-width:90vw;text-align:center}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+</style>
+</head>
+<body>
+<header><div class="hd"><span class="lk"><img src="assets/knpl.png" alt="KNPL"><i>×</i><img src="assets/romsnraks.jpg" alt="ROMS N RAKS" class="rr"></span><div><b>KNPL <span>DREAM XI</span></b><small>LIVE CONTEST · FREE TO PLAY</small></div><div class="me" id="me"></div></div>
+<nav class="tabs" id="tabs"><button data-v="matches" class="on">Matches</button><button data-v="board">Leaderboard</button><button data-v="how">How to play</button></nav></header>
+<main id="app"></main>
+<div class="save" id="savebar" hidden><div class="in"><button class="big ghost" id="sback">‹ Back</button><button class="big" id="ssave">Save my XI</button></div></div>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+// KNPL Dream XI live contest. Entries are kept by the TENVOX Award Engine; points come from the CricHeroes match MVP list (via the TENVOX Relay).
+const ENGINE = 'https://tenvox-awards.sobhapremierleague2020.workers.dev';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ini = n => String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const store = { get: k => { try { return JSON.parse(localStorage.getItem('dxl_' + k)); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem('dxl_' + k, JSON.stringify(v)); } catch (e) { } } };
+let ME = store.get('me'), D = null, VIEW = 'matches', PICK = null;
+const toast = t => { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 2600); };
+async function api(fn, body) {
+  const r = await fetch(ENGINE + '/dx/' + fn, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({}, ME || {}, body || {})) });
+  const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) { const e = new Error(j.error || 'Could not reach the contest. Check the internet.'); e.status = r.status; throw e; } return j;
+}
+const fmt = iso => iso ? new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; VIEW = b.dataset.v; PICK = null; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); render(); };
+
+function render() {
+  $('#me').innerHTML = ME ? `${esc(ME.name || '')}<br><a href="#" id="out">Sign out</a>` : '';
+  if ($('#out')) $('#out').onclick = e => { e.preventDefault(); ME = null; store.set('me', null); D = null; render(); };
+  $('#savebar').hidden = !PICK;
+  if (VIEW === 'board') return board();
+  if (VIEW === 'how') return how();
+  if (!ME) return signin();
+  if (PICK) return picker();
+  matches();
+}
+function signin(msg) {
+  $('#app').innerHTML = `<div class="card hero"><h1>🎯 Play KNPL Dream XI</h1><p>Pick 12 players for each match, choose your Captain (double points) and climb the leaderboard. Free.</p></div>
+    <form class="card" id="f"><span class="lbl">Your name (shown on the leaderboard)</span><input class="txt" id="n" maxlength="30" autocomplete="name" placeholder="e.g. Krishnadas M N">
+    <span class="lbl">Mobile number</span><input class="txt" id="mb" type="tel" inputmode="numeric" maxlength="17" autocomplete="tel-national" placeholder="98765 43210">
+    <span class="lbl">4-digit PIN (first time: choose one · next time: the same PIN)</span><input class="txt" id="pn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+    <button class="big" id="go">Start playing</button><div class="err" id="er">${esc(msg || '')}</div>
+    <p class="mut">Your PIN keeps your picks safe: nobody else can change your XI with your number.</p></form>`;
+  $('#f').onsubmit = async e => {
+    e.preventDefault(); const name = $('#n').value.trim(), mobile = $('#mb').value.replace(/\D/g, '').slice(-10), pin = $('#pn').value.trim();
+    if (!/^[6-9]\d{9}$/.test(mobile)) return $('#er').textContent = 'Enter your 10-digit mobile number.';
+    if (!/^\d{4}$/.test(pin)) return $('#er').textContent = 'Enter a 4-digit PIN.';
+    $('#go').disabled = true; $('#er').textContent = 'Checking…';
+    try { ME = { mobile, pin }; const r = await api('join', { name }); ME.name = r.name; store.set('me', ME); await load(); }
+    catch (err) { ME = null; $('#go').disabled = false; $('#er').textContent = err.status === 401 && /Sign in/.test(err.message) ? 'New here? Enter your name too.' : err.message; }
+  };
+}
+async function load() {
+  try { D = await api('state'); } catch (e) { if (e.status === 401) { ME = null; store.set('me', null); return signin(e.message); } toast(e.message); }
+  render();
+}
+function matches() {
+  if (!D) { $('#app').innerHTML = '<div class="empty">Loading matches…</div>'; load(); return; }
+  const by = s => D.matches.filter(m => m.state === s);
+  const row = m => { const my = m.mine, sc = m.score;
+    return `<button class="m" data-m="${esc(m.id)}"><span class="tag ${m.state}">${m.state === 'open' ? 'OPEN' : m.state === 'locked' ? 'LOCKED' : 'DONE'}</span>
+      <div class="w"><b>${esc(m.a.name)} v ${esc(m.b.name)}</b><span>${esc(m.round)}${m.start ? ' · ' + esc(fmt(m.start)) : ''}${m.state === 'open' ? (my ? ' · ✓ your XI is in' : ' · pick before the toss') : my ? '' : ' · no XI picked'}</span></div>
+      ${sc ? `<span class="pts">${sc.total}</span>` : m.state === 'open' ? '<span style="font-size:20px;color:var(--mute)">›</span>' : ''}</button>`; };
+  const tot = D.matches.reduce((a, m) => a + (m.score ? m.score.total : 0), 0);
+  $('#app').innerHTML = `<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><div class="mut">Your total</div><div style="font-size:26px;font-weight:800;color:var(--gold)">${Math.round(tot * 10) / 10} pts</div></div><button class="big ghost" style="width:auto;margin:0;padding:10px 14px;font-size:13px" id="rf">↻ Refresh</button></div>
+    ${by('open').length ? '<h2>Open · pick your XI</h2>' + by('open').map(row).join('') : ''}
+    ${by('locked').length ? '<h2>In play · picks locked</h2>' + by('locked').map(row).join('') : ''}
+    ${by('done').length ? '<h2>Finished</h2>' + by('done').map(row).join('') : ''}
+    ${!D.matches.length ? '<div class="empty">No matches yet. Matches appear here as soon as the fixtures are published on CricHeroes.</div>' : ''}`;
+  $('#rf').onclick = load;
+  document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const m = D.matches.find(x => x.id === b.dataset.m); if (m.state === 'open') { PICK = { m, sel: new Set(m.mine ? m.mine.xi : []), c: m.mine ? m.mine.c : '' }; render(); scrollTo(0, 0); } else result(m); });
+}
+function result(m) {
+  const P = {}; (m.players || []).forEach(p => { P[p.id] = p; });
+  const sc = m.score;
+  $('#app').innerHTML = `<button class="big ghost" id="bk" style="margin:0 0 10px">‹ Matches</button><div class="card"><b>${esc(m.a.name)} v ${esc(m.b.name)}</b><div class="mut">${esc(m.round)} · ${esc(fmt(m.start))}</div>
+    ${!m.mine ? '<p class="mut">You did not pick an XI for this match.</p>' : !sc ? '<p class="mut">Your XI is locked in. Points appear when the CricHeroes MVP list is out after the match.</p>' + `<p>${m.mine.xi.map(id => esc((P[id] || {}).n || id) + (id === m.mine.c ? ' (C)' : '')).join(', ')}</p>` :
+    `<div style="font-size:26px;font-weight:800;color:var(--gold);margin:8px 0">${sc.total} pts</div><table><tr><th>Player</th><th class="r">MVP</th><th class="r">×</th><th class="r">Pts</th></tr>${sc.rows.slice().sort((a, b) => b.pts - a.pts).map(r => `<tr><td>${esc((P[r.id] || {}).n || r.id)}${r.mult > 1 ? ' <b style="color:var(--gold)">C</b>' : ''}</td><td class="r">${r.base}</td><td class="r">${r.mult}</td><td class="r"><b>${r.pts}</b></td></tr>`).join('')}</table>`}</div>`;
+  $('#bk').onclick = () => render();
+}
+function picker() {
+  const { m } = PICK, R = D.rules, P = {}; m.players.forEach(p => { P[p.id] = p; });
+  const sel = PICK.sel, used = [...sel].reduce((a, id) => a + P[id].sr, 0), side = t => [...sel].filter(id => P[id].t === t).length;
+  const canAdd = p => { if (sel.size >= R.XI) return false; if (used + p.sr > m.cap) return false; if (side(p.t) >= R.MAX_SIDE) return false;
+    const left = R.XI - sel.size - 1, other = p.t === m.a.id ? m.b.id : m.a.id, needOther = Math.max(0, R.MIN_SIDE - side(other)), needSelf = Math.max(0, R.MIN_SIDE - side(p.t) - 1);
+    if (needOther + needSelf > left) return false;
+    const rest = m.players.filter(x => !sel.has(x.id) && x.id !== p.id).map(x => x.sr).sort((a, b) => a - b).slice(0, left).reduce((a, b) => a + b, 0);
+    return used + p.sr + rest <= m.cap; };
+  const team = t => `<h2>${esc(t.name)} · ${side(t.id)} picked</h2><div class="grid">${m.players.filter(p => p.t === t.id).sort((a, b) => b.sr - a.sr).map(p => { const on = sel.has(p.id), ok = on || canAdd(p);
+    return `<button class="pl ${on ? 'on' : ''} ${ok ? '' : 'no'} ${PICK.c === p.id ? 'cap' : ''}" data-p="${esc(p.id)}"><div class="ph" ${p.p ? `style="background-image:url('${esc(p.p)}')"` : ''}>${p.p ? '' : esc(ini(p.n))}</div><span class="sr">${p.sr}</span><span class="cb" data-c="${esc(p.id)}">C</span>${esc(p.n)}</button>`; }).join('')}</div>`;
+  $('#app').innerHTML = `<div class="card" style="margin-bottom:0"><b>${esc(m.a.name)} v ${esc(m.b.name)}</b><div class="mut">${esc(m.round)} · picks lock at ${esc(fmt(m.start))}</div></div>
+    <div class="bar"><div class="meter"><span>${sel.size}/${R.XI}</span><div class="t ${used > m.cap ? 'over' : ''}"><i style="width:${Math.min(100, used / m.cap * 100)}%"></i></div><span>SR ${used}/${m.cap}</span></div>
+    <div class="sides"><span>${R.MIN_SIDE}–${R.MAX_SIDE} from each team</span><span>${PICK.c ? 'Captain: ' + esc(P[PICK.c].n) : 'Tap C on a picked player for Captain (2×)'}</span></div></div>
+    ${team(m.a)}${team(m.b)}<button class="big ghost" id="auto" style="margin-top:16px">🎲 Fill the rest for me</button>`;
+  $('#app').querySelectorAll('.pl').forEach(b => b.onclick = e => {
+    const id = b.dataset.p;
+    if (e.target.closest('[data-c]') && sel.has(id)) { PICK.c = id; return picker(); }
+    if (sel.has(id)) { sel.delete(id); if (PICK.c === id) PICK.c = ''; } else if (canAdd(P[id])) sel.add(id); else return toast(sel.size >= R.XI ? 'You already have 12. Remove one first.' : 'That player does not fit: Skill Rating cap or team limit.');
+    picker();
+  });
+  $('#auto').onclick = () => { const pool = m.players.filter(p => !sel.has(p.id)).sort(() => Math.random() - .5); for (const p of pool) if (canAdd(p)) sel.add(p.id); if (!PICK.c && sel.size) PICK.c = [...sel].sort((a, b) => P[b].sr - P[a].sr)[0]; picker(); };
+  $('#ssave').disabled = sel.size !== R.XI || !PICK.c;
+  $('#ssave').textContent = sel.size !== R.XI ? `Pick ${R.XI - sel.size} more` : !PICK.c ? 'Choose your Captain' : 'Save my XI';
+}
+$('#sback').onclick = () => { PICK = null; render(); };
+$('#ssave').onclick = async () => {
+  const b = $('#ssave'); b.disabled = true; b.textContent = 'Saving…';
+  try { await api('pick', { matchId: PICK.m.id, xi: [...PICK.sel], c: PICK.c }); toast('✓ Your XI is saved. You can change it until the toss.'); PICK = null; await load(); }
+  catch (e) { toast(e.message); b.disabled = false; b.textContent = 'Save my XI'; }
+};
+async function board() {
+  $('#app').innerHTML = '<div class="empty">Loading the leaderboard…</div>';
+  let d = null; try { d = await (await fetch(ENGINE + '/public/dreamxi', { cache: 'no-store' })).json(); } catch (e) { }
+  if (VIEW !== 'board') return;
+  const rows = d && d.rows || [];
+  $('#app').innerHTML = `<div class="card"><b>🏆 Leaderboard</b><div class="mut">${d ? d.players + ' players · ' : ''}equal points share the same rank · updates after each match</div>
+    ${rows.length ? `<table class="lb"><tr><th>#</th><th>Player</th><th class="r">Matches</th><th class="r">Pts</th></tr>${rows.map(r => `<tr class="${ME && r.name === ME.name ? 'me' : ''}"><td><b>${r.rank}</b></td><td>${esc(r.name)}</td><td class="r">${r.played}</td><td class="r"><b>${r.pts}</b></td></tr>`).join('')}</table>` : '<div class="empty">The leaderboard fills in after the first match is scored.</div>'}</div>`;
+}
+function how() {
+  $('#app').innerHTML = `<div class="card"><b>How to play</b><ol style="padding-left:20px;line-height:1.6">
+    <li>Sign in with your name, mobile number and a 4-digit PIN.</li><li>For each match, pick <b>12 players</b> from the two squads: at least 3 and at most 9 from each team.</li>
+    <li>Stay within the <b>Skill Rating cap</b> shown at the top: you cannot pick only the stars.</li><li>Tap <b>C</b> on one of your players: your Captain scores <b>double</b>.</li>
+    <li>Change your XI as often as you like until the match starts. Then it locks.</li><li>Points = each player's <b>CricHeroes match MVP points</b>. Your total decides your rank.</li></ol>
+    <p class="mut">Want to practise first? <a href="./" style="color:var(--green)">Try the practice contest</a>.</p></div>`;
+}
+render(); if (ME) load();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ME && !PICK && VIEW === 'matches') load(); });
+</script>
+</body>
+</html>
