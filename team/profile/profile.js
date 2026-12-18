@@ -114,12 +114,13 @@ function show(key) {
 function paint(key) {
   ({team: paintTeams, name: paintNames, pin: paintPin, photo: paintPhoto, ch: paintCh, jersey: paintJersey, about: paintAbout, sub: paintSub, game: paintGame, likes: paintLikes, story: paintStory, safety: paintSafety, done: paintDone})[key || S.cur]?.();
 }
-function go(key) { vib(8); show(key); }
+function missingReq() { return S.d ? stepKeys().find(k => REQUIRED.includes(k) && !S.d.done[k]) : ''; }
+function go(key) { vib(8); if (key === 'done' && FAILED) { toast(L() ? 'ചില വിവരങ്ങൾ സേവ് ആയിട്ടില്ല – “വീണ്ടും ശ്രമിക്കൂ” അമർത്തൂ' : 'Something is not saved yet – tap Retry', 4800); return; } if (key === 'done') { const m = missingReq(); if (m) { key = m; toast(L() ? 'ഈ ഘട്ടം കൂടി പൂർത്തിയാക്കൂ' : 'One more step to finish your card', 3800); } } show(key); }
 function nextAfter(key) {
   const ks = stepKeys(), i = ks.indexOf(key); const rest = ks.slice(i + 1).concat(ks.slice(0, i));
   const nxt = rest.find(k => !S.d.done[k] && (REQUIRED.includes(k) || !S.d.done[k]));
   if (i < ks.length - 1 && ks[i + 1]) { const n = ks[i + 1]; return n; }
-  return 'done';
+  return missingReq() || 'done';
 }
 
 /* ---------- gate: team, name, pin ---------- */
