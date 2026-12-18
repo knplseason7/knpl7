@@ -70,7 +70,8 @@ function ask(o) {
   });
 }
 const logo = n => '../../draft/logos/' + slug(title(n)) + '.png';
-const nameOf = id => id === 'GUEST' ? t('guest') : id === 'OFFICIAL' ? t('officialFull') : title(((BD && BD.teams.find(x => x.id === id)) || {}).name || id);
+const FIXNAME = n => String(n).replace(/kalinga adhipans/i, 'Kalinga United').replace(/chitrakoot/i, 'Chithrakoot');   // corrected franchise names
+const nameOf = id => id === 'GUEST' ? t('guest') : id === 'OFFICIAL' ? t('officialFull') : FIXNAME(title(((BD && BD.teams.find(x => x.id === id)) || {}).name || id));
 
 async function login() {
   $('lmsg').textContent = '';
