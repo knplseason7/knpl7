@@ -218,7 +218,9 @@ function mapIn(el, o) {
   el.addEventListener('pointerdown', (e) => { if (e.target.closest('.zm,.att')) return; try { el.setPointerCapture(e.pointerId); } catch (x) {} ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pin0 = Math.hypot(a.x - b.x, a.y - b.y); } });
   el.addEventListener('pointermove', (e) => { const p = ptrs.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
     if (ptrs.size === 1) { M.cx -= dx; M.cy -= dy; req(); } else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pin0 && d / pin0 > 1.45) { zoomBy(1); pin0 = d; } else if (pin0 && d / pin0 < 0.68) { zoomBy(-1); pin0 = d; } } });
-  const up = (e) => ptrs.delete(e.pointerId); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  let mv = 0; el.addEventListener('pointerdown', () => { mv = 0; }); el.addEventListener('pointermove', (e) => { if (ptrs.size) mv += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0); });
+  const up = (e) => { const had = ptrs.delete(e.pointerId); if (had && !ptrs.size && mv < 8 && o.onTap && e.type === 'pointerup') { const r = el.getBoundingClientRect(), x = M.cx - r.width / 2 + (e.clientX - r.left), y = M.cy - r.height / 2 + (e.clientY - r.top); o.onTap(UY(y, M.z), UX(x, M.z)); } };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   draw();
   return { set(d, fitPts, maxZ) { M.d = d || { lines: [], pins: [] }; if (fitPts) fit(fitPts, maxZ); else draw(); } };
 }
@@ -477,20 +479,31 @@ async function greenView() {
 
 /* ---------- committee: ?admin (Auction Pass admin code) – announcement, ground pins, full list ---------- */
 {
-  window.adminPanel = async function () {
-    const code = prompt('Committee code (Auction Pass admin):'); if (!code) return;
+  window.adminPanel = async function (pre) {
+    const code = typeof pre === 'string' ? pre : prompt('Committee code (Auction Pass admin):'); if (!code) return;
     const call = (b) => api(Object.assign({ admin: code }, b));
+    const open = () => window.adminPanel(code);
     let d; try { d = await call({ fn: 'aXList' }); } catch (e) { return alert(e.message); }
     $('tabs').hidden = true; $('adminBar').innerHTML = '';
     const gp = d.settings.g || [];
     $('main').innerHTML = `<div class="card"><h2>📣 Announcement</h2><label class="f"><input id="an" maxlength="240" value="${esc(d.settings.ann || '')}" placeholder="e.g. FISAT parking at Gate 2"></label><button class="btn" id="anS">Save announcement</button></div>
-      <div class="card"><h2>📍 Ground pins (for auto check-in)</h2>${GN.map((n, i) => `<p class="small" style="margin-top:8px"><b>${n}:</b> ${gp[i] ? gp[i].lat + ', ' + gp[i].lng : 'not set'}</p><div class="row"><input id="g${i}" placeholder="lat, lng (paste from Google Maps)" style="flex:1;padding:10px;border-radius:10px;background:#081322;border:1px solid var(--line);color:#fff"><button class="btn sm" data-gs="${i}">Save</button><button class="btn sec sm" data-gh="${i}">📍 Here</button></div>`).join('')}</div>
+      <div class="card"><h2>📍 Ground pins (for auto check-in)</h2>${GN.map((n, i) => `<div style="margin-top:12px"><p style="font-size:14px"><b>${n}:</b> ${gp[i] ? `<span style="color:var(--green)">✅ set · ${gp[i].lat}, ${gp[i].lng}</span> <a class="small" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${gp[i].lat},${gp[i].lng}">check on Google Maps ↗</a>` : '<span style="color:#ff8fb0">not set</span>'}</p><div class="row" style="margin-top:6px"><button class="btn sm" data-gm="${i}">🗺 Pick on map</button><button class="btn sec sm" data-gh="${i}">📍 I am at the ground</button></div><div class="row" style="margin-top:6px"><input id="g${i}" placeholder="or paste: 10.2345, 76.4012 or a full Google Maps link" style="flex:1;padding:10px;border-radius:10px;background:#081322;border:1px solid var(--line);color:#fff"><button class="btn sec sm" data-gs="${i}">Save</button></div></div>`).join('')}<p class="small" style="margin-top:10px">Short links (maps.app.goo.gl) cannot be read; open the link, then copy the numbers shown, or use Pick on map.</p></div>
       <div class="card"><h2>👥 Who can sign in</h2><p style="font-size:15px"><b style="color:var(--green);font-size:22px">${d.squadIn} of ${d.squad}</b> squad players can sign in (their mobile number is in the registration list).</p>${d.missing.length ? `<p class="small" style="margin-top:8px">Not found (${d.missing.length}): their mobile is missing from the registration list.</p>` + d.missing.map((x) => `<div class="ride"><div class="t"><b>${esc(x.name)}</b><span>${tlogo(x.team)}${esc(tname(x.team))} · ${esc(x.id)}</span></div></div>`).join('') : '<p class="small" style="margin-top:6px">✅ Every squad player is in.</p>'}<p class="small" style="margin-top:8px">${d.people - d.squadIn} committee / other members from the Auction Pass list can also sign in.</p></div>
       <div class="card"><h2>📋 All plans <span class="small">· ${d.plans.length} · ${d.people} people can sign in</span></h2>${kpis(d.stats)}<button class="btn sec" id="csv">⬇ Download as sheet (CSV)</button></div>`;
     $('anS').onclick = async () => { try { await call({ fn: 'aXAnn', text: $('an').value }); toast('Saved'); } catch (e) { toast(e.message); } };
-    const saveG = async (i, lat, lng) => { try { await call({ fn: 'aXGround', g: i, lat, lng }); toast(GN[i] + ' pin saved'); window.adminPanel = window.adminPanel; } catch (e) { toast(e.message); } };
-    document.querySelectorAll('[data-gs]').forEach((b) => (b.onclick = () => { const v = $('g' + b.dataset.gs).value.split(',').map((x) => parseFloat(x)); if (v.length < 2 || v.some(isNaN)) return toast('Paste as: 10.2345, 76.4012'); saveG(+b.dataset.gs, v[0], v[1]); }));
-    document.querySelectorAll('[data-gh]').forEach((b) => (b.onclick = () => navigator.geolocation.getCurrentPosition((p) => saveG(+b.dataset.gh, p.coords.latitude, p.coords.longitude), () => toast('No location'), { enableHighAccuracy: true })));
+    const saveG = async (i, lat, lng) => { try { await call({ fn: 'aXGround', g: i, lat: +(+lat).toFixed(5), lng: +(+lng).toFixed(5) }); closeSheet(); toast('✅ ' + GN[i] + ' pin saved'); open(); } catch (e) { toast(e.message, 4000); } };
+    const parseLL = (t) => { t = decodeURIComponent(String(t || '')); let m = t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || t.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{2,3}\.\d+)/); return m ? [parseFloat(m[1]), parseFloat(m[2])] : null; };
+    document.querySelectorAll('[data-gs]').forEach((b) => (b.onclick = () => { const v = parseLL($('g' + b.dataset.gs).value); if (!v) return toast(/goo\.gl/.test($('g' + b.dataset.gs).value) ? 'Short link cannot be read. Use Pick on map.' : 'Paste as: 10.2345, 76.4012', 4000); saveG(+b.dataset.gs, v[0], v[1]); }));
+    document.querySelectorAll('[data-gm]').forEach((b) => (b.onclick = () => {
+      const i = +b.dataset.gm; let P = gp[i] ? [gp[i].lat, gp[i].lng] : null;
+      sheet(`<div class="sh"><div><b>📍 ${GN[i]}</b><span>Search, then tap the exact spot on the map (the ground's main gate or pavilion).</span></div><button class="x">✕</button></div><label class="f"><input id="gq" placeholder="Search e.g. FISAT Angamaly" autocomplete="off"></label><div class="res" id="gr"></div><div id="gmap"></div><p class="small" id="gpt" style="margin-top:6px"></p><button class="btn" id="gok" disabled>Save this spot</button>`);
+      const mm = mapIn($('gmap'), { hint: 'Tap the ground', onTap: (la, ln) => { P = [la, ln]; show(); } });
+      const show = () => { mm.set({ pins: P ? [{ lat: P[0], lng: P[1], t: 'ven', e: '🏏', lb: GN[i] }] : [] }, P ? [P] : [[10.23, 76.39]], P ? 17 : 12); $('gpt').textContent = P ? 'Selected: ' + P[0].toFixed(5) + ', ' + P[1].toFixed(5) : ''; $('gok').disabled = !P; };
+      show(); let tq = 0;
+      $('gq').oninput = () => { clearTimeout(tq); const v = $('gq').value.trim(); if (v.length < 3) return; tq = setTimeout(async () => { const r = await geoSearch(v); $('gr').innerHTML = (r || []).map((x, k) => `<button data-k="${k}">${esc(x.lb)}<small>${esc(x.sub || '')}</small></button>`).join(''); $('gr').querySelectorAll('button').forEach((bb) => (bb.onclick = () => { const x = r[+bb.dataset.k]; P = [x.lat, x.lng]; $('gr').innerHTML = ''; show(); })); }, 400); };
+      $('gok').onclick = () => saveG(i, P[0], P[1]);
+    }));
+    document.querySelectorAll('[data-gh]').forEach((b) => (b.onclick = () => { if (!confirm('Use your current location as the ' + GN[+b.dataset.gh] + ' pin? Only do this when you are standing at the ground.')) return; navigator.geolocation.getCurrentPosition((p) => saveG(+b.dataset.gh, p.coords.latitude, p.coords.longitude), () => toast('No location'), { enableHighAccuracy: true }); }));
     $('csv').onclick = () => { const H = ['day', 'name', 'id', 'team', 'ph', 'mode', 'g', 'time', 'from', 'seats', 'riders', 'with', 'reached']; const rows = [H.join(',')].concat(d.plans.map((x) => H.map((k) => '"' + String(k === 'g' ? GN[x.g] : x[k] == null ? '' : x[k]).replace(/"/g, '""') + '"').join(','))); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.join('\n')], { type: 'text/csv' })); a.download = 'XRIDE plans.csv'; a.click(); };
   };
 }
