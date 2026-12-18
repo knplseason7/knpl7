@@ -257,15 +257,102 @@ select,input[type=datetime-local]{background:#0b1220;color:var(--tx);border:1px 
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { prompt('Copy this link:', t); });
     else prompt('Copy this link:', t);
   });
+  /* ---------- Tournament type: KNPL (everything below) or a Non-KNPL trial (TENVOX Award Engine only: CricHeroes + XTAP) ---------- */
+  var LTYPE = (function () { try { return localStorage.getItem('lcType') || 'knpl'; } catch (e) { return 'knpl'; } })();
+  function typeBar() {
+    return '<div class="card" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="margin-right:6px">Tournament type</b>' +
+      '<button class="btn ' + (LTYPE === 'knpl' ? 'pri' : '') + '" data-ltype="knpl">🏏 KNPL</button><button class="btn ' + (LTYPE === 'other' ? 'pri' : '') + '" data-ltype="other">🌐 Non-KNPL</button>' +
+      '<span class="mu" style="font-size:12px;flex-basis:100%">' + (LTYPE === 'knpl' ? 'KNPL-7: all data (Player Card, jersey numbers, categories, KNPL history) and all KNPL apps.' : 'Other tournaments: only CricHeroes data and XTAP. Each tournament gets its own XTAP, Awards Podium and public awards page.') + '</span></div>';
+  }
+  function wireType(m) { [].forEach.call(m.querySelectorAll('[data-ltype]'), function (b) { b.onclick = function () { LTYPE = b.getAttribute('data-ltype'); try { localStorage.setItem('lcType', LTYPE); } catch (e) { } launchView(m); }; }); }
+  var TV = 'https://sobhapremierleague2020-prog.github.io/tenvox-live/', ENG = 'https://tenvox-awards.sobhapremierleague2020.workers.dev';
+  var TN = { list: null, edit: null, err: '', msg: '' };
+  var AW_ALL = [['Star of the Match', 'match'], ['Game Changer', 'match'], ['Salute', 'match'], ['Rising Star of the Match', 'match', 'categories'], ['Star of the League', 'season'], ['Best Batter', 'season'], ['Best Bowler', 'season'], ['Best Fielder', 'season'], ['Best Keeper', 'season'], ['Best Captain', 'season', 'captain'], ['Emerging Player', 'season', 'player'], ['Unsung Hero', 'season', 'categories'], ['Kayika Sreshta', 'season', 'player'], ['Fair Play', 'season'], ['Four Square', 'season'], ['Smashing Sixer', 'season'], ['Best Economy', 'season'], ['Fastest Fifty', 'season'], ['Russet Cap XI', 'season']];
+  var SRC = [['cricheroes', 'CricHeroes data (scores, MVP, Playing XI, photos)', 1], ['xtap', 'XTAP (umpire field points and fair play)', 1], ['player', 'Player profile (birth year, profession) — upload on the Podium'], ['jersey', 'Jersey numbers — upload in XTAP admin or umpires type them'], ['history', 'Past-season history (new players)'], ['categories', 'Player categories (Conqueror / Dominator / Rising Star)'], ['captain', 'Captain inputs (expected win rate)']];
+  function engKey() { try { return sessionStorage.getItem('tvxEngKey') || ''; } catch (e) { return ''; } }
+  function eng(path, t, body) {
+    return fetch(ENG + path + (t ? '?t=' + t : ''), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ key: engKey() }, body || {})) })
+      .then(function (r) { return r.json().then(function (j) { if (r.status === 401) { try { sessionStorage.removeItem('tvxEngKey'); } catch (e) { } } return j; }); }).catch(function () { return { ok: false, error: 'Could not reach the Award Engine. Check the internet.' }; });
+  }
+  function slug(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36); }
+  function tnLinks(t, name) {
+    var L = [['🎯 XTAP for umpires', TV + 'xtap.html?t=' + t, name + ' · TENVOX XTAP for umpires: sign in with your name and mobile number'], ['🧪 XTAP practice (anyone)', TV + 'xtap.html?demo=1', 'TENVOX XTAP practice page: try it with any name and any 10-digit number'],
+      ['🏆 Awards Podium (admin)', TV + 'podium.html?t=' + t, name + ' · Awards Podium: verify and publish awards'], ['🌐 Public awards page', TV + 'awards.html?t=' + t, name + ' · Awards']];
+    return '<div class="card"><b>Links for ' + esc(name) + '</b><div class="mu" style="margin:4px 0 8px;font-size:12px">Add the XTAPPERS (name + mobile) from the XTAP page → "Admin: XTAPPERS list". The TENVOX Relay finds this tournament by its CricHeroes link.</div>' +
+      L.map(function (l) { return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px"><div style="flex:1;min-width:220px"><b style="font-size:13px">' + l[0] + '</b><div class="mu" style="font-size:12px;word-break:break-all"><a href="' + l[1] + '" target="_blank" rel="noopener">' + l[1] + '</a></div></div><button class="btn sm" data-copy="' + esc(l[1]) + '">📋 Copy</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(l[1] + '\n' + l[2]) + '">💬 WhatsApp</a></div>'; }).join('') + '</div>';
+  }
+  function otherView(m) {
+    var head = '<h2>Launch Control · Non-KNPL</h2>' + typeBar();
+    if (!engKey()) {
+      m.innerHTML = head + '<div class="card"><b>Award Engine admin key</b><div class="mu" style="margin:4px 0 8px;font-size:12px">Non-KNPL tournaments live in the TENVOX Award Engine. The key is kept only until this tab is closed.</div><div style="display:flex;gap:8px"><input type="password" id="ek" style="flex:1" autocomplete="off" placeholder="Admin key"><button class="btn pri" id="eko">Open</button></div><div class="err" id="eke">' + esc(TN.err) + '</div></div>';
+      wireType(m); $('eko').onclick = function () { var v = $('ek').value.trim(); if (!v) return; try { sessionStorage.setItem('tvxEngKey', v); } catch (e) { } TN.list = null; TN.err = ''; otherView(m); }; return;
+    }
+    if (TN.list === null) { m.innerHTML = head + '<p class="mu">Loading tournaments…</p>'; wireType(m); eng('/admin/tournaments', '', {}).then(function (r) { if (!r.ok) { TN.err = r.error || 'Could not load'; TN.list = []; if (/key/i.test(TN.err)) { TN.list = null; } return otherView(m); } TN.list = r.list || []; otherView(m); }); return; }
+    if (TN.edit) return formView(m, head);
+    m.innerHTML = head + '<div class="card"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="flex:1">Non-KNPL tournaments</b><button class="btn pri" id="tnew">+ New tournament</button></div>' +
+      (TN.list.length ? '<div class="tw" style="max-height:none;margin-top:8px"><table><tr><th>Tournament</th><th>Organised by</th><th></th></tr>' + TN.list.map(function (x) { return '<tr><td><b>' + esc(x.name) + '</b>' + (x.season ? ' <span class="chip">S' + esc(x.season) + '</span>' : '') + '<div class="mu" style="font-size:11px">' + esc(x.id) + (x.ch ? ' · CricHeroes ' + esc(x.ch) : ' · ⚠️ no CricHeroes link') + '</div></td><td>' + esc(x.org || '') + '</td><td style="white-space:nowrap"><button class="btn sm" data-tedit="' + esc(x.id) + '">✏️ Edit</button> <button class="btn sm" data-tlink="' + esc(x.id) + '">🔗 Links</button></td></tr>'; }).join('') + '</table></div>' : '<p class="mu">No trial tournaments yet. Add one to test XTAP, the Podium and the public awards page.</p>') +
+      '<div class="err">' + esc(TN.err) + '</div></div><div id="tlinks"></div>';
+    wireType(m);
+    $('tnew').onclick = function () { TN.edit = { isNew: true, cfg: { type: 'other', name: '', season: '', org: '', theme: '#1E88E5', chLink: '', sources: {}, awards: {} }, logo: null }; otherView(m); };
+    [].forEach.call(m.querySelectorAll('[data-tedit]'), function (b) { b.onclick = function () { var id = b.getAttribute('data-tedit'); b.textContent = '…';
+      fetch(ENG + '/public/tcfg?t=' + id, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) {
+        var aw = {}; AW_ALL.forEach(function (a) { aw[a[0]] = { on: (c.awards || []).indexOf(a[0]) >= 0, label: (c.labels || {})[a[0]] !== a[0] ? (c.labels || {})[a[0]] : '' }; });
+        TN.edit = { isNew: false, cfg: { id: id, type: 'other', name: c.name, season: c.season, org: c.org, theme: c.theme, chLink: c.chLink, sources: c.sources || {}, awards: aw }, logo: null, logoUrl: c.logo ? ENG + c.logo + '&t=' + id : '' }; otherView(m); }); }; });
+    [].forEach.call(m.querySelectorAll('[data-tlink]'), function (b) { b.onclick = function () { var x = TN.list.filter(function (y) { return y.id === b.getAttribute('data-tlink'); })[0]; $('tlinks').innerHTML = tnLinks(x.id, x.name); }; });
+  }
+  function formView(m, head) {
+    var E = TN.edit, c = E.cfg, src = c.sources || {};
+    var awOn = function (a) { var x = (c.awards || {})[a[0]]; if (x) return x.on !== false && !(a[2] && !src[a[2]]); return !(a[2] && !src[a[2]]); };
+    m.innerHTML = head + '<div class="card"><b>' + (E.isNew ? 'New Non-KNPL tournament' : 'Edit ' + esc(c.name)) + '</b>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px">' +
+      '<label class="mu">Tournament name *<input type="text" id="fn" style="width:100%" value="' + esc(c.name) + '" placeholder="e.g. United Cousins Cricket Fest"></label>' +
+      '<label class="mu">Season<input type="text" id="fs" style="width:100%" value="' + esc(c.season) + '" placeholder="e.g. 3"></label>' +
+      '<label class="mu">Organised by<input type="text" id="fo" style="width:100%" value="' + esc(c.org) + '" placeholder="e.g. TENVOX Sports"></label>' +
+      '<label class="mu">Tournament theme colour<div style="display:flex;gap:8px;align-items:center"><input type="color" id="ft" value="' + esc(c.theme || '#1E88E5') + '" style="width:56px;height:38px;padding:2px"><span class="mu" style="font-size:12px">used on XTAP, Podium and the awards page</span></div></label>' +
+      '<label class="mu" style="grid-column:1/-1">CricHeroes tournament link *<input type="text" id="fc" style="width:100%" value="' + esc(c.chLink) + '" placeholder="https://cricheroes.com/tournament/1234567/…"></label>' +
+      '<label class="mu">Tournament ID (in the links)<input type="text" id="fi" style="width:100%" value="' + esc(c.id || '') + '"' + (E.isNew ? '' : ' disabled') + ' placeholder="auto from name + season"></label>' +
+      '<div class="mu">Logo<div style="display:flex;gap:10px;align-items:center;margin-top:4px"><img id="flp" src="' + esc(E.logo || E.logoUrl || '') + '" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;background:#fff;' + (E.logo || E.logoUrl ? '' : 'display:none') + '"><input type="file" id="fl" accept="image/png,image/jpeg,image/webp"></div></div></div>' +
+      '<h3 style="margin:16px 0 6px;font-size:14px">Data available for this tournament</h3>' +
+      SRC.map(function (x) { var on = x[2] ? true : !!src[x[0]]; return '<label style="display:flex;gap:8px;align-items:center;margin:5px 0;font-size:13px"><input type="checkbox" data-src="' + x[0] + '"' + (on ? ' checked' : '') + (x[2] ? ' disabled' : '') + '> ' + x[1] + (x[2] ? ' <span class="chip g">always</span>' : '') + '</label>'; }).join('') +
+      '<h3 style="margin:16px 0 6px;font-size:14px">Awards <span class="mu" style="font-weight:400;font-size:12px">· untick to skip, type a new name to rename (e.g. a sponsor name)</span></h3><div class="tw" style="max-height:none"><table><tr><th></th><th>Award</th><th>Name shown</th><th>Needs</th></tr>' +
+      AW_ALL.map(function (a) { var dis = a[2] && !src[a[2]]; var lab = ((c.awards || {})[a[0]] || {}).label || ''; return '<tr style="' + (dis ? 'opacity:.45' : '') + '"><td><input type="checkbox" data-aw="' + esc(a[0]) + '"' + (awOn(a) ? ' checked' : '') + (dis ? ' disabled' : '') + '></td><td><b style="font-size:13px">' + esc(a[0]) + '</b> <span class="mu" style="font-size:11px">' + a[1] + '</span></td><td><input type="text" data-al="' + esc(a[0]) + '" value="' + esc(lab) + '" placeholder="' + esc(a[0] === 'Russet Cap XI' ? 'Team of the Tournament' : a[0]) + '" style="width:100%;min-width:140px"' + (dis ? ' disabled' : '') + '></td><td class="mu" style="font-size:11px">' + (a[2] ? (SRC.filter(function (s) { return s[0] === a[2]; })[0][1].split(' (')[0].split(' —')[0]) : 'CricHeroes / XTAP') + '</td></tr>'; }).join('') + '</table></div>' +
+      '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn pri" id="fsv">💾 Save tournament</button><button class="btn" id="fcx">Cancel</button></div><div class="err" id="fe">' + esc(TN.err) + '</div><div id="fdone"></div></div>';
+    wireType(m);
+    var keep = function () { c.name = $('fn').value; c.season = $('fs').value; c.org = $('fo').value; c.theme = $('ft').value; c.chLink = $('fc').value; if (E.isNew) c.id = $('fi').value;
+      [].forEach.call(m.querySelectorAll('[data-src]'), function (b) { src[b.getAttribute('data-src')] = b.checked; }); c.sources = src;
+      c.awards = c.awards || {}; [].forEach.call(m.querySelectorAll('[data-aw]'), function (b) { var n = b.getAttribute('data-aw'); c.awards[n] = { on: b.checked, label: (m.querySelector('[data-al="' + n + '"]') || {}).value || '' }; }); };
+    [].forEach.call(m.querySelectorAll('[data-src]'), function (b) { b.onchange = function () { keep(); formView(m, head); }; });
+    if (E.isNew) { var auto = function () { if (!$('fi').dataset.touched) $('fi').value = slug($('fn').value + ($('fs').value ? '-s' + $('fs').value : '')); }; $('fn').oninput = auto; $('fs').oninput = auto; $('fi').oninput = function () { $('fi').dataset.touched = 1; }; }
+    $('fl').onchange = function () { var f = $('fl').files[0]; if (!f) return; var im = new Image(); im.onload = function () { var k = Math.min(1, 320 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); var png = cv.toDataURL('image/png'); E.logo = png.length < 300000 ? png : cv.toDataURL('image/jpeg', .85); $('flp').src = E.logo; $('flp').style.display = ''; URL.revokeObjectURL(im.src); }; im.src = URL.createObjectURL(f); };
+    $('fcx').onclick = function () { TN.edit = null; TN.err = ''; otherView(m); };
+    $('fsv').onclick = function () {
+      keep(); TN.err = '';
+      var id = slug(c.id || (c.name + (c.season ? '-s' + c.season : '')));
+      if (!c.name.trim()) { $('fe').textContent = 'Give the tournament a name.'; return; }
+      if (!/cricheroes\.com\/tournament\/\d+/i.test(c.chLink)) { $('fe').textContent = 'Paste the CricHeroes tournament link (it has /tournament/ and a number).'; return; }
+      if (!id || id === 'knpl' || id.length < 2) { $('fe').textContent = 'Choose a tournament ID (letters, numbers and dashes).'; return; }
+      if (E.isNew && TN.list.some(function (x) { return x.id === id; })) { $('fe').textContent = 'That tournament ID is already used. Change it.'; return; }
+      c.id = id; $('fsv').disabled = true; $('fe').textContent = 'Saving…';
+      var body = { cfg: c }; if (E.logo) body.logo = E.logo;
+      eng('/admin/tcfg', id, body).then(function (r) {
+        $('fsv').disabled = false;
+        if (!r.ok) { $('fe').textContent = r.error || 'Could not save'; return; }
+        $('fe').textContent = ''; E.isNew = false; TN.list = TN.list.filter(function (x) { return x.id !== id; }); TN.list.unshift({ id: id, name: r.name, season: r.season, org: r.org });
+        $('fdone').innerHTML = '<div class="note" style="border-color:#1c6b47">✅ Saved. ' + r.awards.length + ' awards switched on.</div>' + tnLinks(id, r.name + (r.season ? ' S' + r.season : ''));
+      });
+    };
+  }
   function launchView(m) {
+    if (LTYPE === 'other') return otherView(m);
     if (!LC) { m.innerHTML = '<p class="mu">Loading…</p>'; return; }
     var apps = [['fixture', '🪜 Fixture Centre', 'https://knplseason7.github.io/knpl7-fixture/#/admin', 'Dynamic Ladder: groups, rounds, fixtures and results. Its own committee login and the CricHeroes link in its Settings stay as they are; results come from the relay.'], ['dreamxi', '🎯 KNPL Dream XI', '../paw-picks/', 'Fans build an XI per match; points from the CricHeroes match MVP list (Captain 2x).'], ['flexcard', '🪪 KNPL FlexCards', '../awards/', 'Award cards from CricHeroes stats. Shows the tournament link when live.'], ['podium', '🏆 KNPL Awards Podium', 'https://sobhapremierleague2020-prog.github.io/tenvox-live/podium.html', 'TENVOX Award Engine: match and season awards from CricHeroes MVP + umpire taps (TENVOX XTAP); two-person check, then publish to FlexCards.'], ['food', '🍽️ KNPL Food Arrangements', '../team/food/admin.html', 'Breakfast, lunch and tea per team, timed by who plays when and where; serving counter codes.'], ['thumbs', '🖼️ KNPL Match Thumbnails', 'https://knplseason7.github.io/knpl7-fixture/#/yt', 'YouTube thumbnails for each scheduled match (teams, logos, ground, time) for the streamers.']];
-    m.innerHTML = '<h2>Launch Control</h2><div class="note">Use this before the tournament (11–14 Feb 2027). Step 1: save the CricHeroes tournament link. Step 2: start the <b>TENVOX Relay</b> on the tournament page and test it here. Step 3: launch each app.</div>' +
+    m.innerHTML = '<h2>Launch Control</h2>' + typeBar() + '<div class="note">Use this before the tournament (11–14 Feb 2027). Step 1: save the CricHeroes tournament link. Step 2: start the <b>TENVOX Relay</b> on the tournament page and test it here. Step 3: launch each app.</div>' +
       '<div class="card"><b>1 · CricHeroes tournament link</b><div class="mu" style="margin:4px 0 8px">Example: https://cricheroes.com/tournament/2236309/united-cousins-cricket-fest-season-2</div><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="tu" style="flex:1;min-width:240px" placeholder="https://cricheroes.com/tournament/…" value="' + esc(LC.tournament.url) + '"><button class="btn pri" id="ts">Save link</button></div><div class="err" id="te"></div>' + (LC.tournament.id ? '<div class="mu">Saved: tournament id <b>' + LC.tournament.id + '</b></div>' : '<div class="mu">No tournament link saved yet.</div>') + '</div>' +
       '<div class="card"><b>2 · TENVOX Relay</b><div class="mu" style="margin:4px 0 8px">The relay runs in a browser tab on the CricHeroes tournament page (TENVOX Relay bookmark) and publishes the feed every 30 seconds.</div><label class="mu">Feed address</label><input type="text" id="rf" style="width:100%;margin:4px 0 8px" value="' + esc(LC.relay.feed) + '"><label class="mu">Relay page</label><input type="text" id="rp" style="width:100%;margin:4px 0 8px" value="' + esc(LC.relay.page) + '"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="rs">Save relay</button><button class="btn pri" id="rt">Test the relay now</button><a class="btn" target="_blank" href="' + esc((LC.relay.page || '').replace(/\/?$/, '/') + 'start.html') + '">Relay setup page ↗</a></div><div class="err" id="re"></div><div id="rr"></div></div>' +
       '<div class="card"><b>3 · Launch</b><div class="tw" style="max-height:none"><table><tr><th>App</th><th>Status</th><th></th></tr>' + apps.map(function (a) { var st = LC.apps[a[0]] || {}; return '<tr><td><b>' + a[1] + '</b><div class="mu" style="font-size:12px;max-width:520px">' + a[3] + '</div></td><td>' + (st.live ? '<span class="chip g">LIVE since ' + ist(st.at) + '</span>' : '<span class="chip y">DEMO</span>') + '</td><td style="text-align:right;white-space:nowrap"><a class="btn sm" target="_blank" href="' + a[2] + '">Open ↗</a> ' + (st.live ? '<button class="btn sm red" data-l="' + a[0] + '" data-v="0">Back to demo</button>' : '<button class="btn sm pri" data-l="' + a[0] + '" data-v="1">🚀 Launch</button>') + '</td></tr>'; }).join('') + '</table></div><div class="err" id="le"></div></div>' +
       shareCard() +
       '<div class="note">What launch does today: it records the live switch, shares the tournament link and relay with each app, and the FlexCard page shows the tournament link. Live scoring and fixture results from the relay are connected app by app next.</div>';
+    wireType(m);
     var save = function (b, ok) { post('/launch/set', b).then(function (r) { if (!r.ok) { $(ok).textContent = r.error; return; } LC = r.cfg; draw(); }); };
     $('ts').onclick = function () { save({ tournamentUrl: $('tu').value }, 'te'); };
     $('rs').onclick = function () { save({ relayFeed: $('rf').value, relayPage: $('rp').value }, 're'); };
