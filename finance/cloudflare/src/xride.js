@@ -244,7 +244,8 @@ export function xrideAdmin(D, fn, b) {
   }
   if (fn === 'aXList') {
     const P = people(D);
-    return { settings: s, people: Object.keys(P).length, plans: allPlans(D).map((x) => Object.assign({ day: DAYS[x.d] }, pub(P[x.id]) || { id: x.id }, { ph: P[x.id] ? P[x.id].ph : '', mode: x.v.mode, g: x.v.g, time: x.v.time, from: x.v.from ? x.v.from.lb : '', seats: x.v.mode === 'car' ? x.v.seats : x.v.mode === 'bike' ? 1 : '', riders: (x.v.riders || []).length, with: x.v.with || '', reached: x.v.rch ? new Date(x.v.rch.at + 330 * 60000).toISOString().slice(11, 16) : '' })), stats: stats(D) };
+    const missing = Object.keys(XSQ).filter((id) => !P[id]).map((id) => ({ id, name: XSQ[id][0], team: XSQ[id][1] }));
+    return { settings: s, people: Object.keys(P).length, squad: Object.keys(XSQ).length, squadIn: Object.keys(XSQ).length - missing.length, missing, plans: allPlans(D).map((x) => Object.assign({ day: DAYS[x.d] }, pub(P[x.id]) || { id: x.id }, { ph: P[x.id] ? P[x.id].ph : '', mode: x.v.mode, g: x.v.g, time: x.v.time, from: x.v.from ? x.v.from.lb : '', seats: x.v.mode === 'car' ? x.v.seats : x.v.mode === 'bike' ? 1 : '', riders: (x.v.riders || []).length, with: x.v.with || '', reached: x.v.rch ? new Date(x.v.rch.at + 330 * 60000).toISOString().slice(11, 16) : '' })), stats: stats(D) };
   }
   throw err('Bad request.');
 }
