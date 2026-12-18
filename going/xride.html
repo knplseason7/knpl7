@@ -148,9 +148,9 @@ label.f input,label.f select,label.f textarea{display:block;width:100%;margin-to
 <body>
 <div class="wrap">
   <div class="hd"><div><div class="logo">X<span>RIDE</span></div><div class="sub">Green Traveller · KNPL-7 · by TENVOX</div></div><img class="k" src="../auction/lg/knpl.webp" alt="KNPL"></div>
-  <div id="ann"></div>
+  <div id="adminBar"></div><div id="ann"></div>
   <div id="main"><p class="small" style="text-align:center;margin-top:40px">Loading…</p></div>
-  <div class="foot"><b>TENVOX XRIDE</b><br>Ride together. Reach together. · KNPL Season 7 · 11–14 Feb 2027</div>
+  <div class="foot"><b>TENVOX XRIDE</b><br>Ride together. Reach together. · KNPL Season 7 · 11–14 Feb 2027<br><button id="cLink" style="margin-top:10px;font-size:11.5px;color:#5f7394;text-decoration:underline">🛠 Committee panel</button></div>
 </div>
 <nav class="tabs" id="tabs" hidden><button data-t="trip" class="on"><i>🚗</i>My trip</button><button data-t="board"><i>🗺️</i>Rides board</button><button data-t="green"><i>🌱</i>Green board</button></nav>
 <div class="shade" id="shade"></div><div class="sheet" id="sheet"></div>
@@ -476,12 +476,12 @@ async function greenView() {
 }
 
 /* ---------- committee: ?admin (Auction Pass admin code) – announcement, ground pins, full list ---------- */
-if (/[?&]admin\b/.test(location.search)) {
-  document.addEventListener('DOMContentLoaded', () => {});
+{
   window.adminPanel = async function () {
     const code = prompt('Committee code (Auction Pass admin):'); if (!code) return;
     const call = (b) => api(Object.assign({ admin: code }, b));
     let d; try { d = await call({ fn: 'aXList' }); } catch (e) { return alert(e.message); }
+    $('tabs').hidden = true; $('adminBar').innerHTML = '';
     const gp = d.settings.g || [];
     $('main').innerHTML = `<div class="card"><h2>📣 Announcement</h2><label class="f"><input id="an" maxlength="240" value="${esc(d.settings.ann || '')}" placeholder="e.g. FISAT parking at Gate 2"></label><button class="btn" id="anS">Save announcement</button></div>
       <div class="card"><h2>📍 Ground pins (for auto check-in)</h2>${GN.map((n, i) => `<p class="small" style="margin-top:8px"><b>${n}:</b> ${gp[i] ? gp[i].lat + ', ' + gp[i].lng : 'not set'}</p><div class="row"><input id="g${i}" placeholder="lat, lng (paste from Google Maps)" style="flex:1;padding:10px;border-radius:10px;background:#081322;border:1px solid var(--line);color:#fff"><button class="btn sm" data-gs="${i}">Save</button><button class="btn sec sm" data-gh="${i}">📍 Here</button></div>`).join('')}</div>
@@ -494,6 +494,8 @@ if (/[?&]admin\b/.test(location.search)) {
     $('csv').onclick = () => { const H = ['day', 'name', 'id', 'team', 'ph', 'mode', 'g', 'time', 'from', 'seats', 'riders', 'with', 'reached']; const rows = [H.join(',')].concat(d.plans.map((x) => H.map((k) => '"' + String(k === 'g' ? GN[x.g] : x[k] == null ? '' : x[k]).replace(/"/g, '""') + '"').join(','))); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.join('\n')], { type: 'text/csv' })); a.download = 'XRIDE plans.csv'; a.click(); };
   };
 }
-boot().then(() => { if (window.adminPanel) { $('tabs').hidden = true; $('main').insertAdjacentHTML('afterbegin', '<button class="btn gold" id="adm">🛠 Open committee panel</button>'); $('adm').onclick = window.adminPanel; } });
+$('cLink').onclick = () => { stopWatch(); window.scrollTo(0, 0); window.adminPanel(); };
+if (/[?&]admin/i.test(location.search)) { $('adminBar').innerHTML = '<button class="btn gold" id="adm" style="margin:0 0 12px">🛠 Open committee panel</button>'; $('adm').onclick = () => window.adminPanel(); }
+boot();
 </script>
 </body></html>
