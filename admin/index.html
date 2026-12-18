@@ -229,6 +229,34 @@ select,input[type=datetime-local]{background:#0b1220;color:var(--tx);border:1px 
   var LC = null, RT = null;
   function loadLaunch() { return fetch(API + '/launch?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) { if (j.ok) LC = j.cfg; }).catch(function () {}); }
   function age(t) { var s = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 1000)); return s < 90 ? s + ' sec ago' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 172800 ? Math.round(s / 3600) + ' hours ago' : Math.round(s / 86400) + ' days ago'; }
+  /* sharable links per app: who each link is for, with Copy and WhatsApp buttons */
+  var KB = 'https://knplseason7.github.io/knpl7/', FX = 'https://knplseason7.github.io/knpl7-fixture/', TV = 'https://sobhapremierleague2020-prog.github.io/tenvox-live/';
+  var SHARE = [
+    ['🪜 Fixture Centre', [['Admin: generate fixtures', 'Committee', FX + '#/admin', 'KNPL-7 Fixture Centre (committee admin): generate the next round fixtures']]],
+    ['🎯 KNPL Dream XI', [['Join the contest', 'Everyone', KB + 'paw-picks/', 'Play KNPL Dream XI: pick your XI, back your Captain and win!']]],
+    ['🪪 KNPL FlexCards', [['Award cards for players', 'Players', KB + 'awards/', 'KNPL-7 FlexCards: open your award card, take a selfie poster and share']]],
+    ['🏆 KNPL Awards Podium', [['Admin: verify and publish awards', 'Award admins (two people)', TV + 'podium.html', 'KNPL-7 Awards Podium: check the awards, then a second person publishes'], ['Umpires: TENVOX XTAP data entry', 'Umpires', TV + 'xtap.html', 'TENVOX XTAP for KNPL-7 umpires: sign in with your 6-digit code, tap field events, keeper and fair play']]],
+    ['🍽️ KNPL Food Arrangements', [['Admin: food plan', 'Food committee', KB + 'team/food/admin.html', 'KNPL-7 Food Arrangements admin'], ['Food counter manager', 'Counter in-charge', KB + 'team/food/counter.html', 'KNPL-7 food counter: check codes and mark meals served']]],
+    ['🖼️ KNPL Match Thumbnails', [['Admin: match details and sponsors', 'Committee', FX + '#/admin', 'KNPL-7 thumbnails admin (Fixture Centre): check match details and sponsors'], ['Broadcasters: select match, download thumbnail', 'Broadcasters', FX + '#/yt', 'KNPL-7 YouTube thumbnails: choose the ground, pick the match and download']]]
+  ];
+  function shareCard() {
+    return '<div class="card"><b>4 · Sharable links</b><div class="mu" style="margin:4px 0 10px">Copy a link or send it on WhatsApp to the right people. Admin links still ask for their own codes.</div>' +
+      SHARE.map(function (g, gi) {
+        return '<div style="margin:12px 0 4px;font-weight:800">' + g[0] + '</div>' + g[1].map(function (l, li) {
+          var id = 'sh' + gi + '_' + li;
+          return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px">' +
+            '<div style="flex:1;min-width:220px"><b style="font-size:13px">' + l[0] + '</b> <span class="chip">' + l[1] + '</span><div class="mu" style="font-size:12px;word-break:break-all"><a href="' + l[2] + '" target="_blank" rel="noopener">' + l[2] + '</a></div></div>' +
+            '<button class="btn sm" data-copy="' + esc(l[2]) + '" id="' + id + '">📋 Copy</button>' +
+            '<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(l[3] + '\n' + l[2]) + '">💬 WhatsApp</a></div>';
+        }).join('');
+      }).join('') + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-copy]'); if (!b) return;
+    var t = b.getAttribute('data-copy'), done = function () { var o = b.textContent; b.textContent = '✓ Copied'; setTimeout(function () { b.textContent = o; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { prompt('Copy this link:', t); });
+    else prompt('Copy this link:', t);
+  });
   function launchView(m) {
     if (!LC) { m.innerHTML = '<p class="mu">Loading…</p>'; return; }
     var apps = [['fixture', '🪜 Fixture Centre', 'https://knplseason7.github.io/knpl7-fixture/#/admin', 'Dynamic Ladder: groups, rounds, fixtures and results. Its own committee login and the CricHeroes link in its Settings stay as they are; results come from the relay.'], ['dreamxi', '🎯 KNPL Dream XI', '../paw-picks/', 'Fans build an XI per match; points from the CricHeroes match MVP list (Captain 2x).'], ['flexcard', '🪪 KNPL FlexCards', '../awards/', 'Award cards from CricHeroes stats. Shows the tournament link when live.'], ['podium', '🏆 KNPL Awards Podium', 'https://sobhapremierleague2020-prog.github.io/tenvox-live/podium.html', 'TENVOX Award Engine: match and season awards from CricHeroes MVP + umpire taps (TENVOX XTAP); two-person check, then publish to FlexCards.'], ['food', '🍽️ KNPL Food Arrangements', '../team/food/admin.html', 'Breakfast, lunch and tea per team, timed by who plays when and where; serving counter codes.'], ['thumbs', '🖼️ KNPL Match Thumbnails', 'https://knplseason7.github.io/knpl7-fixture/#/yt', 'YouTube thumbnails for each scheduled match (teams, logos, ground, time) for the streamers.']];
@@ -236,6 +264,7 @@ select,input[type=datetime-local]{background:#0b1220;color:var(--tx);border:1px 
       '<div class="card"><b>1 · CricHeroes tournament link</b><div class="mu" style="margin:4px 0 8px">Example: https://cricheroes.com/tournament/2236309/united-cousins-cricket-fest-season-2</div><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="tu" style="flex:1;min-width:240px" placeholder="https://cricheroes.com/tournament/…" value="' + esc(LC.tournament.url) + '"><button class="btn pri" id="ts">Save link</button></div><div class="err" id="te"></div>' + (LC.tournament.id ? '<div class="mu">Saved: tournament id <b>' + LC.tournament.id + '</b></div>' : '<div class="mu">No tournament link saved yet.</div>') + '</div>' +
       '<div class="card"><b>2 · TENVOX Relay</b><div class="mu" style="margin:4px 0 8px">The relay runs in a browser tab on the CricHeroes tournament page (TENVOX Relay bookmark) and publishes the feed every 30 seconds.</div><label class="mu">Feed address</label><input type="text" id="rf" style="width:100%;margin:4px 0 8px" value="' + esc(LC.relay.feed) + '"><label class="mu">Relay page</label><input type="text" id="rp" style="width:100%;margin:4px 0 8px" value="' + esc(LC.relay.page) + '"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="rs">Save relay</button><button class="btn pri" id="rt">Test the relay now</button><a class="btn" target="_blank" href="' + esc((LC.relay.page || '').replace(/\/?$/, '/') + 'start.html') + '">Relay setup page ↗</a></div><div class="err" id="re"></div><div id="rr"></div></div>' +
       '<div class="card"><b>3 · Launch</b><div class="tw" style="max-height:none"><table><tr><th>App</th><th>Status</th><th></th></tr>' + apps.map(function (a) { var st = LC.apps[a[0]] || {}; return '<tr><td><b>' + a[1] + '</b><div class="mu" style="font-size:12px;max-width:520px">' + a[3] + '</div></td><td>' + (st.live ? '<span class="chip g">LIVE since ' + ist(st.at) + '</span>' : '<span class="chip y">DEMO</span>') + '</td><td style="text-align:right;white-space:nowrap"><a class="btn sm" target="_blank" href="' + a[2] + '">Open ↗</a> ' + (st.live ? '<button class="btn sm red" data-l="' + a[0] + '" data-v="0">Back to demo</button>' : '<button class="btn sm pri" data-l="' + a[0] + '" data-v="1">🚀 Launch</button>') + '</td></tr>'; }).join('') + '</table></div><div class="err" id="le"></div></div>' +
+      shareCard() +
       '<div class="note">What launch does today: it records the live switch, shares the tournament link and relay with each app, and the FlexCard page shows the tournament link. Live scoring and fixture results from the relay are connected app by app next.</div>';
     var save = function (b, ok) { post('/launch/set', b).then(function (r) { if (!r.ok) { $(ok).textContent = r.error; return; } LC = r.cfg; draw(); }); };
     $('ts').onclick = function () { save({ tournamentUrl: $('tu').value }, 'te'); };
