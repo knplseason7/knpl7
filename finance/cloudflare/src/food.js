@@ -101,6 +101,15 @@ export class FoodDO extends DurableObject {
     throw userError('Too many outside calls in one request.');
   }
 
+  /* ---- public counter view (TENVOX public page): worked out at most once a minute per day, however many people look */
+  async publicFood(day) {
+    const k = String(day || 0), c = (this._pub = this._pub || {})[k];
+    if (c && Date.now() - c.at < 60000) return c.out;
+    const r = await this.run({ fn: 'publicFood', args: { day } });
+    this._pub[k] = { at: Date.now(), out: r };
+    return r;
+  }
+
   /* ---- requests */
   guard(req) { if (!this.env.ADMIN_SECRET || req.adminSecret !== this.env.ADMIN_SECRET) throw userError('Not allowed.'); }
   async run(req) {

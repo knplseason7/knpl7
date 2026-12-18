@@ -443,7 +443,26 @@ function adminReport_(a) {
 }
 function adminClearTest_(a) { var adm = auth_(a.token, 'admin'); return locked_(function () { audit_(adm, 'clear-practice', ''); var r = rows_('Serve').filter(function (x) { return Number(x.test); }).map(function (x) { return x._row; }); delRows_('Serve', r); return { cleared: r.length }; }); }
 
+/* Public view (no sign-in): which counter each team eats at, per meal of one day. Team names and counters only.
+   Before a meal's allotment is locked, the same rule (match ground / nearest / balance) gives the planned counter. */
+function publicFood_(a) {
+  var fx = fx_(), today = todayDay_(fx), ds = Object.keys(fx.dates).map(Number).sort(function (x, y) { return x - y; });
+  var day = Number(a.day) || today || ds[0] || 1, y = yes_(), cur = today === day ? currentMeal_(fx, day) : null;
+  var meals = ['B', 'L', 'T'].map(function (m) {
+    var mt = meta_(day, m), al = {};
+    if (mt) rows_('Alloc').forEach(function (r) { if (Number(r.day) === day && r.meal === m && Number(r.yes) > 0) al[r.teamId] = { g: Number(r.ground), b: r.basis }; });
+    else {
+      var res = foodAllot(fx.matches, fx.teams.map(function (t) { return { id: t.id, w: y[t.id + '|' + day + '|' + m] || 0 }; }), day, m);
+      Object.keys(res.teams).forEach(function (id) { if ((y[id + '|' + day + '|' + m] || 0) > 0) al[id] = { g: res.teams[id].ground, b: res.teams[id].basis }; });
+    }
+    return { meal: m, name: FOOD_MEALS[m].name, at: fx.dates[day] ? new Date(mealStartMs_(fx, day, m)).toISOString() : null, locked: !!mt, now: cur === m,
+      teams: fx.teams.map(function (t) { var x = al[t.id]; return { id: t.id, name: t.name, counter: x ? fx.grounds[x.g] : null, basis: x ? x.b : null }; }) };
+  });
+  return { day: day, date: fx.dates[day] || '', today: today, days: ds.map(function (d) { return { day: d, date: fx.dates[d] }; }), grounds: fx.grounds, meals: meals };
+}
+
 var HANDLERS_ = {
+  publicFood: publicFood_,
   ownerLogin: ownerLogin_, ownerState: ownerState_, ownerConsent: ownerConsent_, ownerGuests: ownerGuests_, rsvpInfo: rsvpInfo_, rsvpLogin: rsvpLogin_, rsvpMe: rsvpMe_, rsvpTap: rsvpTap_,
   counterLogin: counterLogin_, counterCheck: counterCheck_, counterServe: counterServe_, counterUndo: counterUndo_, counterRecent: counterRecent_, counterStats: counterStats_, counterBoard: counterBoard_, counterNow: counterNow_, adminLive: adminLive_,
   adminLogin: adminLogin_, adminAudit: adminAudit_, adminSummary: adminSummary_, adminOverride: adminOverride_, adminSetYes: adminSetYes_, adminBuffer: adminBuffer_, adminGenerate: adminGenerate_, adminReport: adminReport_, adminClearTest: adminClearTest_

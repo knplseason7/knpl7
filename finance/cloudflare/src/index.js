@@ -42,6 +42,12 @@ export default {
       return env.AUCTION.get(env.AUCTION.idFromName('practice'), { locationHint: 'apac' }).fetch(r2);
     }
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(env, req) });
+    // TENVOX public page: each team's food counter for a day (team names and counters only), any website may read it
+    if (req.method === 'GET' && new URL(req.url).pathname.replace(/\/+$/, '') === '/food/public') {
+      const f = env.FOOD.get(env.FOOD.idFromName('main'), { locationHint: 'apac' });
+      const out = await f.publicFood(Number(new URL(req.url).searchParams.get('day')) || 0);
+      return new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60', 'Access-Control-Allow-Origin': '*' } });
+    }
     if (req.method === 'GET') return reply(env, req, { ok: true, result: { service: 'KNPL-7 Finance Desk', version: FinCore.VERSION, backend: 'cloudflare' } });
     if (req.method !== 'POST') return reply(env, req, { ok: false, error: 'Bad request.' }, 405);
     let text; try { text = await req.text(); } catch (e) { return reply(env, req, { ok: false, error: 'Bad request.' }, 400); }
