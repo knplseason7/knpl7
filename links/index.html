@@ -1,220 +1,46 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KNPL-7 · All Links in One Place</title>
-<meta name="description" content="Every KNPL Season 7 page in one place: public pages, team pages and committee pages, with what each is for and how to open it.">
-<meta property="og:title" content="KNPL-7 · All Links in One Place">
-<meta property="og:description" content="Public · Team · Committee. Tap the page you need. Each card says who it is for and how to open it.">
+<title>KNPL-7 · Links</title>
+<meta name="description" content="KNPL Season 7 pages in one place: what each page is for, who uses it and how to open it.">
+<meta property="og:title" content="KNPL-7 · All Links">
+<meta property="og:description" content="Tap the page you need. Each card says what it is for, who uses it and how to open it.">
 <meta property="og:image" content="https://knplseason7.github.io/knpl7/bidcast/knpl-logo.png">
+
 <meta name="theme-color" content="#071226">
 <link rel="icon" href="../bidcast/knpl-logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Poppins:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@500;600&display=swap">
-<style>
-:root{--bg:#071226;--card:#0d1b36;--line:rgba(255,255,255,.11);--tx:#eef2fa;--mu:#a6b2c9;--gold:#e9b949;--gold2:#f6d37a;
-  --pub:#4cc38a;--team:#e9b949;--adm:#6aa8ff;--soon:#b48cff}
-html{background:#071226}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:radial-gradient(1100px 600px at 50% -12%,#1b3466 0,var(--bg) 62%) fixed;color:var(--tx);font:400 14.5px/1.45 Poppins,system-ui,sans-serif;min-height:100vh}
-.ml{font-family:"Noto Sans Malayalam",Poppins,sans-serif}
-.wrap{max-width:1120px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px 40px}
-header{display:flex;align-items:center;gap:12px}
-header img{width:48px;height:48px;border-radius:50%;background:#fff;padding:2px;box-shadow:0 0 0 2px var(--gold)}
-header h1{font:700 clamp(19px,3.6vw,28px)/1.1 Lora,serif}header h1 span{color:var(--gold)}
-header p{color:var(--mu);font-size:12.5px}
-.intro{margin:12px 0 10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);font-size:13.5px}
-.intro b{color:var(--gold2)}.intro .ml{display:block;color:var(--mu);font-size:12.5px;margin-top:3px}
-.bar{position:sticky;top:0;z-index:5;padding:8px 0;background:linear-gradient(var(--bg) 75%,transparent)}
-.bar input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#0a1730;color:var(--tx);font:inherit;outline:none}
-.bar input:focus{border-color:var(--gold)}
-.tabs{display:flex;gap:7px;margin-top:8px;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;border:1px solid var(--line);background:#0b1834;color:var(--tx);font:600 12.5px Poppins;padding:7px 12px;border-radius:999px;cursor:pointer}
-.tabs button.on{background:var(--gold);color:#1a1300;border-color:var(--gold)}
-.tabs i{font-style:normal;display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
-section{margin-top:18px}
-.gh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:6px;border-bottom:2px solid var(--c)}
-.gh h2{font:700 19px Lora,serif;color:var(--c)}.gh span{color:var(--mu);font-size:12.5px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:10px}
-.card{position:relative;display:flex;flex-direction:column;gap:6px;padding:13px 14px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
-a.card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.35)}
-.top{display:flex;align-items:center;gap:10px}
-.ic{font-size:24px;width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.06)}
-.top b{font-size:15px;line-height:1.2;flex:1}
-.st{font:700 10px Poppins;letter-spacing:.06em;padding:3px 7px;border-radius:999px;white-space:nowrap}
-.st.live{background:rgba(76,195,138,.16);color:#7fe0ae}.st.soon{background:rgba(180,140,255,.16);color:#cdb4ff}
-.what{font-size:13px;color:#dbe3f2}.what .ml{display:block;color:var(--mu);font-size:12.3px}
-.meta{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:12.3px;margin-top:2px}
-.meta dt{color:var(--mu)}.meta dd{color:#eef2fa}
-.key{display:flex;gap:8px;align-items:flex-start;margin-top:4px;padding:7px 9px;border-radius:10px;background:rgba(233,185,73,.08);border:1px dashed rgba(233,185,73,.35);font-size:12.3px}
-.key.free{background:rgba(76,195,138,.07);border-color:rgba(76,195,138,.35)}
-.key code{font:700 12.5px ui-monospace,Menlo,monospace;color:var(--gold2);background:rgba(0,0,0,.25);padding:1px 5px;border-radius:5px}
-.go{margin-top:auto;padding-top:4px;font:600 12.5px Poppins;color:var(--c)}
-.nolink .go{color:var(--mu)}
-.codes{margin-top:10px;overflow-x:auto;border:1px solid var(--line);border-radius:14px}
-table{width:100%;border-collapse:collapse;font-size:12.8px;min-width:640px}
-th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font:600 11.5px Poppins;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;background:rgba(255,255,255,.03)}
-td code{font:700 12.5px ui-monospace,Menlo,monospace;color:var(--gold2)}
-.help{margin-top:18px;padding:14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:13px}
-.help a{color:var(--gold2)}
-.closed{margin-top:14px;color:var(--mu);font-size:12px;text-align:center}
-.empty{display:none;color:var(--mu);text-align:center;padding:30px 0}
-.rec{display:none;margin-top:6px;padding:8px 10px;border-radius:10px;font-size:12.3px;line-height:1.45;background:rgba(255,255,255,.05);border:1px solid var(--line)}.review .rec{display:block}
-.rec b{display:block;font-size:12px;margin-bottom:2px}.rec.r-keep{border-color:rgba(76,195,138,.5)}.rec.r-keep b{color:#7fe0ae}.rec.r-hide{border-color:rgba(106,168,255,.5)}.rec.r-hide b{color:#9cc4ff}.rec.r-stop{border-color:rgba(239,107,107,.55)}.rec.r-stop b{color:#ff9b9b}.rec.r-later{border-color:rgba(233,185,73,.55)}.rec.r-later b{color:var(--gold2)}
-.rv{display:none;gap:6px;margin-top:6px}.review .rv{display:flex}
-.rv button{flex:1;border:1px solid var(--line);background:#0a1730;color:var(--tx);font:600 12px Poppins;padding:6px 0;border-radius:9px;cursor:pointer}
-.rv button.on[data-d=keep]{background:#1f7a4d;border-color:#4cc38a}.rv button.on[data-d=stop]{background:#8a2a2a;border-color:#ef6b6b}.rv button.on[data-d=hide]{background:#1f4f8a;border-color:#6aa8ff}.rv button.on[data-d=later]{background:#5a4a14;border-color:var(--gold)}
-.card.d-stop{opacity:.55}.card.d-hide{opacity:.75}
-.rbar{display:none;position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9;gap:10px;align-items:center;padding:9px 12px;border-radius:14px;background:#0b1834;border:1px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:12.5px;white-space:nowrap}
-.review .rbar{display:flex}.rbar button{border:0;background:var(--gold);color:#1a1300;font:700 12px Poppins;padding:7px 11px;border-radius:9px;cursor:pointer}
-.rtoggle{display:block;margin:10px auto 0;background:none;border:1px dashed var(--line);color:var(--mu);font:500 12px Poppins;padding:6px 12px;border-radius:9px;cursor:pointer}
-@media (max-width:520px){.grid{grid-template-columns:1fr}.wrap{padding-left:10px;padding-right:10px}}
-</style></head>
+<link rel="stylesheet" href="links.css?v=1">
+</head>
 <body><div class="wrap">
-<header><img src="../bidcast/knpl-logo.png" alt="KNPL"><div><h1>KNPL-7 · <span>All Links</span></h1><p>Kerala Namboodiris Premier League · Season 7 · 11–14 Feb 2027, Angamaly</p></div></header>
+<header><img src="../bidcast/knpl-logo.png" alt="KNPL"><div><h1 id="h1">KNPL-7 · <span>Links</span></h1><p id="sub">Kerala Namboodiris Premier League · Season 7 · 11–14 Feb 2027, Angamaly</p></div></header>
+<nav class="views" id="views"></nav>
 
-<div class="intro">One page for every KNPL-7 link. Find your page by <b>colour</b>: <b style="color:var(--pub)">green = everyone</b>, <b style="color:var(--team)">gold = team owners &amp; players</b>, <b style="color:var(--adm)">blue = committee</b>. Each card says what the page is for, who uses it and how to open it.
-<span class="ml">എല്ലാ KNPL-7 links-ഉം ഇവിടെ ഒരിടത്ത്. പച്ച = എല്ലാവർക്കും, മഞ്ഞ = Team owners &amp; players, നീല = Committee. ഓരോ card-ലും page എന്തിനാണ്, ആർക്കാണ്, എങ്ങനെ തുറക്കാം എന്ന് കാണാം.</span></div>
+<div class="intro">Tap the page you need. Each card says <b>what the page is for</b>, <b>who uses it</b> and <b>how to open it</b>. Colours: <b style="color:var(--pub)">green = everyone</b>, <b style="color:var(--team)">gold = teams</b>, <b style="color:var(--adm)">blue = committee</b>.
+<span class="ml">ആവശ്യമുള്ള page-ൽ tap ചെയ്യുക. ഓരോ card-ലും page എന്തിനാണ്, ആർക്കാണ്, എങ്ങനെ തുറക്കാം എന്ന് കാണാം.</span></div>
 
-<div class="bar"><input id="q" type="search" placeholder="Search: sponsor, jersey, food, code, scores…" autocomplete="off">
-<div class="tabs" id="tabs"><button data-g="" class="on">All</button><button data-g="pub"><i style="background:var(--pub)"></i>Public</button><button data-g="team"><i style="background:var(--team)"></i>Team</button><button data-g="adm"><i style="background:var(--adm)"></i>Committee</button><button data-g="codes">🔑 Find my code</button></div></div>
+<div class="abar" id="abar">
+  <h3>✏️ Arrange pages</h3>
+  <p>For each page, tap where it should show: 🌍 Public, 🛡️ Committee, 🔑 Admin (one, two, all three or none). Nothing changes for others until you tap <b>Save &amp; publish</b> (Admin Desk code).</p>
+  <div class="row" id="afilt"><button data-f="">All<i></i></button><button data-f="pub">🌍 Public<i></i></button><button data-f="com">🛡️ Committee<i></i></button><button data-f="adm">🔑 Admin<i></i></button><button data-f="none">Not shown<i></i></button></div>
+  <div class="row" style="margin-top:8px"><span id="acount"></span><button id="arec">Start from suggestions</button><button id="areset">Clear all marks</button><button id="aundo">Undo my changes</button><button id="asave" class="pri">Save &amp; publish</button><button id="adone">Done</button></div>
+  <div id="saved" style="margin-top:6px"></div>
+</div>
 
+<div class="bar"><input id="q" type="search" placeholder="Search: sponsor, jersey, food, code, scores…" autocomplete="off"></div>
 <div id="list"></div>
-<p class="empty" id="empty">Nothing matches. Try another word, or call Krishnadas · 99862 18725.</p>
+<p class="empty" id="empty">Nothing here yet. Try another word, or call Krishnadas · 99862 18725.</p>
 
-<section id="codesec" data-g="codes" style="--c:var(--gold)">
+<section id="codesec" style="--c:var(--gold)">
   <div class="gh"><h2>🔑 Find my code</h2><span>Codes are never shown here. This tells you what your code looks like, where you got it and whom to ask.</span></div>
-  <p class="ml" style="color:var(--mu);font-size:12.5px;margin-top:6px">Code ഇവിടെ കാണിക്കില്ല. നിങ്ങളുടെ code എങ്ങനെ ഇരിക്കും, എവിടെ കിട്ടി, ആരോട് ചോദിക്കണം എന്ന് മാത്രം. WhatsApp-ൽ "Search" ചെയ്യാനുള്ള വാക്കും താഴെ ഉണ്ട്.</p>
+  <p class="ml" style="color:var(--mu);font-size:12.5px;margin-top:6px">Code ഇവിടെ കാണിക്കില്ല. നിങ്ങളുടെ code എങ്ങനെ ഇരിക്കും, എവിടെ കിട്ടി, ആരോട് ചോദിക്കണം എന്ന് മാത്രം. WhatsApp-ൽ search ചെയ്യാനുള്ള വാക്കും താഴെ ഉണ്ട്.</p>
   <div class="codes"><table><thead><tr><th>Code</th><th>Looks like</th><th>Who has it</th><th>Search WhatsApp for</th><th>Lost it? Ask</th></tr></thead><tbody id="ctab"></tbody></table></div>
 </section>
 
-<div class="help"><b>Still confused?</b> Open <b>Samshayappetti</b> above and ask Thuppan, or call: Admin &amp; sponsorship – Krishnadas M N <a href="tel:+919986218725">99862 18725</a> · Team fees – Unnikrishnan S <a href="tel:+919961255542">99612 55542</a> · Jersey – Ivish Kumar <a href="tel:+919846654562">98466 54562</a>.</div>
-<div class="rbar" id="rbar"><span id="rcount"></span><button id="racc" style="background:#1d2c4d;color:#fff">Accept all recommendations</button><button id="rcopy">Copy my decisions</button><button id="rexit" style="background:#1d2c4d;color:#fff">Done</button></div>
-<button class="rtoggle" id="rtoggle">🗂️ Review mode – recommendations, and mark each page Keep / Take off / Stop</button>
-<p class="closed">Player registration, Team Draft and the Mega Auction are complete, so their pages are not listed here.</p>
+<div class="help"><b>Still confused?</b> Call: Admin &amp; sponsorship – Krishnadas M N <a href="tel:+919986218725">99862 18725</a> · Team fees – Unnikrishnan S <a href="tel:+919961255542">99612 55542</a> · Jersey – Ivish Kumar <a href="tel:+919846654562">98466 54562</a>.</div>
+<button class="arrb" id="arrb">✏️ Arrange pages (admin)</button>
+<p class="closed">Player registration, Team Draft and the Mega Auction are complete, so their pages are not listed.</p>
 </div>
-
-<script>
-(function () {
-  var FX = 'https://knplseason7.github.io/knpl7-fixture/', K = 'https://knplseason7.github.io/knpl7/', CD = 'https://knplseason7.github.io/knpl7-cover-drive/', TX = 'https://sobhapremierleague2020-prog.github.io/tenvox-live/';
-  /* g: group · st: live/soon · ic · t: name · w/wm: what (English / Malayalam) · who · key: how to open (free = no code) · u: link (empty = link comes from the owner) · s: extra search words */
-  var P = [
-    /* ---------- PUBLIC ---------- */
-    {g:'pub', st:'live', ic:'🤝', t:'Sponsor KNPL-7 · Sponsorship', u:CD, w:'The one sponsorship link, with three choices: I’m a player (get your team link to share), I’d like to sponsor (choose and pay to ONE), and Team progress · Caution deposit (every team’s progress, owners pay the deposit, players find open sponsorships).', wm:'Sponsorship-നുള്ള ഒറ്റ link: Player – team link; Sponsor – തിരഞ്ഞെടുത്ത് ONE-ലേക്ക് pay; Team progress – എല്ലാ team-ന്റെയും നില, Owner-ന് caution deposit.', who:'Sponsors, all players, team owners', key:'No code for sponsors. Players and owners: last 4 digits of their registered WhatsApp number. Owners need the Team Desk code once for the deposit.', ck:'td', s:'sponsor sponsorship log progress caution deposit cover drive flick straight drive poster boy annadanam mithra rates brochure team link'},
-    {g:'pub', st:'soon', ic:'📺', t:'TENVOX XVIEW · Live scores', u:TX + 'xview.html', w:'Live scores, results and awards, fixtures, points table, Dream XI and food counters, all on one screen.', wm:'Live score, results, fixtures, points table – എല്ലാം ഒരു page-ൽ.', who:'Everyone', key:'No code. Goes live for the tournament, 11–14 Feb 2027.', free:1, s:'score fixture points table results match live'},
-    {g:'pub', st:'soon', ic:'🎯', t:'KNPL Dream XI', u:K + 'paw-picks/live.html', w:'Free Dream XI contest for every match. Pick your XI, choose a captain, climb the leaderboard.', wm:'ഓരോ match-നും free Dream XI contest.', who:'Everyone', key:'Your name + mobile number + a 4-digit PIN you choose the first time.', free:1, s:'contest fantasy leaderboard paw picks'},
-    {g:'pub', st:'live', ic:'💬', t:'Samshayappetti · Ask Thuppan', u:K + 'petti/', w:'Any doubt about KNPL-7 rules or arrangements? Thuppan and Shankaran answer.', wm:'KNPL-7 rules-നെ കുറിച്ച് എന്ത് സംശയവും ചോദിക്കാം.', who:'Everyone', key:'No code.', free:1, s:'rules doubt help question faq thuppan shankaran'},
-    {g:'pub', st:'live', ic:'🧾', t:'Spending Ledger', u:K + 'finance/spend/', w:'Paid money from your pocket for KNPL? Register the receipt here so the committee can settle it.', wm:'KNPL-നായി സ്വന്തം പണം ചെലവാക്കിയോ? Receipt ഇവിടെ upload ചെയ്യുക.', who:'Anyone who paid for KNPL', key:'Your name + mobile number. No code.', free:1, s:'expense bill receipt reimburse paid'},
-    {g:'pub', st:'soon', ic:'🪪', t:'KNPL FlexCards', u:K + 'awards/', w:'Award poster cards from CricHeroes stats. Scan the QR on your memento, take a selfie poster.', wm:'Award ലഭിച്ചവർക്കുള്ള poster card. Memento-യിലെ QR scan ചെയ്യുക.', who:'Award winners, fans', key:'No code. Opens with the tournament.', free:1, s:'award poster memento qr selfie'},
-    {g:'pub', st:'live', ic:'🏟️', t:'Final squads · Find your Team Card', u:K + 'auction/live.html', w:'All 16 final squads after the Mega Auction. Search your name or Reg ID to get your Team Card.', wm:'16 team-ന്റെയും final squad. പേര് / Reg ID search ചെയ്ത് Team Card എടുക്കാം.', who:'Everyone', key:'No code.', free:1, s:'squad team card auction result players reg id'},
-    {g:'pub', st:'live', ic:'🪜', t:'Fixture Centre', u:FX, w:'KNPL-7 fixtures and the Dynamic Ladder: rounds, matches, grounds and times.', wm:'KNPL-7 fixtures – rounds, matches, grounds, സമയം.', who:'Everyone', key:'No code to view.', free:1, s:'fixture schedule dynamic ladder round match ground time'},
-    {g:'pub', st:'live', ic:'🧮', t:'Dynamic Ladder simulator', u:FX + 'stage.html', w:'Try the Dynamic Ladder format: see how teams get paired round by round.', wm:'Dynamic Ladder format എങ്ങനെ എന്ന് simulate ചെയ്ത് നോക്കാം.', who:'Owners, players, fans', key:'No code.', free:1, s:'format ladder simulator pairing'},
-    {g:'pub', st:'live', ic:'🎲', t:'Pool Draw', u:FX + 'draw.html', w:'The draw that splits the 16 teams into Group A and Group B.', wm:'16 teams-നെ Group A, B ആയി തിരിക്കുന്ന draw.', who:'Everyone', key:'No code to view.', free:1, s:'draw group pool lottery'},
-    {g:'pub', st:'live', ic:'🤖', t:'Thuppan · KNPL Smart Assistant', u:K + 'thuppan/', w:'Ask Thuppan anything about KNPL in English or Malayalam.', wm:'KNPL-നെ കുറിച്ച് തുപ്പനോട് എന്തും ചോദിക്കാം.', who:'Everyone', key:'No code.', free:1, s:'assistant ai ask help thuppan'},
-    {g:'pub', st:'live', ic:'♟️', t:'Strategist Challenge', u:K + 'strategist/', w:'The Playbook quiz contest for owners, drafted players and committee members, with results.', wm:'Playbook quiz contest – results.', who:'Owners, drafted players, committee', key:'Your mobile number + the 4-digit PIN you set when you played.', free:1, s:'quiz contest playbook results'},
-    {g:'pub', st:'live', ic:'🏏', t:'Cover Drive (sponsorship)', u:CD + 'cover-drive/', w:'Category page: trophies, title prizes, SAHAYOG & FARMRISE, team jerseys, lunch and season awards. Same as choosing Cover Drive on “Sponsor KNPL-7 · Sponsorship”.', wm:'Cover Drive category page. “Sponsor KNPL-7 · Sponsorship” വഴിയും എത്താം.', who:'Sponsors', key:'No code.', free:1, s:'sponsorship category cover drive'},
-    {g:'pub', st:'live', ic:'🏏', t:'Straight Drive (sponsorship)', u:CD + 'straight-drive/', w:'Category page: Star of the Match, Game Changer, Salute, Russet Cap, match balls and officials. Same as on “Sponsor KNPL-7 · Sponsorship”.', wm:'Straight Drive category page.', who:'Sponsors', key:'No code.', free:1, s:'sponsorship category straight drive'},
-    {g:'pub', st:'live', ic:'🏏', t:'Flick (sponsorship)', u:CD + 'flick/', w:'Category page: your name on a match, a breakfast or a special season award. Same as on “Sponsor KNPL-7 · Sponsorship”.', wm:'Flick category page.', who:'Sponsors', key:'No code.', free:1, s:'sponsorship category flick'},
-    {g:'pub', st:'live', ic:'🏏', t:'Poster Boy (sponsorship)', u:CD + 'poster-boy/', w:'Category page: your brand on the auction, contests, Dream XI, FlexCard, Thuppan and the live telecast. Same as on “Sponsor KNPL-7 · Sponsorship”.', wm:'Poster Boy category page.', who:'Sponsors', key:'No code.', free:1, s:'sponsorship category poster boy'},
-    {g:'pub', st:'live', ic:'🍚', t:'Annadanam Mithra (sponsorship)', u:CD + 'annadanam-mithra/', w:'Category page: rice, dal, milk, coconut and more for every meal of KNPL-7, from ₹32. Same as on “Sponsor KNPL-7 · Sponsorship”.', wm:'Annadanam Mithra – ₹32 മുതൽ.', who:'Sponsors', key:'No code.', free:1, s:'sponsorship category annadanam food provisions'},
-    {g:'pub', st:'live', ic:'📈', t:'Live sponsorship status', u:CD + 'status.html', w:'Slots taken and open in every sponsorship category, live.', wm:'ഓരോ category-യിലും ബാക്കിയുള്ള slots live ആയി.', who:'Everyone', key:'No code.', free:1, s:'status slots open taken'},
-    {g:'pub', st:'live', ic:'📺', t:'Broadcaster Questionnaire', u:K + 'broadcaster/', w:'Form for live-broadcast vendors: quality, reliability, reach, equipment, fee. Needed only until the broadcaster is chosen.', wm:'Broadcaster-മാർക്കുള്ള form. Broadcaster തീരുമാനിക്കുന്നത് വരെ മാത്രം.', who:'Broadcast vendors', key:'No code.', free:1, s:'broadcast stream vendor form wideview'},
-    {g:'pub', st:'live', ic:'🎮', t:'KNPL Dream XI · practice', u:K + 'paw-picks/', w:'Practice version of Dream XI with demo matches, so people learn how to play before February.', wm:'February-ന് മുമ്പ് Dream XI കളിച്ച് പഠിക്കാനുള്ള practice page.', who:'Everyone', key:'No code.', free:1, s:'dream xi practice demo fantasy'},
-    /* ---------- TEAM ---------- */
-    {g:'team', st:'live', ic:'🏏', t:'Team Desk', u:K + 'team/', w:'Your franchise’s own page: pay fees and get receipts, squad, jersey link for players, sponsorship tab, Player Cards, food.', wm:'Team-ന്റെ സ്വന്തം page: fees, receipts, squad, jersey link, sponsorship, food.', who:'Team owners (and the person they trust)', key:'Team Desk code.', ck:'td', s:'owner franchise fees receipt squad payment'},
-    {g:'team', st:'live', ic:'🪪', t:'Player Card', u:K + 'team/profile/', w:'Every squad player fills his own Player Card (photo, CricHeroes ID, jersey, about you, your game).', wm:'Squad-ലെ ഓരോ player-ഉം സ്വന്തം Player Card പൂരിപ്പിക്കണം.', who:'All 224 squad players', key:'Last 4 digits of your registered WhatsApp number.', free:1, s:'profile player card photo cricheroes'},
-    {g:'team', st:'live', ic:'👕', t:'Jersey details', u:'', w:'Jersey size, sleeve, name and number to print. Each team has its own link.', wm:'Jersey size, sleeve, പേര്, നമ്പർ. Owner അയക്കുന്ന team link വഴി മാത്രം.', who:'Squad players', key:'Use the Jersey Link your owner shares from the Team Desk. Owners: Team Desk → Jersey.', free:1, s:'jersey size number sleeve'},
-    {g:'team', st:'live', ic:'🌱', t:'XRIDE · Green Traveller', u:K + 'going/xride.html', w:'Share a car or bike to the grounds on 11–14 Feb. Offer seats, join rides near you, earn Green points for your team.', wm:'Ground-ലേക്ക് car / bike share ചെയ്യാം. Green points team-ന്.', who:'Squad players & committee', key:'Your mobile number as in the KNPL registration.', free:1, s:'ride car pool bike travel ground transport'},
-    {g:'team', st:'soon', ic:'🍽️', t:'Food · tap your meals', u:'', w:'Tell us which breakfast, lunch and tea you will have on match days.', wm:'Match ദിവസങ്ങളിലെ ഭക്ഷണം tap ചെയ്ത് അറിയിക്കുക.', who:'Squad players', key:'Link comes from your owner (Team Desk) nearer the tournament.', free:1, s:'food meals breakfast lunch tea'},
-    {g:'team', st:'live', ic:'📋', t:'Player Cards · live status', u:K + 'team/profile/live/', w:'Live count of Player Cards completed by every team, so owners can follow up.', wm:'ഓരോ team-ഉം എത്ര Player Card പൂർത്തിയാക്കി എന്ന് live ആയി.', who:'Owners & committee', key:'No code.', free:1, s:'player card status count follow up'},
-    {g:'team', st:'live', ic:'🎨', t:'Jersey Approval', u:K + 'jersey/', w:'Teams submit their jersey design choices and logo for approval.', wm:'Team jersey design-ഉം logo-ഉം approval-ന് സമർപ്പിക്കാൻ.', who:'Team owners', key:'Team Desk code.', ck:'td', s:'jersey design approval logo'},
-    /* ---------- COMMITTEE ---------- */
-    {g:'adm', st:'live', ic:'🧭', t:'KNPL Admin Desk', u:K + 'admin/', w:'The all-in-one committee page: Launch Control (CricHeroes link, go live), Jersey Desk, sponsors and demo links, XRIDE panel, contests, Awards Podium, Fixture Centre, Food, Thumbnails and every tool.', wm:'Committee-ന്റെ all-in-one page. എല്ലാ tools-ഉം ഇവിടെ നിന്ന്.', who:'Core Committee (admin)', key:'Admin code.', ck:'ad', s:'launch control jersey desk fixture awards podium thumbnails all tools'},
-    {g:'adm', st:'live', ic:'📒', t:'Finance Desk', u:K + 'finance/', w:'Income approvals, expenses vs budget, bank, Team Building Allowance, statement. Food, Jersey and Spending tabs are inside.', wm:'Income, expense, budget, bank – KNPL-7 finance എല്ലാം.', who:'Finance duty holders (each has a personal code)', key:'Your personal Finance Desk access code.', ck:'fd', s:'income expense budget bank approval food jersey spending'},
-    {g:'adm', st:'live', ic:'✅', t:'Team Desk · Committee', u:K + 'team/admin/', w:'Approve franchise payments so owners can download receipts; squads, jersey details.', wm:'Franchise payments approve ചെയ്യാൻ.', who:'Team fees approver (Unnikrishnan S) & admin', key:'Committee PIN for the Team Desk.', ck:'tp', s:'approve payment receipt franchise fees'},
-    {g:'adm', st:'live', ic:'🎥', t:'Meeting Desk', u:'https://knplseason7.github.io/knpl-meeting-desk/', w:'KNPL meeting room: video meetings, minutes, attendance and polls.', wm:'KNPL meetings – video, MoM, attendance, polls.', who:'Committee & owners (when a meeting is called)', key:'Join with the meeting link that is shared for each meeting.', free:1, s:'meeting video mom minutes poll'},
-    {g:'adm', st:'soon', ic:'🏏', t:'TENVOX XTAP · Umpires', u:TX + 'xtap.html', w:'On-field award picks by umpires and officials, checked by two people before they go to FlexCards.', wm:'Umpires-ന് match awards രേഖപ്പെടുത്താൻ.', who:'Umpires & match officials', key:'Your name + mobile number.', free:1, s:'umpire award match officials'},
-    {g:'adm', st:'soon', ic:'🍛', t:'Food Counter', u:K + 'team/food/counter.html', w:'Serving counter: check each player’s meal code and mark meals served.', wm:'Food counter-ൽ meal code check ചെയ്യാൻ.', who:'Food counter managers', key:'Counter code.', ck:'fc', s:'food counter serving'},
-    {g:'adm', st:'live', ic:'👔', t:'Jersey Admin', u:K + 'jersey/admin/', w:'Committee view of jersey design submissions and approvals.', wm:'Jersey design approvals – committee.', who:'Jersey committee (Ivish Kumar) & admin', key:'Jersey admin PIN.', ck:'ja', s:'jersey approval admin'},
-    {g:'adm', st:'live', ic:'📦', t:'Jersey Production Pack', u:K + 'team/admin/jersey-pack.html', w:'All teams’ jersey details (size, sleeve, name, number) ready for the manufacturer.', wm:'Manufacturer-ന് നൽകാനുള്ള jersey details.', who:'Jersey committee & admin', key:'Team Desk committee PIN.', ck:'tp', s:'jersey production manufacturer size list'},
-    {g:'adm', st:'soon', ic:'🍲', t:'Food Committee', u:K + 'team/food/admin.html', w:'Meal plan per team by match times, counters and counter codes.', wm:'Match സമയം അനുസരിച്ച് ഓരോ team-ന്റെയും ഭക്ഷണ plan.', who:'Food Management (Vishal AN) & admin', key:'Finance Desk access code of the Food management (or Admin) profile.', ck:'fd', s:'food admin meal plan counter'},
-    {g:'adm', st:'live', ic:'⚖️', t:'Broadcaster Evaluation', u:K + 'broadcaster/compare.html', w:'Scoreboard, side-by-side comparison and award of the broadcaster. Needed only until the broadcaster is chosen.', wm:'Broadcaster താരതമ്യം – committee.', who:'Core Committee', key:'Committee access code.', ck:'bc', s:'broadcast compare evaluation award'},
-    {g:'adm', st:'soon', ic:'🪜', t:'Fixture Centre · admin', u:'https://knplseason7.github.io/knpl7-fixture/#/admin', w:'Run the Dynamic Ladder: draw, rounds, fixtures and results. Also reachable from Admin Desk → Launch.', wm:'Fixtures, rounds, results – committee.', who:'Fixture committee & admin', key:'Committee use (opened from the Admin Desk).', free:1, s:'fixture admin draw rounds results'},
-    {g:'adm', st:'soon', ic:'🏆', t:'Awards Podium', u:TX + 'podium.html', w:'Verify and publish match and season awards (TENVOX Award Engine). Also reachable from Admin Desk → Launch.', wm:'Awards verify ചെയ്ത് publish ചെയ്യാൻ.', who:'Awards committee & admin', key:'Committee use (opened from the Admin Desk).', free:1, s:'awards podium publish verify'},
-    {g:'adm', st:'soon', ic:'📡', t:'TENVOX Relay', u:TX, w:'The live data feed from CricHeroes that the scores, Dream XI, awards and fixture pages read from. Set up once in Launch Control.', wm:'CricHeroes live data feed – എല്ലാ live pages-ഉം ഇതിൽ നിന്ന്.', who:'Admin (technical)', key:'Relay token – set in Admin Desk → Launch.', free:1, s:'relay cricheroes feed live data token'},
-    {g:'adm', st:'live', ic:'🎁', t:'Sponsor demo page (branded)', u:K + 'sponsor/', w:'Shows a prospective sponsor how KNPL pages look with their name and logo. Links are made in Admin Desk → Sponsors. Not the page where sponsors pay.', wm:'Sponsor-ന്റെ logo വെച്ച് KNPL pages എങ്ങനെ കാണും എന്ന demo. പണം അടയ്ക്കാനുള്ള page അല്ല.', who:'Committee, for sponsor pitches', key:'Open the link made in Admin Desk → Sponsors.', free:1, s:'sponsor demo branded pitch preview'},
-    {g:'adm', st:'live', ic:'🎯', t:'Dream XI sponsor previews', u:K + 'devar/', w:'Dream XI branded previews made for sponsor pitches: Devar (this link) and GreatWhite (/knpl7/greatwhite/).', wm:'Sponsor pitch-നുള്ള Dream XI previews – Devar, GreatWhite.', who:'Committee, for sponsor pitches', key:'No code.', free:1, s:'devar greatwhite dream xi sponsor preview pitch'}
-  ];
-  /* recommendations (18 Dec 2026) – keep: stays on this page · hide: keep the page live, take it off this list · stop: close the page · later: decide on the date given */
-  var REC = {"Sponsor KNPL-7 · Sponsorship": {"k": "keep", "n": "The single sponsorship page (updated 18 Dec). Sponsors, players and owners all start here; the Sponsorship Log and all five categories open from inside it."}, "TENVOX XVIEW · Live scores": {"k": "keep", "n": "The all-in-one public match page for 11–14 Feb: scores, results, fixtures, points table, Dream XI and food counters. Make it the main link during the tournament."}, "KNPL Dream XI": {"k": "keep", "n": "Real contest page. Show it from 11 Feb; until then the practice card covers it. Use one Dream XI card only."}, "Samshayappetti · Ask Thuppan": {"k": "keep", "n": "Newer rules & info page (11 Dec) with Thuppan and Shankaran. Use this as the single “ask a question” page."}, "Spending Ledger": {"k": "keep", "n": "Still needed to catch payments people made for KNPL. Only page for this job."}, "KNPL FlexCards": {"k": "keep", "n": "Needed for awards and memento QR codes from 11 Feb. Only page for this job."}, "Final squads · Find your Team Card": {"k": "later", "n": "Useful now for squads and Team Cards. Once TENVOX XVIEW goes live (it also shows squads), drop this one from the list."}, "Fixture Centre": {"k": "keep", "n": "The all-in-one fixture page (updated 18 Dec). It already has “Try the simulation” and “How it works” inside, so the separate simulator is not needed."}, "Dynamic Ladder simulator": {"k": "hide", "n": "Same job as Fixture Centre → “Try the simulation”. This stage.html was made for the Playbook presentations (4 Dec). Remove from the list; keep the page live so old links still open."}, "Pool Draw": {"k": "stop", "n": "The draw is done and Round 1 fixtures are released (14–16 Dec). Nothing left to do on it. Remove from the list; it can show a “draw completed” note."}, "Thuppan · KNPL Smart Assistant": {"k": "hide", "n": "Older assistant (2 Dec). Samshayappetti (11 Dec) does the same job with newer rules and community info. Keep one: Samshayappetti."}, "Strategist Challenge": {"k": "stop", "n": "Playbook quiz finished on 7 Dec. Results are already published. Remove from the list."}, "Cover Drive (sponsorship)": {"k": "hide", "n": "Same as choosing Cover Drive on “Sponsor KNPL-7 · Sponsorship”. Remove from the list but keep it live: sponsors’ “My receipt” links and old QR codes open here."}, "Straight Drive (sponsorship)": {"k": "hide", "n": "Same as choosing Straight Drive on “Sponsor KNPL-7 · Sponsorship”. Remove from the list; keep live for receipts and old links."}, "Flick (sponsorship)": {"k": "hide", "n": "Same as choosing Flick on “Sponsor KNPL-7 · Sponsorship”. Remove from the list; keep live for receipts and old links."}, "Poster Boy (sponsorship)": {"k": "hide", "n": "Same as choosing Poster Boy on “Sponsor KNPL-7 · Sponsorship”. Remove from the list; keep live for receipts and old links."}, "Annadanam Mithra (sponsorship)": {"k": "hide", "n": "Same as choosing Annadanam Mithra on “Sponsor KNPL-7 · Sponsorship”. Remove from the list; keep live for receipts and old links."}, "Live sponsorship status": {"k": "stop", "n": "Older page (8 Dec). The Sponsorship Log now shows the same, team-wise and live. Use the Log only."}, "Broadcaster Questionnaire": {"k": "later", "n": "Needed only until the broadcaster is chosen. Remove from the list the day the broadcaster is finalised."}, "KNPL Dream XI · practice": {"k": "keep", "n": "The useful Dream XI page until 10 Feb (practice). On 11 Feb swap this card for the live contest so there is only one Dream XI card."}, "Team Desk": {"k": "keep", "n": "The all-in-one owners’ page (updated 17 Dec): fees, receipts, squad, jersey link, sponsorship, Player Cards. Only page for this job."}, "Player Card": {"k": "keep", "n": "All 224 squad players must still fill it (updated 18 Dec). Only page for this job."}, "Jersey details": {"k": "keep", "n": "Players still enter jersey size, name and number through the owner’s link. Only page for this job."}, "XRIDE · Green Traveller": {"k": "keep", "n": "New (18 Dec) and the only ride-sharing page for 11–14 Feb."}, "Food · tap your meals": {"k": "later", "n": "Not finished (last change 2 Dec, demo) and not yet linked from the Team Desk. Decide in January when the food plan goes live."}, "Player Cards · live status": {"k": "keep", "n": "Helps owners chase players who have not filled their Player Card. Remove once all cards are done."}, "Jersey Approval": {"k": "later", "n": "Design submissions were a one-time job (last change 1 Dec). Keep only until design changes close on 2 Jan 2027, then stop."}, "KNPL Admin Desk": {"k": "keep", "n": "The all-in-one committee page (updated 18 Dec). Everything technical (Launch, Fixture admin, Awards Podium, Relay, sponsor demos) opens from here."}, "Finance Desk": {"k": "keep", "n": "Only finance page; Food, Jersey and Spending tabs are inside (updated 18 Dec)."}, "Team Desk · Committee": {"k": "keep", "n": "Needed by the team fees approver, who does not use the Admin Desk."}, "Meeting Desk": {"k": "keep", "n": "Only KNPL meeting room. Keep."}, "TENVOX XTAP · Umpires": {"k": "keep", "n": "Umpires need a direct link; they do not use the Admin Desk. Needed 11–14 Feb."}, "Food Counter": {"k": "keep", "n": "Counter staff need a direct link on match days. Only page for this job."}, "Jersey Admin": {"k": "hide", "n": "Older (1 Dec). The Admin Desk → Jersey Desk now does design uploads, approvals and jersey details. Use the Admin Desk."}, "Jersey Production Pack": {"k": "keep", "n": "The list for the jersey manufacturer (updated 17 Dec). Needed until all jerseys are printed (from 5 Jan)."}, "Food Committee": {"k": "keep", "n": "Food Management’s own page (updated 18 Dec). Vishal does not use the Admin Desk, so keep a direct link."}, "Broadcaster Evaluation": {"k": "later", "n": "Committee page needed only until the broadcaster is chosen. Remove on that day."}, "Fixture Centre · admin": {"k": "hide", "n": "Opens from the Admin Desk → Launch. Not needed on the public list."}, "Awards Podium": {"k": "hide", "n": "Opens from the Admin Desk → Launch. Not needed on the public list."}, "TENVOX Relay": {"k": "hide", "n": "Technical feed, set once in the Admin Desk → Launch. Nobody else needs to open it. Remove from the list."}, "Sponsor demo page (branded)": {"k": "hide", "n": "A pitch tool, made from the Admin Desk → Sponsors. Showing it publicly may confuse sponsors (it is not the payment page). Remove from the list."}, "Dream XI sponsor previews": {"k": "hide", "n": "One-off pitch pages for Devar and GreatWhite (16 Dec). Share directly with those sponsors only. Remove from the list."}};
-  /* what each code looks like – never the code itself */
-  var C = {
-    td:{n:'Team Desk code', like:'<code>KD7-XXXX-XXXXXX</code> – always starts with <code>KD7</code>', who:'Each team owner (one per team; same as the Team Draft code)', srch:'<code>KD7-</code>', ask:'Krishnadas M N · 99862 18725'},
-    ad:{n:'Admin code', like:'Committee admin code', who:'Core Committee admin only', srch:'–', ask:'Krishnadas M N · 99862 18725'},
-    fd:{n:'Finance Desk access code', like:'<code>XXXX-XXXX</code> (8 letters/digits) – personal, one per duty', who:'Finance duty holders: franchise fees, other income & payments, expense creation, food, viewer', srch:'<code>Finance Desk</code>', ask:'Krishnadas M N (Finance Admin) · 99862 18725'},
-    tp:{n:'Team Desk committee PIN', like:'Committee PIN', who:'Team fees approver and admin', srch:'<code>Team Desk Committee</code>', ask:'Krishnadas M N · 99862 18725'},
-    fc:{n:'Food counter code', like:'Counter code set in the Food admin', who:'Counter managers', srch:'<code>Food counter</code>', ask:'Vishal AN (Food Management) or Krishnadas'},
-    ja:{n:'Jersey admin PIN', like:'Committee PIN for Jersey Admin', who:'Jersey committee and admin', srch:'<code>Jersey Admin</code>', ask:'Ivish Kumar · 98466 54562 or Krishnadas'},
-    bc:{n:'Broadcaster committee code', like:'Committee access code', who:'Core Committee', srch:'<code>Broadcaster</code>', ask:'Krishnadas M N · 99862 18725'}
-  };
-  var COL = {pub:'var(--pub)', team:'var(--team)', adm:'var(--adm)'}, HEAD = {
-    pub:['🌍 Public pages', 'For everyone. No code needed.'],
-    team:['🏏 Team pages', 'For franchise owners and their squad players.'],
-    adm:['🛡️ Committee pages', 'For committee members and duty holders. Need a code.']};
-  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
-  function card(p) {
-    var c = p.ck && C[p.ck], tag = p.u && !REV ? 'a' : 'div';
-    var key = p.free ? '<div class="key free">🔓 <span>' + esc(p.key) + '</span></div>'
-      : '<div class="key">🔑 <span>' + esc(p.key) + (c ? (/<code>/.test(c.like) ? ' Looks like ' + c.like + '.' : '') + ' <span data-code style="color:var(--gold2);text-decoration:underline;cursor:pointer">Find my code</span>' : '') + '</span></div>';
-    return '<' + tag + ' class="card' + (p.u ? '' : ' nolink') + (DEC[p.t] ? ' d-' + DEC[p.t] : '') + '" style="--c:' + COL[p.g] + '"' + (p.u ? ' href="' + p.u + '" target="_blank" rel="noopener"' : '') + '>' +
-      '<div class="top"><div class="ic">' + p.ic + '</div><b>' + esc(p.t) + '</b><span class="st ' + p.st + '">' + (p.st === 'live' ? 'OPEN NOW' : 'FEB 2027') + '</span></div>' +
-      '<div class="what">' + esc(p.w) + '<span class="ml">' + esc(p.wm) + '</span></div>' +
-      '<dl class="meta"><dt>For</dt><dd>' + esc(p.who) + '</dd></dl>' + key +
-      '<div class="go">' + (p.u ? 'Open ↗' : 'Link comes from your team owner') + '</div>' +
-      (REC[p.t] ? '<div class="rec r-' + REC[p.t].k + '"><b>' + RL[REC[p.t].k] + '</b> ' + esc(REC[p.t].n) + '</div>' : '') +
-      '<div class="rv">' + [['keep', '✅ Keep'], ['hide', '👁 Take off'], ['stop', '⛔ Stop'], ['later', '⏸ Later']].map(function (d) { return '<button type="button" data-rv="' + esc(p.t) + '" data-d="' + d[0] + '" class="' + (DEC[p.t] === d[0] ? 'on' : '') + '">' + d[1] + '</button>'; }).join('') + '</div></' + tag + '>';
-  }
-  var RL = {keep: '✅ Recommend: KEEP on this page.', hide: '👁 Recommend: TAKE OFF this page (keep the page live).', stop: '⛔ Recommend: STOP the page.', later: '⏸ Recommend: DECIDE LATER.'};
-  var G = '', Q = '', REV = /[?&]review\b/.test(location.search), DEC = {};
-  try { DEC = JSON.parse(localStorage.getItem('knpl7-links-review') || '{}'); } catch (e) {}
-  function saveDec() { try { localStorage.setItem('knpl7-links-review', JSON.stringify(DEC)); } catch (e) {} }
-  function rcount() { var c = {keep: 0, hide: 0, stop: 0, later: 0}; P.forEach(function (p) { if (c[DEC[p.t]] != null) c[DEC[p.t]]++; }); document.getElementById('rcount').textContent = '✅ ' + c.keep + ' · 👁 ' + c.hide + ' · ⛔ ' + c.stop + ' · ⏸ ' + c.later + ' · ❔ ' + (P.length - c.keep - c.hide - c.stop - c.later); }
-  function setRev(on) { REV = on; document.body.classList.toggle('review', on); var u = new URL(location.href); if (on) u.searchParams.set('review', '1'); else u.searchParams.delete('review'); history.replaceState(null, '', u); rcount(); draw(); }
-  function draw() {
-    var q = Q.toLowerCase().trim(), out = '', n = 0;
-    ['pub', 'team', 'adm'].forEach(function (g) {
-      if (G && G !== g) return;
-      var rows = P.filter(function (p) { return p.g === g && (!q || (p.t + ' ' + p.w + ' ' + p.wm + ' ' + p.who + ' ' + p.key + ' ' + (p.s || '') + ' ' + (p.ck ? C[p.ck].n + ' ' + C[p.ck].like : '')).toLowerCase().indexOf(q) >= 0); });
-      n += rows.length; if (!rows.length) return;
-      out += '<section style="--c:' + COL[g] + '"><div class="gh"><h2>' + HEAD[g][0] + '</h2><span>' + HEAD[g][1] + '</span></div><div class="grid">' + rows.map(card).join('') + '</div></section>';
-    });
-    document.getElementById('list').innerHTML = out;
-    var cs = document.getElementById('codesec'), showCodes = !G || G === 'codes' || /code|pin|password|kd7/.test(q);
-    cs.style.display = showCodes ? '' : 'none';
-    document.getElementById('empty').style.display = n || G === 'codes' || (q && showCodes) ? 'none' : 'block';
-  }
-  document.getElementById('ctab').innerHTML = Object.keys(C).map(function (k) { var c = C[k]; return '<tr><td><b>' + c.n + '</b></td><td>' + c.like + '</td><td>' + c.who + '</td><td>' + c.srch + '</td><td>' + c.ask + '</td></tr>'; }).join('');
-  document.getElementById('q').addEventListener('input', function (e) { Q = e.target.value; draw(); });
-  [].forEach.call(document.querySelectorAll('#tabs button'), function (b) {
-    b.onclick = function () { G = b.dataset.g; [].forEach.call(document.querySelectorAll('#tabs button'), function (x) { x.classList.toggle('on', x === b); }); draw(); if (G === 'codes') document.getElementById('codesec').scrollIntoView({behavior:'smooth'}); };
-  });
-  document.addEventListener('click', function (e) { var a = e.target.closest('[data-code]'); if (a) { e.preventDefault(); e.stopPropagation(); document.getElementById('codesec').style.display = ''; document.getElementById('codesec').scrollIntoView({behavior:'smooth'}); } }, true);
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-rv]'); if (!b) return; e.preventDefault(); e.stopPropagation();
-    var t = b.getAttribute('data-rv'), d = b.getAttribute('data-d'); if (DEC[t] === d) delete DEC[t]; else DEC[t] = d; saveDec(); rcount(); draw();
-  }, true);
-  document.getElementById('rtoggle').onclick = function () { setRev(!REV); window.scrollTo({top: 0, behavior: 'smooth'}); };
-  document.getElementById('racc').onclick = function () { if (!confirm('Mark every page as recommended? (Keep, Take off, Stop or Later, as suggested). You can still change any card.')) return; P.forEach(function (p) { var r = REC[p.t]; if (r) DEC[p.t] = r.k; }); saveDec(); rcount(); draw(); };
-  document.getElementById('rexit').onclick = function () { setRev(false); };
-  document.getElementById('rcopy').onclick = function () {
-    var L = {keep: [], hide: [], stop: [], later: [], none: []};
-    P.forEach(function (p) { (L[DEC[p.t]] || L.none).push('• ' + p.t + (p.u ? ' – ' + p.u : '')); });
-    var txt = 'KNPL-7 pages – review\n\n✅ KEEP LIVE (' + L.keep.length + ')\n' + L.keep.join('\n') + '\n\n👁 TAKE OFF THE LIST, KEEP LIVE (' + L.hide.length + ')\n' + L.hide.join('\n') + '\n\n⛔ STOP (' + L.stop.length + ')\n' + L.stop.join('\n') + '\n\n⏸ DECIDE LATER (' + L.later.length + ')\n' + L.later.join('\n') + '\n\n❔ NOT MARKED (' + L.none.length + ')\n' + L.none.join('\n');
-    var ok = function () { var b = document.getElementById('rcopy'); b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = 'Copy my decisions'; }, 1600); };
-    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(ok, function () { prompt('Copy this:', txt); }); else prompt('Copy this:', txt);
-  };
-  if (REV) { document.body.classList.add('review'); rcount(); }
-  var h = (location.hash || '').slice(1); if (/^(pub|team|adm|codes)$/.test(h)) { var b = document.querySelector('#tabs [data-g="' + h + '"]'); if (b) b.click(); }
-  draw();
-})();
-</script>
+<script>window.LINKS_VIEW = 'pub';</script>
+<script src="links.js?v=1"></script>
 </body></html>

@@ -172,6 +172,18 @@ export class AuctionDO extends DurableObject {
       this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('launch', ?)", JSON.stringify(n)); this.log('admin', { launch: n });
       return new Response(JSON.stringify({ ok: true, cfg: n }), { headers: hdr(req) });
     }
+    if (path === '/links' || path === '/links/set') {           // KNPL-7 All Links: which page shows on the Public / Committee / Admin links pages
+      const row = this.sql.exec("SELECT v FROM kv WHERE k = 'links'").toArray()[0], cur = row ? JSON.parse(row.v) : { marks: null, v: 0, updated: 0 };
+      if (path === '/links') return new Response(JSON.stringify({ ok: true, cfg: cur }), { headers: Object.assign(hdr(req), { 'Cache-Control': 'public, max-age=15' }) });
+      if (req.method !== 'POST') return new Response(JSON.stringify({ ok: false, error: 'POST only.' }), { status: 405, headers: hdr(req) });
+      const b = await req.json().catch(() => ({}));
+      if ((await sha(b.code)) !== HASH.desk) return new Response(JSON.stringify({ ok: false, error: 'Wrong admin code.' }), { status: 403, headers: hdr(req) });
+      const m = {}, src = b.marks && typeof b.marks === 'object' ? b.marks : {};
+      for (const k of Object.keys(src).slice(0, 300)) { if (!/^[a-z0-9-]{1,40}$/.test(k)) continue; const g = (Array.isArray(src[k]) ? src[k] : []).filter((x) => x === 'pub' || x === 'com' || x === 'adm'); m[k] = Array.from(new Set(g)); }
+      const n = { marks: b.reset ? null : m, v: (cur.v || 0) + 1, updated: Date.now() };
+      this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES ('links', ?)", JSON.stringify(n)); this.log('admin', { links: n.v });
+      return new Response(JSON.stringify({ ok: true, cfg: n }), { headers: hdr(req) });
+    }
     if (path === '/spons') return new Response(JSON.stringify(this.spons), { headers: Object.assign(hdr(req), { 'Cache-Control': 'public, max-age=30' }) });
     if (path === '/state') return new Response(JSON.stringify(this.pub()), { headers: hdr(req) });
     if (path === '/export' && req.method === 'POST') {

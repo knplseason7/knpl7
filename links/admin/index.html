@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KNPL-7 · Links</title>
+<meta name="description" content="KNPL Season 7 pages in one place: what each page is for, who uses it and how to open it.">
+<meta property="og:title" content="KNPL-7 · Admin Links">
+<meta property="og:description" content="Tap the page you need. Each card says what it is for, who uses it and how to open it.">
+<meta property="og:image" content="https://knplseason7.github.io/knpl7/bidcast/knpl-logo.png">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#071226">
+<link rel="icon" href="../../bidcast/knpl-logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Poppins:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@500;600&display=swap">
+<link rel="stylesheet" href="../links.css?v=1">
+</head>
+<body><div class="wrap">
+<header><img src="../../bidcast/knpl-logo.png" alt="KNPL"><div><h1 id="h1">KNPL-7 · <span>Links</span></h1><p id="sub">Kerala Namboodiris Premier League · Season 7 · 11–14 Feb 2027, Angamaly</p></div></header>
+<nav class="views" id="views"></nav>
+
+<div class="intro">Tap the page you need. Each card says <b>what the page is for</b>, <b>who uses it</b> and <b>how to open it</b>. Colours: <b style="color:var(--pub)">green = everyone</b>, <b style="color:var(--team)">gold = teams</b>, <b style="color:var(--adm)">blue = committee</b>.
+<span class="ml">ആവശ്യമുള്ള page-ൽ tap ചെയ്യുക. ഓരോ card-ലും page എന്തിനാണ്, ആർക്കാണ്, എങ്ങനെ തുറക്കാം എന്ന് കാണാം.</span></div>
+
+<div class="abar" id="abar">
+  <h3>✏️ Arrange pages</h3>
+  <p>For each page, tap where it should show: 🌍 Public, 🛡️ Committee, 🔑 Admin (one, two, all three or none). Nothing changes for others until you tap <b>Save &amp; publish</b> (Admin Desk code).</p>
+  <div class="row" id="afilt"><button data-f="">All<i></i></button><button data-f="pub">🌍 Public<i></i></button><button data-f="com">🛡️ Committee<i></i></button><button data-f="adm">🔑 Admin<i></i></button><button data-f="none">Not shown<i></i></button></div>
+  <div class="row" style="margin-top:8px"><span id="acount"></span><button id="arec">Start from suggestions</button><button id="areset">Clear all marks</button><button id="aundo">Undo my changes</button><button id="asave" class="pri">Save &amp; publish</button><button id="adone">Done</button></div>
+  <div id="saved" style="margin-top:6px"></div>
+</div>
+
+<div class="bar"><input id="q" type="search" placeholder="Search: sponsor, jersey, food, code, scores…" autocomplete="off"></div>
+<div id="list"></div>
+<p class="empty" id="empty">Nothing here yet. Try another word, or call Krishnadas · 99862 18725.</p>
+
+<section id="codesec" style="--c:var(--gold)">
+  <div class="gh"><h2>🔑 Find my code</h2><span>Codes are never shown here. This tells you what your code looks like, where you got it and whom to ask.</span></div>
+  <p class="ml" style="color:var(--mu);font-size:12.5px;margin-top:6px">Code ഇവിടെ കാണിക്കില്ല. നിങ്ങളുടെ code എങ്ങനെ ഇരിക്കും, എവിടെ കിട്ടി, ആരോട് ചോദിക്കണം എന്ന് മാത്രം. WhatsApp-ൽ search ചെയ്യാനുള്ള വാക്കും താഴെ ഉണ്ട്.</p>
+  <div class="codes"><table><thead><tr><th>Code</th><th>Looks like</th><th>Who has it</th><th>Search WhatsApp for</th><th>Lost it? Ask</th></tr></thead><tbody id="ctab"></tbody></table></div>
+</section>
+
+<div class="help"><b>Still confused?</b> Call: Admin &amp; sponsorship – Krishnadas M N <a href="tel:+919986218725">99862 18725</a> · Team fees – Unnikrishnan S <a href="tel:+919961255542">99612 55542</a> · Jersey – Ivish Kumar <a href="tel:+919846654562">98466 54562</a>.</div>
+<button class="arrb" id="arrb">✏️ Arrange pages (admin)</button>
+<p class="closed">Player registration, Team Draft and the Mega Auction are complete, so their pages are not listed.</p>
+</div>
+<script>window.LINKS_VIEW = 'adm';</script>
+<script src="../links.js?v=1"></script>
+</body></html>
