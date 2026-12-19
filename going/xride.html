@@ -144,6 +144,13 @@ label.f input,label.f select,label.f textarea{display:block;width:100%;margin-to
 .map .mh{position:absolute;left:8px;top:8px;background:rgba(10,17,36,.85);color:#fff;font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;pointer-events:none}
 .foot{text-align:center;font-size:11.5px;color:#5f7394;margin-top:26px}
 .foot b{font-family:Orbitron;color:var(--green);letter-spacing:2px}
+.sw{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff1a;cursor:pointer}
+.sw .tg{flex:none;width:50px;height:28px;border-radius:20px;background:#3a4a66;position:relative;transition:.2s}.sw .tg:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on .tg{background:var(--green)}.sw.on .tg:after{left:25px}.sw b{font-size:14.5px}.sw .small{display:block}
+.req{border:1px dashed #ffd16688;border-radius:14px;padding:10px;margin-top:8px}.req .row2{display:flex;gap:8px;margin-top:8px}.req .row2 .btn{margin:0;flex:1}
+.also{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.also button{padding:7px 10px;border-radius:10px;border:1px solid #ffffff26;font-size:13px;color:inherit;background:#ffffff08}.also button.on{background:var(--green);color:#03231a;border-color:var(--green);font-weight:700}
+#tabs button[data-n]:not([data-n=""])::after{content:attr(data-n);margin-left:5px;background:#ffd166;color:#1a1200;border-radius:10px;padding:0 6px;font-size:11px;font-weight:800}
+.note{font-size:12.5px;color:var(--mu);margin-top:8px;line-height:1.45}
 </style></head>
 <body>
 <div class="wrap">
@@ -248,7 +255,7 @@ async function boot() {
   try { INFO = await api({ fn: 'xInfo' }); } catch (e) { INFO = { stats: { drivers: 0, seats: 0, matched: 0, co2: 0, reached: 0, board: [], top: [] }, grounds: [], ann: '' }; }
   if (TOK) { try { ME = await api({ fn: 'xMe', token: TOK }); } catch (e) { ME = null; } }
   const t = todayIdx(); if (t >= 0) DAY = t;
-  render(); if (ME) autoStart();
+  if (ME) notify(); render(); if (ME) autoStart();
 }
 function annBox() { const a = (ME && ME.ann) || (INFO && INFO.ann); $('ann').innerHTML = a ? `<div class="ann"><span>📣</span><div><b>From the committee</b><br>${esc(a)}</div></div>` : ''; }
 function render() {
@@ -276,8 +283,8 @@ function landing() {
     <div class="pin">${[0, 1, 2, 3].map((i) => `<input inputmode="numeric" maxlength="1" id="p${i}" autocomplete="off">`).join('')}</div><div class="err" id="perr"></div><div id="pick"></div></div>
   <div class="card"><h2>How it works</h2><div class="steps">
     <div><i>1</i><div><b>Tell us how you are coming</b> on each match day: driving, on a bike, need a ride, or on your own.<span class="ml">ഓരോ ദിവസവും എങ്ങനെ വരുന്നു എന്ന് അറിയിക്കുക.</span></div></div>
-    <div><i>2</i><div><b>Match up.</b> Riders see cars and bikes starting near them and tap <b>Join</b>. Call or WhatsApp in one tap.<span class="ml">അടുത്തുള്ള റൈഡിൽ Join ചെയ്യൂ, ഒരു ടാപ്പിൽ വിളിക്കാം.</span></div></div>
-    <div><i>3</i><div><b>Start trip.</b> Your riders see you coming live on the map. Reach the ground and you are <b>checked in automatically</b>. ✅<span class="ml">Start trip അമർത്തിയാൽ live ആയി കാണാം. ഗ്രൗണ്ടിൽ എത്തുമ്പോൾ സ്വയം check-in.</span></div></div>
+    <div><i>2</i><div><b>Match up.</b> Riders see cars and bikes starting near them and tap <b>Request seat</b>. The driver accepts, and only then can you see each other's number.<span class="ml">അടുത്തുള്ള റൈഡിൽ Request ചെയ്യൂ. Driver Accept ചെയ്താൽ മാത്രം നമ്പർ കാണാം.</span></div></div>
+    <div><i>3</i><div><b>On the day, find each other.</b> Switch on live location and see each other on the map. Reach the ground and you are <b>checked in automatically</b>. ✅<span class="ml">Start trip അമർത്തിയാൽ live ആയി കാണാം. ഗ്രൗണ്ടിൽ എത്തുമ്പോൾ സ്വയം check-in.</span></div></div>
   </div></div>
   <div class="card"><h2>🌱 Green team board</h2>${teamBoard(s.board, 5)}</div>`;
   const ins = [0, 1, 2, 3].map((i) => $('p' + i));
@@ -321,36 +328,75 @@ function tripView() {
   h += `<div class="card"><div class="plan"><span class="ic">${M[0]}</span><div style="flex:1"><b>${M[1]}</b><div class="row" style="margin-top:4px"><span class="chip">📍 ${GN[p.g]}</span>${p.time ? `<span class="chip">⏰ ${t12(p.time)}</span>` : ''}${p.mode === 'car' ? `<span class="chip">💺 ${p.seats} seats</span>` : ''}${p.pts ? `<span class="chip g">🌱 +${p.pts}</span>` : ''}</div>${p.from ? `<div class="small" style="margin-top:4px">From ${esc(p.from.lb)}${p.km ? ' · about ' + p.km + ' km' : ''}</div>` : ''}</div><button class="btn sec sm" id="edit">Edit</button></div></div>`;
   if (p.rch) h += `<div class="done"><i>✅</i><b>Reached ${GN[p.rch.g]}</b><div class="small">Checked in at ${new Date(p.rch.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} · Green points added 🌱</div></div>`;
   if (drv) {
-    const rs = p.riderList || [], left = (p.mode === 'bike' ? 1 : p.seats) - rs.length;
-    h += `<div class="card"><h2>👥 Your riders <span class="small">· ${left > 0 ? left + ' seat' + (left > 1 ? 's' : '') + ' free' : 'full'}</span></h2>${rs.length ? rs.map((r) => `<div class="ride">${av(r, 's')}<div class="t"><b>${esc(r.name)}</b><span>${tlogo(r.team)}${r.from ? 'Pickup: ' + esc(r.from.lb.split(',')[0]) : ''}${r.rch ? ' · ✅ reached' : ''}</span></div><a class="ic2" href="tel:+91${r.ph}">📞</a><a class="ic2 wa" target="_blank" rel="noopener" href="${wa(r.ph, `Hi ${first(r.name)}, this is ${first(ME.me.name)} – your KNPL-7 ride on ${dname}. 🚗`)}">💬</a><button class="ic2" data-drop="${esc(r.id)}" title="Remove">✕</button></div>`).join('') : `<p class="small">No riders yet. Teammates near you will see your ride on the board.<span class="ml">ഇതുവരെ ആരും ഇല്ല. അടുത്തുള്ളവർക്ക് നിങ്ങളുടെ റൈഡ് കാണാം.</span></p>`}</div>`;
+    const rs = p.riderList || [], left = (p.mode === 'bike' ? 1 : p.seats) - rs.length, rq = p.reqList || [];
+    if (rq.length) h += `<div class="card" style="border-color:#ffd16688"><h2>🙋 Seat requests <span class="small">· ${rq.length}</span></h2>${rq.map((r) => `<div class="req"><div class="ride" style="border:0;padding:0">${av(r, 's')}<div class="t"><b>${esc(r.name)}</b><span>${tlogo(r.team)}${esc(tname(r.team) || 'KNPL Committee')}${r.lb ? ' · from ' + esc(r.lb) : ''}${r.dist != null ? ' · ' + fmtD(r.dist) + ' from your start' : ''}</span></div></div><div class="row2"><button class="btn sm" data-acc="${esc(r.id)}">✓ Accept</button><button class="btn sec sm" data-dec="${esc(r.id)}">Decline</button></div></div>`).join('')}<p class="note">Their phone number and live location are shared with you only after you accept.<span class="ml">Accept ചെയ്താൽ മാത്രം നമ്പറും live location-ഉം കാണാം.</span></p></div>`;
+    h += `<div class="card"><h2>👥 Your riders <span class="small">· ${left > 0 ? left + ' seat' + (left > 1 ? 's' : '') + ' free' : 'full'}</span></h2>${rs.length ? rs.map((r) => `<div class="ride">${av(r, 's')}<div class="t"><b>${esc(r.name)}</b><span>${tlogo(r.team)}${r.from ? 'Pickup: ' + esc(r.from.lb.split(',')[0]) : ''}${r.rch ? ' · ✅ reached' : ''}</span>${livePill(r, MYPOS)}</div><a class="ic2" href="tel:+91${r.ph}">📞</a><a class="ic2 wa" target="_blank" rel="noopener" href="${wa(r.ph, `Hi ${first(r.name)}, this is ${first(ME.me.name)} – your KNPL-7 ride on ${dname}. 🚗`)}">💬</a><button class="ic2" data-drop="${esc(r.id)}" title="Remove">✕</button></div>`).join('') + '<div id="meet"></div>' : `<p class="small">No riders yet. Teammates near you will see your ride and can request a seat.<span class="ml">ഇതുവരെ ആരും ഇല്ല. അടുത്തുള്ളവർക്ക് Request ചെയ്യാം.</span></p>`}</div>`;
   }
+  if (p.mode === 'need' && p.asked && !p.driver) h += `<div class="card" style="border-color:#ffd16688"><h2>⏳ Request sent</h2><div class="ride">${av(p.asked)}<div class="t"><b>${MODE[p.asked.mode][0]} ${esc(p.asked.name)}</b><span>${tlogo(p.asked.team)}${p.asked.time ? 'leaves ' + t12(p.asked.time) : ''}${p.asked.lb ? ' · from ' + esc(p.asked.lb) : ''}</span></div></div><p class="note">Waiting for ${esc(first(p.asked.name))} to accept. You will see the number and the live map here once accepted.<span class="ml">Driver Accept ചെയ്യുന്നത് വരെ കാത്തിരിക്കുക.</span></p><button class="btn sec" id="cancelAsk">Cancel request</button></div>`;
+  if (p.mode === 'need' && p.declined && !p.asked && !p.driver) h += `<div class="ann"><span>ℹ️</span><div>${esc(first(p.declined.name))} could not take you this time. Please pick another ride below.<span class="ml">ഈ റൈഡ് ലഭ്യമല്ല, മറ്റൊന്ന് തിരഞ്ഞെടുക്കൂ.</span></div></div>`;
   if (p.mode === 'need' && p.driver) {
-    const d = p.driver, live = d.live && d.pos && Date.now() - d.pos.at < 4 * 60000, g = gPt(p.g);
-    h += `<div class="card"><h2>🚗 Your ride</h2><div class="ride">${av(d)}<div class="t"><b>${esc(d.name)}</b><span>${tlogo(d.team)}${MODE[d.mode][0]} ${d.time ? 'leaves ' + t12(d.time) : ''}${d.lb ? ' · from ' + esc(d.lb.split(',')[0]) : ''}</span></div><a class="ic2" href="tel:+91${d.ph}">📞</a><a class="ic2 wa" target="_blank" rel="noopener" href="${wa(d.ph, `Hi ${first(d.name)}, this is ${first(ME.me.name)} – I'm riding with you to KNPL-7 on ${dname}. 🙏`)}">💬</a></div>
-      ${d.rch ? `<div class="live">✅ ${esc(first(d.name))} has reached the ground.</div>` : live ? `<div class="live"><span class="pulse"></span><div><b>${esc(first(d.name))} is on the way</b><br><span class="small">Updated ${Math.max(0, Math.round((Date.now() - d.pos.at) / 60000))} min ago${g ? ' · ' + fmtD(hav([d.pos.lat, d.pos.lng], g)) + ' from ' + GN[p.g] : ''}</span></div></div><div id="lmap"></div>` : d.live ? `<div class="live"><span class="pulse"></span>Trip started. Waiting for the first location…</div>` : `<p class="small" style="margin-top:8px">When ${esc(first(d.name))} taps <b>Start trip</b>, you will see the ride coming live here.</p>`}
+    const d = p.driver;
+    h += `<div class="card"><h2>🚗 Your ride</h2><div class="ride">${av(d)}<div class="t"><b>${esc(d.name)}</b><span>${tlogo(d.team)}${MODE[d.mode][0]} ${d.time ? 'leaves ' + t12(d.time) : ''}${d.lb ? ' · from ' + esc(d.lb.split(',')[0]) : ''}</span>${livePill(d, MYPOS)}</div><a class="ic2" href="tel:+91${d.ph}">📞</a><a class="ic2 wa" target="_blank" rel="noopener" href="${wa(d.ph, `Hi ${first(d.name)}, this is ${first(ME.me.name)} – I'm riding with you to KNPL-7 on ${dname}. 🙏`)}">💬</a></div>
+      ${d.rch ? `<div class="live">✅ ${esc(first(d.name))} has reached the ground.</div>` : ''}
+      ${p.rch ? '' : `<div class="sw ${p.share ? 'on' : ''}" id="shr"><span class="tg"></span><div><b>Share my live location with ${esc(first(d.name))}</b><span class="small">${p.share ? 'On · only your driver and co-riders can see you. It stops by itself at the ground.' : 'Off · switch on so your driver can find you at the pickup point.'}</span><span class="ml">${p.share ? 'ഓൺ · ഡ്രൈവർക്ക് മാത്രം കാണാം.' : 'ഓൺ ചെയ്താൽ ഡ്രൈവർക്ക് നിങ്ങളെ കണ്ടെത്താം.'}</span></div></div>`}
+      <div id="meet"></div>
       <button class="btn red" id="leave">Leave this ride</button></div>`;
   }
-  if (p.mode === 'need' && !p.driver) h += `<div class="card"><h2>🔎 Rides near you</h2><div id="near"><p class="small">Finding rides…</p></div></div>`;
+  if (p.mode === 'need' && !p.driver && !p.asked) h += `<div class="card"><h2>🔎 Rides near you</h2><div id="near"><p class="small">Finding rides…</p></div></div>`;
   if (!p.rch) {
     const on = WATCH != null, isD = drv;
     h += `<div class="card"><h2>${isD ? '▶ Trip' : '📍 On the day'}</h2>${on ? `<div class="live"><span class="pulse"></span><div><b>${isD ? 'Trip is live' : 'Auto check-in is on'}</b><br><span class="small">${isD ? 'Your riders can see you coming. ' : ''}Keep this page open; you will be checked in when you reach the ground.<span class="ml">ഈ പേജ് തുറന്നുവെക്കുക; ഗ്രൗണ്ടിൽ എത്തുമ്പോൾ സ്വയം check-in ആകും.</span></span></div></div><div id="mymap"></div><button class="btn sec" id="stop">■ Stop</button>`
       : `<button class="btn" id="go">${isD ? '▶ Start trip' : '📍 I\'m on my way'}</button><p class="small" style="margin-top:8px">${isD ? 'Shares your live location with your riders and checks you in automatically at the ground.' : 'Checks you in automatically when you reach the ground.'}<span class="ml">${isD ? 'റൈഡർമാർക്ക് നിങ്ങളെ live ആയി കാണാം; ഗ്രൗണ്ടിൽ എത്തുമ്പോൾ സ്വയം check-in.' : 'ഗ്രൗണ്ടിൽ എത്തുമ്പോൾ സ്വയം check-in ആകും.'}</span></p>`}
-      ${isD && (p.riderList || []).length ? `<p class="small" style="margin-top:10px">💡 Phone locked? Also share <b>live location</b> in WhatsApp with your riders (📎 → Location → Share live location). It keeps working in the background.</p>` : ''}</div>`;
+      ${bgTip(p)}</div>`;
   }
   h += `<button class="btn sec" id="clear" style="margin-top:14px">Change how I'm coming</button>`;
   $('main').innerHTML = h; bindDays(tripView);
   $('edit').onclick = () => planForm(p.mode, p);
   $('clear').onclick = async () => { if (!confirm('Remove your plan for ' + dname + '?')) return; try { stopWatch(); ME = await api({ fn: 'xPlan', token: TOK, day: DAY, clear: 1 }); tripView(); } catch (e) { toast(e.message); } };
   document.querySelectorAll('[data-drop]').forEach((b) => (b.onclick = async () => { if (!confirm('Remove this rider from your ride?')) return; try { ME = await api({ fn: 'xDrop', token: TOK, day: DAY, rider: b.dataset.drop }); tripView(); } catch (e) { toast(e.message); } }));
+  document.querySelectorAll('[data-acc],[data-dec]').forEach((b) => (b.onclick = async () => { const yes = !!b.dataset.acc; b.disabled = true; try { ME = await api({ fn: yes ? 'xAccept' : 'xDecline', token: TOK, day: DAY, rider: b.dataset.acc || b.dataset.dec }); notify(); toast(yes ? 'Accepted ✓ You can now call each other.' : 'Declined'); tripView(); } catch (e) { toast(e.message, 3500); try { ME = await api({ fn: 'xMe', token: TOK }); } catch (x) {} tripView(); } }));
+  if ($('cancelAsk')) $('cancelAsk').onclick = async () => { try { ME = await api({ fn: 'xCancel', token: TOK, day: DAY }); tripView(); } catch (e) { toast(e.message); } };
+  if ($('shr')) $('shr').onclick = async () => { const on = !p.share; try { ME = await api({ fn: 'xShare', token: TOK, day: DAY, on: on ? 1 : 0 }); toast(on ? 'Live location on 📍' : 'Live location off'); if (on && todayIdx() === DAY && WATCH == null) return startTrip(true); if (!on) stopWatch(); tripView(); } catch (e) { toast(e.message); } };
+  if ($('meet')) meetMap(p);
   if ($('leave')) $('leave').onclick = async () => { if (!confirm('Leave this ride? Please also tell the driver.')) return; try { ME = await api({ fn: 'xLeave', token: TOK, day: DAY }); tripView(); } catch (e) { toast(e.message); } };
   if ($('go')) $('go').onclick = () => startTrip(true);
   if ($('stop')) $('stop').onclick = async () => { stopWatch(); if (drv) { try { ME = await api({ fn: 'xStop', token: TOK, day: DAY }); } catch (e) {} } tripView(); };
   if ($('near')) nearRides();
-  if ($('lmap') && p.driver && p.driver.pos) { const m = mapIn($('lmap'), { hint: 'Live · ' + first(p.driver.name) }), g = gPt(p.g), pins = [{ lat: p.driver.pos.lat, lng: p.driver.pos.lng, t: 'car', e: MODE[p.driver.mode][0], lb: first(p.driver.name) }]; if (g) pins.push({ lat: g[0], lng: g[1], t: 'ven', e: '🏏', lb: GN[p.g] }); if (p.from) pins.push({ lat: p.from.lat, lng: p.from.lng, t: 'me', lb: 'You' }); m.set({ pins }, pins.map((x) => [x.lat, x.lng]), 15); }
+  if (false) { const m = mapIn($('lmap'), { hint: 'Live · ' + first(p.driver.name) }), g = gPt(p.g), pins = [{ lat: p.driver.pos.lat, lng: p.driver.pos.lng, t: 'car', e: MODE[p.driver.mode][0], lb: first(p.driver.name) }]; if (g) pins.push({ lat: g[0], lng: g[1], t: 'ven', e: '🏏', lb: GN[p.g] }); if (p.from) pins.push({ lat: p.from.lat, lng: p.from.lng, t: 'me', lb: 'You' }); m.set({ pins }, pins.map((x) => [x.lat, x.lng]), 15); }
   if ($('mymap')) drawMyMap();
   setPoll();
 }
-let MYPOS = null;
+let MYPOS = null, SEEN = null;
+function livePill(x, me) {
+  if (!x.pos) return '';
+  const mins = Math.max(0, Math.round((Date.now() - x.pos.at) / 60000)), fresh = mins < 4;
+  return `<div class="row" style="margin-top:3px"><span class="chip ${fresh ? 'y' : ''}">${fresh ? '● live' : 'last seen'} · ${mins ? mins + ' min ago' : 'now'}${me ? ' · ' + fmtD(hav(me, [x.pos.lat, x.pos.lng])) + ' away' : ''}</span><a class="chip" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${x.pos.lat},${x.pos.lng}">🧭 Directions</a></div>`;
+}
+/* one map for everyone in the ride: driver, riders who share, me, pickup points and the ground */
+function meetMap(p) {
+  const el = $('meet'), pins = [], g = gPt(p.g);
+  if (MYPOS) pins.push({ lat: MYPOS[0], lng: MYPOS[1], t: 'me', lb: 'You' });
+  else if (p.from) pins.push({ lat: p.from.lat, lng: p.from.lng, t: 'me', e: '🏠', lb: 'Your start' });
+  if (p.driver && p.driver.pos) pins.push({ lat: p.driver.pos.lat, lng: p.driver.pos.lng, t: 'car', e: MODE[p.driver.mode][0], lb: first(p.driver.name) });
+  (p.riderList || []).forEach((r) => { if (r.pos) pins.push({ lat: r.pos.lat, lng: r.pos.lng, t: 'car', e: '🙋', lb: first(r.name) }); else if (r.from) pins.push({ lat: r.from.lat, lng: r.from.lng, t: 'me', e: '📍', lb: first(r.name) + ' pickup' }); });
+  const live = (p.driver && p.driver.pos) || (p.riderList || []).some((r) => r.pos);
+  if (pins.length < 2 && !live) { el.innerHTML = ''; return; }
+  const fitPts = pins.map((x) => [x.lat, x.lng]);
+  if (g) pins.push({ lat: g[0], lng: g[1], t: 'ven', e: '🏏', lb: GN[p.g] });
+  const m = mapIn(el, { hint: live ? 'Live map · refreshes every 10 seconds' : 'Pickup points' });
+  el.style.marginTop = '10px'; m.set({ pins }, fitPts, 16);
+}
+function bgTip(p) {
+  const peer = p.driver ? [p.driver] : (p.riderList || []);
+  if (!peer.length) return '';
+  return `<p class="note">📲 <b>Phone locked or page closed?</b> A web page cannot track location in the background. For that, also share WhatsApp live location: <a target="_blank" rel="noopener" style="color:var(--green);font-weight:700" href="${wa(peer[0].ph, `KNPL-7 ride on ${DAYS[DAY]}: sharing my live location 📍`)}">open chat</a> → 📎 → Location → Share live location.<span class="ml">പേജ് അടച്ചാലും location വേണമെങ്കിൽ WhatsApp live location കൂടി share ചെയ്യുക.</span></p>`;
+}
+function notify() {
+  const now = {}; (ME.days || []).forEach((x, i) => { if (!x) return; (x.reqList || []).forEach((r) => (now['q' + i + r.id] = 'Seat request from ' + first(r.name) + ' (' + DAYS[i] + ') 🙋')); if (x.driver) now['a' + i] = first(x.driver.name) + ' accepted you for ' + DAYS[i] + ' 🎉'; });
+  if (SEEN) { const n = Object.keys(now).filter((k) => !SEEN[k]); if (n.length) { toast(now[n[0]], 4500); if (navigator.vibrate) navigator.vibrate(120); } }
+  SEEN = now;
+  const t = $('tabs') && $('tabs').querySelector('[data-t="trip"]'); if (t) { const c = (ME.days || []).reduce((a, x) => a + ((x && x.reqList) ? x.reqList.length : 0), 0); t.dataset.n = c || ''; }
+}
 function drawMyMap() {
   const el = $('mymap'); if (!el) return; const p = ME.days[DAY], g = gPt(p.g), pins = [];
   if (MYPOS) pins.push({ lat: MYPOS[0], lng: MYPOS[1], t: 'car', e: MODE[p.mode][0], lb: 'You' });
@@ -361,52 +407,60 @@ function drawMyMap() {
 async function nearRides() {
   try {
     const b = await api({ fn: 'xBoard', token: TOK, day: DAY }), p = ME.days[DAY], list = b.rides.filter((r) => r.left > 0 && r.g === p.g);
-    $('near').innerHTML = list.length ? list.slice(0, 12).map((r) => rideRow(r, true)).join('') + `<p class="small" style="margin-top:8px">Sorted by distance from where you start. Call the driver before joining if you like.</p>`
+    $('near').innerHTML = list.length ? list.slice(0, 12).map((r) => rideRow(r, true)).join('') + `<p class="small" style="margin-top:8px">Nearest first. Tap Request seat; the driver accepts from his phone.</p>`
       : `<p class="small">No free seats to ${GN[p.g]} yet. We'll keep looking; check back later or see the Rides board.<span class="ml">ഇപ്പോൾ സീറ്റ് ഇല്ല. പിന്നീട് നോക്കൂ.</span></p>`;
     bindJoin($('near'));
   } catch (e) { $('near').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 function rideRow(r, join) {
-  return `<div class="ride">${av(r, 's')}<div class="t"><b>${MODE[r.mode][0]} ${esc(r.name)}</b><span>${tlogo(r.team)}${r.time ? t12(r.time) + ' · ' : ''}${esc((r.lb || '').split(',')[0])}${r.dist != null ? ' · ' + fmtD(r.dist) + ' away' : ''}</span><div class="row" style="margin-top:3px"><span class="chip ${r.left > 0 ? 'g' : ''}">${r.left > 0 ? r.left + ' free' : 'Full'}</span><span class="chip">${GN[r.g]}</span>${r.live ? '<span class="chip y">● live</span>' : ''}</div></div>${join && r.left > 0 ? `<button class="btn sm" data-join="${esc(r.id)}">Join</button>` : ''}</div>`;
+  const btn = r.mine ? '<span class="chip g">Your ride</span>' : r.asked ? '<span class="chip y">⏳ Requested</span>' : join && r.left > 0 ? `<button class="btn sm" data-join="${esc(r.id)}">Request seat</button>` : '';
+  return `<div class="ride">${av(r, 's')}<div class="t"><b>${MODE[r.mode][0]} ${esc(r.name)}</b><span>${tlogo(r.team)}${r.time ? t12(r.time) + ' · ' : ''}${esc((r.lb || '').split(',')[0])}${r.dist != null ? ' · ' + fmtD(r.dist) + ' away' : ''}</span><div class="row" style="margin-top:3px"><span class="chip ${r.left > 0 ? 'g' : ''}">${r.left > 0 ? r.left + ' free' : 'Full'}</span><span class="chip">${GN[r.g]}</span></div></div>${btn}</div>`;
 }
 function bindJoin(el) {
   el.querySelectorAll('[data-join]').forEach((b) => (b.onclick = async () => {
     b.disabled = true;
-    try { ME = await api({ fn: 'xJoin', token: TOK, day: DAY, driver: b.dataset.join }); toast('You are in! Say hello to your driver 👋'); TAB = 'trip'; render(); }
+    try { ME = await api({ fn: 'xAsk', token: TOK, day: DAY, driver: b.dataset.join }); notify(); toast('Request sent ⏳ You will see it here when the driver accepts.', 3500); TAB = 'trip'; render(); window.scrollTo(0, 0); }
     catch (e) { toast(e.message); b.disabled = false; }
   }));
 }
 
 /* ---------- plan form ---------- */
 function planForm(mode, cur) {
-  cur = cur || {}; let L = cur.from || null, seats = cur.seats || 3, g = cur.g != null ? cur.g : 0;
+  cur = cur || {}; let L = cur.from || null, seats = cur.seats || 3, g = cur.g != null ? cur.g : 0; const also = new Set();
   const M = MODE[mode], needsFrom = mode !== 'own';
   sheet(`<div class="sh"><div><b>${M[0]} ${M[1]} · ${DAYS[DAY]}</b><span>${M[3]}</span></div><button class="x">✕</button></div>
-    <label class="f">Which ground?<div class="seg" id="gs">${GN.map((n, i) => `<button type="button" data-g="${i}" class="${i === g ? 'on' : ''}">${n}</button>`).join('')}</div></label>
-    ${mode !== 'own' ? `<label class="f">${mode === 'need' ? 'When do you want to leave?' : 'Leaving at'}<input type="time" id="tm" value="${esc(cur.time || '06:45')}"></label>` : ''}
-    ${mode === 'car' ? `<label class="f">Free seats<div class="step"><button type="button" id="sm">−</button><b id="sv">${seats}</b><button type="button" id="sp">+</button></div></label>` : ''}
-    ${needsFrom ? `<label class="f">Starting from<span class="small" style="display:block;font-weight:500">Only the area is shown to others, never your exact home.</span></label><div id="lc"></div><button class="btn sec" type="button" id="gps">📍 Use my current location</button><label class="f" style="margin-top:8px"><input id="q" placeholder="Or search: town, junction, landmark" autocomplete="off"></label><div class="res" id="rs"></div>` : ''}
+    ${needsFrom ? `<label class="f">1 · Starting from<span class="small" style="display:block;font-weight:500">Others see only the area, never your exact home.</span></label><div id="lc"></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sec" type="button" id="gps" style="margin:0;flex:1">📍 Where I am</button><button class="btn sec" type="button" id="pk" style="margin:0;flex:1">🗺 Pick on map</button></div>
+      <label class="f" style="margin-top:8px"><input id="q" placeholder="Or search: town, junction, landmark" autocomplete="off"></label><div class="res" id="rs"></div><div id="pmap" style="display:none"></div>` : ''}
+    <label class="f">${needsFrom ? '2 · ' : ''}Which ground?<div class="seg" id="gs">${GN.map((n, i) => `<button type="button" data-g="${i}" class="${i === g ? 'on' : ''}">${n}</button>`).join('')}</div></label>
+    ${mode !== 'own' ? `<label class="f">${mode === 'need' ? '3 · When do you want to leave?' : '3 · Leaving at'}<input type="time" id="tm" value="${esc(cur.time || '06:45')}"></label>` : ''}
+    ${mode === 'car' ? `<label class="f">4 · Free seats<div class="step"><button type="button" id="sm">−</button><b id="sv">${seats}</b><button type="button" id="sp">+</button></div></label>` : ''}
+    <label class="f">Same plan for other days too? <span class="small">(optional)</span><div class="also">${DAYS.map((d, i) => i === DAY ? '' : `<button type="button" data-a="${i}">${d}</button>`).join('')}</div></label>
     <label class="f">Note (optional)<input id="nt" maxlength="120" placeholder="e.g. Pickup at Aluva bus stand" value="${esc(cur.note || '')}"></label>
     <div class="err" id="fe"></div><button class="btn" id="sv2">Save</button>`);
   const showL = () => { if ($('lc')) $('lc').innerHTML = L ? `<div class="chip g" style="margin-top:8px">📍 ${esc(L.lb)}</div>` : ''; };
   showL();
+  document.querySelectorAll('.also button').forEach((b) => (b.onclick = () => { const i = +b.dataset.a; also.has(i) ? also.delete(i) : also.add(i); b.classList.toggle('on', also.has(i)); }));
   $('gs').querySelectorAll('button').forEach((b) => (b.onclick = () => { g = +b.dataset.g; $('gs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); }));
   if ($('sm')) { $('sm').onclick = () => { seats = Math.max(1, seats - 1); $('sv').textContent = seats; }; $('sp').onclick = () => { seats = Math.min(6, seats + 1); $('sv').textContent = seats; }; }
+  let PM = null; const pin = () => (L ? [{ lat: L.lat, lng: L.lng, t: 'me', e: '🏠', lb: 'Start' }] : []);
+  const setL = async (la, ln, lb, zoom) => { L = { lat: +(+la).toFixed(5), lng: +(+ln).toFixed(5), lb: lb || '…' }; showL(); if (PM) PM.set({ pins: pin() }, zoom ? [[L.lat, L.lng]] : null, 15); if (!lb) { L.lb = await revGeo(L.lat, L.lng); showL(); } };
+  if ($('pk')) $('pk').onclick = () => { const el = $('pmap'); el.style.display = 'block'; el.style.marginTop = '8px'; if (!PM) PM = mapIn(el, { hint: 'Tap your starting point', onTap: (la, ln) => setL(la, ln) }); PM.set({ pins: pin() }, [L ? [L.lat, L.lng] : [10.1, 76.35]], L ? 15 : 11); };
   if ($('gps')) $('gps').onclick = () => {
     if (!navigator.geolocation) return toast('Location is not available on this phone. Please search.');
     $('gps').textContent = 'Finding you…';
-    navigator.geolocation.getCurrentPosition(async (pp) => { const la = +pp.coords.latitude.toFixed(5), ln = +pp.coords.longitude.toFixed(5); L = { lat: la, lng: ln, lb: await revGeo(la, ln) }; showL(); $('gps').textContent = '📍 Use my current location'; },
-      () => { $('gps').textContent = '📍 Use my current location'; toast('Could not get your location. Please search instead.'); }, { enableHighAccuracy: true, timeout: 15000 });
+    navigator.geolocation.getCurrentPosition(async (pp) => { $('gps').textContent = '📍 Where I am'; await setL(pp.coords.latitude, pp.coords.longitude, '', true); },
+      () => { $('gps').textContent = '📍 Where I am'; toast('Could not get your location. Please search or pick on map.'); }, { enableHighAccuracy: true, timeout: 15000 });
   };
   let tq = 0;
-  if ($('q')) $('q').oninput = () => { clearTimeout(tq); const v = $('q').value.trim(); if (v.length < 3) { $('rs').innerHTML = ''; return; } tq = setTimeout(async () => { const r = await geoSearch(v); $('rs').innerHTML = (r || []).map((x, i) => `<button data-i="${i}">${esc(x.lb)}<small>${esc(x.sub || '')}</small></button>`).join(''); $('rs').querySelectorAll('button').forEach((b) => (b.onclick = () => { const x = r[+b.dataset.i]; L = { lat: +x.lat.toFixed(5), lng: +x.lng.toFixed(5), lb: x.lb }; $('rs').innerHTML = ''; $('q').value = ''; showL(); })); }, 400); };
+  if ($('q')) $('q').oninput = () => { clearTimeout(tq); const v = $('q').value.trim(); if (v.length < 3) { $('rs').innerHTML = ''; return; } tq = setTimeout(async () => { const r = await geoSearch(v); $('rs').innerHTML = (r || []).map((x, i) => `<button data-i="${i}">${esc(x.lb)}<small>${esc(x.sub || '')}</small></button>`).join(''); $('rs').querySelectorAll('button').forEach((b) => (b.onclick = () => { const x = r[+b.dataset.i]; $('rs').innerHTML = ''; $('q').value = ''; setL(x.lat, x.lng, x.lb, true); })); }, 400); };
   $('sv2').onclick = async () => {
     $('fe').textContent = '';
     if (needsFrom && !L) return ($('fe').textContent = 'Please set where you start from.');
     $('sv2').disabled = true;
     try {
-      ME = await api({ fn: 'xPlan', token: TOK, day: DAY, mode, g, seats, time: $('tm') ? $('tm').value : '', from: L, note: $('nt').value });
-      closeSheet(); toast(mode === 'car' || mode === 'bike' ? 'Your ride is on the board! 🚗' : mode === 'need' ? 'Saved. Now pick a ride near you 🙋' : 'Saved. Thank you! 👍'); tripView();
+      ME = await api({ fn: 'xPlan', token: TOK, day: DAY, also: [...also], mode, g, seats, time: $('tm') ? $('tm').value : '', from: L, note: $('nt').value });
+      closeSheet(); toast((mode === 'car' || mode === 'bike' ? 'Your ride is on the board! 🚗' : mode === 'need' ? 'Saved. Now request a seat near you 🙋' : 'Saved. Thank you! 👍') + (also.size ? ' (' + (also.size + 1) + ' days)' : '')); tripView();
     } catch (e) { $('fe').textContent = e.message; $('sv2').disabled = false; }
   };
 }
@@ -422,7 +476,7 @@ async function startTrip(ask) {
   if ((p.mode === 'car' || p.mode === 'bike') && !p.live) { try { ME = await api({ fn: 'xStart', token: TOK, day: DAY }); } catch (e) { return toast(e.message); } }
   stopWatch(); keepAwake();
   WATCH = navigator.geolocation.watchPosition(async (pos) => {
-    const la = pos.coords.latitude, ln = pos.coords.longitude; MYPOS = [la, ln]; drawMyMap();
+    const la = pos.coords.latitude, ln = pos.coords.longitude, first1 = !MYPOS; MYPOS = [la, ln]; drawMyMap(); if (first1 && $('meet')) meetMap(ME.days[DAY]);
     const g = gPt(ME.days[DAY] ? ME.days[DAY].g : 0), near = g && hav([la, ln], g) < 600;
     if (Date.now() - LASTPOS < (near ? 5000 : 20000)) return; LASTPOS = Date.now();
     try {
@@ -444,9 +498,11 @@ async function autoStart() {
 }
 function setPoll() {
   clearInterval(POLL); const p = ME && ME.days[DAY];
-  const fast = p && p.mode === 'need' && p.driver && p.driver.live && !p.driver.rch;
-  POLL = setInterval(async () => { if (document.visibilityState !== 'visible' || TAB !== 'trip' || document.querySelector('.shade.on')) return; try { ME = await api({ fn: 'xMe', token: TOK }); annBox(); tripView(); } catch (e) {} }, fast ? 15000 : 60000);
+  const linked = p && ((p.driver && !p.driver.rch) || (p.riderList || []).length || p.asked || (p.reqList || []).length);
+  const fast = linked && (todayIdx() === DAY || WATCH != null);
+  POLL = setInterval(async () => { if (document.visibilityState !== 'visible' || document.querySelector('.shade.on')) return; try { ME = await api({ fn: 'xMe', token: TOK }); notify(); annBox(); if (TAB === 'trip') tripView(); } catch (e) {} }, fast ? 10000 : 45000);
 }
+document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible' && ME && TOK && !document.querySelector('.shade.on')) { try { ME = await api({ fn: 'xMe', token: TOK }); notify(); if (TAB === 'trip') tripView(); } catch (e) {} } });
 
 /* ---------- rides board ---------- */
 async function boardView() {
@@ -455,8 +511,8 @@ async function boardView() {
   $('bg').querySelectorAll('button').forEach((b) => (b.onclick = () => { BG = +b.dataset.g; boardView(); }));
   try {
     if (!BOARD || BOARD.day !== DAY) BOARD = await api({ fn: 'xBoard', token: TOK, day: DAY });
-    const f = (x) => BG < 0 || x.g === BG, rides = BOARD.rides.filter(f), needs = BOARD.needs.filter(f), mine = ME.days[DAY], canJoin = !mine || (mine.mode === 'need' && !mine.with) || mine.mode === 'own';
-    $('bl').innerHTML = `<div class="card"><h2>🚗 Rides offered <span class="small">· ${rides.length}</span></h2>${rides.length ? rides.map((r) => rideRow(r, canJoin && mine)).join('') : '<p class="small">No rides yet for this day. Driving? Offer your seats from <b>My trip</b>.</p>'}${!mine ? '<p class="small" style="margin-top:8px">To join a ride, first set your plan in <b>My trip</b> (choose “I need a ride”).</p>' : ''}</div>
+    const f = (x) => BG < 0 || x.g === BG, rides = BOARD.rides.filter(f), needs = BOARD.needs.filter(f), mine = ME.days[DAY], canJoin = mine && mine.mode === 'need' && !mine.with && !mine.ask;
+    $('bl').innerHTML = `<div class="card"><h2>🚗 Rides offered <span class="small">· ${rides.length}</span></h2>${rides.length ? rides.map((r) => rideRow(r, canJoin && mine)).join('') : '<p class="small">No rides yet for this day. Driving? Offer your seats from <b>My trip</b>.</p>'}${!mine ? '<p class="small" style="margin-top:8px">To request a seat, first choose “I need a ride” in <b>My trip</b> (your starting point helps us show the nearest rides).</p>' : ''}</div>
       <div class="card"><h2>🙋 Looking for a ride <span class="small">· ${needs.length}</span></h2>${needs.length ? needs.map((r) => `<div class="ride">${av(r, 's')}<div class="t"><b>${esc(r.name)}</b><span>${tlogo(r.team)}${r.time ? t12(r.time) + ' · ' : ''}${esc((r.lb || '').split(',')[0])}${r.dist != null ? ' · ' + fmtD(r.dist) + ' away' : ''} · ${GN[r.g]}</span></div></div>`).join('') + '<p class="small" style="margin-top:8px">Driving past them? Offer a ride from <b>My trip</b>; they can then join you.</p>' : '<p class="small">Nobody is waiting for a ride on this day. 🎉</p>'}</div>
       <p class="small" style="text-align:center;margin-top:10px">👍 ${BOARD.own} coming on their own</p>`;
     bindJoin($('bl'));
@@ -473,7 +529,7 @@ async function greenView() {
       <div class="card"><h2>🌱 Top Green Travellers</h2>${s.top && s.top.length ? s.top.map((x, i) => `<div class="lb"><span class="n">${i + 1}</span>${av(x, 's')}<div class="nm">${esc(x.name)}<div class="small">${tlogo(x.team)}${esc(tname(x.team))}</div></div><span class="pt">${x.pts}</span></div>`).join('') : '<p class="small">Be the first! 🌱</p>'}</div>
       <div class="card"><h2>How points work</h2><div class="steps"><div><i>🚗</i><span><b>Driver sharing seats:</b> 10 points + 5 for every rider</span></div><div><i>🙋</i><span><b>Riding with a teammate:</b> 5 points</span></div><div><i>✅</i><span><b>Checked in at the ground:</b> 2 points</span></div><div><i>💺</i><span><b>Offering seats</b> (even if nobody joins yet): 2 points</span></div></div></div>
       <button class="btn sec" id="out" style="margin-top:16px">Sign out</button>`;
-    $('out').onclick = () => { stopWatch(); TOK = null; ME = null; LS.set('xride_tok', null); TAB = 'trip'; render(); };
+    $('out').onclick = () => { stopWatch(); api({ fn: 'xOut', token: TOK }).catch(() => {}); TOK = null; ME = null; LS.set('xride_tok', null); TAB = 'trip'; render(); };
   } catch (e) { $('gv').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 

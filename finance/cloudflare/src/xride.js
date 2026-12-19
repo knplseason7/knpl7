@@ -1,7 +1,7 @@
 /* TENVOX XRIDE · Green Traveller – KNPL-7 ride sharing for the 4 tournament days (11–14 Feb 2027), two grounds.
  * Lives inside the Auction Pass Durable Object (GoingDO) so it can use the registration lookup (mobile -> Reg ID)
  * and the committee roster. Keys: 'xt:<token>' session, 'xp:<id>:<day>' a person's plan for a day,
- * 'xpos:<id>:<day>' a driver's live position, 'xset' announcement + ground pins, 'xlim:<pin>' login tries.
+ * 'xpos:<id>:<day>' a live position (driver on a live trip, or an accepted rider who switched sharing on), 'xset' announcement + ground pins, 'xlim:<pin>' login tries.
  * Sign in = last 4 digits of the own mobile, then pick the own name (same as the Sponsorship Log). */
 import { randomBytes } from 'node:crypto';
 import { XSQ } from './xsquad.js';
@@ -49,6 +49,18 @@ function who(D, token) {
   if (!p) throw err('Please sign in again.');
   return p;
 }
+const livePos = (D, id, d) => { const x = D.get('xpos:' + id + ':' + d, null); return x && Date.now() - x.at < 3 * 3600000 ? x : null; };
+const dropPos = (D, id, d) => D.del('xpos:' + id + ':' + d);
+/* undo every link a plan has: its riders and pending requests (driver), or its ride and pending request (rider) */
+function unlink(D, id, d, pl, keepRider) {
+  if (!pl) return;
+  for (const i of pl.riders || []) { const rp = planOf(D, i, d); if (rp) { delete rp.with; rp.share = false; dropPos(D, i, d); putPlan(D, i, d, rp); } }
+  for (const i of pl.req || []) { const rp = planOf(D, i, d); if (rp && rp.ask === id) { delete rp.ask; putPlan(D, i, d, rp); } }
+  if (!keepRider) {
+    if (pl.with) { const dp = planOf(D, pl.with, d); if (dp) { dp.riders = (dp.riders || []).filter((i) => i !== id); putPlan(D, pl.with, d, dp); } }
+    if (pl.ask) { const dp = planOf(D, pl.ask, d); if (dp) { dp.req = (dp.req || []).filter((i) => i !== id); putPlan(D, pl.ask, d, dp); } }
+  }
+}
 const capOf = (pl) => (pl.mode === 'bike' ? 1 : Math.max(1, Math.min(6, pl.seats || 3)));
 const groundPt = (D, gi) => { const g = grounds(D)[gi]; return g && g.p ? [g.p.lat, g.p.lng] : null; };
 function tripKm(D, pl) { const g = groundPt(D, pl.g); return pl.from && g ? Math.round(hav([pl.from.lat, pl.from.lng], g) * 1.3 / 100) / 10 : 0; }
@@ -85,10 +97,13 @@ function view(D, p) {
   for (let d = 0; d < 4; d++) {
     const pl = planOf(D, p.id, d); if (!pl) { days.push(null); continue; }
     const o = Object.assign({}, pl, { pts: points(pl), km: tripKm(D, pl) });
-    if ((pl.mode === 'car' || pl.mode === 'bike') && pl.riders) o.riderList = pl.riders.map((i) => { const q = P[i], qp = planOf(D, i, d); return q ? Object.assign(pub(q), { ph: q.ph, from: qp && qp.from ? qp.from : null, rch: !!(qp && qp.rch) }) : null; }).filter(Boolean);
+    if ((pl.mode === 'car' || pl.mode === 'bike') && pl.riders) o.riderList = pl.riders.map((i) => { const q = P[i], qp = planOf(D, i, d); return q ? Object.assign(pub(q), { ph: q.ph, from: qp && qp.from ? qp.from : null, rch: !!(qp && qp.rch), share: !!(qp && qp.share), pos: qp && qp.share ? livePos(D, i, d) : null }) : null; }).filter(Boolean);
+    if ((pl.mode === 'car' || pl.mode === 'bike') && pl.req && pl.req.length) o.reqList = pl.req.map((i) => { const q = P[i], qp = planOf(D, i, d); if (!q || !qp) return null; const dist = qp.from && pl.from ? Math.round(hav([pl.from.lat, pl.from.lng], [qp.from.lat, qp.from.lng])) : null; return Object.assign(pub(q), { lb: qp.from ? qp.from.lb.split(',')[0] : '', dist, time: qp.time || '' }); }).filter(Boolean);   // no phone before accepting
+    if (pl.mode === 'need' && pl.ask) { const q = P[pl.ask], dp = planOf(D, pl.ask, d); if (q && dp) o.asked = Object.assign(pub(q), { mode: dp.mode, time: dp.time, lb: dp.from ? dp.from.lb.split(',')[0] : '' }); }
+    if (pl.mode === 'need' && pl.dec && P[pl.dec]) o.declined = pub(P[pl.dec]);
     if (pl.mode === 'need' && pl.with) {
       const q = P[pl.with], dp = planOf(D, pl.with, d);
-      if (q && dp) { const pos = D.get('xpos:' + pl.with + ':' + d, null); o.driver = Object.assign(pub(q), { ph: q.ph, mode: dp.mode, time: dp.time, g: dp.g, lb: dp.from ? dp.from.lb : '', live: !!dp.live, rch: !!dp.rch, pos: pos && Date.now() - pos.at < 6 * 3600000 ? pos : null }); }
+      if (q && dp) { o.driver = Object.assign(pub(q), { ph: q.ph, mode: dp.mode, time: dp.time, g: dp.g, lb: dp.from ? dp.from.lb : '', from: dp.from ? { lat: dp.from.lat, lng: dp.from.lng } : null, live: !!dp.live, rch: !!dp.rch, pos: livePos(D, pl.with, d) }); }
     }
     days.push(o);
   }
@@ -111,13 +126,7 @@ function login(D, b) {
 
 function savePlan(D, p, b) {
   const d = dayOf(b.day), old = planOf(D, p.id, d);
-  if (b.clear) {
-    if (old) {
-      if (old.with) { const dp = planOf(D, old.with, d); if (dp) { dp.riders = (dp.riders || []).filter((i) => i !== p.id); putPlan(D, old.with, d, dp); } }
-      for (const i of old.riders || []) { const rp = planOf(D, i, d); if (rp) { delete rp.with; putPlan(D, i, d, rp); } }
-    }
-    putPlan(D, p.id, d, null); return view(D, p);
-  }
+  if (b.clear) { unlink(D, p.id, d, old); dropPos(D, p.id, d); putPlan(D, p.id, d, null); return view(D, p); }
   const mode = String(b.mode || ''); if (!MODES[mode]) throw err('Pick how you are coming.');
   const g = Number(b.g); if (g !== 0 && g !== 1) throw err('Pick the ground.');
   const time = /^\d{1,2}:\d{2}$/.test(String(b.time || '')) ? String(b.time) : '';
@@ -126,17 +135,21 @@ function savePlan(D, p, b) {
   if ((mode === 'car' || mode === 'bike' || mode === 'need') && !from) throw err('Set where you start from.');
   const pl = { mode, g, time, from, note: clean(b.note, 120), at: Date.now() };
   if (mode === 'car') pl.seats = Math.max(1, Math.min(6, Number(b.seats) || 3));
-  if (old && (old.mode === 'car' || old.mode === 'bike') && (mode === 'car' || mode === 'bike')) {
-    pl.riders = (old.riders || []).slice(0, capOf(pl)); pl.live = old.live; pl.rch = old.rch;
-    for (const i of (old.riders || []).slice(capOf(pl))) { const rp = planOf(D, i, d); if (rp) { delete rp.with; putPlan(D, i, d, rp); } }
-  } else if (old) {
-    for (const i of old.riders || []) { const rp = planOf(D, i, d); if (rp) { delete rp.with; putPlan(D, i, d, rp); } }
-    if (old.with && mode === 'need') pl.with = old.with;
-    else if (old.with) { const dp = planOf(D, old.with, d); if (dp) { dp.riders = (dp.riders || []).filter((i) => i !== p.id); putPlan(D, old.with, d, dp); } }
-    if (old.rch) pl.rch = old.rch;
-  }
+  const drv = (m) => m === 'car' || m === 'bike';
+  if (old && drv(old.mode) && drv(mode) && old.g === g) {                 // same ride, edited: keep riders (up to the seats) and requests
+    pl.riders = (old.riders || []).slice(0, capOf(pl)); pl.req = old.req || []; pl.live = old.live; pl.rch = old.rch;
+    unlink(D, p.id, d, { riders: (old.riders || []).slice(capOf(pl)) }, true);
+  } else if (old && old.mode === 'need' && mode === 'need' && old.g === g) { // rider, same ground: keep the ride / request
+    ['with', 'ask', 'share', 'rch'].forEach((k) => { if (old[k] != null) pl[k] = old[k]; });
+  } else if (old) { unlink(D, p.id, d, old); if (old.rch) pl.rch = old.rch; }
   putPlan(D, p.id, d, pl);
   return view(D, p);
+}
+/* the same plan for several days at once (one form, fewer taps) */
+function savePlans(D, p, b) {
+  const days = [...new Set([b.day].concat(Array.isArray(b.also) ? b.also : []).map(Number).filter((x) => x >= 0 && x <= 3))];
+  let v; for (const d of days) v = savePlan(D, p, Object.assign({}, b, { day: d }));
+  return v;
 }
 
 function board(D, p, b) {
@@ -144,8 +157,8 @@ function board(D, p, b) {
   for (const x of allPlans(D)) {
     if (x.d !== d || x.id === p.id) continue; const q = P[x.id], pl = x.v; if (!q) continue;
     const base = Object.assign(pub(q), { g: pl.g, time: pl.time, lb: pl.from ? pl.from.lb : '', at: pl.from ? [rough(pl.from.lat), rough(pl.from.lng)] : null, note: pl.note || '' });
-    if (pl.mode === 'car' || pl.mode === 'bike') { const left = capOf(pl) - (pl.riders || []).length; rides.push(Object.assign(base, { mode: pl.mode, left, cap: capOf(pl), live: !!pl.live, rch: !!pl.rch })); }
-    else if (pl.mode === 'need' && !pl.with) needs.push(base);
+    if (pl.mode === 'car' || pl.mode === 'bike') { const left = capOf(pl) - (pl.riders || []).length; rides.push(Object.assign(base, { mode: pl.mode, left, cap: capOf(pl), live: !!pl.live, rch: !!pl.rch, asked: !!(mine && mine.ask === x.id), mine: !!(mine && mine.with === x.id) })); }
+    else if (pl.mode === 'need' && !pl.with && !pl.ask) needs.push(base);
     else if (pl.mode === 'own') own++;
   }
   const ref = mine && mine.from ? [mine.from.lat, mine.from.lng] : null;
@@ -153,37 +166,64 @@ function board(D, p, b) {
   return { day: d, rides, needs, own };
 }
 
-function join(D, p, b) {
+/* a rider asks for a seat; the driver accepts or declines. Phone numbers and live locations are shared only after accepting. */
+function ask(D, p, b) {
   const d = dayOf(b.day), id = String(b.driver || ''), dp = planOf(D, id, d);
   if (!dp || !(dp.mode === 'car' || dp.mode === 'bike')) throw err('This ride is no longer available.');
   if (id === p.id) throw err('That is your own ride.');
-  const mine = planOf(D, p.id, d);
+  let mine = planOf(D, p.id, d);
   if (mine && (mine.riders || []).length) throw err('You have riders with you on this day. Change your plan first.');
-  if (!(dp.riders || []).includes(p.id) && capOf(dp) - (dp.riders || []).length <= 0) throw err('Sorry, this ride is full now.');
-  if (mine && mine.with && mine.with !== id) { const op = planOf(D, mine.with, d); if (op) { op.riders = (op.riders || []).filter((i) => i !== p.id); putPlan(D, mine.with, d, op); } }
-  dp.riders = [...new Set([...(dp.riders || []), p.id])]; putPlan(D, id, d, dp);
-  const from = mine && mine.from ? mine.from : (b.from && num(b.from.lat, 6, 20) != null ? { lat: num(b.from.lat, 6, 20), lng: num(b.from.lng, 72, 82), lb: clean(b.from.lb, 70) } : null);
-  putPlan(D, p.id, d, { mode: 'need', g: dp.g, time: dp.time, from, with: id, note: mine ? mine.note || '' : '', at: Date.now(), rch: mine ? mine.rch : undefined });
+  if (mine && mine.with === id) return view(D, p);
+  if (capOf(dp) - (dp.riders || []).length <= 0) throw err('Sorry, this ride is full now.');
+  if (mine) unlink(D, p.id, d, mine);                                      // one ride / one request at a time
+  const from = mine && mine.from ? mine.from : null;
+  if (!from) throw err('Set where you start from first.');
+  mine = { mode: 'need', g: dp.g, time: (mine && mine.time) || dp.time, from, note: mine ? mine.note || '' : '', at: Date.now(), rch: mine ? mine.rch : undefined, ask: id };
+  dp.req = [...new Set([...(dp.req || []), p.id])]; putPlan(D, id, d, dp); putPlan(D, p.id, d, mine);
+  return view(D, p);
+}
+function cancelAsk(D, p, b) {
+  const d = dayOf(b.day), mine = planOf(D, p.id, d);
+  if (mine && mine.ask) { const dp = planOf(D, mine.ask, d); if (dp) { dp.req = (dp.req || []).filter((i) => i !== p.id); putPlan(D, mine.ask, d, dp); } delete mine.ask; putPlan(D, p.id, d, mine); }
+  return view(D, p);
+}
+function answer(D, p, b, yes) {
+  const d = dayOf(b.day), mine = planOf(D, p.id, d), rid = String(b.rider || ''), rp = planOf(D, rid, d);
+  if (!mine || !(mine.req || []).includes(rid)) throw err('This request is no longer open.');
+  mine.req = mine.req.filter((i) => i !== rid);
+  if (!rp || rp.ask !== p.id) { putPlan(D, p.id, d, mine); throw err('The rider has cancelled the request.'); }
+  if (yes) {
+    if (capOf(mine) - (mine.riders || []).length <= 0) { putPlan(D, p.id, d, mine); throw err('Your ride is full. Add a seat in Edit first.'); }
+    mine.riders = [...new Set([...(mine.riders || []), rid])]; delete rp.ask; delete rp.dec; rp.with = p.id; rp.g = mine.g;
+  } else { delete rp.ask; rp.dec = p.id; }
+  putPlan(D, p.id, d, mine); putPlan(D, rid, d, rp);
+  return view(D, p);
+}
+/* a rider in an accepted ride switches live location sharing on / off (only the driver and co-riders of that ride see it) */
+function share(D, p, b) {
+  const d = dayOf(b.day), mine = planOf(D, p.id, d);
+  if (!mine || !mine.with) throw err('Location sharing opens once your driver accepts you.');
+  mine.share = !!b.on; putPlan(D, p.id, d, mine); if (!b.on) dropPos(D, p.id, d);
   return view(D, p);
 }
 function leave(D, p, b) {
   const d = dayOf(b.day), mine = planOf(D, p.id, d);
-  if (mine && mine.with) { const dp = planOf(D, mine.with, d); if (dp) { dp.riders = (dp.riders || []).filter((i) => i !== p.id); putPlan(D, mine.with, d, dp); } delete mine.with; putPlan(D, p.id, d, mine); }
+  if (mine && mine.with) { const dp = planOf(D, mine.with, d); if (dp) { dp.riders = (dp.riders || []).filter((i) => i !== p.id); putPlan(D, mine.with, d, dp); } delete mine.with; mine.share = false; dropPos(D, p.id, d); putPlan(D, p.id, d, mine); }
   return view(D, p);
 }
 function dropRider(D, p, b) {
   const d = dayOf(b.day), mine = planOf(D, p.id, d), rid = String(b.rider || '');
   if (!mine || !(mine.riders || []).includes(rid)) throw err('Not in your ride.');
   mine.riders = mine.riders.filter((i) => i !== rid); putPlan(D, p.id, d, mine);
-  const rp = planOf(D, rid, d); if (rp) { delete rp.with; putPlan(D, rid, d, rp); }
+  const rp = planOf(D, rid, d); if (rp) { delete rp.with; rp.share = false; dropPos(D, rid, d); putPlan(D, rid, d, rp); }
   return view(D, p);
 }
 
 /* reached a ground: checked against the ground pins; a driver's riders who travel with him are marked too */
 function markReach(D, p, d, gi, at) {
   const pl = planOf(D, p.id, d) || { mode: 'own', g: gi, at };
-  if (!pl.rch) { pl.rch = { at, g: gi }; pl.live = false; putPlan(D, p.id, d, pl); }
-  if ((pl.mode === 'car' || pl.mode === 'bike')) for (const i of pl.riders || []) { const rp = planOf(D, i, d); if (rp && !rp.rch) { rp.rch = { at, g: gi, with: p.id }; putPlan(D, i, d, rp); } }
+  if (!pl.rch) { pl.rch = { at, g: gi }; pl.live = false; pl.share = false; putPlan(D, p.id, d, pl); } dropPos(D, p.id, d);
+  if ((pl.mode === 'car' || pl.mode === 'bike')) for (const i of pl.riders || []) { const rp = planOf(D, i, d); if (rp && !rp.rch) { rp.rch = { at, g: gi, with: p.id }; rp.share = false; putPlan(D, i, d, rp); dropPos(D, i, d); } }
 }
 function nearGround(D, lat, lng) {
   let best = null;
@@ -209,25 +249,36 @@ function pos(D, p, b) {
   const d = dayOf(b.day), lat = num(b.lat, 6, 20), lng = num(b.lng, 72, 82); if (lat == null || lng == null) throw err('Bad location.');
   const pl = planOf(D, p.id, d), now = Date.now();
   const last = D.get('xpos:' + p.id + ':' + d, null);
-  if (pl && (pl.mode === 'car' || pl.mode === 'bike') && pl.live && (!last || now - last.at > 8000)) D.put('xpos:' + p.id + ':' + d, { lat, lng, at: now, acc: Math.round(Number(b.acc) || 0) });
+  const sends = pl && (((pl.mode === 'car' || pl.mode === 'bike') && pl.live && (pl.riders || []).length) || (pl.mode === 'need' && pl.with && pl.share));
+  if (sends && (!last || now - last.at > 8000)) D.put('xpos:' + p.id + ':' + d, { lat, lng, at: now, acc: Math.round(Number(b.acc) || 0) });
   const ng = nearGround(D, lat, lng); let reached = '';
   if (ng && !(pl && pl.rch)) { markReach(D, p, d, ng.i, now); reached = grounds(D)[ng.i].n; }
   return { ok: 1, reached };
 }
 
+function purge(D) {               // live positions are kept only for 3 hours
+  if (D._xpg && D._xpg > Date.now() - 600000) return; D._xpg = Date.now();
+  for (const r of D.sql.exec("SELECT k, v FROM g WHERE k LIKE 'xpos:%'").toArray()) { try { if (Date.now() - JSON.parse(r.v).at > 3 * 3600000) D.del(r.k); } catch (e) { D.del(r.k); } }
+}
 export function xride(D, fn, b) {
+  purge(D);
   if (fn === 'xInfo') { const s = settings(D); return { stats: stats(D), grounds: grounds(D), ann: s.ann || '', DAYS, DATES }; }
   if (fn === 'xLogin') return login(D, b);
   const p = who(D, b.token);
   if (fn === 'xMe') return view(D, p);
-  if (fn === 'xPlan') return savePlan(D, p, b);
+  if (fn === 'xPlan') return savePlans(D, p, b);
   if (fn === 'xBoard') return board(D, p, b);
-  if (fn === 'xJoin') return join(D, p, b);
+  if (fn === 'xAsk' || fn === 'xJoin') return ask(D, p, b);
+  if (fn === 'xCancel') return cancelAsk(D, p, b);
+  if (fn === 'xAccept') return answer(D, p, b, true);
+  if (fn === 'xDecline') return answer(D, p, b, false);
+  if (fn === 'xShare') return share(D, p, b);
   if (fn === 'xLeave') return leave(D, p, b);
   if (fn === 'xDrop') return dropRider(D, p, b);
   if (fn === 'xReach') return reach(D, p, b);
   if (fn === 'xStart') return start(D, p, b, true);
   if (fn === 'xStop') return start(D, p, b, false);
+  if (fn === 'xOut') { D.del('xt:' + String(b.token)); return { ok: 1 }; }
   if (fn === 'xPos') return pos(D, p, b);
   if (fn === 'xStats') return stats(D);
   throw err('Bad request.');
