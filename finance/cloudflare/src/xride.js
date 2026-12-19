@@ -108,6 +108,20 @@ function checkRide(D, did, rid, d) {
   if (out.flag) return Object.assign(out, { why: 'Flagged for committee review: ' + out.flag });
   return Object.assign(out, { ok: true, why: 'Verified' });
 }
+const istDate = (ms) => new Date(ms + 330 * 60000).toISOString().slice(0, 10);
+const istMin = (ms) => { const x = new Date(ms + 330 * 60000); return x.getUTCHours() * 60 + x.getUTCMinutes(); };
+const hhmm = (m) => String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2, '0') + ':' + String(((m % 60) + 60) % 60).padStart(2, '0');
+const fmtDay = (iso) => { const [y, mo, dd] = iso.split('-').map(Number); return dd + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][mo - 1] + ' ' + y; };
+/* auto match of the ticket with the trip: same day, and the ticket time between 45 min before the trip started and the arrival at the ground */
+function ticketMatch(tk, d, t, rchAt) {
+  const o = tk && tk.ocr;
+  if (!o || !o.read || !o.ticket || !o.date || !o.time) return { auto: 'unread' };
+  if (o.date !== DATES[d]) return { auto: 'no', why: 'Ticket date is ' + fmtDay(o.date) + ', not ' + fmtDay(DATES[d]) };
+  if (!t.length) return { auto: 'wait' };
+  const [h, mi] = o.time.split(':').map(Number), tm = h * 60 + mi, a = istMin(t[0][2]) - 45, b = istMin(rchAt || t[t.length - 1][2]) + 5;
+  if (tm < a || tm > b) return { auto: 'no', why: 'Ticket time ' + o.time + ' does not match your trip (' + hhmm(a + 45) + '–' + hhmm(b - 5) + ')' };
+  return { auto: 'yes' };
+}
 /* Green Commuter: bus / train / metro (GPS trip + ticket approved by the committee) or walk / cycle (GPS trip) */
 function checkCommute(D, id, d) {
   const pl = planOf(D, id, d), out = { c: 1, d, rid: id, did: '', ok: false, why: '', flag: '', km: 0, mode: pl ? pl.mode : '' };
@@ -123,7 +137,11 @@ function checkCommute(D, id, d) {
   if (pl.mode === 'pub') {
     if (!pl.tk) return Object.assign(out, { why: 'Upload your bus / train ticket' });
     if (pl.tk.st === 'REJECTED') return Object.assign(out, { why: 'Ticket not accepted: ' + (pl.tk.r || '') });
-    if (pl.tk.st !== 'APPROVED') return Object.assign(out, { why: 'Ticket waiting for committee approval', pend: 1 });
+    if (pl.tk.st !== 'APPROVED') {                                     // committee decision overrides the automatic match
+      const mt = ticketMatch(pl.tk, d, t, pl.rch.at); out.tkAuto = mt.auto;
+      if (mt.auto === 'no') return Object.assign(out, { why: mt.why + '. Upload the right ticket, or the committee can check it.', pend: 1 });
+      if (mt.auto !== 'yes') return Object.assign(out, { why: 'Ticket could not be read automatically – waiting for committee check', pend: 1 });
+    }
   }
   if (jumpy(t)) out.flag = 'location jumps (possible fake GPS)';
   const v = D.get('xvoid', {})['c:' + d + ':' + id];
@@ -192,7 +210,7 @@ function view(D, p) {
       if (q && dp) { o.driver = Object.assign(pub(q), { ph: q.ph, mode: dp.mode, time: dp.time, g: dp.g, lb: dp.from ? dp.from.lb : '', from: dp.from ? { lat: dp.from.lat, lng: dp.from.lng } : null, live: !!dp.live, rch: !!dp.rch, pos: livePos(D, pl.with, d) }); }
     }
     o.checks = R.filter((r) => r.d === d && (r.did === p.id || r.rid === p.id)).map((r) => ({ ok: r.ok, why: r.why, c: r.c ? r.mode : '', with: r.c ? pub(p) : pub(P[r.did === p.id ? r.rid : r.did]), m: r.did === p.id ? r.dm : r.rm }));
-    if (pl.tk) o.tk = { st: pl.tk.st || 'PENDING', r: pl.tk.r || '', at: pl.tk.at };
+    if (pl.tk) { const mt = ticketMatch(pl.tk, d, trk(D, p.id, d), pl.rch && pl.rch.at); o.tk = { st: pl.tk.st || 'PENDING', r: pl.tk.r || '', at: pl.tk.at, date: pl.tk.ocr && pl.tk.ocr.date ? fmtDay(pl.tk.ocr.date) : '', time: (pl.tk.ocr && pl.tk.ocr.time) || '', auto: mt.auto, why: mt.why || '' }; }
     days.push(o);
   }
   let total = 0; days.forEach((x) => { if (x) total += x.pts; });
@@ -299,9 +317,12 @@ function ticket(D, p, b) {
   if (pl.tk && pl.tk.st === 'APPROVED') throw err('Your ticket is already approved.');
   const img = String(b.img || '');
   if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > 700000) throw err('Please attach a clear photo of the ticket.');
-  D.put('xtk:' + p.id + ':' + d, { img, note: clean(b.note, 120), at: Date.now() });
-  pl.tk = { st: 'PENDING', at: Date.now() }; putPlan(D, p.id, d, pl);
-  return view(D, p);
+  const ocr = b.ocr && typeof b.ocr === 'object' ? b.ocr : { read: false };
+  if (ocr.read && !ocr.ticket) throw err('This photo does not look like a bus, train or metro ticket. Please take a clear photo of the ticket.');
+  if (ocr.read && ocr.date && ocr.date !== DATES[d]) throw err('The ticket date reads ' + fmtDay(ocr.date) + ', but this trip is on ' + fmtDay(DATES[d]) + '. Please upload the ticket for this day.');
+  D.put('xtk:' + p.id + ':' + d, { img, note: clean(b.note, 120), at: Date.now(), ocr });
+  pl.tk = { st: 'PENDING', at: Date.now(), ocr }; putPlan(D, p.id, d, pl);
+  return Object.assign(view(D, p), { ocr });
 }
 function share(D, p, b) {
   const d = dayOf(b.day), mine = planOf(D, p.id, d);
@@ -404,7 +425,7 @@ export function xrideAdmin(D, fn, b) {
   }
   if (fn === 'aXRides') {
     const P = people(D), nm = (i) => (P[i] ? P[i].name : i), tm = (i) => (P[i] ? P[i].team : '');
-    return { rides: rides(D).map((r) => ({ c: r.c ? r.mode : '', id: r.rid, d: r.d, tk: r.c && planOf(D, r.rid, r.d) && planOf(D, r.rid, r.d).tk ? planOf(D, r.rid, r.d).tk.st : '', key: (r.c ? 'c:' + r.d + ':' + r.rid : r.d + ':' + r.did + ':' + r.rid), day: DAYS[r.d], driver: nm(r.did), dteam: tm(r.did), rider: nm(r.rid), rteam: tm(r.rid), ok: r.ok, why: r.why, flag: r.flag || '', km: r.km, marks: r.dm + r.rm, at: r.at ? new Date(r.at + 330 * 60000).toISOString().slice(11, 16) : '', g: r.g, voided: !!r.void })), stats: stats(D) };
+    return { rides: rides(D).map((r) => ({ c: r.c ? r.mode : '', id: r.rid, d: r.d, tk: r.c && planOf(D, r.rid, r.d) && planOf(D, r.rid, r.d).tk ? (planOf(D, r.rid, r.d).tk.st === 'PENDING' ? (r.tkAuto === 'yes' ? 'AUTO' : 'PENDING') : planOf(D, r.rid, r.d).tk.st) : '', key: (r.c ? 'c:' + r.d + ':' + r.rid : r.d + ':' + r.did + ':' + r.rid), day: DAYS[r.d], driver: nm(r.did), dteam: tm(r.did), rider: nm(r.rid), rteam: tm(r.rid), ok: r.ok, why: r.why, flag: r.flag || '', km: r.km, marks: r.dm + r.rm, at: r.at ? new Date(r.at + 330 * 60000).toISOString().slice(11, 16) : '', g: r.g, voided: !!r.void })), stats: stats(D) };
   }
   if (fn === 'aXVoid') { const k = clean(b.key, 80), v = D.get('xvoid', {}); if (b.undo) delete v[k]; else { const r = clean(b.reason, 120); if (r.length < 4) throw err('Give a reason.'); v[k] = { r, at: Date.now() }; } D.put('xvoid', v); D._xr = null; return { ok: 1 }; }
   if (fn === 'aXTicket') { const x = D.get('xtk:' + clean(b.id, 20) + ':' + dayOf(b.d), null); if (!x) throw err('No ticket.'); return x; }

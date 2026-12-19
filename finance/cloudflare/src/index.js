@@ -9,6 +9,7 @@ import FinCore from './core.js';
 export { FoodDO } from './food.js';
 export { AuctionDO } from './auction.js';
 export { GoingDO } from './going.js';
+import { readTicket } from './xocr.js';
 export { SpendDO } from './spend.js';
 export { JerseyPropDO } from './jerseyprop.js';
 import { petti } from './petti.js';
@@ -95,6 +96,8 @@ export default {
       } catch (e) { return reply(env, req, { ok: false, error: 'Server busy – please try again.' }); }
     }
     if (new URL(req.url).pathname.replace(/\/+$/, '') === '/going') {                     // KNPL-7 Auction Pass (own Durable Object)
+      delete body.ocr;                                                                   // only the Worker may fill this (XRIDE ticket reader)
+      if (body.fn === 'xTicket') { try { body.ocr = await readTicket(env, body.img); } catch (e) { body.ocr = { read: false, why: 'error' }; } }
       try { return reply(env, req, await env.GOING.get(env.GOING.idFromName('knpl7'), { locationHint: 'apac' }).run(body)); }
       catch (e) { return reply(env, req, { ok: false, error: 'Server busy – please try again.' }, 200); }
     }
