@@ -128,7 +128,10 @@ var FinCore = (function () {
       { id: 'SPONSOR_PB', code: 'PB', cat: 'The KNPL Poster Boy', enabled: true, sheetId: '1DYDp4dQ0rvsCMSJl1TdzIWsM3_BGkOs8c1DRXvhQBDM', tab: 'Poster Boy',
         portal: 'https://knplseason7.github.io/knpl7-cover-drive/poster-boy/', api: 'https://script.google.com/macros/s/AKfycbzIXS5l4ne_7SlZZnJcRdCENAayBASFSYH6sMzr0hBCto30iGjs1qUxXb6ykdfC1Ds/exec?cat=PB' },
       { id: 'SPONSOR_AM', code: 'AM', cat: 'Annadanam Mithra', enabled: true, sheetId: '1DYDp4dQ0rvsCMSJl1TdzIWsM3_BGkOs8c1DRXvhQBDM', tab: 'Annadanam Mithra',
-        portal: 'https://knplseason7.github.io/knpl7-cover-drive/annadanam-mithra/', api: 'https://script.google.com/macros/s/AKfycbzIXS5l4ne_7SlZZnJcRdCENAayBASFSYH6sMzr0hBCto30iGjs1qUxXb6ykdfC1Ds/exec?cat=AM' }
+        portal: 'https://knplseason7.github.io/knpl7-cover-drive/annadanam-mithra/', api: 'https://script.google.com/macros/s/AKfycbzIXS5l4ne_7SlZZnJcRdCENAayBASFSYH6sMzr0hBCto30iGjs1qUxXb6ykdfC1Ds/exec?cat=AM' },
+      /* Others = general sponsorship, any amount: booked under the income head Other (INC-OTHER), not Sponsorship */
+      { id: 'SPONSOR_OT', code: 'OT', cat: 'Others', enabled: true, sheetId: '1DYDp4dQ0rvsCMSJl1TdzIWsM3_BGkOs8c1DRXvhQBDM', tab: 'Others', head: 'INC-OTHER',
+        portal: 'https://knplseason7.github.io/knpl7-cover-drive/others/', api: 'https://script.google.com/macros/s/AKfycbzIXS5l4ne_7SlZZnJcRdCENAayBASFSYH6sMzr0hBCto30iGjs1qUxXb6ykdfC1Ds/exec?cat=OT' }
     ]
   };
   var SETTING_KEYS = Object.keys(DEFAULT_SETTINGS);
@@ -392,7 +395,7 @@ var FinCore = (function () {
     if (Array.isArray(s.sponsorCats)) s.sponsorCats = DEFAULT_SETTINGS.sponsorCats.map(function (d0) {
       var c = s.sponsorCats.filter(function (x) { return x && x.id === d0.id; })[0];
       if (!c) return JSON.parse(JSON.stringify(d0));
-      ['sheetId', 'portal', 'api', 'opensAt'].forEach(function (k) { if (!c[k] && d0[k]) c[k] = d0[k]; });
+      ['sheetId', 'portal', 'api', 'opensAt', 'head'].forEach(function (k) { if (!c[k] && d0[k]) c[k] = d0[k]; });
       if (d0.tab && d0.tab !== 'Sponsorships' && (!c.tab || c.tab === 'Sponsorships')) c.tab = d0.tab;   // shared register: one tab per category
       if (d0.id === 'SPONSOR' && c.portal === 'https://knplseason7.github.io/knpl7-cover-drive/') c.portal = d0.portal;
       if (c.cat === 'Flick' && d0.cat === 'The Flick') c.cat = d0.cat;
@@ -812,6 +815,7 @@ var FinCore = (function () {
     (recs.errors || []).forEach(function (w) { res.warnings.push(w); });
     recs.forEach(function (r) {
       res.read++;
+      var sc0 = sponsorCat(s, r.source); if (sc0 && sc0.head) r.head = sc0.head;   // e.g. Others → INC-OTHER
       if (!r.sourceRef || !heads[r.head]) { res.skipped++; if (!heads[r.head]) res.warnings.push(r.sourceRef + ': head ' + r.head + ' does not exist'); return; }
       var ex = findBy(inc, 'sourceRef', r.sourceRef), amt = r2(r.amount);
       if (!(amt > 0)) { res.skipped++; return; }

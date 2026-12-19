@@ -279,7 +279,7 @@
   /* Team Building Allowance (decided rule): each team gets back 20% of its confirmed sponsorship above the Rs 15,000 caution deposit; reimbursed on or before 25 Feb 2027. Estimate only - computed here from sponsorship income, no ledger entry. */
   function tbaCalc() {
     var rate = Number(D.settings.tbaRate) || 0.2, free = Number(D.settings.tbaFree) || 15000, tgt = Number(D.settings.sponsorTarget) || 0, n = (typeof TEAMS !== 'undefined' && TEAMS.length) || 16, byT = {};
-    D.income.forEach(function (i) { if (i.head !== 'INC-SPONS') return; var t = i.team || '(no team)'; byT[t] = byT[t] || { ok: 0, wait: 0 }; if (i.status === 'APPROVED') byT[t].ok += i.amount; else if (toApprove(i)) byT[t].wait += i.amount; });
+    D.income.forEach(function (i) { if (!isSpons(i)) return; var t = i.team || '(no team)'; byT[t] = byT[t] || { ok: 0, wait: 0 }; if (i.status === 'APPROVED') byT[t].ok += i.amount; else if (toApprove(i)) byT[t].wait += i.amount; });
     function f(a) { return Math.round(Math.max(0, a - free) * rate); }
     // credit moved between teams on the Team Desk (e.g. Ever-Rolling Trophy shares) counts for the receiving team
     var nk = function (x) { return String(x || '').toUpperCase().replace(/[^A-Z]/g, ''); }, K = {};
@@ -378,6 +378,7 @@
     }
     draw();
   }
+  function isSpons(i) { return i.head === 'INC-SPONS' || !!spCat(i); }   // portal sponsorships incl. Others (booked under head Other)
   function spCat(i) { return FinCore.sponsorCat(D.settings, typeof i === 'string' ? i : i.source); }
   /* Team Desk payments and portal sponsorships are decided here even while they wait at the source. */
   function tdPending(i) { return i.status === 'SOURCE_PENDING' && (i.source === 'TEAMDESK' || !!spCat(i)); }
@@ -1130,7 +1131,7 @@
   function vSponsors(v) {
     var cats = (D.settings.sponsorCats || []).filter(function (c) { return c.enabled; }), tgt = Number(D.settings.sponsorTarget) || 0;
     if (!UI.spCat) UI.spCat = 'ALL'; if (!UI.spF) UI.spF = 'PENDING';
-    var all = D.income.filter(function (i) { return i.head === 'INC-SPONS' && ['APPROVED', 'PENDING', 'SOURCE_PENDING', 'REJECTED', 'CANCELLED', 'REVERSED'].indexOf(i.status) >= 0; });
+    var all = D.income.filter(function (i) { return isSpons(i) && ['APPROVED', 'PENDING', 'SOURCE_PENDING', 'REJECTED', 'CANCELLED', 'REVERSED'].indexOf(i.status) >= 0; });
     function catOf(i) { var c = spCat(i); return c ? c.id : 'OTHER'; }
     var list = all.filter(function (i) { return UI.spCat === 'ALL' || catOf(i) === UI.spCat; });
     var ok = list.filter(function (i) { return i.status === 'APPROVED'; }), wait = list.filter(toApprove);
