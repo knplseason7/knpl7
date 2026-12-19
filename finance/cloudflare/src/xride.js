@@ -2,7 +2,8 @@
  * Lives inside the Auction Pass Durable Object (GoingDO) so it can use the registration lookup (mobile -> Reg ID)
  * and the committee roster. Keys: 'xt:<token>' session, 'xp:<id>:<day>' a person's plan for a day,
  * 'xpos:<id>:<day>' a live position (driver on a live trip, or an accepted rider who switched sharing on), 'xset' announcement + ground pins, 'xlim:<pin>' login tries.
- * Sign in = last 4 digits of the own mobile, then pick the own name (same as the Sponsorship Log). */
+ * Sign in = last 4 digits of the own mobile, then pick the own name (same as the Sponsorship Log); each person is then locked to that phone.
+ * XRIDE Green Champions: marks come ONLY from GPS-verified shared rides ('xtr:<id>:<day>' trip samples, 'xvoid' committee voids). */
 import { randomBytes } from 'node:crypto';
 import { XSQ } from './xsquad.js';
 
@@ -12,6 +13,8 @@ const MODES = { car: 1, bike: 1, need: 1, own: 1 };
 const REACH_M = 450;                       // within this distance of a ground = reached
 const LIVE_MS = 4 * 60000;                 // a live position older than this is shown as "last seen"
 const CO2_KG_KM = 0.12;                    // one car/bike trip saved per shared seat, per km
+const FREEZE = Date.UTC(2027, 1, 14, 8, 30);   // 14 Feb 2027, 2:00 PM IST: rides reaching later do not count
+const MK_RIDE = 10, MK_LONG = 5, LONG_KM = 15, KM_CAP = 60, PAIR_MAX = 2;
 
 function err(msg) { const e = new Error(msg); e.user = true; return e; }
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n || 80);
@@ -38,7 +41,7 @@ const pub = (p) => p && { id: p.id, name: p.name, team: p.team || '', pic: p.pic
 function settings(D) { return D.get('xset', { ann: '', annAt: 0, g: [null, null] }); }
 function grounds(D) { const g = settings(D).g || []; return [{ n: 'FISAT', p: g[0] || null }, { n: 'Boundary Grounds', p: g[1] || null }]; }
 const planOf = (D, id, d) => D.get('xp:' + id + ':' + d, null);
-const putPlan = (D, id, d, v) => (v ? D.put('xp:' + id + ':' + d, v) : D.del('xp:' + id + ':' + d));
+const putPlan = (D, id, d, v) => { D._xr = null; return v ? D.put('xp:' + id + ':' + d, v) : D.del('xp:' + id + ':' + d); };
 function allPlans(D) {
   const o = [];
   for (const r of D.sql.exec("SELECT k, v FROM g WHERE k LIKE 'xp:%'").toArray()) { const [, id, d] = r.k.split(':'); o.push({ id, d: +d, v: JSON.parse(r.v) }); }
@@ -65,38 +68,93 @@ const capOf = (pl) => (pl.mode === 'bike' ? 1 : Math.max(1, Math.min(6, pl.seats
 const groundPt = (D, gi) => { const g = grounds(D)[gi]; return g && g.p ? [g.p.lat, g.p.lng] : null; };
 function tripKm(D, pl) { const g = groundPt(D, pl.g); return pl.from && g ? Math.round(hav([pl.from.lat, pl.from.lng], g) * 1.3 / 100) / 10 : 0; }
 
-/* Green points: sharing is what counts */
-function points(pl) {
-  if (!pl) return 0;
-  let n = 0;
-  if (pl.mode === 'car' || pl.mode === 'bike') n += (pl.riders || []).length ? 10 + 5 * pl.riders.length : 2;
-  if (pl.mode === 'need' && pl.with) n += 5;
-  if (pl.rch) n += 2;
-  return n;
+/* ---------- verified rides ----------
+ * A ride (driver d -> rider r on a day) is VERIFIED only when:
+ *  1. the driver accepted the rider, the driver ran a live trip and the rider had live location on;
+ *  2. the two phones were together on the road (within 250 m, same 2 minutes) for at least 3 samples spanning 5+ minutes,
+ *     and moved at least 1.5 km together;
+ *  3. both phones reached the same ground by GPS, within 15 minutes of each other, before the freeze;
+ *  4. they are two different phones, the track has no impossible jumps, and the committee has not voided it. */
+const trk = (D, id, d) => D.get('xtr:' + id + ':' + d, []);
+function together(a, b) {
+  const hits = [];
+  for (const x of a) for (const y of b) if (Math.abs(x[2] - y[2]) <= 120000 && hav([x[0], x[1]], [y[0], y[1]]) <= 250) { hits.push(x); break; }
+  if (hits.length < 3) return null;
+  const span = hits[hits.length - 1][2] - hits[0][2], km = hav([hits[0][0], hits[0][1]], [hits[hits.length - 1][0], hits[hits.length - 1][1]]) / 1000;
+  return { n: hits.length, span, km };
+}
+function jumpy(t) { for (let i = 1; i < t.length; i++) { const dt = (t[i][2] - t[i - 1][2]) / 3600000; if (dt > 0 && hav([t[i][0], t[i][1]], [t[i - 1][0], t[i - 1][1]]) / 1000 / dt > 160) return true; } return false; }
+function nearAt(t, g, at) { return t.some((x) => Math.abs(x[2] - at) <= 20 * 60000 && hav([x[0], x[1]], g) <= 600); }
+function checkRide(D, did, rid, d) {
+  const dp = planOf(D, did, d), rp = planOf(D, rid, d), out = { d, did, rid, ok: false, why: '', flag: '', km: 0 };
+  if (!dp || !rp || rp.with !== did) return Object.assign(out, { why: 'Not in this ride' });
+  if (!dp.rch) return Object.assign(out, { why: 'Driver has not reached the ground yet' });
+  const g = groundPt(D, dp.rch.g); if (!g) return Object.assign(out, { why: 'Ground pin not set' });
+  if (dp.rch.at > FREEZE) return Object.assign(out, { why: 'Reached after the freeze (14 Feb, 2 PM)' });
+  const td = trk(D, did, d), tr = trk(D, rid, d);
+  if (td.length < 3) return Object.assign(out, { why: 'Driver did not run a live trip' });
+  if (tr.length < 3) return Object.assign(out, { why: 'Rider did not switch on live location' });
+  const dv = D.get('xdv:' + did, ''), rv = D.get('xdv:' + rid, '');
+  if (dv && dv === rv) return Object.assign(out, { why: 'Driver and rider used the same phone', flag: 'same phone' });
+  const tg = together(td, tr);
+  if (!tg || tg.span < 5 * 60000 || tg.km < 1.5) return Object.assign(out, { why: 'Phones were not seen travelling together' });
+  if (!nearAt(tr, g, dp.rch.at) && !(rp.rch && !rp.rch.with && Math.abs(rp.rch.at - dp.rch.at) <= 15 * 60000)) return Object.assign(out, { why: 'Rider\u2019s phone did not reach the ground' });
+  if (jumpy(td) || jumpy(tr)) out.flag = 'location jumps (possible fake GPS)';
+  const v = D.get('xvoid', {})[d + ':' + did + ':' + rid];
+  if (v) return Object.assign(out, { why: 'Voided by committee: ' + v.r, void: v });
+  const st = td[0]; out.km = Math.min(KM_CAP, Math.round(hav([st[0], st[1]], g) * 1.3 / 100) / 10);
+  out.at = dp.rch.at; out.g = dp.rch.g;
+  if (out.flag) return Object.assign(out, { why: 'Flagged for committee review: ' + out.flag });
+  return Object.assign(out, { ok: true, why: 'Verified' });
+}
+/* every ride of the tournament, checked, with marks (pair counted at most twice, one ride per person per day) */
+function rides(D) {
+  if (D._xr && D._xrAt > Date.now() - 20000) return D._xr;
+  const all = [];
+  for (const x of allPlans(D)) if ((x.v.mode === 'car' || x.v.mode === 'bike')) for (const rid of x.v.riders || []) all.push(checkRide(D, x.id, rid, x.d));
+  const pairN = {}, mk = {};
+  all.sort((a, b) => a.d - b.d || (a.at || 0) - (b.at || 0));
+  for (const r of all) {
+    r.dm = 0; r.rm = 0; if (!r.ok) continue;
+    const pk = [r.did, r.rid].sort().join('|'); pairN[pk] = (pairN[pk] || 0) + 1;
+    if (pairN[pk] > PAIR_MAX) { r.why = 'Same driver and rider already counted twice'; r.ok = false; continue; }
+    const bonus = r.km > LONG_KM ? MK_LONG : 0; r.dm = MK_RIDE + bonus; r.rm = MK_RIDE + bonus;
+  }
+  D._xr = all; D._xrAt = Date.now(); return all;
+}
+function marksOf(D, id) {
+  const per = {}; for (const r of rides(D)) { if (r.did === id) per[r.d] = (per[r.d] || 0) + r.dm; if (r.rid === id) per[r.d] = (per[r.d] || 0) + r.rm; }
+  return per;
 }
 
 function stats(D) {
-  const P = people(D), all = allPlans(D), team = {}, per = {};
-  let drivers = 0, seats = 0, matched = 0, co2 = 0, reached = 0, own = 0;
+  const P = people(D), all = allPlans(D), R = rides(D), team = {}, per = {}, carried = {}, rode = {};
+  let drivers = 0, seats = 0, matched = 0, co2 = 0, reached = 0, own = 0, verified = 0;
   for (const x of all) {
-    const pl = x.v, p = P[x.id]; if (!p) continue;
-    if (pl.mode === 'car' || pl.mode === 'bike') { drivers++; seats += capOf(pl); const r = (pl.riders || []).length; matched += r; co2 += r * tripKm(D, pl) * CO2_KG_KM; }
+    const pl = x.v; if (!P[x.id]) continue;
+    if (pl.mode === 'car' || pl.mode === 'bike') { drivers++; seats += capOf(pl); matched += (pl.riders || []).length; }
     if (pl.mode === 'own') own++;
     if (pl.rch) reached++;
-    const pt = points(pl); per[x.id] = (per[x.id] || 0) + pt;
-    if (p.team) team[p.team] = (team[p.team] || 0) + pt;
   }
-  const board = Object.keys(team).map((t) => ({ t, pts: team[t] })).filter((x) => x.pts > 0).sort((a, b) => b.pts - a.pts);
-  const top = Object.keys(per).filter((i) => per[i] > 0).sort((a, b) => per[b] - per[a]).slice(0, 10).map((i) => Object.assign(pub(P[i]), { pts: per[i] }));
-  return { drivers, seats, matched, own, reached, co2: Math.round(co2), board, top };
+  for (const r of R) {
+    if (!r.ok) continue; verified++; co2 += r.km * CO2_KG_KM;
+    for (const [id, m] of [[r.did, r.dm], [r.rid, r.rm]]) { const p = P[id]; if (!p) continue; per[id] = (per[id] || 0) + m; if (p.team) team[p.team] = (team[p.team] || 0) + m; }
+    const c = carried[r.did] || (carried[r.did] = { n: 0, km: 0 }); c.n++; c.km += r.km;
+    const q = rode[r.rid] || (rode[r.rid] = { n: 0, km: 0 }); q.n++; q.km += r.km;
+  }
+  const board = Object.keys(team).map((t) => ({ t, pts: team[t], people: Object.keys(per).filter((i) => P[i] && P[i].team === t).length })).filter((x) => x.pts > 0).sort((a, b) => b.pts - a.pts || b.people - a.people);
+  const top = Object.keys(per).sort((a, b) => per[b] - per[a]).slice(0, 10).map((i) => Object.assign(pub(P[i]), { pts: per[i] }));
+  const sarathi = Object.keys(carried).filter((i) => P[i]).sort((a, b) => carried[b].n - carried[a].n || carried[b].km - carried[a].km).slice(0, 5).map((i) => Object.assign(pub(P[i]), { n: carried[i].n, km: Math.round(carried[i].km) }));
+  const greenRider = Object.keys(rode).filter((i) => P[i]).sort((a, b) => rode[b].n - rode[a].n || rode[b].km - rode[a].km).slice(0, 5).map((i) => Object.assign(pub(P[i]), { n: rode[i].n, km: Math.round(rode[i].km) }));
+  return { greenRider, drivers, seats, matched, own, reached, verified, co2: Math.round(co2), board, top, sarathi, frozen: Date.now() > FREEZE };
 }
 
 /* a person's view: plans for the 4 days, with the other side of each ride (phone shared only between linked people) */
 function view(D, p) {
-  const P = people(D), s = settings(D), days = [];
+  const P = people(D), s = settings(D), days = [], mk = marksOf(D, p.id), R = rides(D);
   for (let d = 0; d < 4; d++) {
     const pl = planOf(D, p.id, d); if (!pl) { days.push(null); continue; }
-    const o = Object.assign({}, pl, { pts: points(pl), km: tripKm(D, pl) });
+    const o = Object.assign({}, pl, { pts: (mk[d] || 0), km: tripKm(D, pl) });
     if ((pl.mode === 'car' || pl.mode === 'bike') && pl.riders) o.riderList = pl.riders.map((i) => { const q = P[i], qp = planOf(D, i, d); return q ? Object.assign(pub(q), { ph: q.ph, from: qp && qp.from ? qp.from : null, rch: !!(qp && qp.rch), share: !!(qp && qp.share), pos: qp && qp.share ? livePos(D, i, d) : null }) : null; }).filter(Boolean);
     if ((pl.mode === 'car' || pl.mode === 'bike') && pl.req && pl.req.length) o.reqList = pl.req.map((i) => { const q = P[i], qp = planOf(D, i, d); if (!q || !qp) return null; const dist = qp.from && pl.from ? Math.round(hav([pl.from.lat, pl.from.lng], [qp.from.lat, qp.from.lng])) : null; return Object.assign(pub(q), { lb: qp.from ? qp.from.lb.split(',')[0] : '', dist, time: qp.time || '' }); }).filter(Boolean);   // no phone before accepting
     if (pl.mode === 'need' && pl.ask) { const q = P[pl.ask], dp = planOf(D, pl.ask, d); if (q && dp) o.asked = Object.assign(pub(q), { mode: dp.mode, time: dp.time, lb: dp.from ? dp.from.lb.split(',')[0] : '' }); }
@@ -105,6 +163,7 @@ function view(D, p) {
       const q = P[pl.with], dp = planOf(D, pl.with, d);
       if (q && dp) { o.driver = Object.assign(pub(q), { ph: q.ph, mode: dp.mode, time: dp.time, g: dp.g, lb: dp.from ? dp.from.lb : '', from: dp.from ? { lat: dp.from.lat, lng: dp.from.lng } : null, live: !!dp.live, rch: !!dp.rch, pos: livePos(D, pl.with, d) }); }
     }
+    o.checks = R.filter((r) => r.d === d && (r.did === p.id || r.rid === p.id)).map((r) => ({ ok: r.ok, why: r.why, with: pub(P[r.did === p.id ? r.rid : r.did]), m: r.did === p.id ? r.dm : r.rm }));
     days.push(o);
   }
   let total = 0; days.forEach((x) => { if (x) total += x.pts; });
@@ -120,6 +179,9 @@ function login(D, b) {
   if (!hits.length) { D.put(lk, { n: (Date.now() - lim.t < 30 * 60000 ? lim.n : 0) + 1, t: Date.now() }); throw err('No KNPL-7 player or committee member has a mobile number ending with these 4 digits.'); }
   if (!b.id) return { pick: hits.map(pub) };
   const p = hits.find((x) => x.id === String(b.id)); if (!p) throw err('Please pick your name.');
+  const dev = clean(b.dev, 40);
+  if (dev.length >= 16) { const had = D.get('xdv:' + p.id, ''); if (had && had !== dev) throw err('Your XRIDE is already set up on another phone. Please use that phone, or ask the committee to reset it.'); if (!had) D.put('xdv:' + p.id, dev); }
+  else throw err('Please update the page and try again.');
   const token = randomBytes(18).toString('hex'); D.put('xt:' + token, p.id);
   return Object.assign({ token }, view(D, p));
 }
@@ -223,7 +285,7 @@ function dropRider(D, p, b) {
 function markReach(D, p, d, gi, at) {
   const pl = planOf(D, p.id, d) || { mode: 'own', g: gi, at };
   if (!pl.rch) { pl.rch = { at, g: gi }; pl.live = false; pl.share = false; putPlan(D, p.id, d, pl); } dropPos(D, p.id, d);
-  if ((pl.mode === 'car' || pl.mode === 'bike')) for (const i of pl.riders || []) { const rp = planOf(D, i, d); if (rp && !rp.rch) { rp.rch = { at, g: gi, with: p.id }; rp.share = false; putPlan(D, i, d, rp); dropPos(D, i, d); } }
+  if ((pl.mode === 'car' || pl.mode === 'bike')) for (const i of pl.riders || []) { const rp = planOf(D, i, d); if (rp && !rp.rch) { rp.rch = { at, g: gi, with: p.id }; putPlan(D, i, d, rp); } }   // the rider's own phone keeps sharing until it reaches the ground too
 }
 function nearGround(D, lat, lng) {
   let best = null;
@@ -251,8 +313,13 @@ function pos(D, p, b) {
   const last = D.get('xpos:' + p.id + ':' + d, null);
   const sends = pl && (((pl.mode === 'car' || pl.mode === 'bike') && pl.live && (pl.riders || []).length) || (pl.mode === 'need' && pl.with && pl.share));
   if (sends && (!last || now - last.at > 8000)) D.put('xpos:' + p.id + ':' + d, { lat, lng, at: now, acc: Math.round(Number(b.acc) || 0) });
+  if (sends || (pl && pl.mode === 'need' && pl.with && pl.share)) {
+    const t = trk(D, p.id, d), lt = t[t.length - 1], acc = Math.round(Number(b.acc) || 0);
+    if (acc <= 200 && (!lt || now - lt[2] >= 25000) && t.length < 600) { t.push([lat, lng, now, acc]); D.put('xtr:' + p.id + ':' + d, t); }
+  }
   const ng = nearGround(D, lat, lng); let reached = '';
   if (ng && !(pl && pl.rch)) { markReach(D, p, d, ng.i, now); reached = grounds(D)[ng.i].n; }
+  else if (ng && pl && pl.mode === 'need' && pl.share) { pl.share = false; putPlan(D, p.id, d, pl); dropPos(D, p.id, d); reached = grounds(D)[ng.i].n; }
   return { ok: 1, reached };
 }
 
@@ -293,6 +360,12 @@ export function xrideAdmin(D, fn, b) {
     const lat = num(b.lat, 6, 20), lng = num(b.lng, 72, 82); if (lat == null || lng == null) throw err('Bad location.');
     s.g = s.g || [null, null]; s.g[gi] = { lat, lng }; D.put('xset', s); return s;
   }
+  if (fn === 'aXRides') {
+    const P = people(D), nm = (i) => (P[i] ? P[i].name : i), tm = (i) => (P[i] ? P[i].team : '');
+    return { rides: rides(D).map((r) => ({ key: r.d + ':' + r.did + ':' + r.rid, day: DAYS[r.d], driver: nm(r.did), dteam: tm(r.did), rider: nm(r.rid), rteam: tm(r.rid), ok: r.ok, why: r.why, flag: r.flag || '', km: r.km, marks: r.dm + r.rm, at: r.at ? new Date(r.at + 330 * 60000).toISOString().slice(11, 16) : '', g: r.g, voided: !!r.void })), stats: stats(D) };
+  }
+  if (fn === 'aXVoid') { const k = clean(b.key, 80), v = D.get('xvoid', {}); if (b.undo) delete v[k]; else { const r = clean(b.reason, 120); if (r.length < 4) throw err('Give a reason.'); v[k] = { r, at: Date.now() }; } D.put('xvoid', v); D._xr = null; return { ok: 1 }; }
+  if (fn === 'aXReset') { const id = clean(b.id, 20); D.del('xdv:' + id); return { ok: 1 }; }
   if (fn === 'aXList') {
     const P = people(D);
     const missing = Object.keys(XSQ).filter((id) => !P[id]).map((id) => ({ id, name: XSQ[id][0], team: XSQ[id][1] }));

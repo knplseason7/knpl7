@@ -159,7 +159,7 @@ label.f input,label.f select,label.f textarea{display:block;width:100%;margin-to
   <div id="main"><p class="small" style="text-align:center;margin-top:40px">Loading…</p></div>
   <div class="foot"><b>TENVOX XRIDE</b><br>Ride together. Reach together. · KNPL Season 7 · 11–14 Feb 2027<br><button id="cLink" style="margin-top:10px;font-size:11.5px;color:#5f7394;text-decoration:underline">🛠 Committee panel</button></div>
 </div>
-<nav class="tabs" id="tabs" hidden><button data-t="trip" class="on"><i>🚗</i>My trip</button><button data-t="board"><i>🗺️</i>Rides board</button><button data-t="green"><i>🌱</i>Green board</button></nav>
+<nav class="tabs" id="tabs" hidden><button data-t="trip" class="on"><i>🚗</i>My trip</button><button data-t="board"><i>🗺️</i>Rides board</button><button data-t="green"><i>🏆</i>Champions</button></nav>
 <div class="shade" id="shade"></div><div class="sheet" id="sheet"></div>
 <script>
 const API = 'https://knpl7-finance-api.sobhapremierleague2020.workers.dev/going';
@@ -270,7 +270,7 @@ document.querySelectorAll('#tabs button').forEach((b) => (b.onclick = () => { TA
 
 function kpis(s) { return `<div class="kp"><div><b>${s.seats || 0}</b><span>Seats offered</span></div><div><b>${s.matched || 0}</b><span>Seats shared</span></div><div><b>${s.co2 || 0}</b><span>kg CO₂ saved</span></div><div><b>${s.reached || 0}</b><span>Reached</span></div></div>`; }
 function teamBoard(list, n) {
-  if (!list || !list.length) return '<p class="small">No green points yet. Be the first team on the board! 🌱</p>';
+  if (!list || !list.length) return '<p class="small">No verified rides yet. Share a ride and put your team on the board! 🌱</p>';
   const mx = list[0].pts || 1;
   return list.slice(0, n || 16).map((x, i) => `<div class="lb"><span class="n">${i + 1}</span>${TEAMS[x.t] ? `<img class="lg" src="../auction/${TEAMS[x.t].hd}" alt="">` : ''}<div style="flex:1"><div class="nm">${esc(tname(x.t) || x.t)}</div><div class="bar" style="width:${Math.max(6, (x.pts / mx) * 100)}%"></div></div><span class="pt">${x.pts}</span></div>`).join('');
 }
@@ -278,7 +278,7 @@ function teamBoard(list, n) {
 /* ---------- landing (not signed in) ---------- */
 function landing() {
   const s = INFO.stats || {};
-  $('main').innerHTML = `<div class="hero"><h1>Ride together.<br><em>Reach together.</em></h1><p>Going to KNPL-7? Share your car or bike, or find a seat with a teammate. Fewer cars, more fun, and every shared seat earns <b>Green points</b> for your team.<span class="ml">KNPL-7-ലേക്ക് ഒന്നിച്ച് യാത്ര ചെയ്യാം. കാറിലോ ബൈക്കിലോ ഒഴിവുള്ള സീറ്റ് പങ്കുവെക്കൂ, അല്ലെങ്കിൽ ഒരു സീറ്റ് കണ്ടെത്തൂ.</span></p>${kpis(s)}</div>
+  $('main').innerHTML = `<div class="hero"><h1>Ride together.<br><em>Reach together.</em></h1><p>Going to KNPL-7? Share your car or bike, or find a seat with a teammate. Fewer cars, more fun, and every shared seat earns <b>marks</b> for your team in <b>XRIDE Green Champions</b>. 🏆<span class="ml">KNPL-7-ലേക്ക് ഒന്നിച്ച് യാത്ര ചെയ്യാം. കാറിലോ ബൈക്കിലോ ഒഴിവുള്ള സീറ്റ് പങ്കുവെക്കൂ, അല്ലെങ്കിൽ ഒരു സീറ്റ് കണ്ടെത്തൂ.</span></p>${kpis(s)}</div>
   <div class="card"><h2>🔐 Sign in</h2><p class="small">Type the <b>last 4 digits</b> of your mobile number.<span class="ml">മൊബൈൽ നമ്പറിന്റെ അവസാന 4 അക്കം നൽകുക.</span></p>
     <div class="pin">${[0, 1, 2, 3].map((i) => `<input inputmode="numeric" maxlength="1" id="p${i}" autocomplete="off">`).join('')}</div><div class="err" id="perr"></div><div id="pick"></div></div>
   <div class="card"><h2>How it works</h2><div class="steps">
@@ -286,7 +286,7 @@ function landing() {
     <div><i>2</i><div><b>Match up.</b> Riders see cars and bikes starting near them and tap <b>Request seat</b>. The driver accepts, and only then can you see each other's number.<span class="ml">അടുത്തുള്ള റൈഡിൽ Request ചെയ്യൂ. Driver Accept ചെയ്താൽ മാത്രം നമ്പർ കാണാം.</span></div></div>
     <div><i>3</i><div><b>On the day, find each other.</b> Switch on live location and see each other on the map. Reach the ground and you are <b>checked in automatically</b>. ✅<span class="ml">Start trip അമർത്തിയാൽ live ആയി കാണാം. ഗ്രൗണ്ടിൽ എത്തുമ്പോൾ സ്വയം check-in.</span></div></div>
   </div></div>
-  <div class="card"><h2>🌱 Green team board</h2>${teamBoard(s.board, 5)}</div>`;
+  <div class="card"><h2>🏆 XRIDE Green Champions</h2><p class="small" style="margin-bottom:6px">The team with the most verified shared rides is honoured at the KNPL-7 final ceremony.</p>${teamBoard(s.board, 5)}</div>`;
   const ins = [0, 1, 2, 3].map((i) => $('p' + i));
   ins.forEach((el, i) => { el.oninput = () => { el.value = el.value.replace(/\D/g, '').slice(-1); if (el.value && i < 3) ins[i + 1].focus(); if (ins.every((x) => x.value)) tryPin(ins.map((x) => x.value).join('')); };
     el.onkeydown = (e) => { if (e.key === 'Backspace' && !el.value && i) ins[i - 1].focus(); }; });
@@ -294,7 +294,8 @@ function landing() {
 async function tryPin(pin, id) {
   $('perr').textContent = '';
   try {
-    const r = await api({ fn: 'xLogin', pin, id });
+    let dev = LS.get('xride_dev'); if (!dev || dev.length < 16) { dev = 'd' + Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, '0')).join(''); LS.set('xride_dev', dev); }
+    const r = await api({ fn: 'xLogin', pin, id, dev });
     if (r.pick) {
       if (r.pick.length === 1) return tryPin(pin, r.pick[0].id);
       $('pick').innerHTML = `<p class="small" style="margin-top:8px">Tap your name:</p><div class="who">${r.pick.map((p) => `<button data-id="${esc(p.id)}">${av(p)}<div><b>${esc(p.name)}</b><div class="small">${tlogo(p.team)}${esc(tname(p.team) || 'KNPL Committee')}</div></div></button>`).join('')}</div>`;
@@ -307,8 +308,8 @@ async function tryPin(pin, id) {
 
 /* ---------- my trip ---------- */
 function meStrip() {
-  const pts = ME.total || 0, bad = pts >= 25 ? 'Green Champion 🏆' : pts >= 10 ? 'Green Traveller 🌱' : pts > 0 ? 'Green Starter' : '';
-  return `<div class="me">${av(ME.me)}<div><b>${esc(ME.me.name)}</b><div class="small">${tlogo(ME.me.team)}${esc(tname(ME.me.team) || 'KNPL Committee')}</div>${bad ? `<span class="badge">${bad}</span>` : ''}</div><div class="gp"><b>${pts}</b><span>GREEN PTS</span></div></div>`;
+  const pts = ME.total || 0, bad = pts >= 40 ? 'Green Champion 🏆' : pts >= 10 ? 'Green Traveller 🌱' : '';
+  return `<div class="me">${av(ME.me)}<div><b>${esc(ME.me.name)}</b><div class="small">${tlogo(ME.me.team)}${esc(tname(ME.me.team) || 'KNPL Committee')}</div>${bad ? `<span class="badge">${bad}</span>` : ''}</div><div class="gp"><b>${pts}</b><span>GREEN MARKS</span></div></div>`;
 }
 function dayChips() {
   return `<div class="days">${DAYS.map((d, i) => `<button data-d="${i}" class="${i === DAY ? 'on' : ''}">${d.split(' ')[0]}<small>${d.split(' ').slice(1).join(' ')}</small>${ME && ME.days[i] ? '<span class="dot"></span>' : ''}</button>`).join('')}</div>`;
@@ -326,7 +327,8 @@ function tripView() {
   }
   const M = MODE[p.mode], drv = p.mode === 'car' || p.mode === 'bike';
   h += `<div class="card"><div class="plan"><span class="ic">${M[0]}</span><div style="flex:1"><b>${M[1]}</b><div class="row" style="margin-top:4px"><span class="chip">📍 ${GN[p.g]}</span>${p.time ? `<span class="chip">⏰ ${t12(p.time)}</span>` : ''}${p.mode === 'car' ? `<span class="chip">💺 ${p.seats} seats</span>` : ''}${p.pts ? `<span class="chip g">🌱 +${p.pts}</span>` : ''}</div>${p.from ? `<div class="small" style="margin-top:4px">From ${esc(p.from.lb)}${p.km ? ' · about ' + p.km + ' km' : ''}</div>` : ''}</div><button class="btn sec sm" id="edit">Edit</button></div></div>`;
-  if (p.rch) h += `<div class="done"><i>✅</i><b>Reached ${GN[p.rch.g]}</b><div class="small">Checked in at ${new Date(p.rch.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} · Green points added 🌱</div></div>`;
+  if (p.rch) h += `<div class="done"><i>✅</i><b>Reached ${GN[p.rch.g]}</b><div class="small">Checked in at ${new Date(p.rch.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} · Thank you! 🌱</div></div>`;
+  if ((p.checks || []).length) h += `<div class="card"><h2>🏆 Green Champions marks · ${DAYS[DAY]}</h2>${p.checks.map((c) => `<div class="ride">${av(c.with, 's')}<div class="t"><b>${c.ok ? '✅ ' : '⏳ '}${esc(c.with.name)}</b><span>${esc(c.why)}</span></div><span class="chip ${c.ok ? 'g' : ''}">${c.ok ? '+' + c.m : '0'}</span></div>`).join('')}<p class="note">Marks come only when the ride is verified by GPS: you travelled together and both reached the ground.<span class="ml">ഒന്നിച്ച് യാത്ര ചെയ്ത് ഗ്രൗണ്ടിൽ എത്തിയാൽ മാത്രം marks.</span></p></div>`;
   if (drv) {
     const rs = p.riderList || [], left = (p.mode === 'bike' ? 1 : p.seats) - rs.length, rq = p.reqList || [];
     if (rq.length) h += `<div class="card" style="border-color:#ffd16688"><h2>🙋 Seat requests <span class="small">· ${rq.length}</span></h2>${rq.map((r) => `<div class="req"><div class="ride" style="border:0;padding:0">${av(r, 's')}<div class="t"><b>${esc(r.name)}</b><span>${tlogo(r.team)}${esc(tname(r.team) || 'KNPL Committee')}${r.lb ? ' · from ' + esc(r.lb) : ''}${r.dist != null ? ' · ' + fmtD(r.dist) + ' from your start' : ''}</span></div></div><div class="row2"><button class="btn sm" data-acc="${esc(r.id)}">✓ Accept</button><button class="btn sec sm" data-dec="${esc(r.id)}">Decline</button></div></div>`).join('')}<p class="note">Their phone number and live location are shared with you only after you accept.<span class="ml">Accept ചെയ്താൽ മാത്രം നമ്പറും live location-ഉം കാണാം.</span></p></div>`;
@@ -338,7 +340,7 @@ function tripView() {
     const d = p.driver;
     h += `<div class="card"><h2>🚗 Your ride</h2><div class="ride">${av(d)}<div class="t"><b>${esc(d.name)}</b><span>${tlogo(d.team)}${MODE[d.mode][0]} ${d.time ? 'leaves ' + t12(d.time) : ''}${d.lb ? ' · from ' + esc(d.lb.split(',')[0]) : ''}</span>${livePill(d, MYPOS)}</div><a class="ic2" href="tel:+91${d.ph}">📞</a><a class="ic2 wa" target="_blank" rel="noopener" href="${wa(d.ph, `Hi ${first(d.name)}, this is ${first(ME.me.name)} – I'm riding with you to KNPL-7 on ${dname}. 🙏`)}">💬</a></div>
       ${d.rch ? `<div class="live">✅ ${esc(first(d.name))} has reached the ground.</div>` : ''}
-      ${p.rch ? '' : `<div class="sw ${p.share ? 'on' : ''}" id="shr"><span class="tg"></span><div><b>Share my live location with ${esc(first(d.name))}</b><span class="small">${p.share ? 'On · only your driver and co-riders can see you. It stops by itself at the ground.' : 'Off · switch on so your driver can find you at the pickup point.'}</span><span class="ml">${p.share ? 'ഓൺ · ഡ്രൈവർക്ക് മാത്രം കാണാം.' : 'ഓൺ ചെയ്താൽ ഡ്രൈവർക്ക് നിങ്ങളെ കണ്ടെത്താം.'}</span></div></div>`}
+      ${p.rch ? '' : `<div class="sw ${p.share ? 'on' : ''}" id="shr"><span class="tg"></span><div><b>Share my live location with ${esc(first(d.name))}</b><span class="small">${p.share ? 'On · only your driver and co-riders can see you. Keep the page open till the ground: this earns your marks.' : 'Off · switch on so your driver can find you, and keep it on during the trip to earn 10 marks for you and your team.'}</span><span class="ml">${p.share ? 'ഓൺ · ഡ്രൈവർക്ക് മാത്രം കാണാം.' : 'ഓൺ ചെയ്താൽ ഡ്രൈവർക്ക് നിങ്ങളെ കണ്ടെത്താം.'}</span></div></div>`}
       <div id="meet"></div>
       <button class="btn red" id="leave">Leave this ride</button></div>`;
   }
@@ -346,7 +348,7 @@ function tripView() {
   if (!p.rch) {
     const on = WATCH != null, isD = drv;
     h += `<div class="card"><h2>${isD ? '▶ Trip' : '📍 On the day'}</h2>${on ? `<div class="live"><span class="pulse"></span><div><b>${isD ? 'Trip is live' : 'Auto check-in is on'}</b><br><span class="small">${isD ? 'Your riders can see you coming. ' : ''}Keep this page open; you will be checked in when you reach the ground.<span class="ml">ഈ പേജ് തുറന്നുവെക്കുക; ഗ്രൗണ്ടിൽ എത്തുമ്പോൾ സ്വയം check-in ആകും.</span></span></div></div><div id="mymap"></div><button class="btn sec" id="stop">■ Stop</button>`
-      : `<button class="btn" id="go">${isD ? '▶ Start trip' : '📍 I\'m on my way'}</button><p class="small" style="margin-top:8px">${isD ? 'Shares your live location with your riders and checks you in automatically at the ground.' : 'Checks you in automatically when you reach the ground.'}<span class="ml">${isD ? 'റൈഡർമാർക്ക് നിങ്ങളെ live ആയി കാണാം; ഗ്രൗണ്ടിൽ എത്തുമ്പോൾ സ്വയം check-in.' : 'ഗ്രൗണ്ടിൽ എത്തുമ്പോൾ സ്വയം check-in ആകും.'}</span></p>`}
+      : `<button class="btn" id="go">${isD ? '▶ Start trip' : '📍 I\'m on my way'}</button><p class="small" style="margin-top:8px">${isD ? 'Shares your live location with your riders and checks you in at the ground. Needed for Green Champions marks: 10 for every rider you carry.' : 'Checks you in automatically when you reach the ground.'}<span class="ml">${isD ? 'റൈഡർമാർക്ക് നിങ്ങളെ live ആയി കാണാം; ഗ്രൗണ്ടിൽ എത്തുമ്പോൾ സ്വയം check-in.' : 'ഗ്രൗണ്ടിൽ എത്തുമ്പോൾ സ്വയം check-in ആകും.'}</span></p>`}
       ${bgTip(p)}</div>`;
   }
   h += `<button class="btn sec" id="clear" style="margin-top:14px">Change how I'm coming</button>`;
@@ -481,7 +483,7 @@ async function startTrip(ask) {
     if (Date.now() - LASTPOS < (near ? 5000 : 20000)) return; LASTPOS = Date.now();
     try {
       const r = await api({ fn: 'xPos', token: TOK, day: DAY, lat: la, lng: ln, acc: pos.coords.accuracy });
-      if (r.reached) { stopWatch(); ME = await api({ fn: 'xMe', token: TOK }); toast('✅ Checked in at ' + r.reached + '! +2 Green points', 4000); if (navigator.vibrate) navigator.vibrate([80, 60, 80]); tripView(); }
+      if (r.reached) { stopWatch(); ME = await api({ fn: 'xMe', token: TOK }); toast('✅ Checked in at ' + r.reached + '!', 4000); if (navigator.vibrate) navigator.vibrate([80, 60, 80]); tripView(); }
     } catch (e) {}
   }, (e) => { if (ask) toast('Please allow location for XRIDE to share your trip.'); stopWatch(); tripView(); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
   tripView();
@@ -524,10 +526,18 @@ async function greenView() {
   $('main').innerHTML = meStrip() + `<div id="gv"><p class="small" style="margin-top:12px">Loading…</p></div>`;
   try {
     const s = await api({ fn: 'xStats', token: TOK });
-    $('gv').innerHTML = `<div class="hero" style="margin-top:12px"><h1 style="font-size:22px">Every shared seat <em>counts.</em></h1>${kpis(s)}</div>
-      <div class="card"><h2>🏆 Green team board</h2><p class="small" style="margin-bottom:6px">Points for every franchise: drivers who share seats, riders who share, and every check-in.</p>${teamBoard(s.board)}</div>
-      <div class="card"><h2>🌱 Top Green Travellers</h2>${s.top && s.top.length ? s.top.map((x, i) => `<div class="lb"><span class="n">${i + 1}</span>${av(x, 's')}<div class="nm">${esc(x.name)}<div class="small">${tlogo(x.team)}${esc(tname(x.team))}</div></div><span class="pt">${x.pts}</span></div>`).join('') : '<p class="small">Be the first! 🌱</p>'}</div>
-      <div class="card"><h2>How points work</h2><div class="steps"><div><i>🚗</i><span><b>Driver sharing seats:</b> 10 points + 5 for every rider</span></div><div><i>🙋</i><span><b>Riding with a teammate:</b> 5 points</span></div><div><i>✅</i><span><b>Checked in at the ground:</b> 2 points</span></div><div><i>💺</i><span><b>Offering seats</b> (even if nobody joins yet): 2 points</span></div></div></div>
+    const lb = (list, f) => list && list.length ? list.map((x, i) => `<div class="lb"><span class="n">${i + 1}</span>${av(x, 's')}<div class="nm">${esc(x.name)}<div class="small">${tlogo(x.team)}${esc(tname(x.team))}</div></div><span class="pt">${f(x)}</span></div>`).join('') : '<p class="small">Be the first! 🌱</p>';
+    $('gv').innerHTML = `<div class="hero" style="margin-top:12px"><h1 style="font-size:22px">XRIDE <em>Green Champions</em></h1><p>Offer a seat, share a ride, and cut KNPL's carbon footprint together. The team with the most marks is honoured at the final ceremony.<span class="ml">സീറ്റ് പങ്കുവെക്കൂ, ഒന്നിച്ച് യാത്ര ചെയ്യൂ. കൂടുതൽ marks നേടുന്ന ടീമിനെ സമാപന ചടങ്ങിൽ ആദരിക്കും.</span></p>${kpis(s)}${s.frozen ? '<p class="small" style="margin-top:8px">🔒 Results frozen on 14 Feb, 2 PM. Committee review in progress.</p>' : ''}</div>
+      <div class="card"><h2>🏆 Team board</h2>${teamBoard(s.board)}</div>
+      <div class="card"><h2>🚘 Green Sarathi of KNPL-7</h2><p class="small" style="margin-bottom:6px">The driver who carried the most teammates, verified by GPS.<span class="ml">ഏറ്റവും കൂടുതൽ പേരെ കൊണ്ടുപോയ സാരഥി.</span></p>${lb(s.sarathi, (x) => x.n + ' 🙋')}</div>
+      <div class="card"><h2>🌱 Green Rider of KNPL-7</h2><p class="small" style="margin-bottom:6px">The rider with the most verified shared rides.<span class="ml">ഏറ്റവും കൂടുതൽ shared rides എടുത്ത റൈഡർ.</span></p>${lb(s.greenRider, (x) => x.n + ' 🚗')}</div>
+      <div class="card"><h2>How marks work</h2><div class="steps">
+        <div><i>🚗</i><span><b>Driver:</b> 10 marks for every rider carried</span></div>
+        <div><i>🙋</i><span><b>Rider:</b> 10 marks for every shared ride</span></div>
+        <div><i>🛣️</i><span><b>Long ride (over 15 km):</b> +5 for each person in it</span></div>
+        <div><i>✅</i><span><b>Only verified rides count:</b> the driver accepts you, the driver taps Start trip, the rider keeps live location on, you travel together and both phones reach the ground.</span></div>
+        <div><i>⚖️</i><span><b>Fair play:</b> one ride per person per day; the same driver and rider count at most twice; each person on one phone; the committee reviews the results. Results freeze on 14 Feb, 2 PM.</span></div>
+      </div><span class="ml">Driver-ക്ക് ഓരോ റൈഡർക്കും 10 marks, റൈഡർക്ക് 10 marks. ഒന്നിച്ച് യാത്ര ചെയ്ത് ഗ്രൗണ്ടിൽ എത്തിയാൽ മാത്രം.</span></div>
       <button class="btn sec" id="out" style="margin-top:16px">Sign out</button>`;
     $('out').onclick = () => { stopWatch(); api({ fn: 'xOut', token: TOK }).catch(() => {}); TOK = null; ME = null; LS.set('xride_tok', null); TAB = 'trip'; render(); };
   } catch (e) { $('gv').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
@@ -545,7 +555,21 @@ async function greenView() {
     $('main').innerHTML = `<div class="card"><h2>📣 Announcement</h2><label class="f"><input id="an" maxlength="240" value="${esc(d.settings.ann || '')}" placeholder="e.g. FISAT parking at Gate 2"></label><button class="btn" id="anS">Save announcement</button></div>
       <div class="card"><h2>📍 Ground pins (for auto check-in)</h2>${GN.map((n, i) => `<div style="margin-top:12px"><p style="font-size:14px"><b>${n}:</b> ${gp[i] ? `<span style="color:var(--green)">✅ set · ${gp[i].lat}, ${gp[i].lng}</span> <a class="small" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${gp[i].lat},${gp[i].lng}">check on Google Maps ↗</a>` : '<span style="color:#ff8fb0">not set</span>'}</p><div class="row" style="margin-top:6px"><button class="btn sm" data-gm="${i}">🗺 Pick on map</button><button class="btn sec sm" data-gh="${i}">📍 I am at the ground</button></div><div class="row" style="margin-top:6px"><input id="g${i}" placeholder="or paste: 10.2345, 76.4012 or a full Google Maps link" style="flex:1;padding:10px;border-radius:10px;background:#081322;border:1px solid var(--line);color:#fff"><button class="btn sec sm" data-gs="${i}">Save</button></div></div>`).join('')}<p class="small" style="margin-top:10px">Short links (maps.app.goo.gl) cannot be read; open the link, then copy the numbers shown, or use Pick on map.</p></div>
       <div class="card"><h2>👥 Who can sign in</h2><p style="font-size:15px"><b style="color:var(--green);font-size:22px">${d.squadIn} of ${d.squad}</b> squad players can sign in (their mobile number is in the registration list).</p>${d.missing.length ? `<p class="small" style="margin-top:8px">Not found (${d.missing.length}): their mobile is missing from the registration list.</p>` + d.missing.map((x) => `<div class="ride"><div class="t"><b>${esc(x.name)}</b><span>${tlogo(x.team)}${esc(tname(x.team))} · ${esc(x.id)}</span></div></div>`).join('') : '<p class="small" style="margin-top:6px">✅ Every squad player is in.</p>'}<p class="small" style="margin-top:8px">${d.people - d.squadIn} committee / other members from the Auction Pass list can also sign in.</p></div>
-      <div class="card"><h2>📋 All plans <span class="small">· ${d.plans.length} · ${d.people} people can sign in</span></h2>${kpis(d.stats)}<button class="btn sec" id="csv">⬇ Download as sheet (CSV)</button></div>`;
+      <div class="card"><h2>📋 All plans <span class="small">· ${d.plans.length} · ${d.people} people can sign in</span></h2>${kpis(d.stats)}<button class="btn sec" id="csv">⬇ Download as sheet (CSV)</button></div>
+      <div class="card"><h2>🏆 Green Champions · ride review</h2><div id="gc"><p class="small">Loading…</p></div></div>
+      <div class="card"><h2>📱 Reset a phone lock</h2><p class="small">Each person is locked to the first phone they sign in from. If someone changed phones, enter their KNPL ID (e.g. KNPL7-0032) and reset.</p><label class="f"><input id="rsId" placeholder="KNPL7-0000"></label><button class="btn sec" id="rsB">Reset phone</button></div>`;
+    $('rsB').onclick = async () => { const id = $('rsId').value.trim().toUpperCase(); if (!/^KNPL7-\d{4}$|^[A-Z0-9-]{3,20}$/.test(id)) return toast('Type the KNPL ID'); if (!confirm('Reset the phone lock for ' + id + '? They can then sign in from a new phone.')) return; try { await call({ fn: 'aXReset', id }); toast('Reset ✓'); } catch (e) { toast(e.message); } };
+    const loadGC = async () => {
+      try {
+        const r = await call({ fn: 'aXRides' }), L = r.rides.slice().sort((a, b) => (b.flag ? 1 : 0) - (a.flag ? 1 : 0) || (b.ok ? 1 : 0) - (a.ok ? 1 : 0));
+        const tb = (r.stats.board || []).map((x, i) => `${i + 1}. ${esc(tname(x.t) || x.t)} – <b>${x.pts}</b> (${x.people} people)`).join('<br>') || 'No verified rides yet.';
+        $('gc').innerHTML = `<p style="font-size:14px;line-height:1.6">${tb}</p><p class="small" style="margin:8px 0">${r.stats.verified} verified rides · ${r.stats.co2} kg CO₂ saved · Green Sarathi: ${esc((r.stats.sarathi[0] || {}).name || '–')} · Green Rider: ${esc((r.stats.greenRider[0] || {}).name || '–')}</p>` +
+          (L.length ? L.map((x) => `<div class="ride" style="${x.flag ? 'border-color:#ff5c7a' : ''}"><div class="t"><b>${x.ok ? '✅' : x.flag ? '🚩' : x.voided ? '⛔' : '⏳'} ${esc(x.day)} · ${esc(x.driver)} → ${esc(x.rider)}</b><span>${esc(x.why)}${x.km ? ' · ' + x.km + ' km' : ''}${x.at ? ' · reached ' + x.at + ' ' + GN[x.g] : ''}${x.marks ? ' · ' + x.marks + ' marks' : ''}</span></div>${x.voided ? `<button class="btn sec sm" data-uv="${esc(x.key)}">Undo</button>` : x.ok || x.flag ? `<button class="btn red sm" data-vd="${esc(x.key)}">Void</button>` : ''}</div>`).join('') : '<p class="small">No rides yet.</p>');
+        $('gc').querySelectorAll('[data-vd]').forEach((b) => (b.onclick = async () => { const reason = prompt('Reason for voiding this ride (shown to the driver and rider):'); if (!reason) return; try { await call({ fn: 'aXVoid', key: b.dataset.vd, reason }); loadGC(); } catch (e) { toast(e.message); } }));
+        $('gc').querySelectorAll('[data-uv]').forEach((b) => (b.onclick = async () => { try { await call({ fn: 'aXVoid', key: b.dataset.uv, undo: 1 }); loadGC(); } catch (e) { toast(e.message); } }));
+      } catch (e) { $('gc').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+    };
+    loadGC();
     $('anS').onclick = async () => { try { await call({ fn: 'aXAnn', text: $('an').value }); toast('Saved'); } catch (e) { toast(e.message); } };
     const saveG = async (i, lat, lng) => { try { await call({ fn: 'aXGround', g: i, lat: +(+lat).toFixed(5), lng: +(+lng).toFixed(5) }); closeSheet(); toast('✅ ' + GN[i] + ' pin saved'); open(); } catch (e) { toast(e.message, 4000); } };
     const parseLL = (t) => { t = decodeURIComponent(String(t || '')); let m = t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || t.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{2,3}\.\d+)/); return m ? [parseFloat(m[1]), parseFloat(m[2])] : null; };
