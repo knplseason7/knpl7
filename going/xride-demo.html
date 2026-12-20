@@ -7,14 +7,14 @@
 <style>
 :root{--bg:#04101a;--card:#0d1b2c;--line:#ffffff1c;--green:#13d080;--mu:#9fb3cc;--ink:#eaf6ff;--gold:#ffd166}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Poppins,Manjari,sans-serif;color:var(--ink);background:radial-gradient(60% 40% at 80% 10%,#13d08022,transparent 70%),linear-gradient(170deg,#06202a,#04101a 55%,#050c1c);min-height:100vh}
+html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;font-family:Poppins,Manjari,sans-serif;color:var(--ink);background:radial-gradient(60% 40% at 80% 10%,#13d08022,transparent 70%),linear-gradient(170deg,#06202a,#04101a 55%,#050c1c);min-height:100vh}
 .ml{font-family:Manjari,Poppins,sans-serif;display:block;color:#8fe9c3;font-size:14px;margin-top:3px}
-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;max-width:1100px;margin:auto}
+header{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;width:100%;max-width:1100px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:10px}.brand img.k{width:44px;height:44px;border-radius:50%;background:#fff;padding:2px}
 .brand b{font:900 22px Orbitron;letter-spacing:3px}.brand b em{font-style:normal;color:var(--green)}
 header .tx{height:34px}
-.wrap{max-width:1100px;margin:auto;padding:0 18px 40px;display:grid;grid-template-columns:1fr 360px;gap:28px;align-items:start}
-@media(max-width:860px){.wrap{grid-template-columns:1fr;gap:14px}.side{order:2}.list{display:none!important}.cap h1{font-size:24px}.phone{width:330px!important}.scr{height:560px!important}header{padding:12px 16px}}
+.wrap{flex:1;min-height:0;width:100%;max-width:1100px;margin:0 auto;padding:0 18px 10px;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:stretch}
+.stage{position:relative;min-height:0;overflow:hidden}.stage .phone{position:absolute;left:50%;top:50%;transform-origin:center center;transform:translate(-50%,-50%)}
 .cap{padding-top:10px}
 .cap .stepno{font:700 12px Poppins;letter-spacing:3px;color:var(--green)}
 .cap h1{font:800 30px/1.15 Poppins;margin:6px 0 10px}
@@ -70,15 +70,20 @@ header .tx{height:34px}
 .scan{position:absolute;left:0;right:0;height:3px;background:var(--green);box-shadow:0 0 14px var(--green);animation:scan 1.6s ease-in-out infinite}
 @keyframes scan{0%{top:4%}50%{top:92%}100%{top:4%}}
 .end{text-align:center;padding-top:60px}.end img{width:90px;height:90px;border-radius:50%;background:#fff;padding:3px}
-.foot{text-align:center;color:var(--mu);font-size:12px;padding:20px}
+.foot{flex:none;text-align:center;color:var(--mu);font-size:11.5px;padding:6px 10px}
+.mob{display:none;flex-direction:column;gap:8px}.mob .ctrl{margin:0;display:grid;grid-template-columns:1fr 1fr 1.4fr}.mob .ctrl button{padding:12px 8px}.mob .dots{margin:0;justify-content:center}.mob .dots i{width:14px}
+.cap h1{font-size:34px}.cap p{font-size:17px}.cap{min-height:0}
 .foot a{color:var(--green)}
 .typing:after{content:"|";animation:bl 1s infinite}@keyframes bl{50%{opacity:0}}
+@media(max-width:860px){.wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;gap:8px;padding:0 12px 8px}.cap{padding-top:0}.cap h1{font-size:21px!important;margin:2px 0 4px}.cap p{font-size:14px!important;line-height:1.4}.cap .stepno{font-size:11px}.cap .ml{font-size:13.5px}.who,.list,.cap .ctrl,.cap .dots{display:none!important}.mob{display:flex!important}header{padding:8px 14px}.brand img.k{width:36px;height:36px}header .tx{height:28px}.foot{display:none}}
+@media(min-width:861px){.cap{overflow:auto;padding-right:6px}.cap::-webkit-scrollbar{width:0}}@media(min-width:861px) and (max-height:820px){.list{display:none}}
 </style></head>
 <body>
 <header><div class="brand"><img class="k" src="../auction/lg/knpl.webp" alt="KNPL"><b>X<em>RIDE</em></b></div><img class="tx" src="../bidcast/tenvox-logo-white.png" alt="TENVOX Sports"></header>
 <div class="wrap">
  <div class="side cap" id="cap"></div>
- <div><div class="phone"><div class="notch"></div><div class="scr" id="scr"></div></div></div>
+ <div class="stage" id="stage"><div class="phone" id="ph"><div class="notch"></div><div class="scr" id="scr"></div></div></div>
+ <div class="mob" id="mob"></div>
 </div>
 <div class="foot">This is a demo with sample names. No real data is used. · <a href="xride.html">Open XRIDE</a> · TENVOX Sports for Kerala Namboodiris Premier League</div>
 <script>
@@ -94,48 +99,48 @@ ${p.car ? `<g id="car" transform="translate(${p.car[0]} ${p.car[1]})"><circle r=
 ${p.rider ? `<g transform="translate(${p.rider[0]} ${p.rider[1]})"><text y="6" text-anchor="middle" font-size="16">🙋</text></g>` : ''}</svg>`;
 
 const S = [
- { no: 'START', h: 'How XRIDE works, from first to last', p: 'Follow one driver and one rider of KNPL-7 as they travel together to the ground. Tap Next, or let it play.', ml: 'ഒരു driver-ഉം ഒരു rider-ഉം ഒന്നിച്ച് ground-ലേക്ക്: ആദ്യം മുതൽ അവസാനം വരെ.', who: '🏏 KNPL Season 7 · 11–14 Feb 2027',
+ { no: 'START', h: 'How XRIDE works, from first to last', p: 'Follow one driver and one rider to the ground. It plays by itself.', ml: 'ഒരു driver-ഉം ഒരു rider-ഉം ഒന്നിച്ച് ground-ലേക്ക്: ആദ്യം മുതൽ അവസാനം വരെ.', who: '🏏 KNPL Season 7 · 11–14 Feb 2027',
    scr: () => `${bar('KNPL-7 · Green Traveller')}<div class="pad" style="padding-top:40px;text-align:center"><div class="t1" style="font-size:26px">Ride together.<br><em>Reach together.</em></div><p class="sm" style="margin-top:10px">Share a seat, take the bus, or walk. Every verified trip earns marks for your team.</p><div style="font-size:54px;margin:26px 0">🚗🚌🚶</div><div class="btn">Open XRIDE</div><p class="sm" style="margin-top:10px">No app to install</p></div>` },
- { no: 'STEP 1', h: 'Open the link and sign in', p: 'Type the last 4 digits of your registered mobile number, then tap your name. Your phone remembers you after that.', ml: 'Mobile number-ന്റെ അവസാന 4 അക്കം നൽകി, പേരിൽ tap ചെയ്യുക.', who: '📱 Driver: Arjun',
+ { no: 'STEP 1', h: 'Open the link and sign in', p: 'Type the last 4 digits of your mobile. Tap your name.', ml: 'Mobile number-ന്റെ അവസാന 4 അക്കം നൽകി, പേരിൽ tap ചെയ്യുക.', who: '📱 Driver: Arjun',
    scr: () => `${bar('Sign in')}<div class="pad"><div class="t1">Last 4 digits of your mobile</div><div class="pin" id="pin"><span></span><span></span><span></span><span></span></div><p class="sm">Pick your name:</p><div class="nm"><span class="av">AR</span>Arjun · Team Kanchi</div><div class="nm" style="opacity:.5"><span class="av b">AN</span>Anand · Team Vrindavan</div>${tapAt(130, 205)}</div>`,
    run: () => { const s = [...document.querySelectorAll('#pin span')]; '4321'.split('').forEach((d, i) => setTimeout(() => { if (s[i]) { s[i].textContent = d; s[i].className = 'f'; } }, 400 + i * 350)); } },
- { no: 'STEP 2', h: 'Say how you are coming', p: 'Pick the match day, then: car, bike, "I need a ride", bus or train, or walk or cycle. Arjun is driving his car.', ml: 'Car, bike, ride വേണം, bus/train, walk/cycle: ഒന്ന് തിരഞ്ഞെടുക്കുക.', who: '📱 Driver: Arjun',
+ { no: 'STEP 2', h: 'Say how you are coming', p: 'Choose how you are coming. Arjun is driving.', ml: 'Car, bike, ride വേണം, bus/train, walk/cycle: ഒന്ന് തിരഞ്ഞെടുക്കുക.', who: '📱 Driver: Arjun',
    scr: () => `${bar('My trip · Thu 11 Feb')}<div class="pad"><div class="t1">How are you coming?</div><div class="modes"><div class="mo on"><i>🚗</i>Driving my car</div><div class="mo"><i>🏍️</i>On my bike</div><div class="mo"><i>🙋</i>I need a ride</div><div class="mo"><i>🚌</i>Bus / train</div><div class="mo"><i>🚶</i>Walk / cycle</div><div class="mo"><i>👍</i>On my own</div></div>${tapAt(60, 115)}</div>` },
- { no: 'STEP 3', h: 'Set the trip in one short form', p: 'Starting point by current location, search or a tap on the map. Then the ground, the time and the free seats. One tap repeats it for the other match days.', ml: 'Starting point, ground, സമയം, seats. മറ്റ് ദിവസങ്ങൾക്കും ഒറ്റ tap.', who: '📱 Driver: Arjun',
+ { no: 'STEP 3', h: 'Set the trip in one short form', p: 'Starting place, ground, time and seats. Then Save.', ml: 'Starting point, ground, സമയം, seats. മറ്റ് ദിവസങ്ങൾക്കും ഒറ്റ tap.', who: '📱 Driver: Arjun',
    scr: () => `${bar('My trip · Thu 11 Feb')}<div class="pad"><div class="f"><label>1 · Starting from</label><div class="inp">📍 Edappally, Kochi</div><p class="sm" style="margin-top:4px">Others see only the area, never your home.</p></div><div class="f"><label>2 · Which ground?</label><div class="seg"><span class="on">FISAT</span><span>Boundary</span></div></div><div class="f"><label>3 · Leaving at</label><div class="inp">06:30 AM</div></div><div class="f"><label>4 · Free seats</label><div class="inp" style="text-align:center;font-weight:800">−&nbsp;&nbsp; 3 &nbsp;&nbsp;+</div></div><div class="f"><label>Same plan for other days?</label><div class="seg"><span class="on">Fri</span><span class="on">Sat</span><span>Sun</span></div></div><div class="btn">Save</div></div>`,
    run: () => setTimeout(() => $('scr').insertAdjacentHTML('beforeend', '<div class="toast">Your ride is on the board! 🚗 (3 days)</div>'), 1800) },
- { no: 'STEP 4', h: 'The rider requests a seat', p: 'Anand chose "I need a ride". XRIDE shows him the nearest rides going to the same ground. He taps Request seat.', ml: 'അടുത്തുള്ള rides ആദ്യം കാണാം. Request seat tap ചെയ്യുക.', who: '📱 Rider: Anand',
+ { no: 'STEP 4', h: 'The rider requests a seat', p: 'Anand needs a ride. He taps Request on the nearest car.', ml: 'അടുത്തുള്ള rides ആദ്യം കാണാം. Request seat tap ചെയ്യുക.', who: '📱 Rider: Anand',
    scr: () => `${bar('Rides near you')}<div class="pad"><div class="t1" style="font-size:16px">🔎 Rides to FISAT · Thu</div><p class="sm">Nearest first</p><div class="card"><div class="row"><span class="av">AR</span><div class="t"><b>🚗 Arjun</b>6:30 AM · Edappally · 2.1 km away<div style="margin-top:4px"><span class="chip g">3 free</span><span class="chip">FISAT</span></div></div><span class="mini" id="rq">Request</span></div></div><div class="card" style="opacity:.6"><div class="row"><span class="av b">VK</span><div class="t"><b>🏍️ Vivek</b>6:45 AM · Kalamassery · 6.8 km away</div></div></div>${tapAt(262, 92)}</div>`,
    run: () => setTimeout(() => { const b = $('rq'); if (b) { b.textContent = '⏳ Sent'; b.style.background = '#ffd166'; } $('scr').insertAdjacentHTML('beforeend', '<div class="toast">Request sent ⏳ You will see it here when Arjun accepts.</div>'); }, 1500) },
- { no: 'STEP 5', h: 'The driver accepts', p: 'Arjun sees the request with Anand\'s name, team and pickup area. Phone numbers are shared only after he accepts.', ml: 'Driver accept ചെയ്താൽ മാത്രം phone number-ഉം live location-ഉം കാണാം.', who: '📱 Driver: Arjun',
+ { no: 'STEP 5', h: 'The driver accepts', p: 'Arjun taps Accept. Now they can call each other.', ml: 'Driver accept ചെയ്താൽ മാത്രം phone number-ഉം live location-ഉം കാണാം.', who: '📱 Driver: Arjun',
    scr: () => `${bar('My trip · Thu 11 Feb')}<div class="pad"><div class="card" style="border-color:#ffd16688"><h4>🙋 Seat requests · 1</h4><div class="row"><span class="av b">AN</span><div class="t"><b>Anand</b>Team Vrindavan · from Edappally · 2.1 km from your start</div></div><div class="row" style="margin-top:10px"><span class="btn" style="flex:1;margin:0" id="acc">✓ Accept</span><span class="btn sec" style="flex:1;margin:0">Decline</span></div><p class="sm" style="margin-top:8px">Their phone number and live location are shared only after you accept.</p></div>${tapAt(70, 128)}</div>`,
    run: () => setTimeout(() => $('scr').insertAdjacentHTML('beforeend', '<div class="toast">Accepted ✓ You can now call each other. 📞💬</div>'), 1500) },
- { no: 'STEP 6', h: 'The rider switches on live location', p: 'Anand now sees Arjun\'s number and car. He switches on live location, so Arjun can find him at the pickup point. Only the people in this ride can see it.', ml: 'Live location on ചെയ്യുക; ആ ride-ലുള്ളവർക്ക് മാത്രം കാണാം.', who: '📱 Rider: Anand',
+ { no: 'STEP 6', h: 'The rider switches on live location', p: 'Anand switches on live location.', ml: 'Live location on ചെയ്യുക; ആ ride-ലുള്ളവർക്ക് മാത്രം കാണാം.', who: '📱 Rider: Anand',
    scr: () => `${bar('My trip · Thu 11 Feb')}<div class="pad"><div class="card"><h4>🚗 Your ride</h4><div class="row"><span class="av">AR</span><div class="t"><b>Arjun</b>Leaves 6:30 AM · Edappally</div><span style="font-size:20px">📞 💬</span></div></div><div class="sw" id="sw"><span class="tg"></span><div><b>Share my live location with Arjun</b><div class="sm">Keep it on during the trip to earn 10 marks for you and your team.</div></div></div>${tapAt(28, 160)}</div>`,
    run: () => setTimeout(() => { const s = $('sw'); if (s) s.classList.add('on'); }, 1200) },
- { no: 'STEP 7', h: 'Match day: find each other live', p: 'Arjun taps Start trip. Both see each other on one map, with the distance and one-tap directions. No calls to ask "where are you?"', ml: 'ഒരേ map-ൽ പരസ്പരം live ആയി കാണാം; ഒറ്റ tap-ൽ directions.', who: '📱 Driver: Arjun',
+ { no: 'STEP 7', h: 'Match day: find each other live', p: 'Match day: both see each other on one map.', ml: 'ഒരേ map-ൽ പരസ്പരം live ആയി കാണാം; ഒറ്റ tap-ൽ directions.', who: '📱 Driver: Arjun',
    scr: () => `${bar('Live · Thu 11 Feb')}<div class="pad"><div class="row"><span class="chip y">● live</span><span class="sm">Anand · 650 m away</span><span class="chip" style="margin-left:auto">🧭 Directions</span></div><div class="map" id="mp">${mapSvg({ home: 1, pick: [70, 196], car: [20, 220], rider: [70, 186] })}</div><p class="sm" style="margin-top:8px">Phone locked? XRIDE reminds you to also share WhatsApp live location.</p></div>`,
    run: () => anim([[20, 220], [70, 200]], 2200, () => { $('scr').insertAdjacentHTML('beforeend', '<div class="toast">Anand is in! 🙌 Off to the ground.</div>'); }) },
- { no: 'STEP 8', h: 'Travelling together', p: 'Both phones move together towards the ground. XRIDE quietly records that they really travelled together: this is what makes the ride verified.', ml: 'രണ്ട് phones-ഉം ഒന്നിച്ച് യാത്ര ചെയ്യുന്നു; അതാണ് verified ride.', who: '🚗 Arjun + 🙋 Anand',
+ { no: 'STEP 8', h: 'Travelling together', p: 'They travel together. XRIDE notes it.', ml: 'രണ്ട് phones-ഉം ഒന്നിച്ച് യാത്ര ചെയ്യുന്നു; അതാണ് verified ride.', who: '🚗 Arjun + 🙋 Anand',
    scr: () => `${bar('Live · Thu 11 Feb')}<div class="pad"><div class="row"><span class="chip g">🚗 2 phones together</span><span class="sm" id="km">18.4 km to go</span></div><div class="map">${mapSvg({ pick: [70, 196], car: [70, 200] })}</div><p class="sm" style="margin-top:8px">GPS checks: same road, same time, moving together.</p></div>`,
    run: () => { anim([[70, 200], [150, 130], [255, 45]], 3400); let k = 18.4; const t = setInterval(() => { k = Math.max(0.3, k - 1.1); const e = $('km'); if (!e) return clearInterval(t); e.textContent = k.toFixed(1) + ' km to go'; }, 200); } },
- { no: 'STEP 9', h: 'Auto check-in at the ground', p: 'When the phones reach FISAT Ground, XRIDE checks both in by itself. Live location turns off automatically.', ml: 'Ground-ൽ എത്തുമ്പോൾ സ്വയം check-in; live location സ്വയം off ആകും.', who: '🏏 FISAT Ground, Angamaly',
+ { no: 'STEP 9', h: 'Auto check-in at the ground', p: 'At the ground, both are checked in by themselves.', ml: 'Ground-ൽ എത്തുമ്പോൾ സ്വയം check-in; live location സ്വയം off ആകും.', who: '🏏 FISAT Ground, Angamaly',
    scr: () => `${bar('Thu 11 Feb')}<div class="pad" style="text-align:center;padding-top:50px"><div style="font-size:70px">✅</div><div class="t1" style="margin-top:10px">Checked in at<br><em>FISAT Ground</em></div><p class="sm" style="margin-top:8px">6:58 AM · Arjun + Anand</p><div class="card" style="text-align:left;margin-top:20px"><div class="row"><span class="av">AR</span><div class="t"><b>Arjun</b>reached · location sharing off</div><span class="chip g">✓</span></div><div class="row" style="margin-top:8px"><span class="av b">AN</span><div class="t"><b>Anand</b>reached · location sharing off</div><span class="chip g">✓</span></div></div></div>` },
- { no: 'STEP 10', h: 'Verified: marks for both teams', p: 'The trip is verified: accepted ride, travelled together, both reached. Arjun earns 10 for carrying Anand, Anand earns 10, and both get +5 for a trip over 15 km.', ml: 'Driver-ക്ക് ഓരോ rider-നും 10, rider-ന് 10, 15 km-ൽ കൂടുതൽ ആണെങ്കിൽ +5.', who: '🏆 XRIDE Green Champions',
+ { no: 'STEP 10', h: 'Verified: marks for both teams', p: 'The trip is verified. Marks for both teams!', ml: 'Driver-ക്ക് ഓരോ rider-നും 10, rider-ന് 10, 15 km-ൽ കൂടുതൽ ആണെങ്കിൽ +5.', who: '🏆 XRIDE Green Champions',
    scr: () => `${bar('Champions')}<div class="pad"><div class="card"><h4>🏆 Green Champions marks · Thu</h4><div class="row"><span class="av b">AN</span><div class="t"><b>✅ Anand</b>Verified</div><span class="chip g">+15</span></div></div><div class="card" style="text-align:center"><p class="sm">Arjun's marks today</p><div class="big" id="mk">0</div><p class="sm">10 for carrying Anand + 5 long-ride bonus</p></div><div class="card"><p class="sm">🌱 CO₂ saved on this trip: <b style="color:#fff">about 2.6 kg</b></p></div></div>`,
    run: () => { let v = 0; const t = setInterval(() => { v++; const e = $('mk'); if (!e || v > 15) return clearInterval(t); e.textContent = '+' + v; }, 70); } },
- { no: 'STEP 11', h: 'Bus or train? That counts too', p: 'A player coming by bus uploads the ticket photo. XRIDE reads the journey date and time and matches them with the GPS trip. Walk or cycle counts with the GPS trip alone.', ml: 'Bus/train ticket photo upload ചെയ്യുക; date-ഉം time-ഉം XRIDE വായിച്ച് match ചെയ്യും.', who: '📱 Player: Vishnu · 🚌 Bus',
+ { no: 'STEP 11', h: 'Bus or train? That counts too', p: 'Coming by bus? Upload the ticket. XRIDE reads it.', ml: 'Bus/train ticket photo upload ചെയ്യുക; date-ഉം time-ഉം XRIDE വായിച്ച് match ചെയ്യും.', who: '📱 Player: Vishnu · 🚌 Bus',
    scr: () => `${bar('My trip · Fri 12 Feb')}<div class="pad"><div class="t1" style="font-size:16px">🚌 Green Commuter</div><div class="tk"><div class="scan"></div>KSRTC · ETM TICKET<br>ALUVA → ANGAMALY<br>DATE: <span class="hl">12/02/2027</span> TIME: <span class="hl">06:34</span><br>FARE: Rs 22</div><p class="sm" style="margin-top:10px">🔎 Read from your ticket: <b style="color:#fff">12 Feb 2027 · 6:34 AM</b></p><div id="tkok"></div></div>`,
    run: () => setTimeout(() => { const e = $('tkok'); if (e) e.innerHTML = '<span class="chip g" style="font-size:12px;padding:6px 10px;margin-top:8px">✅ Ticket matches your trip · +8 marks</span>'; }, 1800) },
- { no: 'STEP 12', h: 'XRIDE Green Champions', p: 'Every verified trip adds to the team board. At the KNPL-7 final presentation ceremony, the top team, the Green Sarathi (driver), the Green Rider and the Green Commuter are honoured.', ml: 'കൂടുതൽ marks നേടുന്ന team-നെ final ceremony-യിൽ ആദരിക്കും.', who: '🏆 Honoured at the KNPL-7 final',
+ { no: 'STEP 12', h: 'XRIDE Green Champions', p: 'Every verified trip adds to the team board.', ml: 'കൂടുതൽ marks നേടുന്ന team-നെ final ceremony-യിൽ ആദരിക്കും.', who: '🏆 Honoured at the KNPL-7 final',
    scr: () => `${bar('Champions')}<div class="pad"><div class="t1" style="font-size:16px">🏆 Team board</div><div class="lb"><span class="n">1</span><span class="av">KN</span>Team Kanchi<span class="p">245</span></div><div class="lb"><span class="n">2</span><span class="av b">VR</span>Team Vrindavan<span class="p">230</span></div><div class="lb"><span class="n">3</span><span class="av">NA</span>Team Nalanda<span class="p">185</span></div><div class="card"><div class="row"><span style="font-size:22px">🚘</span><div class="t"><b>Green Sarathi</b>Arjun · carried 9 teammates</div></div><div class="row" style="margin-top:8px"><span style="font-size:22px">🌱</span><div class="t"><b>Green Rider</b>Anand · 4 shared rides</div></div><div class="row" style="margin-top:8px"><span style="font-size:22px">🚌</span><div class="t"><b>Green Commuter</b>Vishnu · 4 bus trips</div></div></div><p class="sm" style="margin-top:8px">Sample names and numbers, for this demo only.</p></div>` },
- { no: 'YOUR TURN', h: 'Ride together. Reach together.', p: 'That is XRIDE, from first to last. It takes about a minute to set up. Open the link, sign in and plan your trip to KNPL-7.', ml: 'ഒന്നിച്ച് യാത്ര ചെയ്യാം, ഒന്നിച്ച് എത്താം. ഇന്ന് തന്നെ trip plan ചെയ്യൂ.', who: '🌱 Free · no app to install',
+ { no: 'YOUR TURN', h: 'Ride together. Reach together.', p: 'That\'s it. Open XRIDE and plan your trip.', ml: 'ഒന്നിച്ച് യാത്ര ചെയ്യാം, ഒന്നിച്ച് എത്താം. ഇന്ന് തന്നെ trip plan ചെയ്യൂ.', who: '🌱 Free · no app to install',
    scr: () => `${bar('KNPL-7')}<div class="pad end"><img src="../auction/lg/knpl.webp" alt="KNPL"><div class="t1" style="margin-top:16px;font-size:24px">Ride together.<br><em>Reach together.</em></div><p class="sm" style="margin-top:8px">KNPL Season 7 · 11–14 Feb 2027<br>FISAT &amp; Boundary Grounds, Angamaly</p><a class="btn" href="xride.html" style="text-decoration:none;margin-top:24px">Open XRIDE now</a><p class="sm" style="margin-top:14px">ടീം സമം, കളി കേമം</p></div>` },
 ];
 let i = 0, T = null, PLAY = true, A = null;
 function anim(pts, ms, done) {
   cancelAnimationFrame(A); const t0 = performance.now(), segs = pts.length - 1;
-  const f = (now) => { const k = Math.min(1, (now - t0) / ms), s = Math.min(segs - 1, Math.floor(k * segs)), u = k * segs - s; const a = pts[s], b = pts[s + 1]; const c = document.getElementById('car'); if (c) c.setAttribute('transform', `translate(${a[0] + (b[0] - a[0]) * u} ${a[1] + (b[1] - a[1]) * u})`); if (k < 1) A = requestAnimationFrame(f); else if (done) done(); };
+  const f = (now) => { const k = Math.max(0, Math.min(1, (now - t0) / ms)), s = Math.min(segs - 1, Math.floor(k * segs)), u = k * segs - s; const a = pts[s], b = pts[s + 1]; const c = document.getElementById('car'); if (c) c.setAttribute('transform', `translate(${a[0] + (b[0] - a[0]) * u} ${a[1] + (b[1] - a[1]) * u})`); if (k < 1) A = requestAnimationFrame(f); else if (done) done(); };
   A = requestAnimationFrame(f);
 }
 function show(n) {
@@ -144,13 +149,19 @@ function show(n) {
     <div class="ctrl"><button id="pv">◀ Back</button><button class="go" id="nx">${i === S.length - 1 ? 'Watch again' : 'Next ▶'}</button><button id="pp">${PLAY ? '⏸ Pause' : '▶ Play'}</button></div>
     <div class="dots">${S.map((_, k) => `<i data-k="${k}" class="${k === i ? 'on' : k < i ? 'done' : ''}"></i>`).join('')}</div>
     <div class="list">${S.map((x, k) => `<div data-k="${k}" class="${k === i ? 'on' : ''}">${k === 0 ? '▶' : k === S.length - 1 ? '🌱' : k}. ${x.h}</div>`).join('')}</div>`;
-  $('scr').innerHTML = s.scr(); if (s.run) s.run();
+  const ctl = `<div class="ctrl"><button data-a="pv">◀ Back</button><button data-a="pp">${PLAY ? '⏸ Pause' : '▶ Play'}</button><button class="go" data-a="nx">${i === S.length - 1 ? '↺ Again' : 'Next ▶'}</button></div><div class="dots">${S.map((_, k) => `<i data-k="${k}" class="${k === i ? 'on' : k < i ? 'done' : ''}"></i>`).join('')}</div>`;
+  $('mob').innerHTML = ctl;
+  $('scr').innerHTML = s.scr(); if (s.run) s.run(); fit();
   $('pv').onclick = () => { stop(); show(i - 1); }; $('nx').onclick = () => { show(i + 1); };
-  $('pp').onclick = () => { PLAY = !PLAY; $('pp').textContent = PLAY ? '⏸ Pause' : '▶ Play'; sched(); };
+  $('pp').onclick = () => { PLAY = !PLAY; show(i); };
+  document.querySelectorAll('#mob [data-a]').forEach((b) => (b.onclick = () => { const a = b.dataset.a; if (a === 'pv') { stop(); show(i - 1); } else if (a === 'nx') show(i + 1); else { PLAY = !PLAY; show(i); } }));
   document.querySelectorAll('[data-k]').forEach((d) => (d.onclick = () => { stop(); show(+d.dataset.k); }));
   sched();
 }
 function stop() { PLAY = false; }
+/* scale the phone so it always fits the screen, no scrolling */
+function fit() { const st = $('stage'), ph = $('ph'); if (!st || !ph) return; ph.style.transform = 'translate(-50%,-50%)'; const W = ph.offsetWidth, H = ph.offsetHeight, k = Math.min(1.15, (st.clientHeight - 6) / H, (st.clientWidth - 6) / W); ph.style.transform = `translate(-50%,-50%) scale(${k})`; }
+addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300));
 function sched() { clearTimeout(T); if (PLAY && i < S.length - 1) T = setTimeout(() => show(i + 1), i === 0 ? 5000 : 6500); }
 show(0);
 </script>

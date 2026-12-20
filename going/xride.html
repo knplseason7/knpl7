@@ -26,6 +26,8 @@ a{color:inherit}
 .ann{display:flex;gap:10px;align-items:flex-start;background:linear-gradient(90deg,#ffd16626,#ff3d7f1a);border:1px solid #ffd16655;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:13.5px}
 .ann b{color:var(--gold)}
 /* hero */
+html,body{overflow-x:hidden;max-width:100%}
+.demo{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:11px;border-radius:14px;background:#13d0801c;border:1px solid #13d08066;color:var(--green);font-weight:800;text-decoration:none;font-size:14.5px}
 .hero{border-radius:22px;padding:20px 18px;background:linear-gradient(150deg,#0f2a2a,#0d1a2b 55%,#1a1240);border:1px solid #13d08040;position:relative;overflow:hidden}
 .hero:after{content:"🌱";position:absolute;right:-8px;bottom:-22px;font-size:120px;opacity:.12}
 .hero h1{font:800 27px/1.15 Poppins}
@@ -38,7 +40,7 @@ a{color:inherit}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
 .card h2{font:700 17px Poppins;margin-bottom:8px}
 .steps{display:grid;gap:10px}
-.steps div{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:#d5e1f5}
+.steps>div{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:#d5e1f5}.steps>div>div,.steps>div>span{flex:1;min-width:0}
 .steps i{flex:none;font-style:normal;width:34px;height:34px;border-radius:50%;background:#13d08022;border:1px solid #13d08066;display:flex;align-items:center;justify-content:center;font-size:17px}
 .steps b{color:#fff}
 .pin{display:flex;gap:8px;justify-content:center;margin:12px 0 6px}
@@ -72,11 +74,11 @@ a{color:inherit}
 .days button.on{background:var(--green);color:#03231a;border-color:var(--green)}
 .days button.on small{color:#03432a}
 .days button .dot{position:absolute;right:6px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.modes button{padding:16px 10px;border-radius:16px;background:#ffffff0a;border:1px solid var(--line);text-align:center}
-.modes button i{display:block;font-style:normal;font-size:30px}
-.modes button b{display:block;font-size:15px;margin-top:4px}
-.modes button span{display:block;font-size:11.5px;color:var(--mu);margin-top:2px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.modes button{padding:10px 4px;border-radius:16px;background:#ffffff0a;border:1px solid var(--line);text-align:center}
+.modes button i{display:block;font-style:normal;font-size:25px}
+.modes button b{display:block;font-size:12.5px;line-height:1.25;margin-top:4px}
+.modes button span{display:block;font-size:10.5px;line-height:1.3;color:var(--mu);margin-top:2px}
 .modes button.on{border-color:var(--green);background:#13d0801c}
 .plan{display:flex;gap:12px;align-items:center}
 .plan .ic{font-size:34px}
@@ -278,15 +280,15 @@ function teamBoard(list, n) {
 /* ---------- landing (not signed in) ---------- */
 function landing() {
   const s = INFO.stats || {};
-  $('main').innerHTML = `<div class="hero"><h1>Ride together.<br><em>Reach together.</em></h1><p>Going to KNPL-7? Share your car or bike, or find a seat with a teammate. Fewer cars, more fun, and every shared seat earns <b>marks</b> for your team in <b>XRIDE Green Champions</b>. 🏆<span class="ml">KNPL-7-ലേക്ക് ഒന്നിച്ച് യാത്ര ചെയ്യാം. കാറിലോ ബൈക്കിലോ ഒഴിവുള്ള സീറ്റ് പങ്കുവെക്കൂ, അല്ലെങ്കിൽ ഒരു സീറ്റ് കണ്ടെത്തൂ.</span></p>${kpis(s)}<a href="xride-demo.html" style="display:inline-block;margin-top:12px;color:var(--green);font-weight:700;text-decoration:none">▶ See how it works (2-minute demo)</a></div>
+  $('main').innerHTML = `<div class="hero"><h1>Ride together.<br><em>Reach together.</em></h1><p>Going to KNPL-7? Share a seat or find one. Every verified shared ride earns <b>marks</b> for your team. 🏆<span class="ml">ഒന്നിച്ച് യാത്ര ചെയ്യാം; ഓരോ shared ride-നും team-ന് marks.</span></p><a class="demo" href="xride-demo.html">▶ Watch how it works · 2 min</a></div>
   <div class="card"><h2>🔐 Sign in</h2><p class="small">Type the <b>last 4 digits</b> of your mobile number.<span class="ml">മൊബൈൽ നമ്പറിന്റെ അവസാന 4 അക്കം നൽകുക.</span></p>
     <div class="pin">${[0, 1, 2, 3].map((i) => `<input inputmode="numeric" maxlength="1" id="p${i}" autocomplete="off">`).join('')}</div><div class="err" id="perr"></div><div id="pick"></div></div>
   <div class="card"><h2>How it works</h2><div class="steps">
-    <div><i>1</i><div><b>Tell us how you are coming</b> on each match day: driving, on a bike, need a ride, or on your own.<span class="ml">ഓരോ ദിവസവും എങ്ങനെ വരുന്നു എന്ന് അറിയിക്കുക.</span></div></div>
-    <div><i>2</i><div><b>Match up.</b> Riders see cars and bikes starting near them and tap <b>Request seat</b>. The driver accepts, and only then can you see each other's number.<span class="ml">അടുത്തുള്ള റൈഡിൽ Request ചെയ്യൂ. Driver Accept ചെയ്താൽ മാത്രം നമ്പർ കാണാം.</span></div></div>
-    <div><i>3</i><div><b>On the day, find each other.</b> Switch on live location and see each other on the map. Reach the ground and you are <b>checked in automatically</b>. ✅<span class="ml">Start trip അമർത്തിയാൽ live ആയി കാണാം. ഗ്രൗണ്ടിൽ എത്തുമ്പോൾ സ്വയം check-in.</span></div></div>
+    <div><i>1</i><div><b>Say how you are coming:</b> car, bike, need a ride, bus/train or walk.<span class="ml">എങ്ങനെ വരുന്നു എന്ന് അറിയിക്കുക.</span></div></div>
+    <div><i>2</i><div><b>Request a seat.</b> The driver accepts. Then you can call each other.<span class="ml">Request ചെയ്യൂ; driver accept ചെയ്താൽ നമ്പർ കാണാം.</span></div></div>
+    <div><i>3</i><div><b>Travel together.</b> See each other on the map. At the ground you are checked in by itself. ✅<span class="ml">Map-ൽ പരസ്പരം കാണാം; ground-ൽ സ്വയം check-in.</span></div></div>
   </div></div>
-  <div class="card"><h2>🏆 XRIDE Green Champions</h2><p class="small" style="margin-bottom:6px">The team with the most verified shared rides is honoured at the KNPL-7 final ceremony.</p>${teamBoard(s.board, 5)}</div>`;
+  <div class="card"><h2>🏆 XRIDE Green Champions</h2><p class="small" style="margin-bottom:6px">The team with the most verified shared rides is honoured at the KNPL-7 final ceremony.</p>${kpis(s)}<div style="margin-top:10px">${teamBoard(s.board, 5)}</div></div>`;
   const ins = [0, 1, 2, 3].map((i) => $('p' + i));
   ins.forEach((el, i) => { el.oninput = () => { el.value = el.value.replace(/\D/g, '').slice(-1); if (el.value && i < 3) ins[i + 1].focus(); if (ins.every((x) => x.value)) tryPin(ins.map((x) => x.value).join('')); };
     el.onkeydown = (e) => { if (e.key === 'Backspace' && !el.value && i) ins[i - 1].focus(); }; });
