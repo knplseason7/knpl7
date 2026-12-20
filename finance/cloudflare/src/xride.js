@@ -7,8 +7,8 @@
 import { randomBytes } from 'node:crypto';
 import { XSQ } from './xsquad.js';
 
-const DAYS = ['Thu 11 Feb', 'Fri 12 Feb', 'Sat 13 Feb', 'Sun 14 Feb'];
-const DATES = ['2027-02-11', '2027-02-12', '2027-02-13', '2027-02-14'];
+const DAYS = ['Thu 11 Feb', 'Fri 12 Feb', 'Sat 13 Feb', 'Sun 14 Feb', 'Wed 10 Feb'];   // index 4 = 10 Feb, for those who travel a day early (shown first)
+const DATES = ['2027-02-11', '2027-02-12', '2027-02-13', '2027-02-14', '2027-02-10'];
 const MODES = { car: 1, bike: 1, need: 1, own: 1, pub: 1, walk: 1 };   // pub = bus / train / metro, walk = walk / cycle
 const REACH_M = 450;                       // within this distance of a ground = reached
 const LIVE_MS = 4 * 60000;                 // a live position older than this is shown as "last seen"
@@ -22,7 +22,7 @@ const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g,
 const num = (x, a, b) => { x = Number(x); return Number.isFinite(x) && x >= a && x <= b ? Math.round(x * 1e5) / 1e5 : null; };
 const hav = (a, b) => { const R = 6371000, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r; const h = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 const rough = (x) => Math.round(x * 100) / 100;                       // ~1 km: a home is never shown exactly
-const dayOf = (d) => { d = Number(d); if (!(d >= 0 && d <= 3)) throw err('Pick a day.'); return Math.floor(d); };
+const dayOf = (d) => { d = Number(d); if (!(d >= 0 && d <= 4)) throw err('Pick a day.'); return Math.floor(d); };
 
 /* everyone who may use XRIDE: the 224 squad players (mobile from the registration lookup) + the committee roster */
 function people(D) {
@@ -198,7 +198,7 @@ function stats(D) {
 /* a person's view: plans for the 4 days, with the other side of each ride (phone shared only between linked people) */
 function view(D, p) {
   const P = people(D), s = settings(D), days = [], mk = marksOf(D, p.id), R = rides(D);
-  for (let d = 0; d < 4; d++) {
+  for (let d = 0; d < DAYS.length; d++) {
     const pl = planOf(D, p.id, d); if (!pl) { days.push(null); continue; }
     const o = Object.assign({}, pl, { pts: (mk[d] || 0), km: tripKm(D, pl) });
     if ((pl.mode === 'car' || pl.mode === 'bike') && pl.riders) o.riderList = pl.riders.map((i) => { const q = P[i], qp = planOf(D, i, d); return q ? Object.assign(pub(q), { ph: q.ph, from: qp && qp.from ? qp.from : null, rch: !!(qp && qp.rch), share: !!(qp && qp.share), pos: qp && qp.share ? livePos(D, i, d) : null }) : null; }).filter(Boolean);
@@ -257,7 +257,7 @@ function savePlan(D, p, b) {
 }
 /* the same plan for several days at once (one form, fewer taps) */
 function savePlans(D, p, b) {
-  const days = [...new Set([b.day].concat(Array.isArray(b.also) ? b.also : []).map(Number).filter((x) => x >= 0 && x <= 3))];
+  const days = [...new Set([b.day].concat(Array.isArray(b.also) ? b.also : []).map(Number).filter((x) => x >= 0 && x <= 4))];
   let v; for (const d of days) v = savePlan(D, p, Object.assign({}, b, { day: d }));
   return v;
 }

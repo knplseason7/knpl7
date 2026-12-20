@@ -68,7 +68,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .me .gp span{font-size:10px;color:var(--mu);font-weight:700;letter-spacing:1px}
 .badge{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;color:#03231a;background:var(--green);border-radius:10px;padding:1px 8px}
 /* days */
-.days{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:12px}
 .days button{padding:9px 2px;border-radius:12px;background:#ffffff0a;border:1px solid var(--line);font-size:12px;font-weight:700;line-height:1.2;position:relative}
 .days button small{display:block;font-size:10.5px;color:var(--mu);font-weight:600}
 .days button.on{background:var(--green);color:#03231a;border-color:var(--green)}
@@ -169,7 +169,8 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LS = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
 let TOK = LS.get('xride_tok'), ME = null, INFO = null, TEAMS = {}, DAY = 0, TAB = 'trip', BOARD = null, BG = -1, WATCH = null, WAKE = null, LASTPOS = 0, POLL = null;
-const DAYS = ['Thu 11 Feb', 'Fri 12 Feb', 'Sat 13 Feb', 'Sun 14 Feb'], DATES = ['2027-02-11', '2027-02-12', '2027-02-13', '2027-02-14'];
+const DAYS = ['Thu 11 Feb', 'Fri 12 Feb', 'Sat 13 Feb', 'Sun 14 Feb', 'Wed 10 Feb'], DATES = ['2027-02-11', '2027-02-12', '2027-02-13', '2027-02-14', '2027-02-10'];
+const ORDER = [4, 0, 1, 2, 3];   // 10 Feb (early travel) shown first
 const GN = ['FISAT', 'Boundary Grounds'];
 const MODE = { car: ['🚗', 'Driving my car', 'I have free seats', 'കാറിൽ വരുന്നു – സീറ്റ് ഉണ്ട്'], bike: ['🏍️', 'On my bike', '1 pillion seat', 'ബൈക്കിൽ – ഒരാൾക്ക് പിന്നിൽ ഇരിക്കാം'], need: ['🙋', 'I need a ride', 'Find a car or bike', 'ഒരു റൈഡ് വേണം'], own: ['👍', 'Coming on my own', 'Own vehicle or family drop', 'സ്വന്തമായി വരുന്നു'] , pub: ['🚌', 'By bus / train', 'Public transport', 'ബസ്സിൽ / ട്രെയിനിൽ വരുന്നു'], walk: ['🚶', 'Walk / cycle', 'From nearby', 'നടന്ന് / സൈക്കിളിൽ']};
 function toast(t, ms) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 2600); }
@@ -314,7 +315,7 @@ function meStrip() {
   return `<div class="me">${av(ME.me)}<div><b>${esc(ME.me.name)}</b><div class="small">${tlogo(ME.me.team)}${esc(tname(ME.me.team) || 'KNPL Committee')}</div>${bad ? `<span class="badge">${bad}</span>` : ''}</div><div class="gp"><b>${pts}</b><span>GREEN MARKS</span></div></div>`;
 }
 function dayChips() {
-  return `<div class="days">${DAYS.map((d, i) => `<button data-d="${i}" class="${i === DAY ? 'on' : ''}">${d.split(' ')[0]}<small>${d.split(' ').slice(1).join(' ')}</small>${ME && ME.days[i] ? '<span class="dot"></span>' : ''}</button>`).join('')}</div>`;
+  return `<div class="days">${ORDER.map((i) => [DAYS[i], i]).map(([d, i]) => `<button data-d="${i}" class="${i === DAY ? 'on' : ''}">${d.split(' ')[0]}<small>${d.split(' ').slice(1).join(' ')}</small>${ME && ME.days[i] ? '<span class="dot"></span>' : ''}</button>`).join('')}</div>`;
 }
 function bindDays(fn) { document.querySelectorAll('.days button').forEach((b) => (b.onclick = () => { DAY = +b.dataset.d; BOARD = null; fn(); })); }
 function tripView() {
@@ -450,7 +451,7 @@ function planForm(mode, cur) {
     <label class="f">${needsFrom ? '2 · ' : ''}Which ground?<div class="seg" id="gs">${GN.map((n, i) => `<button type="button" data-g="${i}" class="${i === g ? 'on' : ''}">${n}</button>`).join('')}</div></label>
     ${mode !== 'own' ? `<label class="f">${mode === 'need' ? '3 · When do you want to leave?' : '3 · Leaving at'}<input type="time" id="tm" value="${esc(cur.time || '06:45')}"></label>` : ''}
     ${mode === 'car' ? `<label class="f">4 · Free seats<div class="step"><button type="button" id="sm">−</button><b id="sv">${seats}</b><button type="button" id="sp">+</button></div></label>` : ''}
-    <label class="f">Same plan for other days too? <span class="small">(optional)</span><div class="also">${DAYS.map((d, i) => i === DAY ? '' : `<button type="button" data-a="${i}">${d}</button>`).join('')}</div></label>
+    <label class="f">Same plan for other days too? <span class="small">(optional)</span><div class="also">${ORDER.map((i) => i === DAY ? '' : `<button type="button" data-a="${i}">${DAYS[i]}</button>`).join('')}</div></label>
     <label class="f">Note (optional)<input id="nt" maxlength="120" placeholder="e.g. Pickup at Aluva bus stand" value="${esc(cur.note || '')}"></label>
     <div class="err" id="fe"></div><button class="btn" id="sv2">Save</button>`);
   const showL = () => { if ($('lc')) $('lc').innerHTML = L ? `<div class="chip g" style="margin-top:8px">📍 ${esc(L.lb)}</div>` : ''; };
