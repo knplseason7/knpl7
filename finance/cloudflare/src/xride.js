@@ -202,12 +202,13 @@ function view(D, p) {
     const pl = planOf(D, p.id, d); if (!pl) { days.push(null); continue; }
     const o = Object.assign({}, pl, { pts: (mk[d] || 0), km: tripKm(D, pl) });
     if ((pl.mode === 'car' || pl.mode === 'bike') && pl.riders) o.riderList = pl.riders.map((i) => { const q = P[i], qp = planOf(D, i, d); return q ? Object.assign(pub(q), { ph: q.ph, from: qp && qp.from ? qp.from : null, rch: !!(qp && qp.rch), share: !!(qp && qp.share), pos: qp && qp.share ? livePos(D, i, d) : null }) : null; }).filter(Boolean);
+    if (o.riderList) { const me = livePos(D, p.id, d); o.riderList.forEach((r) => { r.picked = !!(me && r.pos && hav([me.lat, me.lng], [r.pos.lat, r.pos.lng]) < 150); }); }
     if ((pl.mode === 'car' || pl.mode === 'bike') && pl.req && pl.req.length) o.reqList = pl.req.map((i) => { const q = P[i], qp = planOf(D, i, d); if (!q || !qp) return null; const dist = qp.from && pl.from ? Math.round(hav([pl.from.lat, pl.from.lng], [qp.from.lat, qp.from.lng])) : null; return Object.assign(pub(q), { lb: qp.from ? qp.from.lb.split(',')[0] : '', dist, time: qp.time || '' }); }).filter(Boolean);   // no phone before accepting
     if (pl.mode === 'need' && pl.ask) { const q = P[pl.ask], dp = planOf(D, pl.ask, d); if (q && dp) o.asked = Object.assign(pub(q), { mode: dp.mode, time: dp.time, lb: dp.from ? dp.from.lb.split(',')[0] : '' }); }
     if (pl.mode === 'need' && pl.dec && P[pl.dec]) o.declined = pub(P[pl.dec]);
     if (pl.mode === 'need' && pl.with) {
       const q = P[pl.with], dp = planOf(D, pl.with, d);
-      if (q && dp) { o.driver = Object.assign(pub(q), { ph: q.ph, mode: dp.mode, time: dp.time, g: dp.g, lb: dp.from ? dp.from.lb : '', from: dp.from ? { lat: dp.from.lat, lng: dp.from.lng } : null, live: !!dp.live, rch: !!dp.rch, pos: livePos(D, pl.with, d) }); }
+      if (q && dp) { o.driver = Object.assign(pub(q), { ph: q.ph, mode: dp.mode, time: dp.time, g: dp.g, lb: dp.from ? dp.from.lb : '', from: dp.from ? { lat: dp.from.lat, lng: dp.from.lng } : null, live: !!dp.live, rch: !!dp.rch, pos: livePos(D, pl.with, d) }); const mp = livePos(D, p.id, d); o.driver.picked = !!(mp && o.driver.pos && hav([mp.lat, mp.lng], [o.driver.pos.lat, o.driver.pos.lng]) < 150); }
     }
     o.checks = R.filter((r) => r.d === d && (r.did === p.id || r.rid === p.id)).map((r) => ({ ok: r.ok, why: r.why, c: r.c ? r.mode : '', with: r.c ? pub(p) : pub(P[r.did === p.id ? r.rid : r.did]), m: r.did === p.id ? r.dm : r.rm }));
     if (pl.tk) { const mt = ticketMatch(pl.tk, d, trk(D, p.id, d), pl.rch && pl.rch.at); o.tk = { st: pl.tk.st || 'PENDING', r: pl.tk.r || '', at: pl.tk.at, date: pl.tk.ocr && pl.tk.ocr.date ? fmtDay(pl.tk.ocr.date) : '', time: (pl.tk.ocr && pl.tk.ocr.time) || '', auto: mt.auto, why: mt.why || '' }; }
@@ -267,12 +268,26 @@ function board(D, p, b) {
   for (const x of allPlans(D)) {
     if (x.d !== d || x.id === p.id) continue; const q = P[x.id], pl = x.v; if (!q) continue;
     const base = Object.assign(pub(q), { g: pl.g, time: pl.time, lb: pl.from ? pl.from.lb : '', at: pl.from ? [rough(pl.from.lat), rough(pl.from.lng)] : null, note: pl.note || '' });
-    if (pl.mode === 'car' || pl.mode === 'bike') { const left = capOf(pl) - (pl.riders || []).length; rides.push(Object.assign(base, { mode: pl.mode, left, cap: capOf(pl), live: !!pl.live, rch: !!pl.rch, asked: !!(mine && mine.ask === x.id), mine: !!(mine && mine.with === x.id) })); }
+    if (pl.mode === 'car' || pl.mode === 'bike') { const left = capOf(pl) - (pl.riders || []).length; rides.push(Object.assign(base, { _f: pl.from ? [pl.from.lat, pl.from.lng] : null, mode: pl.mode, left, cap: capOf(pl), live: !!pl.live, rch: !!pl.rch, asked: !!(mine && mine.ask === x.id), mine: !!(mine && mine.with === x.id) })); }
     else if (pl.mode === 'need' && !pl.with && !pl.ask) needs.push(base);
     else if (pl.mode === 'own') own++;
   }
   const ref = mine && mine.from ? [mine.from.lat, mine.from.lng] : null;
-  if (ref) { const k = (x) => (x.at ? hav(ref, x.at) : 9e9); rides.sort((a, c) => k(a) - k(c)); needs.sort((a, c) => k(a) - k(c)); rides.forEach((x) => { x.dist = x.at ? Math.round(hav(ref, x.at)) : null; }); needs.forEach((x) => { x.dist = x.at ? Math.round(hav(ref, x.at)) : null; }); }
+  /* best match for a rider's pickup point: the smallest extra drive for the driver to pick him up on the way to the ground,
+     plus a small penalty for a different leaving time (10 minutes = 1 km). Exact homes are used only here, never returned. */
+  if (ref && mine && mine.mode === 'need') {
+    const tmin = (t) => (/^\d{1,2}:\d{2}$/.test(t || '') ? Number(t.split(':')[0]) * 60 + Number(t.split(':')[1]) : null), myT = tmin(mine.time);
+    for (const x of rides) {
+      const g = groundPt(D, x.g);
+      if (x._f && g) { x.detour = Math.max(0, Math.round((hav(x._f, ref) + hav(ref, g) - hav(x._f, g)) / 100) / 10); }
+      const dt = myT != null && tmin(x.time) != null ? Math.abs(myT - tmin(x.time)) : 0;
+      x.score = (x.detour != null ? x.detour : 50) + dt / 10 + (x.left > 0 ? 0 : 1000) + (x.g === mine.g ? 0 : 500);
+    }
+    rides.sort((a, c) => a.score - c.score);
+    const top = rides.find((x) => x.left > 0 && x.g === mine.g && !x.mine); if (top) top.best = true;
+  }
+  rides.forEach((x) => { delete x._f; delete x.score; });
+  if (ref) { const k = (x) => (x.at ? hav(ref, x.at) : 9e9); if (!(mine && mine.mode === 'need')) rides.sort((a, c) => k(a) - k(c)); needs.sort((a, c) => k(a) - k(c)); rides.forEach((x) => { x.dist = x.at ? Math.round(hav(ref, x.at)) : null; }); needs.forEach((x) => { x.dist = x.at ? Math.round(hav(ref, x.at)) : null; }); }
   return { day: d, rides, needs, own };
 }
 
