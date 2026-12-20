@@ -278,7 +278,7 @@ function teamBoard(list, n) {
 /* ---------- landing (not signed in) ---------- */
 function landing() {
   const s = INFO.stats || {};
-  $('main').innerHTML = `<div class="hero"><h1>Ride together.<br><em>Reach together.</em></h1><p>Going to KNPL-7? Share your car or bike, or find a seat with a teammate. Fewer cars, more fun, and every shared seat earns <b>marks</b> for your team in <b>XRIDE Green Champions</b>. 🏆<span class="ml">KNPL-7-ലേക്ക് ഒന്നിച്ച് യാത്ര ചെയ്യാം. കാറിലോ ബൈക്കിലോ ഒഴിവുള്ള സീറ്റ് പങ്കുവെക്കൂ, അല്ലെങ്കിൽ ഒരു സീറ്റ് കണ്ടെത്തൂ.</span></p>${kpis(s)}</div>
+  $('main').innerHTML = `<div class="hero"><h1>Ride together.<br><em>Reach together.</em></h1><p>Going to KNPL-7? Share your car or bike, or find a seat with a teammate. Fewer cars, more fun, and every shared seat earns <b>marks</b> for your team in <b>XRIDE Green Champions</b>. 🏆<span class="ml">KNPL-7-ലേക്ക് ഒന്നിച്ച് യാത്ര ചെയ്യാം. കാറിലോ ബൈക്കിലോ ഒഴിവുള്ള സീറ്റ് പങ്കുവെക്കൂ, അല്ലെങ്കിൽ ഒരു സീറ്റ് കണ്ടെത്തൂ.</span></p>${kpis(s)}<a href="xride-demo.html" style="display:inline-block;margin-top:12px;color:var(--green);font-weight:700;text-decoration:none">▶ See how it works (2-minute demo)</a></div>
   <div class="card"><h2>🔐 Sign in</h2><p class="small">Type the <b>last 4 digits</b> of your mobile number.<span class="ml">മൊബൈൽ നമ്പറിന്റെ അവസാന 4 അക്കം നൽകുക.</span></p>
     <div class="pin">${[0, 1, 2, 3].map((i) => `<input inputmode="numeric" maxlength="1" id="p${i}" autocomplete="off">`).join('')}</div><div class="err" id="perr"></div><div id="pick"></div></div>
   <div class="card"><h2>How it works</h2><div class="steps">
