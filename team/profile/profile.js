@@ -64,6 +64,8 @@ window.TX = {
   doneMiss: ['Almost there! A few steps are still pending, shown below.', 'ഏകദേശം കഴിഞ്ഞു! ചില ഘട്ടങ്ങൾ ബാക്കിയാണ്, താഴെ കാണാം.'],
   dlCard: ['⬇ Download card', '⬇ കാർഡ് ഡൗൺലോഡ്'], shCard: ['📤 Share', '📤 ഷെയർ'], reviewAll: ['Review or change my answers', 'ഉത്തരങ്ങൾ പരിശോധിക്കാനോ മാറ്റാനോ'], doneN: ['You can open this link again any time to change something.', 'എന്തെങ്കിലും മാറ്റണമെങ്കിൽ ഈ ലിങ്ക് ഏത് സമയത്തും വീണ്ടും തുറക്കാം.'],
   todo: ['to do', 'ബാക്കി'], done: ['Done', 'ആയി'], saving: ['Saving…', 'സേവ് ചെയ്യുന്നു…'], saved: ['Saved ✓', 'സേവ് ചെയ്തു ✓'], retry: ['Not saved · tap to retry', 'സേവ് ആയില്ല · വീണ്ടും ശ്രമിക്കാൻ ടാപ്പ് ചെയ്യുക'],
+  nsH: ['⚠️ Your card is NOT complete yet', '⚠️ നിങ്ങളുടെ കാർഡ് ഇനിയും പൂർത്തിയായിട്ടില്ല'], nsP: ['A page marked "to do" below did not reach us. Tap the button, or open that page and Save again.', 'താഴെ "ബാക്കി" എന്ന് കാണിക്കുന്ന പേജ് സേവ് ആയിട്ടില്ല. ബട്ടൺ അമർത്തുക, അല്ലെങ്കിൽ ആ പേജ് തുറന്ന് വീണ്ടും Save ചെയ്യുക.'],
+  nsWait: ['Saving your last page… please wait', 'അവസാന പേജ് സേവ് ചെയ്യുന്നു… ഒരു നിമിഷം'], nsRetry: ['Try saving again', 'വീണ്ടും സേവ് ചെയ്യുക'], nsFix: ['Finish that page', 'ആ പേജ് പൂർത്തിയാക്കുക'],
   loadErr: ['Could not load. Tap to try again.', 'ലോഡ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കാൻ ടാപ്പ് ചെയ്യുക.'], cardSaved: ['Card downloaded', 'കാർഡ് ഡൗൺലോഡ് ആയി'],
   foot: ['KNPL-7 · Kerala Namboodiris Premier League · Questions? Ask your team owner or Team KNPL.', 'KNPL-7 · Kerala Namboodiris Premier League · സംശയങ്ങൾക്ക് ടീം ഉടമയെയോ Team KNPL-നെയോ ബന്ധപ്പെടുക.']
 };
@@ -116,7 +118,7 @@ function paint(key) {
 }
 function missingReq() { return S.d ? stepKeys().find(k => !S.d.done[k]) : ''; }
 function maxStep() { const ks = stepKeys(), i = ks.findIndex(k => !S.d.done[k]); return i < 0 ? ks.length - 1 : i; }
-function go(key) { vib(8); if (key === 'done' && FAILED) { toast(L() ? 'ചില വിവരങ്ങൾ സേവ് ആയിട്ടില്ല – “വീണ്ടും ശ്രമിക്കൂ” അമർത്തൂ' : 'Something is not saved yet – tap Retry', 4800); return; } if (S.d && key !== 'done' && stepKeys().includes(key) && stepKeys().indexOf(key) > maxStep()) { key = stepKeys()[maxStep()]; toast(L() ? 'ആദ്യം ഈ പേജ് പൂരിപ്പിക്കൂ' : 'Please fill this page first', 3000); }
+function go(key) { vib(8); if (key === 'done' && pend) { pill('saving'); Q.then(() => go('done'), () => go('done')); return; } if (key === 'done' && Object.keys(FAILS).length) key = Object.keys(FAILS)[0]; if (S.d && key !== 'done' && stepKeys().includes(key) && stepKeys().indexOf(key) > maxStep()) { key = stepKeys()[maxStep()]; toast(L() ? 'ആദ്യം ഈ പേജ് പൂരിപ്പിക്കൂ' : 'Please fill this page first', 3000); }
   if (key === 'done') { const m = missingReq(); if (m) { key = m; toast(L() ? 'ഈ ഘട്ടം കൂടി പൂർത്തിയാക്കൂ' : 'One more step to finish your card', 3800); } } show(key); }
 function nextAfter(key) {
   const ks = stepKeys(), i = ks.indexOf(key); const rest = ks.slice(i + 1).concat(ks.slice(0, i));
@@ -185,22 +187,33 @@ function paintRail() {
 }
 
 /* ---------- saving queue ---------- */
-let Q = Promise.resolve(), pend = 0, FAILED = null;
+let Q = Promise.resolve(), pend = 0, FAILED = null; const FAILS = {};
 function pill(kind) { const p = $('savepill'); if (!kind) { p.hidden = true; return; } p.hidden = false; p.className = 'savepill ' + (kind === 'ok' ? 'ok' : kind === 'bad' ? 'bad' : ''); p.textContent = t(kind === 'ok' ? 'saved' : kind === 'bad' ? 'retry' : 'saving'); if (kind === 'ok') { clearTimeout(pill.t); pill.t = setTimeout(() => { if (!pend) p.hidden = true; }, 1600); } }
 function save(step, data) {
   S.d.done[step] = true; pend++; pill('saving'); paintCard();
-  Q = Q.then(() => attempt(step, data, 0)).then(() => { pend--; if (!pend) pill('ok'); }, e => { pend--; if (e.fatal) { S.d.done[step] = false; pill(); toast(msgOf(e), 4200); showErr(step, msgOf(e)); go(step); } else { FAILED = {step, data}; pill('bad'); } });
+  delete FAILS[step];
+  Q = Q.then(() => attempt(step, data, 0)).then(() => { pend--; if (!Object.keys(FAILS).length) FAILED = null; if (!pend) { pill(Object.keys(FAILS).length ? 'bad' : 'ok'); if (S.cur === 'done') paintDone(); } }, e => { pend--; if (e.fatal) { S.d.done[step] = false; pill(); toast(msgOf(e), 4200); showErr(step, msgOf(e)); go(step); } else { notSaved(step, data); } });
 }
 async function attempt(step, data, n) {
   try { const r = await papi('save', {id: S.me.id, last4: S.l4, step, data}); if (r && r.jersey) S.d.jersey = Object.assign(S.d.jersey || {}, r.jersey); return r; }
   catch (e) { if (e.net && n < 2) { await sleep(1300 * (n + 1)); return attempt(step, data, n + 1); } if (!e.net) e.fatal = true; throw e; }
 }
-on($('savepill'), 'click', () => { if (FAILED) { const f = FAILED; FAILED = null; save(f.step, f.data); } });
-addEventListener('beforeunload', e => { if (pend) { e.preventDefault(); e.returnValue = ''; } });
+/* A page that could not be saved (weak network) is NOT counted as done: the card stays incomplete, the page says so, and it retries by itself. */
+function notSaved(step, data) {
+  FAILS[step] = data; FAILED = {step, data}; S.d.done[step] = false; pill('bad'); paintCard();
+  const m = STEP_META[step] || ['', step, step];
+  toast((L() ? '“' + m[2] + '” സേവ് ആയില്ല (network). വീണ്ടും ശ്രമിക്കുന്നു…' : '“' + m[1] + '” was not saved (network). Trying again…'), 5200);
+  if (S.cur === 'done') paintDone();
+}
+function retryAll() { const ks = Object.keys(FAILS); if (!ks.length || pend) return; ks.forEach(k => { const d = FAILS[k]; save(k, d); }); }
+on($('savepill'), 'click', retryAll);
+addEventListener('online', () => setTimeout(retryAll, 800));
+setInterval(() => { if (Object.keys(FAILS).length && navigator.onLine !== false) retryAll(); }, 20000);
+addEventListener('beforeunload', e => { if (pend || Object.keys(FAILS).length) { e.preventDefault(); e.returnValue = ''; } });
 const ERRBOX = {photo: 'phMsg', ch: 'chMsg', jersey: 'jMsg', about: 'abMsg', sub: 'subMsg', game: 'gmMsg', likes: 'lkMsg', story: 'stMsg', safety: 'sfMsg'};
 function showErr(step, m) { const b = $(ERRBOX[step]); if (b) { b.textContent = m; b.className = 'msg err'; } }
 function clearErrs() { Object.values(ERRBOX).forEach(i => $(i).textContent = ''); }
-function advance(from) { clearErrs(); vib(14); const n = nextAfter(from); go(n); if (n === 'done') setTimeout(burst, 250); }
+function advance(from) { clearErrs(); vib(14); const n = nextAfter(from); go(n); if (n === 'done') Q.then(() => { if (S.cur === 'done' && !missingReq() && !Object.keys(FAILS).length) setTimeout(burst, 250); }, () => {}); }
 
 /* ---------- 1 photo ---------- */
 function paintPhoto() {
@@ -379,6 +392,10 @@ $('sfSkip') && on($('sfSkip'), 'click', () => { save('safety', {skipped: true});
 function paintDone() {
   const ks = stepKeys(), miss = ks.filter(k => !S.d.done[k] && REQUIRED.includes(k)), box = $('recap'); box.replaceChildren();
   q('.lead', $('sc-done')).textContent = t(miss.length ? 'doneMiss' : 'doneP');
+  const bad = Object.keys(FAILS), nb = $('notSaved'); nb.hidden = !(bad.length || pend || miss.length);
+  $('sc-done').classList.toggle('incomplete', !nb.hidden);
+  if (!nb.hidden) { nb.querySelector('b').textContent = pend ? t('nsWait') : t('nsH'); nb.querySelector('span').textContent = pend ? '' : t('nsP'); nb.querySelector('button').hidden = !!pend || (!bad.length && !miss.length);
+    nb.querySelector('button').onclick = () => { if (bad.length) retryAll(); else go(miss[0]); }; nb.querySelector('button').textContent = t(bad.length ? 'nsRetry' : 'nsFix'); }
   ks.forEach(k => { const d = S.d.done[k], m = STEP_META[k]; const r = el('div', 'rc'); r.append(el('i', null, m[0]), el('span', null, m[1 + L()])); const e = el('em', null, d ? '✓ ' + t('done') : t('todo')); if (!d) e.style.color = 'var(--yel)'; r.append(e); if (!d) { r.style.cursor = 'pointer'; r.onclick = () => go(k); } box.append(r); });
 }
 on($('reviewAll'), 'click', () => go('photo'));
