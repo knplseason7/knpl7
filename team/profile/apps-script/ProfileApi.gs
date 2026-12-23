@@ -37,6 +37,9 @@ var PROFILE_HEAD = ['Reg ID', 'Player Name', 'Team', 'Year of Birth', 'Main Prof
   'Playing Role', 'Batting Hand', 'Bowling Style', 'Emergency Contact', 'Emergency Mobile', 'Media Consent', 'Steps Done', 'Completed On', 'First Opened', 'Last Updated',
   'Birth Month', 'Hobbies', 'Blood Group', 'Favourite Cricketer', 'Life Mantra', 'Illam / House Name'];   // new columns are only ever added at the END
 
+/* Player Card collection frozen on 23 Dec 2026 (all 224 done): open/save are refused, list/teamStatus still work. Set to '' to reopen. */
+var FROZEN_ON = '23 Dec 2026';
+
 /* ---------------- web app entry ---------------- */
 function doGet() { return ContentService.createTextOutput('KNPL-7 Player Profile API is running.'); }
 function doPost(e) {
@@ -45,6 +48,7 @@ function doPost(e) {
     var b = JSON.parse((e && e.postData && e.postData.contents) || '{}'), fn = String(b.fn || ''), a = b.args || {};
     var map = {list: list_, open: open_, save: save_, teamStatus: teamStatus_};
     if (!map[fn]) fail_('Unknown request.', 'അജ്ഞാത അഭ്യർത്ഥന.');
+    if ((fn === 'save' || fn === 'open') && FROZEN_ON) fail_('KNPL-7 Player Cards are complete and frozen (' + FROZEN_ON + '). No more changes can be made.', 'Player Card freeze ചെയ്തു. ഇനി മാറ്റങ്ങൾ സാധ്യമല്ല.');
     out = {ok: true, result: map[fn](a)};
   } catch (err) {
     if (!err.user) { log_('ERROR', String(err && err.stack || err)); }

@@ -6,3 +6,6 @@ window.PROFILE_API_URL='https://script.google.com/macros/s/AKfycbyB7r8FsNM7g4yLB
 window.PROFILE_STEPS = {game: true, safety: true};
 /* Where the jersey step closes (the existing Jersey form closes for Mega Auction players on 25 Dec 2026). The server enforces its own date too. */
 window.PROFILE_JERSEY_LAST = '2026-12-25';
+/* Player Card collection FROZEN: all 224 cards completed on 23 Dec 2026. The page shows a 'closed' screen, nothing can be saved,
+ * the live board stops refreshing. Remove this line (and bump config.js?v=) only if the Core Committee reopens it. Add ?demo=1 to test the old flow. */
+window.PROFILE_FROZEN = '23 Dec 2026';

@@ -31,6 +31,13 @@
     const box = $('profbox'); if (!box) return;
     if (!ST) { box.innerHTML = '<div class="card"><p class="muted">' + (ERR ? '' : '<span class="pfspin"></span> ') + esc(ERR || t('pfLoading')) + '</p>' + (ERR ? '<button class="btn sm" id="pfRetry">' + esc(t('pfRefresh')) + '</button>' : '') + '</div>'; const r = $('pfRetry'); if (r) r.onclick = () => load(); return; }
     const pct = ST.total ? Math.round(ST.done / ST.total * 100) : 0, pend = ST.players.filter(p => !p.done), done = ST.players.filter(p => p.done);
+    if (window.PROFILE_FROZEN && !DEMO) {   // collection closed: no link or share message, just the final list
+      box.innerHTML = '<div class="card"><h2>' + esc(t('pfTitle')) + '</h2><p style="background:#e8f7ee;color:#137333;font-weight:800;border-radius:10px;padding:10px 12px;margin:8px 0">✅ ' + esc('All Player Cards completed and frozen on ' + window.PROFILE_FROZEN + '. No more changes can be made. / എല്ലാ Player Card-ഉം പൂർത്തിയായി, freeze ചെയ്തു.') + '</p>' +
+        '<div class="pfhead"><div class="pfring" style="--p:' + pct + '"><i>' + pct + '%</i></div><div><b>' + esc(t('pfReady', {d: ST.done, n: ST.total})) + '</b></div></div></div>' +
+        '<div class="card">' + (pend.length ? '<h3>' + esc(t('pfPending')) + ' (' + pend.length + ')</h3><div class="pfchips">' + pend.map(p => '<span class="pfchip">' + esc(p.name) + '</span>').join('') + '</div>' : '') +
+        '<h3' + (pend.length ? ' style="margin-top:16px"' : '') + '>' + esc(t('pfDone')) + ' (' + done.length + ')</h3><div class="pfchips">' + done.map(p => '<span class="pfchip ok">✓ ' + esc(p.name) + '</span>').join('') + '</div></div>';
+      return;
+    }
     if (MSG === null) MSG = message();
     box.innerHTML = (DEMO ? '<div class="card" style="background:var(--amber-soft);color:var(--amber);font-weight:700">' + esc(t('pfDemo')) + '</div>' : '') +
       '<div class="card"><h2>' + esc(t('pfTitle')) + '</h2><p class="muted">' + esc(t('pfNote')) + '</p>' +
@@ -62,6 +69,6 @@
     LOAD = false; MSG = MSG === null || quiet ? MSG : null; paint();
   }
   window.paintProf = () => { MSG = null; paint(); };
-  window.renderProf = () => { if (!ST && !LOAD) load(); else paint(); if (!TIMER) TIMER = setInterval(() => { const pg = document.getElementById('pg-prof'); if (pg && !pg.hidden && !document.hidden) load(true); }, 60000); };
+  window.renderProf = () => { if (!ST && !LOAD) load(); else paint(); if (!TIMER && !window.PROFILE_FROZEN) TIMER = setInterval(() => { const pg = document.getElementById('pg-prof'); if (pg && !pg.hidden && !document.hidden) load(true); }, 60000); };
   applyStatic();
 })();

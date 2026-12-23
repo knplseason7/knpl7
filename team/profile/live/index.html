@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b1b3a">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Public+Sans:wght@400;600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
-<script src="../config.js?v=1"></script>
+<script src="../config.js?v=2"></script>
 <style>
 :root{--navy:#0b1b3a;--ink:#fff;--mut:#9fb0d6;--green:#3dff8b;--gold:#ffd400;--gold2:#ff9d00;--card:#13264f;--line:rgba(255,255,255,.12)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -185,7 +185,8 @@ async function load(){
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;try{localStorage.setItem('knpl_lang',LANG)}catch(_){};stat();paint(new Set());if(OPEN){const x=DATA.find(y=>y.team===OPEN);if(x)open(x)}});
 stat();
 try{const c=!DEMO&&localStorage.getItem('knpl_live_list');if(c){const p=JSON.parse(c);DATA=teams(p);paint(new Set());PREV={};p.forEach(q=>PREV[q.id]=!!q.done)}}catch(_){}
-load();setInterval(()=>{if(!document.hidden)load()},DEMO?4000:15000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+if(window.PROFILE_FROZEN&&!DEMO){load();const b=document.createElement('p');b.style.cssText='margin:12px 0 0;background:#ffd400;color:#0b1b3a;font-weight:800;border-radius:12px;padding:10px 14px;text-align:center';b.textContent='✅ All Player Cards completed · frozen on '+window.PROFILE_FROZEN+' · എല്ലാ Player Card-ഉം പൂർത്തിയായി';$('grid').before(b);const lv=document.querySelector('.live');if(lv){lv.innerHTML='FINAL';lv.style.color='#ffd400'}const hh=$('h1');if(hh)hh.textContent='Tap a logo to see the players · final count';}
+else{load();setInterval(()=>{if(!document.hidden)load()},DEMO?4000:15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});}
 })();
 </script></body></html>
