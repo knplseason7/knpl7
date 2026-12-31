@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KNPL · New Year 2027 Poster</title>
+<meta name="description" content="Make your KNPL New Year 2027 wish poster with your KNPL & qualifying league career stats.">
+<meta name="theme-color" content="#120a2e">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Public+Sans:wght@400;500;600;700;800&family=Manjari:wght@400;700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(900px 600px at 50% -10%,#3a1d6e 0%,#120a2e 55%,#080616 100%) fixed;color:#fff;font:500 15px/1.45 "Public Sans",system-ui,sans-serif;padding:18px 14px 40px}
+.wrap{max-width:560px;margin:0 auto}
+header{text-align:center}header img{width:84px;height:84px;border-radius:50%;background:#fff;padding:3px}
+h1{font:800 34px/1.05 "Saira Condensed",sans-serif;margin-top:10px;letter-spacing:.5px}h1 b{color:#ffd400}
+.sub{color:#c7bce8;margin-top:6px}.ml{font-family:Manjari,sans-serif}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px;margin-top:16px}
+label{font-weight:700;font-size:14px;display:block;margin-bottom:6px}
+input{width:100%;font:600 18px "Public Sans";padding:12px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:#0d0824;color:#fff;outline:none}input:focus{border-color:#ffd400}
+.pin{letter-spacing:10px;text-align:center;font-size:26px}
+.btn{display:block;width:100%;margin-top:12px;font:800 18px "Public Sans";padding:13px;border:0;border-radius:12px;background:linear-gradient(135deg,#ffd400,#ff9d00);color:#120a2e;cursor:pointer}
+.btn.g{background:rgba(255,255,255,.1);color:#fff}.btn:disabled{opacity:.5}
+.res button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;margin-top:8px;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#fff;font:700 16px "Public Sans";cursor:pointer}
+.res small{color:#c7bce8;font-weight:600}
+.msg{margin-top:10px;color:#ffd9a0;min-height:20px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #ffd400;border-top-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes s{to{transform:rotate(360deg)}}
+#pv{width:100%;border-radius:14px;margin-top:6px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.cap{white-space:pre-wrap;font-size:13px;color:#c7bce8;background:#0d0824;border-radius:12px;padding:10px;margin-top:10px}
+.foot{text-align:center;color:#8f84b5;font-size:12px;margin-top:22px}
+</style></head><body><div class="wrap">
+<header><img src="../auction/lg/knpl.webp" alt="KNPL"><h1>HAPPY NEW YEAR <b>2027</b></h1>
+<p class="sub">Make your own KNPL New Year poster with your career stats and your best moment.</p>
+<p class="sub ml">നിങ്ങളുടെ KNPL career stats-ഉം മികച്ച പ്രകടനവും ചേർത്ത് New Year poster ഉണ്ടാക്കൂ.</p></header>
+
+<div class="card" id="s1"><label>Your name or Reg ID · പേര് അല്ലെങ്കിൽ Reg ID</label>
+<input id="q" placeholder="e.g. Nivas or 0072" autocomplete="off"><div class="res" id="res"></div></div>
+
+<div class="card" id="s2" hidden><div id="who" style="font:800 22px 'Saira Condensed'"></div>
+<label style="margin-top:10px">Last 4 digits of your registered WhatsApp number<br><span class="ml" style="font-weight:400">രജിസ്റ്റർ ചെയ്ത WhatsApp നമ്പറിന്റെ അവസാന 4 അക്കം</span></label>
+<input id="pin" class="pin" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+<button class="btn" id="go">Make my poster ✨</button><button class="btn g" id="back">← Choose another name</button><div class="msg" id="msg2"></div></div>
+
+<div class="card" id="s3" hidden><img id="pv" alt="Your New Year poster">
+<div class="row"><button class="btn" id="sh">Share 📲</button><a class="btn g" id="dl" style="text-align:center;text-decoration:none">Download</a></div>
+<button class="btn g" id="again">🎨 Try another design</button>
+<div class="cap" id="cap"></div></div>
+
+<p class="foot">Stats: CricHeroes · KNPL & qualifying leagues (SPL · CBL · NPL · YPL), last 3 seasons<br>Kerala Namboodiris Premier League · KNPL-7 · 11–14 Feb 2027</p>
+</div>
+<script>
+const API_URL='https://script.google.com/macros/s/AKfycbxX7MQ9VkfZo7USkdxQzldaOVKIkE8hFiwe-xZsJl_ynAKcGBu8wRX6OmwMBTb22ARg/exec';
+const LINK='https://knplseason7.github.io/knpl7/newyear/';
+const $=id=>document.getElementById(id);
+async function api(fn,...args){let res;try{res=await fetch(API_URL,{method:'POST',body:JSON.stringify({fn,args}),redirect:'follow'})}catch(_){throw new Error('Could not reach the KNPL server. Check your internet and try again.')}
+ let j;try{j=await res.json()}catch(_){throw new Error('The KNPL server did not respond. Please try again in a minute.')}if(!j.ok)throw new Error(String(j.error||'Something went wrong.').split('\n')[0]);return j.result}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+const FACE_CDN = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/';
+let faceApiP = null;
+function loadFaceApi(){
+  if (!faceApiP) faceApiP = new Promise((res, rej) => {
+    if (window.faceapi) return res(window.faceapi);
+    const s = document.createElement('script'); s.src = FACE_CDN + 'dist/face-api.js'; s.async = true;
+    s.onload = () => window.faceapi ? res(window.faceapi) : rej(new Error('face lib')); s.onerror = () => rej(new Error('face lib'));
+    document.head.appendChild(s);
+  }).then(async fa => { await fa.nets.tinyFaceDetector.loadFromUri(FACE_CDN + 'model'); return fa; })
+    .catch(e => { faceApiP = null; throw e; });
+  return faceApiP;
+}
+async function findFace(img){
+  const fa = await loadFaceApi();
+  const W = img.naturalWidth, H = img.naturalHeight, m = Math.min(W, H);
+  let best = null;
+  const scan = async (sx, sy, sw, sh, inputSize) => {
+    const sc = Math.min(1, 640 / Math.max(sw, sh));
+    const c = document.createElement('canvas'); c.width = Math.round(sw * sc); c.height = Math.round(sh * sc);
+    c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    const found = await fa.detectAllFaces(c, new fa.TinyFaceDetectorOptions({inputSize, scoreThreshold: 0.45}));
+    found.forEach(d => {
+      const b = d.box, f = {x: sx + b.x / sc, y: sy + b.y / sc, w: b.width / sc, h: b.height / sc, score: d.score};
+      if (f.w < m * 0.04) return;                          // ignore tiny specks (crowd in the background)
+      if (!best || f.score > best.score + 0.05 || (f.score > best.score - 0.05 && f.w > best.w)) best = f;
+    });
+  };
+  await scan(0, 0, W, H, 608);
+  // Full-length photos: the face is small, so look again in overlapping squares across the upper part
+  for (const part of [0.5, 0.34]) {
+    if (best) break;
+    const s = Math.round(m * part), step = Math.round(s / 2), maxY = Math.max(0, Math.round(H * 0.8) - s);
+    for (let y = 0; y <= maxY && !best; y += step)
+      for (let x = 0; x <= W - s; x += step) await scan(x, y, s, s, 416);
+  }
+  return best ? {x: best.x / W, y: best.y / H, w: best.w / W, h: best.h / H} : null;
+}
+/* Manual face boxes (fractions of the photo) for photos the automatic detector gets wrong */
+const FACE_FIX = {
+  'KNPL7-0220': {x: 0.22, y: 0.05, w: 0.58, h: 0.6}
+};
+/* Square crop of the photo for the round frame: centred on the face, or the top part of a tall photo */
+function faceCrop(W, H, f){
+  const m = Math.min(W, H);
+  if (f){
+    const fw = f.w * W, fh = f.h * H, cx = (f.x + f.w / 2) * W, cy = (f.y + f.h / 2) * H;
+    const side = Math.min(m, Math.max(fw * 3, fh * 2.6, m * 0.18));
+    const sx = Math.max(0, Math.min(W - side, cx - side / 2)), sy = Math.max(0, Math.min(H - side, cy - side * 0.42));
+    return [sx, sy, side];
+  }
+  if (H > W * 1.15){ const side = Math.min(W, H * 0.55); return [(W - side) / 2, Math.min(H - side, H * 0.03), side]; }
+  return [(W - m) / 2, (H - m) / 2, m];
+}
+
+const TEAMS={"AYODHYA WARRIORS":"ayodhya-warriors","DEVILS OF CHITHRAKOOT":"devils-of-chithrakoot","GANDHARA GIANTS":"gandhara-giants","GUARDIANS OF KAMBOJA":"guardians-of-kamboja","JAGUARS OF JHANSI":"jaguars-of-jhansi","KAALIYANZ OF DWARAKA":"kaaliyanz-of-dwaraka","KALINGA UNITED":"kalinga-united","KNIGHTS OF KANCHI":"knights-of-kanchi","KOMBANS OF PATALEEPUTHRA":"kombans-of-pataleeputhra","KURUKSHETRA YODHAS":"kurukshetra-yodhas","MADHURA MAVERICKS":"madhura-mavericks","MIGHTY MITHILAS":"mighty-mithilas","PANCHAALA PANTHERS":"panchaala-panthers","SPARTANS OF NALANDA":"spartans-of-nalanda","VAMOS VRINDAVAN":"vamos-vrindavan","VARAHAS OF VIJAYANAGARA":"varahas-of-vijayanagara"};
+const title=s=>String(s||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()).replace(/\bOf\b/g,'of');
+let P=[],cur=null,photo='',face=null,variant=0,file=null,text='';
+fetch('players.json?v=1').then(r=>r.json()).then(d=>P=d);
+function rnd(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return((s>>>0)%10000)/10000}}
+/* the player's one "brilliant moment", picked from his career numbers */
+function moment(p){
+  const c=[];
+  if(p.c>0)c.push([100+p.hs,'CENTURY MAKER',p.hs,'HIGHEST SCORE · '+p.c+' HUNDRED'+(p.c>1?'S':'')]);
+  if(p.hs>=50)c.push([60+p.hs/2,'TOP KNOCK',p.hs,'HIGHEST SCORE · '+p.f+' FIFT'+(p.f>1?'IES':'Y')]);
+  if(p.w>=15)c.push([55+p.w,'WICKET MACHINE',p.w,'WICKETS IN HIS CAREER']);
+  if(p.s>=15)c.push([45+p.s,'SIX HITTER',p.s,'SIXES SMASHED']);
+  if(p.hs>=25)c.push([30+p.hs/2,'TOP KNOCK',p.hs,'HIGHEST SCORE']);
+  if(p.w>=5)c.push([25+p.w,'STRIKE BOWLER',p.w,'WICKETS IN HIS CAREER']);
+  if(p.ct>=8)c.push([20+p.ct,'SAFE HANDS',p.ct,'CATCHES TAKEN']);
+  if(p.mvp>=10)c.push([15+p.mvp/5,'MVP POINTS',Math.round(p.mvp),'MVP POINTS EARNED']);
+  if(p.hs>0)c.push([5+p.hs,'TOP KNOCK',p.hs,'HIGHEST SCORE']);
+  c.push([0,'READY FOR KNPL-7','2027','THE YEAR OF BIG DREAMS']);
+  c.sort((a,b)=>b[0]-a[0]);return c[variant%Math.min(c.length,2)]||c[0];
+}
+const WISH=[['May 2027 bring more runs, more wickets and more wins!','കൂടുതൽ runs, wickets, വിജയങ്ങൾ – 2027 നിങ്ങളുടേതാകട്ടെ!'],
+ ['Dream big, achieve big, together in 2027!','സ്വപ്നം വലുതാക്കാം, ഒരുമിച്ച് നേടാം!'],
+ ['New year, new season, new records!','പുതുവർഷം, പുതിയ season, പുതിയ records!'],
+ ['Let 2027 be your best innings yet!','2027 നിങ്ങളുടെ ഏറ്റവും മികച്ച innings ആകട്ടെ!']];
+async function draw(p){
+  try{await document.fonts.load('800 60px "Saira Condensed"');await document.fonts.load('700 30px Manjari');await document.fonts.ready}catch(_){}
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const R=rnd(parseInt(p.i,10)*7919+variant*104729+2027);
+  const GOLD='#ffd400',GOLD2='#ff9d00',IV='#fff7e6',SOFT='#c7bce8';
+  const D="'Saira Condensed','Arial Narrow',sans-serif",B="'Public Sans',Arial,sans-serif",M="Manjari,'Noto Sans Malayalam',sans-serif";
+  const hues=[[58,28,110],[16,40,96],[70,16,72],[20,24,70]][variant%4];
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgb(${hues[0]},${hues[1]},${hues[2]})`);g.addColorStop(.6,'#120a2e');g.addColorStop(1,'#07051a');x.fillStyle=g;x.fillRect(0,0,W,H);
+  for(let k=0;k<140;k++){x.globalAlpha=.25+R()*.6;x.fillStyle='#fff';const s=R()*2.2+.4;x.fillRect(R()*W,R()*H*.75,s,s)}x.globalAlpha=1;
+  const cols=['#ffd400','#ff5fa2','#4fd1ff','#7dff8a','#ff9d00','#c48bff','#ffffff'];
+  const fw=(cx,cy,r,col)=>{const n=22+Math.floor(R()*14);for(let k=0;k<n;k++){const a=k/n*Math.PI*2+R()*.1,l=r*(.6+R()*.4);const gr=x.createLinearGradient(cx,cy,cx+Math.cos(a)*l,cy+Math.sin(a)*l);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,col);x.strokeStyle=gr;x.lineWidth=3;x.beginPath();x.moveTo(cx+Math.cos(a)*l*.25,cy+Math.sin(a)*l*.25);x.lineTo(cx+Math.cos(a)*l,cy+Math.sin(a)*l);x.stroke();x.fillStyle=col;x.beginPath();x.arc(cx+Math.cos(a)*l,cy+Math.sin(a)*l,3.2,0,7);x.fill()}};
+  for(let k=0;k<6;k++)fw(80+R()*(W-160),60+R()*330,70+R()*90,cols[Math.floor(R()*cols.length)]);
+  x.strokeStyle='rgba(255,212,0,.8)';x.lineWidth=3;x.strokeRect(24,24,W-48,H-48);
+  const ctr=(t,y,f,c,cx)=>{x.font=f;x.fillStyle=c;x.textAlign='center';x.fillText(t,cx===undefined?W/2:cx,y)};
+  const fit=(t,y,size,w,fam,c,maxW,cx)=>{let s=size;do{x.font=`${w} ${s}px ${fam}`;s-=2}while(x.measureText(t).width>maxW&&s>16);x.fillStyle=c;x.textAlign='center';x.fillText(t,cx===undefined?W/2:cx,y)};
+  const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h)};
+  try{const lg=await loadImg('../auction/lg/knpl.webp');x.save();x.beginPath();x.arc(120,120,62,0,7);x.fillStyle='#fff';x.fill();x.clip();x.drawImage(lg,58,58,124,124);x.restore()}catch(_){}
+  if(p.t&&TEAMS[p.t]){try{const tl=await loadImg('../team/logos-hd/'+TEAMS[p.t]+'.png');x.drawImage(tl,W-190,52,136,136)}catch(_){}}
+  ctr('HAPPY NEW YEAR',150,`800 64px ${D}`,IV);
+  const gg=x.createLinearGradient(0,170,0,330);gg.addColorStop(0,'#fff2a8');gg.addColorStop(.5,GOLD);gg.addColorStop(1,GOLD2);
+  x.save();x.shadowColor='rgba(255,180,0,.55)';x.shadowBlur=40;ctr('2027',318,`800 190px ${D}`,gg);x.restore();
+  ctr('പുതുവത്സരാശംസകൾ',372,`700 40px ${M}`,'#ffe6b0');
+  // photo
+  const cx=W/2,cy=540,rad=128;
+  x.save();x.beginPath();x.arc(cx,cy,rad,0,7);x.fillStyle='#2a1b5a';x.fill();x.clip();
+  try{const ph=await loadImg(photo);const [sx,sy,side]=faceCrop(ph.width,ph.height,face);x.drawImage(ph,sx,sy,side,side,cx-rad,cy-rad,2*rad,2*rad)}catch(_){}
+  x.restore();x.beginPath();x.arc(cx,cy,rad+8,0,7);x.strokeStyle=GOLD;x.lineWidth=9;x.stroke();x.beginPath();x.arc(cx,cy,rad+19,0,7);x.strokeStyle='rgba(255,212,0,.4)';x.lineWidth=2;x.stroke();
+  fit(String(p.n).toUpperCase(),740,62,800,D,IV,W-140);
+  fit(p.t?title(p.t)+'  ·  KNPL-7':'KNPL-7 · IMPACT RESERVE',782,30,700,B,GOLD,W-160);
+  // brilliant moment
+  const mo=moment(p),my=812,mh=150;
+  rr(90,my,W-180,mh,22);const mg=x.createLinearGradient(90,my,W-90,my);mg.addColorStop(0,'rgba(255,212,0,.22)');mg.addColorStop(1,'rgba(255,95,162,.18)');x.fillStyle=mg;x.fill();x.strokeStyle=GOLD;x.lineWidth=2.5;x.stroke();
+  ctr('★ MY BRILLIANT MOMENT ★',my+36,`800 24px ${B}`,GOLD);
+  x.font=`800 92px ${D}`;const vw=x.measureText(String(mo[2])).width;x.font=`800 40px ${D}`;const lw=x.measureText(mo[1]).width;const tot=vw+24+lw,sx0=W/2-tot/2;
+  x.textAlign='left';x.font=`800 92px ${D}`;x.fillStyle=IV;x.fillText(String(mo[2]),sx0,my+118);x.font=`800 40px ${D}`;x.fillStyle=GOLD;x.fillText(mo[1],sx0+vw+24,my+100);
+  x.font=`700 18px ${B}`;x.fillStyle=SOFT;x.fillText(mo[3],sx0+vw+24,my+126);
+  // career tiles
+  const ty=990;fit('CAREER · KNPL & QUALIFYING LEAGUES',ty,22,800,B,SOFT,W-160);
+  const tiles=[['MATCHES',p.m],['RUNS',p.r],['WICKETS',p.w],['CATCHES',p.ct]],tw=(W-180-30)/4;
+  tiles.forEach(([l,v],k)=>{const tx=90+k*(tw+10);rr(tx,ty+16,tw,104,16);x.fillStyle='rgba(255,255,255,.08)';x.fill();x.fillStyle=GOLD;x.fillRect(tx+20,ty+16,tw-40,4);ctr(String(v),ty+86,`800 56px ${D}`,IV,tx+tw/2);ctr(l,ty+110,`700 17px ${B}`,SOFT,tx+tw/2)});
+  const w=WISH[(parseInt(p.i,10)+variant)%WISH.length];
+  fit(w[0],1186,34,800,D,IV,W-150);fit(w[1],1228,28,700,M,'#ffe6b0',W-150);
+  rr(0,H-96,W,96,0);x.fillStyle='rgba(255,212,0,.95)';x.fill();
+  ctr('KNPL-7  ·  11–14 FEB 2027  ·  ANGAMALY',H-56,`800 30px ${D}`,'#120a2e');
+  ctr('Make yours: knplseason7.github.io/knpl7/newyear',H-24,`700 20px ${B}`,'#3a2a00');
+  return cv;
+}
+async function render(){
+  $('again').disabled=true;const cv=await draw(cur);const url=cv.toDataURL('image/jpeg',.92);$('pv').src=url;$('dl').href=url;$('dl').download='KNPL-New-Year-2027-'+cur.i+'.jpg';
+  const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));file=new File([b],'KNPL-New-Year-2027-'+cur.i+'.jpg',{type:'image/jpeg'});
+  const mo=moment(cur);
+  text=`🎆 *Happy New Year 2027!* 🎆\nപുതുവത്സരാശംസകൾ!\n\nMy KNPL career: ${cur.m} matches · ${cur.r} runs · ${cur.w} wickets · ${cur.ct} catches\nBrilliant moment: ${mo[2]} – ${mo[1].toLowerCase()}\n\nSee you at KNPL-7 (11–14 Feb 2027, Angamaly)! 🏏\nMake your poster: ${LINK}\n#KNPL7 #HappyNewYear2027`;
+  $('cap').textContent=text;$('again').disabled=false;
+}
+$('q').addEventListener('input',()=>{
+  const q=$('q').value.trim().toLowerCase(),res=$('res');res.innerHTML='';if(!P.length||q.length<2&&!/^\d+$/.test(q))return;
+  const d=q.replace(/\D/g,'');
+  const hits=P.filter(p=>(d&&q===d&&p.i.endsWith(d.padStart(Math.min(d.length,4),'0'))&&d.length>=2)||p.n.toLowerCase().includes(q)).slice(0,8);
+  hits.forEach(p=>{const b=document.createElement('button');const a=document.createElement('span');a.textContent=title(p.n);const s=document.createElement('small');s.textContent='KNPL7-'+p.i+(p.t?' · '+title(p.t):'');const w=document.createElement('div');w.append(a,document.createElement('br'),s);b.append(w);b.onclick=()=>choose(p);res.append(b)});
+  if(!hits.length)res.innerHTML='<p class="msg">No KNPL-7 player found. Try part of your name.</p>';
+});
+function choose(p){cur=p;$('who').textContent=title(p.n)+' · KNPL7-'+p.i;$('s1').hidden=true;$('s2').hidden=false;$('s3').hidden=true;$('pin').value='';$('msg2').textContent='';$('pin').focus()}
+$('back').onclick=()=>{$('s2').hidden=true;$('s1').hidden=false};
+$('go').onclick=async()=>{
+  const pin=$('pin').value.trim();if(!/^\d{4}$/.test(pin)){$('msg2').textContent='Enter the last 4 digits of your WhatsApp number.';return}
+  $('go').disabled=true;$('msg2').innerHTML='<span class="spin"></span>Checking…';
+  try{
+    await api('flexVerify','KNPL7-'+cur.i,pin);
+    $('msg2').innerHTML='<span class="spin"></span>Making your poster…';
+    photo='';face=null;
+    try{const d=await api('posterData','KNPL7-'+cur.i);photo=d.photo||''}catch(_){}
+    if(!photo)photo='../auction/th/KNPL7-'+cur.i+'.webp';
+    else{try{face=await Promise.race([loadImg(photo).then(findFace),new Promise(r=>setTimeout(()=>r(null),7000))])}catch(_){face=null}}
+    variant=0;await render();$('s2').hidden=true;$('s3').hidden=false;$('s3').scrollIntoView({behavior:'smooth'});
+  }catch(e){$('msg2').textContent=e.message}
+  $('go').disabled=false;
+};
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+$('again').onclick=async()=>{variant++;await render()};
+$('sh').onclick=async()=>{try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}}catch(e){if(e&&e.name==='AbortError')return}$('dl').click();window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank')};
+</script></body></html>
